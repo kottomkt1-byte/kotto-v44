@@ -1,0 +1,59 @@
+/* Use the same weights as the gallery's two limited character sets. */
+@font-face{font-family:ReliefBook;src:url(ReliefBook.woff2);font-display:swap}
+@font-face{font-family:ReliefSans;src:url(ReliefSans.woff2);font-display:swap}
+html:not(.paused) #archive{height:557vh;height:557svh}
+#renewal{position:absolute;top:65.5%;left:0;width:1px;height:1px}
+#archive .memory{background:transparent}
+.memory:after{opacity:var(--edge-shade,1)}
+.print{
+  position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 26% 27%,#faf9f5 0%,#f2f1ed 40%,transparent 78%),
+    linear-gradient(155deg,#f0efed 12%,#eae8e3 70%,#e3e2df)
+}
+.relief{position:absolute;left:33.4%;top:49.5%;width:min(63vw,119svh);aspect-ratio:1120/640;
+  transform:translate(-50%,-50%);display:grid;place-items:center;container-type:inline-size}
+.relief span{font:400 40cqw/1 Book,var(--serif);letter-spacing:-.07em;color:#404246}
+html:not(.paused) .print.has-cloud .relief span{visibility:hidden}
+.renewal-copy{
+  position:absolute;top:50%;left:69.3%;transform:translateY(-50%);
+  color:#231f1b;text-align:left;white-space:nowrap;
+  font:400 clamp(1rem,min(1.45vw,2.69svh),2.1rem)/1.55 ReliefSans,var(--sans);
+  letter-spacing:-.043em
+}
+.renewal-copy h2{
+  font:400 min(5.7vw,10.6svh)/1.16 ReliefBook,var(--serif);
+  letter-spacing:-.055em;margin:0 0 .49em -.047em
+}
+.renewal-copy p:first-of-type{font-size:1.11em;margin-bottom:.29em}
+.renewal-copy p:last-of-type{color:#51483f}
+.lens-stop{position:absolute;inset:0;pointer-events:none}
+.on-vellum.cinema:not(.paper-foot) .perimeter{color:var(--ink);text-shadow:none}
+.on-vellum.cinema .motif,.on-vellum.cinema .enquiry svg{filter:none}
+.paused .lens-stop{display:contents;clip-path:none!important}
+.path{transform-origin:0 0}
+@media(max-aspect-ratio:1/1){
+  .relief{width:min(97vw,96svh);top:35%;left:50%}
+  .renewal-copy{left:0;right:0;text-align:center;top:72%;font-size:clamp(1rem,min(4.3vw,2.4svh),1.7rem)}
+  .renewal-copy h2{font-size:min(13vw,7.6svh);margin:0 0 .46em}
+  .renewal-copy p:first-of-type{margin-bottom:.19em}
+}
+@media(max-aspect-ratio: 59/100){
+  .relief{top:37.2%;width:95vw}
+  .renewal-copy{top:67.2%}
+}
+@media(min-aspect-ratio: 2/1){
+  .relief{left:34vw}
+  .renewal-copy{left:calc(34vw + 71dvh)}
+}
+@media(aspect-ratio > 1/1) and (max-width:860px){
+  .renewal-copy{font-size:clamp(.75rem,2.04vw,1rem)}
+}
+.paused #archive .pin{height:200vh;height:200dvh}
+.paused #archive .memory{height:50%}
+.paused #archive .capture{top:10%}
+.paused .print{top:50%;opacity:1!important}
+.paused .relief,.paused .renewal-copy,.paused .passage picture,.paused .memory:after{opacity:1!important}
+.paused .renewal-copy{transform:translateY(-50%)!important}
+.paused #renewal{top:50%}
+.paused #optics .pin,.paused .path{transform:none!important}
+.paused .path{opacity:1!important}

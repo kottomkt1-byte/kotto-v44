@@ -1,0 +1,278 @@
+import {shared,exposure,linkSpray,makeSpray} from './tide.js';
+// The registered photograph, moving reflection, and opening to the field
+// share a single canvas and camera, in CSS pixel coordinates.
+const vertex=`#version 300 es
+out vec2 pos;
+void main(){
+  vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  pos=vec2(p.x,1.-p.y);
+  gl_Position=vec4(p*2.-1.,0.,1.);
+}`;
+const fragment=`#version 300 es
+precision highp float;
+in vec2 pos;
+out vec4 color;
+uniform sampler2D scene;
+uniform sampler2D windowPlate;
+uniform sampler2D swell;
+uniform sampler2D nextStill;
+uniform float dissolve;
+uniform vec4 film;
+uniform vec2 beat;
+uniform vec2 viewport;
+uniform vec3 lens;
+uniform vec4 plate;
+uniform vec3 control;
+uniform vec4 road;
+uniform vec4 accent;
+
+// One grade across the landscape and its reflection. Retain blue in the sea,
+// neutralise yellow in the field and let the foam land on warm paper white.
+float value(vec3 c){return dot(c,vec3(.213,.715,.072));}
+vec3 seaTone(vec3 c){
+  float y=value(c);
+  return mix(vec3(y),c,.84)*vec3(1.018,1.001,.983)
+    +vec3(.014,.012,.017)*(1.-y);
+}
+vec3 daylight(vec3 c){
+  return (mix(vec3(value(c)),c,.81)-.5)*1.025+.5;
+}
+${shared}
+${exposure}
+// Project both the last exposure and the film onto the same camera plane.
+// Extra headroom in portrait is sampled from the open sky beside the sails.
+vec4 clearing(vec2 p){
+  float a=road.x, leave=road.y;
+  vec2 raw=filmUV(p);
+  if(a<.001){
+    float rim=.729-.496*pow(clamp(raw.x,0.,1.),1.6);
+    float light=bell((raw.y-rim)*92.)*bell((pos.x-.55-.34*control.x)*6.);
+    return vec4(seaTone(waves(raw))+light*S(.58,.88,beat.x)*vec3(.065,.061,.05),1.);
+  }
+  // Never expose the source's upper crop until BOTH tips clear it (frame 309).
+  float ride=S(1.067,1.174,road.w)*S(.853,.896,a);
+  // Normalized 16:9 image coordinates, including for the central mobile crop.
+  float ratio=film.z/film.w*.5625;
+  vec2 start=vec2(.5+(raw.x-.5)*ratio,raw.y);
+  vec2 end=(p-plate.xy)/plate.zw;
+  if(viewport.x>plate.z && abs(end.x-.5)>.23){
+    float wing=abs(end.x-.5)-.23;
+    float span=.5*viewport.x/plate.z-.23;
+    end.x=.5+sign(end.x-.5)*(.23+wing/(1.+wing*(1./.27-1./span)));
+  }
+  vec2 uv=mix(start,end,ride);
+  // Preserve the figure's proportions. Close the lower edge in the grass only.
+  float edge=max(0.,uv.y-.865);
+  uv.y+=edge/(1.+2.8*edge)-edge;
+  float grass=S(.82,.94,uv.y)*S(.012,.073,abs(uv.x-.5));
+  uv.x+=.0028*control.x*grass*sin(uv.y*37.+uv.x*12.+control.y);
+  vec2 st=vec2(.5+(uv.x-.5)/ratio,uv.y);
+  vec3 c;
+  if(beat.y>=1.) c=texture(scene,uv).rgb;
+  else {
+    c=waves(st);
+    if(beat.y>0.) c=mix(c,texture(scene,uv).rgb,beat.y);
+  }
+  if(uv.y<.151 && ride>.001 && road.z>0.){
+    // Continue the silver sky above the photographic edge without duplicating a tip.
+    float xDist=abs(uv.x-.5);
+    vec2 s=vec2(.08+.259*pos.x,.043+.35*abs(uv.y));
+    vec3 haze=texture(scene,s).rgb;
+    haze=mix(haze,vec3(.922,.915,.889),.23+.6*S(-.03,.78,-uv.y));
+    c=mix(c,haze,(1.-S(.0,mix(.058,.149,S(.071,.189,xDist)),uv.y))*S(.0,.09,ride));
+  }
+  vec3 rgb=seaTone(c);
+  float x=abs(uv.x-.5);
+  float steel=(1.-S(.44,.69,value(c)))*S(.009,.053,x)*(1.-S(.13,.246,x))*
+              S(.12,.37,uv.y)*(1.-S(.75,.855,uv.y))*S(.37,.79,a);
+  float sheen=bell(42.*(x-.087*uv.y-.027-.059*control.x*sign(uv.x-.5)+.028*control.y));
+  rgb+=steel*sheen*vec3(.108,.098,.077);
+  // Lift the open sky for the real, selectable audience text.
+  float space=1.-S(.31,.68,pos.y);
+  rgb=mix(rgb,vec3(.963,.952,.919),space*S(.85,1.,a)*.22);
+  // Only the silver of the corresponding tower catches the selected light.
+  float side=step(.5,uv.x);
+  float activeSide=mix(accent.x,accent.y,side);
+  float arc=x-.22*(uv.y-.245)-.021;
+  float glint=bell(39.*(arc+.065-.096*activeSide));
+  rgb+=steel*activeSide*(.084+.31*glint)*vec3(.91,.966,1.);
+  // Re-light the very same photographic silhouettes as shallow plaster.
+  // The open sky falls away first, retaining a fine shadow on the contours.
+  float ridge=steel*S(.04,.68,1.-abs(arc)*8.);
+  vec2 slope=vec2(dFdx(ridge),dFdy(ridge));
+  float carve=clamp(dot(slope,vec2(-1.,.78))*1.24,-.24,.21);
+  float lead=leave-.076*pos.y-.094*ridge-.032*abs(pos.x-.5);
+  float toChalk=S(.043,.317,lead);
+  vec3 plaster=vec3(.935,.923,.895)+carve+ridge*(.026-.115*S(.006,.062,arc))-.024*pos.y;
+  plaster+=ridge*bell((lead-.211-.053*uv.y)*14.)*.085;
+  rgb=mix(rgb,plaster,toChalk);
+  float alpha=1.-S(.211,.434+.168*ridge,lead);
+  // Keep the silhouettes behind the words until the headroom is clear.
+  alpha*=1.-S(.379,.555,leave)*(.97-.66*S(.14,.37,abs(pos.x-.5)));
+  return vec4(rgb*alpha,alpha);
+}
+void main(){
+  vec2 p=pos*viewport;
+  color=road.w<.469?negative(p):clearing(p);
+  float head=1.-S(.0,max(.14,105./viewport.y),pos.y);
+  float dark=S(.202,.22,road.w)*(1.-S(.625,.733,road.x));
+  float foot=S(.842,1.,pos.y)*S(.089,.127,road.w);
+  color.rgb*=1.-.48*head*dark-.23*foot;
+}`;
+export function glassView(canvas,img,notify,windowImage){
+  let portalMap,portalSrc;
+  let gl,program,map,sea,plateB,lastB,params,src,lastImage,lastFrame=-1,previous='',spray,dots;
+  function link(vs,fs){
+    const obj=gl.createProgram();
+    for(const [k,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+      const shader=gl.createShader(k);
+      gl.shaderSource(shader,s);gl.compileShader(shader);gl.attachShader(obj,shader);
+
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(obj);
+    return obj;
+  }
+  // Submit both programs together. Querying individual shaders here blocked
+  // the first lens frame on the driver's shader compiler.
+  let parallel;
+  function compile(){
+    if(gl!==undefined)return !!gl&&!gl.isContextLost();
+    gl=canvas.getContext('webgl2',{alpha:true,depth:false,stencil:false,antialias:false,powerPreference:'low-power'});
+    if(!gl)return false;
+    parallel=gl.getExtension('KHR_parallel_shader_compile');
+    program=link(vertex,fragment);
+    dots=linkSpray(link);
+    gl.flush();
+    return true;
+  }
+  function init(early=false){
+    if(!compile())return false;
+    if(params)return true;
+    if(early&&parallel&&[program,dots].some(obj=>!gl.getProgramParameter(obj,parallel.COMPLETION_STATUS_KHR)))return false;
+    for(const obj of [program,dots]){
+      if(!gl.getProgramParameter(obj,gl.LINK_STATUS))throw Error(gl.getAttachedShaders(obj).map(s=>gl.getShaderInfoLog(s)).join(' ')+' '+gl.getProgramInfoLog(obj));
+    }
+    spray=makeSpray(gl,dots);
+    gl.useProgram(program);
+    params=['viewport','lens','plate','control','road','film','beat','dissolve','accent'].map(key=>gl.getUniformLocation(program,key));
+    function surface(slot,name){
+      const texture=gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0+slot);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.uniform1i(gl.getUniformLocation(program,name),slot);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+      for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      return texture;
+    }
+    map=surface(0,'scene');
+    sea=surface(1,'swell');
+    plateB=surface(2,'nextStill');
+    portalMap=surface(3,'windowPlate');
+    return true;
+  }
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();notify()});
+  canvas.addEventListener('webglcontextrestored',()=>{gl=params=src=portalSrc=lastImage=lastB=undefined;lastFrame=-1;previous='';failed=false;notify()});
+  img.addEventListener('load',notify);
+  windowImage.addEventListener('load',notify);
+  let failed=false;
+  function portalTexture(){
+    if(!windowImage.complete||!windowImage.naturalWidth)return false;
+    if(portalSrc!==windowImage.currentSrc){
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D,portalMap);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,windowImage);
+      portalSrc=windowImage.currentSrc;previous='';
+    }
+    return true;
+  }
+  function render(w,h,circle,box,angle,road,source,beat,accent){
+    if(failed)return false;
+    try{
+      if(!init())return false;
+      const [progress,cross]=beat;
+      if(road[3]<.34&&!portalTexture())return false;
+      if(cross<1){
+        const {image,frame,fresh}=source;
+        if(!image)return false;
+        const width=image.videoWidth||image.naturalWidth;
+        const height=image.videoHeight||image.naturalHeight;
+        if(!width||!height)return false;
+        // Never read back pixels or re-upload for a hover or an idle frame.
+        const dirty=image!==lastImage||frame!==lastFrame;
+        if(dirty && fresh){
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D,sea);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+          lastImage=image;lastFrame=frame;previous='';
+        }
+        if(source.other && source.other!==lastB){
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D,plateB);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source.other);
+          lastB=source.other;previous='';
+        }
+        if(!lastImage)return false;
+      }
+      if(img.complete && img.naturalWidth && src!==img.currentSrc){
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,map);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+        src=img.currentSrc;previous='';
+      }
+      if(cross>0&&!src)return false;
+      const ratio=(lastImage?.videoWidth||lastImage?.naturalWidth||16)/(lastImage?.videoHeight||lastImage?.naturalHeight||9);
+      // The crop is identical for a sampled droplet and its final video pixel.
+      // Fit the same focal height in both the video and its poster, even
+      // on nearly square portrait displays or when rotating back.
+      const minHeight=road[2]?Math.max(h,w/.75):h;
+      const fw=Math.max(w,minHeight*ratio),fh=fw/ratio;
+      // Crop extra width symmetrically, never the feet in a wide browser.
+      const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
+      const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(1990000/(w*h)));
+      const width=Math.round(w*scale),height=Math.round(h*scale);
+      // During the full-screen film, redraw for a decoded frame or a change in
+      // reflection. A 120 Hz display does not need five copies of a 24 Hz frame.
+      const onlyFilm=road[3]>=.469&&cross===0;
+      const frameTime=onlyFilm&&lastFrame>=0?Math.min(1,lastFrame/192):progress;
+      const key=onlyFilm?[width,height,...film,lastFrame,lastFrame<0?road[0]:0,road[3]>1.067?road[3]:0,source?.blend,
+        frameTime>.58?angle[0]:0,frameTime>.58?angle[1]:0].join('/'):
+        [width,height,...circle,...box,...angle,...road,...film,...accent,lastFrame,cross,source?.blend].join('/');
+      if(key===previous)return true;
+      previous=key;
+      if(width!==canvas.width||height!==canvas.height){
+        canvas.width=width;canvas.height=height;
+        gl.viewport(0,0,width,height);
+      }
+      gl.useProgram(program);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(params[0],w,h);
+      gl.uniform3fv(params[1],circle);
+      gl.uniform4fv(params[2],box);
+      gl.uniform3fv(params[3],angle);
+      // Keep the camera in step with the frame actually delivered by the decoder.
+      const stage = onlyFilm && lastFrame>=0 ? Math.min(1,Math.max(0,(lastFrame-184)/143)) : road[0];
+      gl.uniform4f(params[4],stage,road[1],road[2],road[3]);
+      gl.uniform4fv(params[5],film);
+      gl.uniform2f(params[6],frameTime,cross);
+      gl.uniform1f(params[7],source?.blend||0);
+      gl.uniform4fv(params[8],accent);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat);
+      return true;
+    }catch(error){
+      failed=true;console.warn('Using the static lens mask.',error);return false;
+    }
+  }
+  render.prepare=linkOnly=>{
+    if(failed)return;
+    try{
+      if(linkOnly)compile();
+      else if(init(true))portalTexture();
+    }catch(error){
+      failed=true;console.warn('Using the static lens mask.',error);
+    }
+  };
+  return render;
+}

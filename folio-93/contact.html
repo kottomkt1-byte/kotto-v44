@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>광고 문의 · 고또마케팅</title>
+
+<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
+<link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
+@view-transition{navigation:auto}
+@keyframes kotto-out{to{opacity:0}}
+@keyframes kotto-in{from{opacity:0}}
+@keyframes kotto-cut{0%,16%{opacity:0}100%{opacity:1}}
+::view-transition{background:#111619;pointer-events:none}
+::view-transition-old(root){animation:kotto-out .42s ease-in both}
+::view-transition-new(root){animation:kotto-in .38s ease-out both}
+::view-transition-group(exposure){animation-duration:.57s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
+::view-transition-image-pair(exposure){overflow:hidden;isolation:isolate}
+::view-transition-old(exposure),::view-transition-new(exposure){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+::view-transition-old(exposure){animation:kotto-out .54s ease-in both}
+::view-transition-new(exposure){animation:kotto-cut .56s ease-out both}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
+}
+</style><script>
+(()=>{
+ const root=document.documentElement;
+ function expose(e,out){
+   const vt=e.viewTransition;
+   if(!vt)return;
+   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
+   try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
+   if(paused||location.protocol==='file:'){vt.skipTransition();return}
+   if(!out){const stop=()=>vt.skipTransition(),release=()=>{removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true)};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);vt.finished.then(release,release)}
+   const step=out?e.activation:window.navigation?.activation;
+   if(step?.navigationType==='traverse')return;
+   const url=out?step?.entry?.url:step?.from?.url;
+   if(!url||document.querySelector('dialog[open]'))return;
+   const dest=new URL(url).pathname.split('/').pop();
+   const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
+   let shot;
+   if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
+   if(/^service-[a-z-]+\.html$/.test(dest)){
+     const row=document.querySelector('.item[href="'+dest+'"]');
+     const peek=row && document.getElementById(row.dataset.preview);
+     if(seen(peek))shot=peek;
+     else if(row&&seen(row)&&document.querySelector('.index-cover img')?.getAttribute('src')===row.dataset.image)shot=document.querySelector('.index-cover .print');
+     else if(!row){
+       const c=document.querySelector('.also a[href="'+dest+'"]');
+       if(seen(c))shot=c;
+       else if(seen(document.querySelector('.stage')))shot=document.querySelector('.stage')
+     }
+   }
+   if(!shot)return;
+   shot.style.viewTransitionName='exposure';
+   const clear=()=>{shot.style.viewTransitionName=''};
+   (out?vt.finished:vt.ready).then(clear,clear);
+   if(!out){root.classList.add('arriving');vt.finished.then(()=>root.classList.remove('arriving'),clear)}
+ }
+ addEventListener('pageswap',e=>expose(e,true));
+ addEventListener('pagereveal',e=>expose(e,false));
+})();
+</script>
+
+<script defer src="v44.js"></script></head><body data-edition="contact" data-key="contact" class="">
+<svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
+      <g fill="none" stroke="currentColor">
+        <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
+        <path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/>
+        <path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/>
+      </g>
+      <path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/>
+    </symbol></svg>
+<a class="skip" href="#content">본문으로</a>
+<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><span class="identity">광고 문의</span>
+<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
+<main tabindex="-1" id="content"><section id="desk"><div class="imprint"><h1>광고 문의</h1><div class="sign"><svg viewBox="0 0 45 50" aria-hidden="true"><use href="#seal"/></svg></div></div>
+<div class="letter"><label for="topic" class="sr">문의할 업무</label><div class="choose"><select id="topic"><option value="">어떤 일을 맡기시나요?</option><option value="blog">브랜드 블로그 대행</option><option value="hpblog">홈페이지형 블로그</option><option value="website">홈페이지 제작</option><option value="model-images">모델 이미지 제작</option><option value="instagram">인스타그램 마케팅</option><option value="cafe">카페 바이럴 마케팅</option><option value="place">플레이스 관리</option><option value="daangn">당근 마케팅</option><option value="visit">방문 상담 예약</option></select></div>
+<p id="prepare" aria-live="polite"></p><div class="send"><a href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener">카카오톡 상담 <span aria-hidden="true">↗</span></a><a id="email" href="mailto:communication@kotto.kr">이메일 보내기 <span>↗</span></a></div>
+<a class="address" href="mailto:communication@kotto.kr">communication@kotto.kr</a>
+<details id="draft"><summary>문의 내용 미리 쓰기</summary>
+<label for="note">받고 싶은 상담 내용을 적어 주세요.</label><textarea id="note" rows="4" maxlength="1500"></textarea>
+<p>이메일은 내용을 채워 메일 앱을 엽니다. 카카오톡은 아래에서 복사한 뒤 대화창에 붙여 넣어 주세요.</p>
+<div class="write"><button id="copy">문의 내용 복사</button><a href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener">카카오톡 열기 <span aria-hidden="true">↗</span></a><a id="compose" href="mailto:communication@kotto.kr">이메일 열기 ↗</a></div><p class="status" role="status"></p>
+<textarea readonly hidden aria-label="직접 복사할 문의 내용"></textarea>
+</details><p id="terms"></p><a href="https://www.kotto.kr/contact.html#contactForm" target="_blank" rel="noopener">기존 홈페이지 문의 양식 <span aria-hidden="true">↗</span></a></div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+</body></html>

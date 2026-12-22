@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>모델 이미지 제작 · 고또마케팅</title>
+<meta name="description" content="안경테의 정면과 옆면 사진으로 모델 착용 이미지를 만듭니다.">
+<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
+<link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
+@view-transition{navigation:auto}
+@keyframes kotto-out{to{opacity:0}}
+@keyframes kotto-in{from{opacity:0}}
+@keyframes kotto-cut{0%,16%{opacity:0}100%{opacity:1}}
+::view-transition{background:#111619;pointer-events:none}
+::view-transition-old(root){animation:kotto-out .42s ease-in both}
+::view-transition-new(root){animation:kotto-in .38s ease-out both}
+::view-transition-group(exposure){animation-duration:.57s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
+::view-transition-image-pair(exposure){overflow:hidden;isolation:isolate}
+::view-transition-old(exposure),::view-transition-new(exposure){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+::view-transition-old(exposure){animation:kotto-out .54s ease-in both}
+::view-transition-new(exposure){animation:kotto-cut .56s ease-out both}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
+}
+</style><script>
+(()=>{
+ const root=document.documentElement;
+ function expose(e,out){
+   const vt=e.viewTransition;
+   if(!vt)return;
+   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
+   try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
+   if(paused||location.protocol==='file:'){vt.skipTransition();return}
+   if(!out){const stop=()=>vt.skipTransition(),release=()=>{removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true)};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);vt.finished.then(release,release)}
+   const step=out?e.activation:window.navigation?.activation;
+   if(step?.navigationType==='traverse')return;
+   const url=out?step?.entry?.url:step?.from?.url;
+   if(!url||document.querySelector('dialog[open]'))return;
+   const dest=new URL(url).pathname.split('/').pop();
+   const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
+   let shot;
+   if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
+   if(/^service-[a-z-]+\.html$/.test(dest)){
+     const row=document.querySelector('.item[href="'+dest+'"]');
+     const peek=row && document.getElementById(row.dataset.preview);
+     if(seen(peek))shot=peek;
+     else if(row&&seen(row)&&document.querySelector('.index-cover img')?.getAttribute('src')===row.dataset.image)shot=document.querySelector('.index-cover .print');
+     else if(!row){
+       const c=document.querySelector('.also a[href="'+dest+'"]');
+       if(seen(c))shot=c;
+       else if(seen(document.querySelector('.stage')))shot=document.querySelector('.stage')
+     }
+   }
+   if(!shot)return;
+   shot.style.viewTransitionName='exposure';
+   const clear=()=>{shot.style.viewTransitionName=''};
+   (out?vt.finished:vt.ready).then(clear,clear);
+   if(!out){root.classList.add('arriving');vt.finished.then(()=>root.classList.remove('arriving'),clear)}
+ }
+ addEventListener('pageswap',e=>expose(e,true));
+ addEventListener('pagereveal',e=>expose(e,false));
+})();
+</script>
+
+<script defer src="v44.js"></script></head><body data-edition="services" data-key="model-images" class="">
+<svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
+      <g fill="none" stroke="currentColor">
+        <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
+        <path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/>
+        <path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/>
+      </g>
+      <path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/>
+    </symbol></svg>
+<a class="skip" href="#content">본문으로</a>
+<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><a class="up" href="services.html">←　하는 일</a>
+<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
+<main tabindex="-1" id="content"><section id="m" aria-label="모델 이미지 제작">
+
+<div class="drawing stage">
+<svg id="etch" viewBox="0 0 1672 941" preserveAspectRatio="none" role="img" aria-label="착용 사진과 같은 위치에서 안경테의 선을 따라 그린 윤곽">
+<defs>
+<pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" stroke="#877459" fill="none" stroke-width=".75"/></pattern>
+<clipPath id="clip"><rect id="slip" x="0" y="0" width="1100" height="941"/></clipPath>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#0a1419" stop-opacity="0"/><stop offset="1" stop-color="#07141a" stop-opacity=".68"/></linearGradient>
+<g id="rim" class="trace" fill="none">
+<path d="M677 363Q680 316 729 284Q765 261 817 263C878 264 897 292 969 235Q1061 166 1176 179C1237 184 1266 200 1285 229L1292 261Q1291 283 1273 298C1207 358 1070 414 992 371C965 355 944 306 921 307Q902 309 877 391C835 468 672 491 677 363Z"/>
+<path d="M694 366C692 317 744 278 810 275C892 273 889 330 861 389C840 447 685 478 694 366ZM952 293C962 229 1095 184 1184 200C1259 214 1239 307 1151 347C1060 389 973 380 952 293Z"/>
+<path d="M698 368C697 321 751 283 811 280Q884 279 878 338M961 315C952 267 1013 220 1102 207Q1209 194 1225 243M873 277L888 323M937 267L946 318M922 308Q935 302 952 320" stroke-width=".65"/>
+<path d="M1220 187Q1348 226 1488 301L1460 298Q1422 289 1290 291M1291 228L1463 290M1298 276L1452 288M1286 229Q1294 246 1292 263L1299 262Q1299 245 1294 231ZM1472 296L1503 302"/>
+</g></defs>
+<rect width="1672" height="941" fill="#f3ebdc"/>
+<rect width="1672" height="941" fill="url(#grid)" opacity=".22"/>
+<image href="portrait.webp" id="ghost" width="1672" height="941" opacity=".076" style="filter:grayscale(1)"/>
+<use href="#rim" stroke="#2b231d" stroke-width="1.4"/>
+<g fill="none" stroke="#aa4c31" stroke-width="1.4"><path d="M919 298L811 114H703M1293 246L1364 116H1488M1118 363L1183 524H1364"/><circle cx="1293" cy="246" r="8"/><circle cx="919" cy="298" r="8"/><circle cx="1118" cy="363" r="8"/></g>
+<g fill="#742a16"><text x="703" y="101">브리지</text><text x="1488" y="103" text-anchor="end">경첩</text><text x="1364" y="510" text-anchor="end">테의 아랫선</text></g>
+<g clip-path="url(#clip)"><image href="portrait.webp" id="portrait" width="1672" height="941"/><rect width="1672" height="941" fill="url(#shade)"/><use href="#rim" stroke="#fff3c4" stroke-width="1" opacity=".36"/></g>
+</svg>
+<input type="range" id="splitter" min="0" max="1000" value="510" aria-label="착용 사진과 윤곽선의 경계">
+<div class="rail"><b>↔</b></div>
+</div>
+<div id="mc"><small>좌우로 밀어 윤곽선 보기</small>
+<h1>모델 이미지<br> 제작</h1><p>안경테의 정면과 옆면 사진으로 모델 착용 이미지를 만듭니다.</p><a class="act" href="#angles">의뢰에 필요한 사진 <span>↓</span></a></div>
+</section>
+
+<section id="angles">
+<div class="drawings">
+<figure><svg viewBox="0 0 390 200" role="img" aria-label="정면에서 본 안경테"><defs><g id="half"><path d="M193 81 Q184 81 176 102 C165 145 150 152 108 154 S45 140 34 83 L24 80 V58 Q89 41 156 60 L193 69 M48 80 C49 46 174 59 166 91 S146 143 106 143 Q53 143 48 80 Z"/><path d="M32 67 h8 M180 80 Q187 76 195 76 M46 58 Q106 45 167 67" /></g></defs><use href="#half"/><use href="#half" transform="translate(386 0)scale(-1 1)"/></svg>
+<figcaption>정면 <span>테 전체와 렌즈 색이 보이게</span></figcaption></figure>
+<figure><svg viewBox="0 0 390 200" role="img" aria-label="옆에서 본 안경테"><path d="M35 51 Q26 64 54 152 L61 150 L49 80 C165 75 263 61 312 86 Q328 94 343 127 C351 144 363 134 360 123 Q345 78 320 68 C279 49 177 60 47 56 Z M49 80 L47 56 M69 56 L70 79 M39 64 l15 82 M74 65 H91 M295 67 L321 78"/><circle cx="57" cy="68" r="3"/></svg>
+<figcaption>옆면 <span>경첩부터 안경다리 끝까지</span></figcaption></figure></div>
+<article><h2>제품 사진을 보내실 때</h2><p>자체 개발한 프로그램으로 착용 이미지를 만들고 안경사가 제품 사진과 대조합니다. 모델명과 색상을 함께 알려주세요. 선글라스는 렌즈 너머가 얼마나 비치는지도 확인할 수 있어야 합니다.</p><a class="act" href="contact.html?service=model-images">착용 이미지 의뢰하기 <span aria-hidden="true">→</span></a></article></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+</body></html>

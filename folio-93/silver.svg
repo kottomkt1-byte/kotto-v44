@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="464" viewBox="40 192 464 464">
+  <defs>
+    <filter id="roll" x="-40%" y="-50%" width="180%" height="200%">
+      <feGaussianBlur stdDeviation="6.4"/>
+    </filter>
+    <linearGradient id="left" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".27" stop-color="white"/>
+      <stop offset=".77" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#left)" filter="url(#roll)">
+    <path d="M256 257 C238 304 176 332 152 409 C118 507 110 571 74 624 Q180 574 216 472 Q245 401 256 257Z"/>
+    <path d="M302 207 C297 335 320 433 344 490 Q370 563 464 626 C435 581 420 473 394 409 C376 347 339 284 302 207Z"/>
+  </g>
+</svg>

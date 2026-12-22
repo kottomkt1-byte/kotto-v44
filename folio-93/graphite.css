@@ -1,0 +1,10 @@
+/* Leave the pre-existing metal-to-frame match at its original scroll speed. */
+html:not(.paused) #studio{height:410vh;height:410svh}
+.graphite{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:2;pointer-events:none}
+.graphite[hidden],.paused .graphite{display:none}
+.taking-ink #studio .aperture,.taking-ink #studio .credential,.taking-ink .graphite{will-change:opacity}
+#writing h2{font:400 min(5.16vw,10.1svh,128px)/1.42 var(--serif);white-space:nowrap;letter-spacing:-.054em}
+@media (max-aspect-ratio: 1/1){#writing h2{font-size:8.13vw}}
+html:not(.paused) #writing.setting-type h2{position:fixed;left:50%;top:50%;width:max-content;will-change:transform,clip-path}
+.paused #writing h2{clip-path:none!important}
+.paused #studio .aperture{opacity:1!important}

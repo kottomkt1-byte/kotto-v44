@@ -1,0 +1,112 @@
+/* Small index in the margin of the opening spread */
+.routes{position:absolute;right:0;bottom:.27em;width:clamp(255px,22vw,395px);font-size:clamp(.91rem,1.04vw,1.34rem)}
+.routes a{display:grid;grid-template-columns:30% 1fr auto;align-items:center;min-height:44px;gap:.5em;line-height:1.34;border-bottom:1px solid #574e4133;text-align:left}
+.routes span:first-child{font-weight:600}
+.routes span:nth-child(2){color:#544e47}
+.routes b{font-family:Arial,sans-serif;font-weight:400;font-size:1.16em;transition:transform .32s}
+.routes a:is(:focus-visible,:hover) b{transform:translate(.15em,.15em)}
+.routes a:focus-visible,.audience button:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+#services .traces{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+#services .store .work i{background:url(../pair-93/leaves.webp) 100% 100%/200% 300% no-repeat;mask-image:none}
+#services .store .work i:after{content:"";position:absolute;top:94%;left:25%;width:46%;height:5%;background:radial-gradient(ellipse,#4a392e50,transparent 70%);filter:blur(2px)}
+#services .audience p span{display:block}
+#services .audience p{line-height:1.7}
+#services .audience button:after{transform-origin:0 50%}
+#services .audience:target button:after{height:1.5px}
+#services .audience:is(:focus-within,:hover) button:after{transform:scaleX(.77)}
+/* The body and the controls enter as a unit. Scroll never sets a fractional
+   text opacity. A stopped wheel therefore always leaves readable text. */
+html:not(.paused) #services:not(.titled)>:is(.caption,h2),
+html:not(.paused) #services:not(.legible) .audience>:not(.work){
+  visibility:hidden;pointer-events:none
+}
+html:not(.paused) #services.titled>:is(.caption,h2),
+html:not(.paused) #services.legible .audience>:not(.work){animation:ink-in .32s cubic-bezier(.17,.62,.27,1) both}
+@keyframes ink-in{from{transform:translateY(.41rem);opacity:.67}to{transform:translateY(0);opacity:1}}
+html:not(.paused) #services:not(.legible) .audiences{pointer-events:none}
+#services:not(.legible) .work i{visibility:hidden}
+.paused #services .work i{visibility:visible}
+.paused .traces{display:none}
+@media(max-aspect-ratio:1/1),(max-width:760px) and (orientation:portrait){
+  .mission{top:24.2%}
+  .mission .caption{margin-bottom:.55rem}
+  .routes{position:static;margin-top:1.05rem;font-size:clamp(.875rem,3.6vw,1.05rem);width:min(100%,360px)}
+  .routes a{min-height:clamp(39px,5.4svh,48px)}
+  .routes a:first-child{border-top:1px solid #574e4133}
+  .paused .routes{margin-inline:auto}
+  .paused .mission{width:82%}
+}
+@media(max-aspect-ratio:1/1) and (max-height:690px){
+  .mission{top:25.4%}
+  .routes{margin-top:.44rem}
+  .routes a{min-height:36px}
+  .mission h2{font-size:clamp(1.1rem,3.18svh,1.48rem)}
+  .mission .caption{font-size:.81rem;margin-bottom:.29rem}
+}
+@media(orientation:landscape) and (max-width:1090px){
+  .routes{width:30.4%;font-size:clamp(.73rem,1.37vw,.95rem)}
+  .routes a{grid-template-columns:31% 1fr auto;gap:.2em}
+  .mission h2{font-size:clamp(1rem,min(3.18vw,5.6svh),2.8rem)}
+}
+@media(orientation:landscape) and (max-height:510px){
+  .mission{top:27%}
+  .routes a{min-height:33px}
+  .routes{width:34%}
+  .mission .caption{display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+  #services h2{font-size:clamp(1.34rem,6vw,2.16rem)}
+  #services .audience p{font-size:clamp(.865rem,3.83vw,1.23rem);max-width:none}
+  #services .audience{padding-inline:39vw 2.5vw}
+  #services .brand{padding-inline:6vw 36vw}
+  #services .brand .work{right:-5vw}
+  #services .store .work{left:-6vw}
+}
+@media(max-width:349px){
+  #services .audience p{font-size:3.9vw}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #services .audience{padding:0}
+  #services .audience p{font-size:clamp(.77rem,1.75vw,.96rem)}
+}
+@media(prefers-reduced-motion:reduce){
+  #services *{animation:none!important;transition:none!important}
+}
+@media(max-aspect-ratio:1/1),(max-width:760px),(max-height:510px){
+  html.under-sea header:after{position:fixed;content:"";inset:0 0 auto;height:calc(83px + env(safe-area-inset-top));background:linear-gradient(180deg,rgba(10,22,34,.51),rgba(12,26,37,.24) 50%,transparent);z-index:-1;pointer-events:none}
+  html.under-sea.reading .perimeter,html.under-sea.reading #menu,html.under-sea.reading #motion{color:#fffdf6;text-shadow:0 1px 4px #111a24;filter:drop-shadow(0 1px 1px #111a2473)}
+  html.reading:not(.paper-head):not(.under-sea) .perimeter{color:var(--ink);text-shadow:0 1px 4px #fff9}
+}
+@media(max-height:700px) and (orientation:portrait){
+  #services{padding:52px 0 28px}
+  #services .audiences{gap:4svh;margin-top:4svh}
+  #services .caption{margin-bottom:.42em}
+  #services .audience p{margin:.56em 0 .27em}
+}
+@media(min-height:511px) and (max-height:710px) and (orientation:landscape){
+  #services{padding:50px 0 46px}
+  #services .work{width:min(30vw,35.4svh);margin-bottom:1.4svh}
+  #services .audiences{margin-top:2.5svh}
+  #services .caption{margin-bottom:.34em}
+  #services .audience p{margin:.51em 0 .27em;line-height:1.52}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #services{padding:46px 0 15px;min-height:100svh}
+  #services .caption{display:none}
+  #services h2{font-size:clamp(1.08rem,5.46svh,1.69rem);line-height:1.32}
+  #services h2 br{display:none}
+  #services .audiences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:96%;gap:1vw;align-items:center;margin:3svh auto 0}
+  #services .audience .work{position:relative;inset:auto;width:30svh;aspect-ratio:971/809;margin:0 auto 1.6svh;transform:none}
+  #services .audience h3{font-size:clamp(1rem,4.93svh,1.38rem)}
+  #services .audience p{font-size:clamp(.78rem,3.53svh,.94rem);line-height:1.53;margin:.34em 0 .25em}
+  #services .audience button{font-size:.87rem;min-height:38px}
+  .in-gallery .journey{opacity:0}
+}
+@media(orientation:landscape) and (max-width:650px){
+  .mission h2{font-size:3.15vw}
+  .routes{width:37%;font-size:clamp(.66rem,1.96vw,.78rem)}
+}
+@media(min-width:1100px) and (min-aspect-ratio:2/1){
+  .mission{top:24%}
+  .routes a{min-height:clamp(35px,6.2svh,48px)}
+}

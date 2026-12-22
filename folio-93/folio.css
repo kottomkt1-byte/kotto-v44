@@ -1,0 +1,71 @@
+.folio{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.paused .folio{display:none}
+html:not(.paused) #archive{height:533vh;height:533svh}
+html:not(.paused) #renewal{top:64.2%}
+html.cinema.on-vellum .perimeter{color:var(--ink);text-shadow:none}
+/* Carry the wall's neutral stock into the blue hour using cool, soft shadows. */
+#writing .paper-light{
+  mix-blend-mode:normal;
+  background:radial-gradient(ellipse 54% 63% at 48% 71%,#f4f1ec8a 10%,transparent 80%),
+    linear-gradient(175deg,#47566d40,#b7c3d231 58%,#78829829)
+}
+#writing .shadows{opacity:.29;filter:grayscale(1) blur(clamp(5px,.9vw,17px))}
+.passage picture img{object-position:50% 50%}
+.passage.ready picture{visibility:hidden;transition:visibility 0s .32s}
+.paused .passage.ready picture{visibility:visible;transition:none}
+
+/* The layers share a single measured cap height, including the static engraving. */
+#archive .print{
+  --cap:min(26.9vw,50.3dvh);--axis:35.4%;--line:48.2%;
+  color:#eeebe3;background:none
+}
+.penumbra{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.paused #archive .print{background:#131920}
+.paused .penumbra{visibility:hidden}
+#archive .relief{display:block;left:var(--axis);top:var(--line);height:var(--cap);
+  width:calc(var(--cap) * 2.082);aspect-ratio:auto}
+.silver-type{display:block;width:100%;height:100%;overflow:visible}
+html:not(.paused) .print.has-cloud .silver-type{visibility:hidden}
+#archive .renewal-copy{left:70.35%;right:auto;top:49.7%;text-align:left;color:#eeeae0;
+  font:400 clamp(.875rem,min(1.33vw,2.53dvh),1.85rem)/1.56 ReliefSans,var(--sans);letter-spacing:-.034em}
+#archive .renewal-copy h2{margin:0 0 min(2.48vw,4.98dvh) -.21vw;width:min(17.65vw,35dvh);line-height:1}
+.renewal-copy h2 svg{display:block;width:100%;height:auto}
+#archive .renewal-copy p:first-of-type{font-size:1em;display:flex;align-items:center;gap:.93em;margin:0 0 .59em}
+#archive .renewal-copy p:first-of-type:before{content:"";height:1px;width:1.5em;background:currentColor;opacity:.62}
+#archive .renewal-copy p:last-of-type{color:#d5d5d1;font-size:1em;line-height:1.63}
+html.reading.paper-head header,html.reading.paper-foot .perimeter,
+html.cinema.reading.paper-head header,html.cinema.reading.paper-foot .perimeter{
+  color:#fffdf6;text-shadow:0 1px 5px #0c142099;mix-blend-mode:normal}
+html.reading.paper-head #menu,html.reading.paper-foot #motion{color:inherit}
+html.reading.paper-foot .journey{color:#fffdf6;filter:drop-shadow(0 0 2px #0b121d88)}
+html.cinema.on-vellum:not(.paper-foot) .perimeter{color:var(--ink);text-shadow:none}
+.paused .lens-stop{mask-image:none!important}
+html:not(.paused) .portal.coated i{display:none}
+.paused .portal.coated{opacity:1!important}
+html.reading.paper-head header .lit-by-lens,html.reading.paper-head header #menu.lit-by-lens,
+html.reading.paper-foot .perimeter .lit-by-lens,html.reading.paper-foot .perimeter #motion.lit-by-lens,
+html.reading.paper-foot .journey.lit-by-lens{
+  color:var(--ink);text-shadow:0 1px 3px #fffb;filter:none
+}
+.paused .print .relief{visibility:visible!important}
+@media(max-aspect-ratio:11/10){
+  #archive .print{--cap:min(39.2vw,32.8dvh);--axis:50%;--line:36.6%}
+  #archive .renewal-copy{left:0;right:0;text-align:center;top:67.95%;
+    font-size:clamp(.875rem,min(4.1vw,2.1dvh),1.5rem)}
+  #archive .renewal-copy h2{width:min(41.8vw,23.2dvh);margin:0 auto min(6vw,3dvh)}
+  #archive .renewal-copy p:first-of-type{justify-content:center;margin-bottom:.48em}
+  #archive .renewal-copy p:first-of-type:before{display:none}
+  #archive .renewal-copy p:last-of-type{line-height:1.56;font-size:1em}
+}
+@media(min-aspect-ratio:22/10){
+  #archive .print{--axis:calc(50% - 27dvh)}
+  #archive .renewal-copy{left:calc(50% + 39dvh)}
+}
+@media(max-height:550px) and (min-aspect-ratio:11/10){
+  #archive .renewal-copy{font-size:clamp(.73rem,1.77vw,.92rem)}
+  #archive .renewal-copy h2{width:min(15.65vw,31dvh);margin-bottom:4dvh}
+}
+@media(max-height:620px) and (max-aspect-ratio:11/10){
+  #archive .renewal-copy{top:69%;font-size:clamp(.875rem,3.96vw,.96rem)}
+  #archive .renewal-copy h2{margin-bottom:2.6dvh}
+}

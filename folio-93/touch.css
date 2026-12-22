@@ -1,0 +1,28 @@
+/* The scroll surface stays native. Only the photographed layers are pinned.
+   Fixed optical plates cannot trail the compositor's next scroll delta. */
+html.touch-film:not(.paused) main{overflow-anchor:none}
+html.touch-film:not(.paused) #intro{min-height:var(--page-height)}
+html.touch-film:not(.paused) #studio{height:calc(var(--page-height)*4.10)}
+html.touch-film:not(.paused) #archive{height:calc(var(--page-height)*5.33)}
+html.touch-film:not(.paused) #optics{height:calc(var(--page-height)*var(--lens-pages))}
+html.touch-film:not(.paused) :is(#writing,#contact){min-height:var(--frame-height)}
+html.touch-film:not(.paused) :is(.pin,.graphite,#wall){height:var(--frame-height)}
+html.touch-film:not(.paused) :is(#archive,#optics) .pin{
+ position:fixed;inset:0 0 auto;visibility:hidden;pointer-events:none
+}
+html.touch-film:not(.paused) :is(#archive,#optics).in-frame .pin{visibility:visible}
+html.touch-film:not(.paused) #services .ad-pair{position:fixed;inset:0 0 auto;transform:none!important}
+html.touch-film:not(.paused) #writing.at-desk h2{
+ position:fixed;top:calc(var(--frame-height)*.5);left:50%;width:max-content;translate:-50% -50%
+}
+html.touch-film:not(.paused) #writing.at-desk .paper-light{
+ position:fixed;top:calc(var(--frame-height)*-.1);bottom:auto;height:calc(var(--frame-height)*1.2)
+}
+html.touch-film:not(.paused) #writing.setting-type h2{top:calc(var(--frame-height)*.5)}
+html.touch-film:not(.paused) #archive .print{--cap:min(26.9vw,calc(var(--frame-height)*.503))}
+@media(max-aspect-ratio:1/1){
+ html.touch-film:not(.paused) #archive .print{--cap:min(39.2vw,calc(var(--frame-height)*.328))}
+}
+@media(max-height:500px) and (orientation:landscape){
+ html.touch-film:not(.paused) #contact{min-height:max(128svh,var(--frame-height))}
+}

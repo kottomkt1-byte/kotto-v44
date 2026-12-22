@@ -1,0 +1,97 @@
+html:not(.paused) #optics{height:925vh;height:925svh}
+html:not(.paused) #sea{top:32%}
+#reflection,#mirrors{position:absolute;left:0;width:1px;height:1px;pointer-events:none}
+#reflection{top:55%}
+#mirrors{top:84%}
+@media(max-aspect-ratio:1/1){
+  html:not(.paused) #optics{height:890vh;height:890svh}
+  html:not(.paused) #sea{top:31%}
+}
+/* Keep the CPU out of the resting water. This matte follows only the inner
+   silver faces. No playback is needed when the pair is off screen. */
+.path video.current{
+  position:absolute;inset:0 auto auto 0;width:464px;height:464px;
+  max-width:none;max-height:none;display:block;pointer-events:none;
+  opacity:0;transform-origin:0 0;z-index:3;
+  -webkit-mask-image:url(silver.svg);mask-image:url(silver.svg);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+}
+html.over-gate.in-optics:not(.under-sea) :is(header,#menu){color:var(--ink)}
+#services{
+  position:relative;display:block;min-height:0;margin:0;width:100%;
+  max-width:none;padding:0;overflow:visible;z-index:3;
+}
+html:not(.paused) #services{height:0;pointer-events:none}
+html:not(.paused) :is(#services,#store,#brand){scroll-margin-top:141svh}
+#store,#brand{position:absolute;left:0;top:0;height:1px;width:1px}
+#services .ad-pair{
+  height:100dvh;visibility:hidden;width:100%;position:absolute;inset:0 auto auto 0;overflow:clip;
+  pointer-events:none;color:var(--ink);
+}
+#services .threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.threads path{fill:none;stroke:#655f51;stroke-width:.83;stroke-dasharray:1;stroke-opacity:.67}
+.threads circle{fill:#faf8f0;stroke:#514e42;stroke-width:.7}
+#services .offer{
+ margin:0;padding:0;position:absolute;width:max-content;left:var(--x);top:var(--y);text-align:center;
+ transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:clamp(9px,1.85svh,26px);
+}
+#services .task-copy{left:calc(100% - var(--x))}
+#services .offer h3{font:400 min(3.8vw,6.8svh)/1.32 KMyeong,serif;letter-spacing:-.055em;margin:0}
+#services .offer p{margin:0;white-space:nowrap;font:400 clamp(14px,min(1.38vw,2.53svh),28px)/1.69 KText,sans-serif;letter-spacing:-.036em}
+.work-link{min-height:44px;display:inline-flex;align-items:center;gap:.78em;pointer-events:auto;
+ font:500 clamp(15px,min(1.24vw,2.3svh),26px)/1.4 KText,sans-serif;letter-spacing:-.032em;color:inherit}
+.work-link span{font:400 1.08em/1 Arial;transition:transform .34s}
+.work-link:is(:hover,:focus-visible) span{transform:translate(2px,-2px)}
+.work-link:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.routes{display:flex;justify-content:end;width:auto;bottom:.38em}
+.routes .work-link{border-bottom:1px solid #544e4780;min-width:min(14.8vw,210px);justify-content:space-between}
+#services .work-link.line:after{transform:scaleX(1);transform-origin:left}
+#services .work-link.line:is(:hover,:focus-visible):after{transform:scaleX(.79)}
+#services .work-link[inert]{pointer-events:none}
+#services .threads path,#services .threads circle{transition:stroke .36s,stroke-width .42s,stroke-opacity .38s,fill .38s}
+#services .threads .lit path{stroke:#373328;stroke-width:1.08;stroke-opacity:1}
+#services .threads .lit circle{fill:#fffbee;stroke:#fffef1;stroke-width:2.1}
+html.paused :is(.threads,#reflection,#mirrors,.path .current,.path .sail){display:none}
+html.paused #services .ad-pair{position:relative;visibility:visible;height:auto;display:flex;flex-direction:column;align-items:center;gap:20px;padding:4svh 0 6svh}
+html.paused #services .offer{position:static;transform:none}
+html.paused #services .offer h3{font-size:clamp(26px,3.44vw,48px)}
+.paused .still-sea img+img{margin-top:3svh;object-position:50% 72%}
+@media(max-aspect-ratio:1/1){
+ .paused .still-sea img+img{height:min(105vw,68svh)}
+ #services .threads,.mission-copy p{display:none}
+ html:not(.paused) #services .ad-pair{display:flex;flex-direction:column;align-items:center;gap:min(1.64svh,14px);padding-top:clamp(69px,12.9svh,180px)}
+ #services .offer{position:static;transform:none;gap:min(1.65svh,16px)}
+ #services .offer h3{font-size:clamp(25px,min(7.9vw,4.23svh),58px)}
+ #services .offer p,.work-link{font-size:clamp(15px,min(4.24vw,2.31svh),22px)}
+ .routes{justify-content:start;margin-top:.87em}
+ .routes .work-link{min-width:8.7em}
+ .paused .routes{justify-content:center}
+}
+@media(min-aspect-ratio:1001/1000) and (max-aspect-ratio:4/3){
+ #services .offer p{font-size:clamp(12px,1.52vw,22px);white-space:normal;max-width:26vw;word-break:keep-all}
+ #services .offer br{display:none}
+}
+@media(orientation:landscape) and (max-width:990px){
+ #services .offer p{font-size:clamp(12px,1.74vw,15px);max-width:31vw;white-space:normal;word-break:keep-all;line-height:1.48}
+ #services .offer br{display:none}
+ .work-link{font-size:14px}
+ .routes .work-link{min-width:17vw}
+}
+@media(max-height:690px) and (orientation:portrait){
+ html:not(.paused) #services .ad-pair{padding-top:max(60px,10.4svh);gap:7px}
+ #services .offer{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.work-link span,#services .threads path,#services .threads circle{transition:none}}
+/* The credential and the introduction use the same pinned space in portrait. */
+.credential{pointer-events:none}
+html:not(.paused) .mission .routes .work-link[inert],.routes[inert] .work-link{pointer-events:none}
+#services .offer p{max-width:30vw;word-break:keep-all}
+@media (max-aspect-ratio:1/1){#services .offer p{max-width:94vw}}
+
+@media(orientation:landscape) and (max-width:1120px){
+ #services .offer p{text-wrap:balance;line-break:strict}
+}
+@media(min-aspect-ratio:1001/1000) and (max-aspect-ratio:4/3) and (min-width:960px){
+ #services .offer p{max-width:28vw;font-size:clamp(14px,1.38vw,22px)}
+ #services .offer br{display:revert}
+}

@@ -1,0 +1,50 @@
+/* Keep the still and moving plates in the same silver daylight. */
+.path .portal img,.path .sail img{filter:saturate(.81) contrast(1.025)}
+.path .portal i{opacity:.57}
+.paused .still-sea img{filter:saturate(.84) brightness(1.03)}
+.paused .plain,.paused .glass,.aperture .glass img{filter:saturate(.89)}
+@media (max-aspect-ratio:1/1){
+  .paused .path .portal img{object-position:50% 62%}
+}
+html:not(.paused) #optics{height:640vh;height:640svh}
+#optics{position:relative}
+#sea{position:absolute;top:42%;left:0;width:1px;height:1px}
+.path video.swell{position:absolute;inset:0;visibility:hidden;object-fit:cover;object-position:50% 88.4%;pointer-events:none}
+.paused .path video.swell{display:none}
+.sea-description{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;clip-path:inset(50%);overflow:hidden}
+.still-sea{display:none}
+.paused .still-sea{display:block;margin:0 0 6svh;position:relative}
+.still-sea img{display:block;width:100%;height:clamp(24rem,80svh,65vw);object-fit:cover;object-position:50% 88%}
+.paused #sea{top:auto;bottom:60svh}
+html.under-sea header,html.cinema.under-sea header,html.reading.under-sea .perimeter,html.under-sea #menu{
+  color:#fffdf6;text-shadow:0 1px 5px #101923a8;mix-blend-mode:normal
+}
+html.under-sea .home,html.under-sea .motif,html.under-sea .enquiry svg,
+html.under-sea.reading #menu,html.under-sea.reading #motion{filter:drop-shadow(0 1px 2px #111921bb)}
+html.under-sea header,html.under-sea .perimeter{transition:color .09s}
+@media(min-aspect-ratio:1001/1000) and (min-width:761px){
+  html.cinema.over-gate:not(.under-sea) .perimeter{color:#fffdf6;text-shadow:0 1px 4px #111921cf}
+}
+@media(max-aspect-ratio:1/1){
+  html.cinema.reading:not(.under-sea):not(.paper-head) .perimeter{color:var(--ink);text-shadow:0 1px 4px #fff9}
+}
+html.cinema.over-gate .journey{color:#fffdf6;filter:drop-shadow(0 1px 2px #11192199)}
+@media(max-aspect-ratio:1/1){
+  html:not(.paused) #optics{height:610svh}
+  .still-sea img{height:70svh}
+}
+html.on-surf.cinema .journey{color:#fffbf3;filter:drop-shadow(0 1px 2px #0b182488)}
+@media(min-aspect-ratio:1001/1000) and (min-width:761px) and (min-height:511px){
+  html.on-surf.reading:not(.paper-head) .perimeter{
+    color:#fffbf3;text-shadow:0 1px 4px #101b25
+  }
+}
+html.on-surf:not(.under-sea) #menu{text-shadow:0 1px 5px #fff,0 0 3px #fff}
+html.in-optics .expert{will-change:transform,opacity}
+html.in-optics #optics .aperture{will-change:clip-path}
+/* Grade the film behind the controls on the existing GPU surface, without
+   mounting a new gradient, shadow filter or layer as the lens crosses them. */
+html.in-optics header:after{display:none}
+html.in-optics.reading :is(header,.perimeter,.home,.enquiry,.enquiry svg,#menu,#motion,.journey){
+  filter:none!important;transition:none!important;text-shadow:none!important
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440" fill="none">
+  <defs>
+    <linearGradient id="back" x1=".03" y1=".8" x2=".96" y2=".29">
+      <stop stop-color="#696256"/><stop offset=".37" stop-color="#aca293"/><stop offset=".61" stop-color="#fdfbf3"/><stop offset=".83" stop-color="#b8afa2"/><stop offset="1" stop-color="#fcf8ec"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".1" x2=".9" y1=".84" y2=".22">
+      <stop stop-color="#766956"/><stop offset=".17" stop-color="#b6aa99"/><stop offset=".51" stop-color="#e6e1d7"/><stop offset=".96" stop-color="#fffdf6"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1=".23" y1="1" x2=".83" y2=".21">
+      <stop stop-color="#ffffff"/><stop offset=".62" stop-color="#fffdf1"/><stop offset="1" stop-color="#b2a18b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#back)" d="M0 366C199 369 268 303 319 150C342 86 393 53 432 4C369 117 405 367 273 397Q139 412 0 406Z"/>
+  <path fill="url(#face)" d="M0 366C199 369 268 303 319 150C342 86 393 53 432 4C376 147 403 292 187 346C121 363 71 366 0 366Z"/>
+  <path stroke="url(#ridge)" stroke-width="1.55" d="M0 366C263 370 343 267 374 174C398 101 409 46 432 4"/>
+  <path stroke="#fffdf3" d="M0 366C199 369 268 303 319 150C342 86 393 53 432 4"/>
+</svg>

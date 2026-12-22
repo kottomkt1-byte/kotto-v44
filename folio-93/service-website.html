@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>홈페이지 제작 · 고또마케팅</title>
+<meta name="description" content="제품을 검색한 손님이 사양을 확인하고 안경원에 문의할 수 있게 만듭니다.">
+<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
+<link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
+@view-transition{navigation:auto}
+@keyframes kotto-out{to{opacity:0}}
+@keyframes kotto-in{from{opacity:0}}
+@keyframes kotto-cut{0%,16%{opacity:0}100%{opacity:1}}
+::view-transition{background:#111619;pointer-events:none}
+::view-transition-old(root){animation:kotto-out .42s ease-in both}
+::view-transition-new(root){animation:kotto-in .38s ease-out both}
+::view-transition-group(exposure){animation-duration:.57s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
+::view-transition-image-pair(exposure){overflow:hidden;isolation:isolate}
+::view-transition-old(exposure),::view-transition-new(exposure){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+::view-transition-old(exposure){animation:kotto-out .54s ease-in both}
+::view-transition-new(exposure){animation:kotto-cut .56s ease-out both}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
+}
+</style><script>
+(()=>{
+ const root=document.documentElement;
+ function expose(e,out){
+   const vt=e.viewTransition;
+   if(!vt)return;
+   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
+   try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
+   if(paused||location.protocol==='file:'){vt.skipTransition();return}
+   if(!out){const stop=()=>vt.skipTransition(),release=()=>{removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true)};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);vt.finished.then(release,release)}
+   const step=out?e.activation:window.navigation?.activation;
+   if(step?.navigationType==='traverse')return;
+   const url=out?step?.entry?.url:step?.from?.url;
+   if(!url||document.querySelector('dialog[open]'))return;
+   const dest=new URL(url).pathname.split('/').pop();
+   const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
+   let shot;
+   if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
+   if(/^service-[a-z-]+\.html$/.test(dest)){
+     const row=document.querySelector('.item[href="'+dest+'"]');
+     const peek=row && document.getElementById(row.dataset.preview);
+     if(seen(peek))shot=peek;
+     else if(row&&seen(row)&&document.querySelector('.index-cover img')?.getAttribute('src')===row.dataset.image)shot=document.querySelector('.index-cover .print');
+     else if(!row){
+       const c=document.querySelector('.also a[href="'+dest+'"]');
+       if(seen(c))shot=c;
+       else if(seen(document.querySelector('.stage')))shot=document.querySelector('.stage')
+     }
+   }
+   if(!shot)return;
+   shot.style.viewTransitionName='exposure';
+   const clear=()=>{shot.style.viewTransitionName=''};
+   (out?vt.finished:vt.ready).then(clear,clear);
+   if(!out){root.classList.add('arriving');vt.finished.then(()=>root.classList.remove('arriving'),clear)}
+ }
+ addEventListener('pageswap',e=>expose(e,true));
+ addEventListener('pagereveal',e=>expose(e,false));
+})();
+</script>
+
+<script defer src="v44.js"></script></head><body data-edition="services" data-key="website" class="night">
+<svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
+      <g fill="none" stroke="currentColor">
+        <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
+        <path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/>
+        <path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/>
+      </g>
+      <path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/>
+    </symbol></svg>
+<a class="skip" href="#content">본문으로</a>
+<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><a class="up" href="services.html">←　하는 일</a>
+<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
+<main tabindex="-1" id="content"><article id="web"><div class="overture stage"><h1>홈페이지 제작</h1><p>제품명으로 찾아온 손님이 사양을 확인하고 매장에 문의할 수 있도록 만듭니다.</p><a class="down" href="#pass">업무 선택부터 문의까지<span aria-hidden="true">↓</span></a></div>
+<section id="pass"><div class="display"><div class="screen"><img src="screen-0.webp" alt="고또마케팅 하는 일 화면"><img src="screen-1.webp" alt="고또마케팅 모델 이미지 제작 화면"><img src="screen-2.webp" alt="고또마케팅 광고 문의 화면"></div></div>
+<div class="following">
+<div><h2>하는 일</h2><p>이 홈페이지의 ‘하는 일’에서 맡기고 싶은 업무를 고를 수 있습니다.</p><a href="services.html">업무 목록 열기　↗</a></div>
+<div><h2>모델 이미지 제작</h2><p>착용 이미지를 살펴보고 의뢰에 필요한 제품 사진의 방향을 확인할 수 있습니다.</p><a href="service-model-images.html">착용 이미지 보기　↗</a></div>
+<div><h2>광고 문의</h2><p>고른 업무가 문의 화면에 그대로 표시됩니다. 필요한 자료도 업무에 맞춰 안내합니다.</p><a href="contact.html?service=model-images">연결된 문의 화면 열기　↗</a></div>
+</div></section>
+<div class="technical"><details><summary>제품 검색을 고려한 홈페이지 설계</summary>
+<p>브랜드와 모델명을 페이지 제목에 쓰고 제품군별로 메뉴를 나눕니다. 제조사가 제공한 렌즈 사양과 안경원에서 상담할 수 있는 내용을 구분해 적습니다.</p>
+<p>검색 결과나 AI 답변에서 제품 정보의 출처를 확인할 수 있도록 구성합니다. 노출 순위나 인용을 보장할 수는 없습니다.</p></details>
+<a class="act" href="contact.html?service=website">홈페이지 제작 문의 <span aria-hidden="true">→</span></a></div></article></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+</body></html>
