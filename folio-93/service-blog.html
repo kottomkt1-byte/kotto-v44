@@ -58,7 +58,7 @@
 })();
 </script>
 
-<script defer src="v44.js"></script></head><body data-edition="services" data-key="blog" class="night">
+<script defer src="v44.js"></script><link rel="preload" as="font" type="font/woff2" href="blog/serif.woff2" crossorigin><link rel="stylesheet" href="blog/essay.css"><script defer src="blog/essay.js"></script></head><body data-edition="services" data-key="blog" class="night">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -70,15 +70,109 @@
 <a class="skip" href="#content">본문으로</a>
 <header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><a class="up" href="services.html">←　하는 일</a>
 <div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
-<main tabindex="-1" id="content"><article id="column">
-<div class="spread-lead stage"><picture><source media="(max-aspect-ratio: 1/1)" srcset="installation-tall.webp"><img src="installation.webp" alt=""></picture>
-<h1>브랜드 블로그 대행</h1><p>안경사가 안경원 소식과 제품 소개 글을 쓰고<br>정기적으로 발행합니다.</p><a class="down" href="#page">원고와 사진<span aria-hidden="true">↓</span></a></div>
-<div id="page"><div class="manuscript">
-<h2>왜 이 렌즈를 권했을까요?</h2>
-<p>같은 렌즈를 권해도 이유는 손님마다 다릅니다. 안경을 주로 어디에서 쓰는지, 전에 쓰던 안경은 무엇이 불편했는지 상담 기록을 읽고 그 이유를 글에 담습니다.</p>
-<figure><img src="../assets/scribe.webp" alt=""></figure>
-<p>렌즈의 설계와 소재는 제조사 자료로 확인합니다. 안경테의 구조를 설명할 때는 글에서 다룬 부분이 잘 보이는 사진을 고릅니다.</p>
-<p>한 달에 몇 편을 올릴지, 사진 편집과 이웃 관리도 맡기실지 미리 상의합니다.</p>
-<a class="act" href="contact.html?service=blog">블로그 대행 문의 <span aria-hidden="true">→</span></a></div></div>
-</article></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+<main tabindex="-1" id="content"><article id="column" aria-label="안경원 브랜드 블로그 대행">
+  <div id="passage">
+    <div class="theatre stage" aria-hidden="true">
+      <div class="spread-lead">
+        <picture><source media="(max-aspect-ratio: 1/1)" srcset="installation-tall.webp"><img alt="" fetchpriority="high" src="installation.webp"></picture>
+      </div>
+      <canvas id="aisle"></canvas>
+      <div class="lighting"></div>
+    </div>
+    <section id="question">
+      <div class="opening">
+        <p>안경원 브랜드 블로그 대행</p>
+        <h1>원장님,<br>블로그를 맡기고 나서<br>일이 좀 줄었나요?</h1>
+      </div>
+      <a class="advance" href="#revision" aria-label="다음 장면으로"><svg viewBox="0 0 32 56" aria-hidden="true"><path d="M16 1V52M5 40L16 52L27 40"/></svg></a>
+    </section>
+    <section id="revision" aria-label="원고를 다시 고치는 시간">
+      <div class="corrections">
+        <p>이번엔 무슨 글을 쓸지 정해 주고,<br>제품 설명도 하나하나 적어 보냅니다.</p>
+        <p>그렇게 받은 원고에 틀린 내용이 있어<br>결국 직접 고쳐 씁니다.</p>
+      </div>
+    </section>
+    <div class="paperbound">
+      <canvas id="fall" aria-hidden="true"></canvas>
+      <section id="thought">
+        <div class="margin">
+          <h2>이럴 거면 <span>내가 하지.<svg viewBox="0 0 500 188" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M432 25 C345 -5 173 6 85 38 C12 63 -11 110 34 139 C109 188 383 172 454 128 C532 79 458 23 321 13 C238 6 167 14 119 24"/></svg></span></h2>
+          <p>한 번쯤 이런 생각이 드셨을 겁니다.</p>
+        </div>
+      </section>
+      <section id="optician">
+        <div class="notes">
+          <h2>저도 안경원에서<br>일했습니다.</h2>
+          <div class="letterpress">
+            <p>블로그를 꾸준히 해야 한다는 건 알죠.</p>
+            <p>그런데 손님 한 분 한 분 상담하고, 안경 만들고, 피팅까지 하다 보면 어느새 문 닫을 시간입니다. 휴대폰에 사진은 계속 쌓이는데 글 한 편 쓸 시간은 좀처럼 나지 않습니다.</p>
+            <p>그래서 돈을 들여 맡긴 건데 퇴근하고 또 원고를 봐야 한다면 얼마나 답답하시겠어요.</p>
+            <p>그렇다고 대충 읽고 넘길 수도 없죠.</p>
+          </div>
+        </div>
+        <p class="signature">그 글이 <span>원장님 안경원 이름</span>으로<br>나가니까요.</p>
+      </section>
+    </div>
+    <section id="author">
+      <div class="responsibility">
+        <p>17년 차 안경사</p>
+        <h2>안경 얘기는<br>잘 통할 겁니다.</h2>
+        <p>에실로 얼티밋 전국 2위 안경사인 제가 직접 글을 기획하고 발행 전에 검수합니다.</p>
+        <p>제품 사양은 제가 제조사 자료를 찾아 확인합니다. 글 한 편 맡길 때마다 원장님이 안경 용어부터 일일이 설명하실 필요가 없습니다.</p>
+      </div>
+    </section>
+    <section id="written">
+      <div class="tally">
+        <p>직접 쓴 안경 제작 사례</p>
+        <h2><span>7,000</span>건 이상</h2>
+        <p>에실로 공식 블로그 원고도 맡아 썼습니다.</p>
+      </div>
+    </section>
+  </div>
+  <section id="returning">
+    <div class="silver-stage">
+      <div class="metal">
+        <span class="sr">97%</span>
+        <svg class="metal-still" viewBox="0 0 2082 1000" fill="none" aria-hidden="true">
+          <defs><linearGradient id="silver-slant" x1="0" y1="0" x2=".86" y2="1"><stop stop-color="#afb5b8"/><stop offset=".4" stop-color="#fff8e6"/><stop offset=".69" stop-color="#b6bac2"/><stop offset="1" stop-color="#faf6ed"/></linearGradient></defs>
+          <g stroke="url(#silver-slant)"><circle cx="337" cy="332" r="270" stroke-width="123"/><path fill="url(#silver-slant)" stroke="none" d="M511 445L617 513 334 987H186Z M747 14H1343V131L939 987H811L1214 132H747Z"/><g stroke-width="55"><circle cx="1510" cy="460" r="122"/><circle cx="1945" cy="832" r="122"/><path d="M1533 975L1931 313"/></g></g>
+        </svg>
+        <canvas id="particles" aria-hidden="true"></canvas>
+      </div>
+      <div class="definition">
+        <h2>브랜드 블로그 대행 재계약률</h2>
+        <p>기본 3개월 계약이 끝난 뒤<br>고또마케팅과 다시 계약한 고객사 비율입니다.</p>
+      </div>
+    </div>
+    <div class="reflection">
+      <p>처음 계약하실 때는 저희가 어떤 글을 써 드릴지 기대하셨을 겁니다.</p>
+      <p>세 달이 지나면 그동안 받아 보신 원고와 저희가 일하는 방식을 두고 판단하실 수 있습니다.</p>
+      <p>저는 그래서 첫 계약보다<br>재계약이 더 기쁩니다.</p>
+    </div>
+  </section>
+  <section id="one">
+    <div class="atelier" aria-hidden="true">
+      <div class="cone"></div>
+      <div class="writing"><img alt="" decoding="async" src="../assets/scribe.webp"></div>
+    </div>
+    <div class="capacity">
+      <h2>모든 안경원과<br>함께할 수는 없습니다.</h2>
+      <p>한 곳을 더 맡으면 제가 매달 읽고 확인해야 할 원고도 그만큼 늘어납니다.</p>
+      <p>직접 기획하고 검수할 수 있는 만큼만 맡습니다. 그래서 한 번에 소수의 안경원과 일합니다.</p>
+      <p>문의하신 시기에 따라 시작까지 기다리셔야 할 수도 있습니다.</p>
+    </div>
+  </section>
+  <section id="invitation">
+    <svg class="emboss" viewBox="0 0 45 50" aria-hidden="true"><use href="#seal"/></svg>
+    <h2>우리 안경원,<br>한 번 와 보시면<br>아실 텐데.</h2>
+    <div class="closing">
+      <p>그런 자신감이 있는 원장님과 일하고 싶습니다.</p>
+      <p>우리 안경원의 좋은 점을 더 많은 손님에게 알리고 싶고, 블로그를 꾸준히 해 보실 생각이라면 연락 주세요.</p>
+      <a class="act" href="contact.html?service=blog">블로그 대행 상담하기 <span aria-hidden="true">→</span></a>
+      <p class="postscript">지금 쓰시는 블로그 주소와 함께 그동안 가장 손이 많이 갔던 일을 알려주세요.</p>
+    </div>
+    <a class="return" href="#question" aria-label="맨 위로">↑</a>
+  </section>
+</article>
+</main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
 </body></html>
