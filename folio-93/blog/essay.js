@@ -30,7 +30,13 @@
   fall.width=w*pixel;fall.height=h*pixel
   ctx.setTransform(fall.width/w,0,0,fall.height/h,0,0)
   const place=el=>{const b=el.getBoundingClientRect();return {y:b.top+scrollY,h:b.height}}
-  rects=[sheet,author,written,silver,one,$('.signature'),$('.opening'),$('.corrections')].map(place)
+  rects=[sheet,author,written,silver,one,focus,opening,prose,invitation].map(place)
+  const pathBox=proof.ownerSVGElement.getBoundingClientRect()
+  const local=thought.getBoundingClientRect()
+  mark={x:pathBox.left-local.left,y:pathBox.top-local.top,sx:pathBox.width/500,sy:pathBox.height/188}
+  // The static composition must use the same resting point as the moving nib.
+  pencil.style.setProperty('--rest-x',(mark.x+374*mark.sx)+'px')
+  pencil.style.setProperty('--rest-y',(mark.y-20*mark.sy)+'px')
   canvasBox=silver.getBoundingClientRect()
   const m=metal.getBoundingClientRect()
   box=[(m.left-canvasBox.left)/canvasBox.width,(m.top-canvasBox.top)/canvasBox.height,m.width/canvasBox.width,m.height/canvasBox.height]
@@ -100,11 +106,33 @@
   if(!request)request=requestAnimationFrame(paint)
  }
  const set=(n,k,v)=>{const f=v.toFixed(4);if(n.style.getPropertyValue(k)!==f)n.style.setProperty(k,f)}
- const opening=$('.opening'),prose=$('.corrections'),signature=$('.signature')
- let lastFall=-1
+ const opening=$('.opening'),prose=$('.corrections'),focus=$('.focus'),optician=$('#optician'),invitation=$('#invitation'),thought=$('#thought')
+ const proof=$('#thought path'),pencil=$('.pencil'),length=proof.getTotalLength()
+ let lastFall=-1,mark,started=null,gesture=0
+ // Use the same arc length for the visible graphite and the sharpened tip.
+ // Finish the stroke if scrolling stops. A quick jump never blocks reading.
+ function proofread(u,now){
+  if(u<.03){started=null;gesture=0}
+  if(u<-.1||u>2.4)return
+  if(u>.42&&started===null)started=now
+  if(started!==null){
+   gesture=Math.max(gesture,range(now,started,started+1060),ease(u,.53,.94))
+   if(gesture<1)schedule()
+  }
+  const ink=ease(gesture,.08,.87)
+  const reach=ease(gesture,0,.08),lift=ease(gesture,.87,1)
+  const pos=proof.getPointAtLength(ink*length)
+  const x=mark.x+mark.sx*(pos.x+97*lift)+(1-reach)*.32*w
+  const y=mark.y+mark.sy*(pos.y-32*lift)-(1-reach)*.045*h
+  const angle=(w<h?-53:-32)+Math.sin(ink*Math.PI)*8
+  set(thought,'--stroke',1-ink)
+  pencil.style.setProperty('--px',x.toFixed(2)+'px')
+  pencil.style.setProperty('--py',y.toFixed(2)+'px')
+  pencil.style.setProperty('--incline',angle.toFixed(2)+'deg')
+ }
  function paint(now){
   request=0
-  const [paper,a,t,s,desk,sign,first,edits]=rects
+  const [paper,a,t,s,desk,lens,first,edits,note]=rects
   const y=scrollY, u=(y+h-paper.y)/h, v=(y+h-a.y)/h
   const stop=!active()
   if(stop){
@@ -117,7 +145,7 @@
   }
   const intro=range(y,0,paper.y), title=ease(y,first.y,first.y+.63*first.h)
   const end=(y+h-s.y)/h, visible=y<a.y+a.h+t.h&&!(u>=1&&v<0)
-  const stroke=ease(u,.28,.75), retreat=ease(y,a.y-.2*h,t.y-.19*h)
+  const retreat=ease(y,a.y-.2*h,t.y-.19*h)
   const k=(v<0?.35*intro:.64+.17*ease(y,a.y-.7*h,a.y+.12*h)-.66*ease(y,a.y+.12*h,t.y-.04*h))
   const covering=ease(y,0,h*.79)
   set(opening,'opacity',1-title)
@@ -127,8 +155,14 @@
   // Track the type block rather than the horizon during both camera moves.
   set(author,'--shade',1-ease(y,a.y-h*.48,a.y)+.2*ease(y,a.y,a.y+h*.3))
   set(written,'--shade',1-ease(y,t.y-h*.39,t.y))
-  set(sheet,'--stroke',1-stroke)
-  set(signature,'--underline',ease(y+h-sign.y,.07*h,.42*h))
+  proofread(u,now)
+  // The proofreader's mark, the rim and the light move on the same paper.
+  const distance=(lens.y+.5*lens.h-y)/h
+  const offset=point?(point.x-.5)*.9:0
+  set(optician,'--approach',ease(distance,.52,1.26))
+  set(optician,'--line',1-ease(distance,.77,.36))
+  set(optician,'--refl',Math.max(-1.25,Math.min(1.25,(distance-.4)*2.5+offset)))
+  set(invitation,'--arrive',1-ease(y+h-note.y,.05*h,.91*h))
   if(u>-.52&&u<1){
    const progress=range(u,-.49,1)
    if(lastFall!==progress){fallFrame(progress);lastFall=progress}
@@ -171,7 +205,7 @@
  function relayout(){
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;lastFall=-1;size()})}
  }
- if(window.ResizeObserver){const ro=new ResizeObserver(relayout);for(const el of [wrap,theatre,silver,one])ro.observe(el)}
+ if(window.ResizeObserver){const ro=new ResizeObserver(relayout);for(const el of [wrap,theatre,focus,silver,one])ro.observe(el)}
  addEventListener('resize',relayout,{passive:true})
  document.fonts.ready.then(relayout)
  size()
