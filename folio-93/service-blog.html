@@ -58,7 +58,7 @@
 })();
 </script>
 
-<script defer src="v44.js"></script><link rel="preload" as="font" type="font/woff2" href="blog/serif.woff2?v=2" crossorigin><link rel="stylesheet" href="blog/essay.css?v=2"><script defer src="blog/essay.js?v=2"></script></head><body data-edition="services" data-key="blog" class="night">
+<script defer src="v44.js"></script><link rel="preload" as="font" type="font/woff2" href="blog/serif.woff2?v=ink1" crossorigin><link rel="stylesheet" href="blog/essay.css?v=ink1"><script defer src="blog/essay.js?v=ink1"></script></head><body data-edition="services" data-key="blog" class="night">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -71,65 +71,55 @@
 <header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><a class="up" href="services.html">←　하는 일</a>
 <div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
 <main tabindex="-1" id="content"><article id="column" aria-label="안경원 브랜드 블로그 대행">
-  <div id="passage">
-    <div class="theatre stage" aria-hidden="true">
-      <div class="spread-lead">
-        <picture><source media="(max-aspect-ratio: 1/1)" srcset="installation-tall.webp"><img alt="" fetchpriority="high" src="installation.webp"></picture>
-      </div>
+  <a id="consult-skip" class="skip" href="contact.html?service=blog">블로그 대행 상담 바로가기</a>
+  <div class="ink-stage stage">
+    <div class="spread-lead" aria-hidden="true">
+      <picture><source media="(max-aspect-ratio:1/1)" srcset="blog/ink/m-1.webp"><img alt="" src="blog/ink/w-1.webp" fetchpriority="high"></picture>
+      <video muted loop playsinline disablepictureinpicture preload="none"></video>
+      <canvas id="reel"></canvas>
       <canvas id="aisle"></canvas>
-      <div class="lighting"></div>
+      <div class="wash"></div>
+      <canvas id="fall"></canvas>
     </div>
-    <section id="question">
-      <div class="opening">
+    <section id="question" class="scene" data-shot="1">
+      <div class="copy">
         <p>안경원 브랜드 블로그 대행</p>
         <h1>블로그, 맡겼는데<br>일이 늘었나요?</h1>
       </div>
-      <a class="advance" href="#revision" aria-label="다음 장면으로"><svg viewBox="0 0 32 56" aria-hidden="true"><path d="M16 1V52M5 40L16 52L27 40"/></svg></a>
     </section>
-    <section id="revision" aria-label="원고를 다시 고치는 시간">
-      <div class="corrections">
-        <p>제품 설명부터 글에 쓸 내용까지<br>하나하나 적어 보냅니다.</p>
-        <p>그래도 틀리면<br>결국 직접 고쳐 씁니다.</p>
+    <section id="draft" class="scene" data-shot="2">
+      <h2 class="copy">제품 설명부터<br>글에 쓸 내용까지<br>하나하나 적어 보냅니다.</h2>
+    </section>
+    <section id="revision" class="scene" data-shot="2">
+      <h2 class="copy">그래도 틀리면<br>결국 직접<br class="tall"> 고쳐 씁니다.</h2>
+    </section>
+    <section id="thought" class="scene" data-shot="3">
+      <div class="copy">
+        <h2>이럴 거면<br>내가 하지.</h2>
+        <p>이런 생각이 드셨나요?</p>
       </div>
     </section>
-    <div class="paperbound">
-      <canvas id="fall" aria-hidden="true"></canvas>
-      <section id="thought">
-        <div class="margin">
-          <h2>이럴 거면 <span>내가 하지.<svg viewBox="0 0 500 188" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M407 23 C338 -1 170 7 85 38 C12 63 -11 110 34 139 C109 188 383 172 454 128 C532 79 458 24 326 13 C301 11 285 11 277 12"/></svg></span></h2>
-          <p>이런 생각이 드셨나요?</p>
-        </div>
-        <img class="pencil" src="blog/pencil.webp" alt="" width="4032" height="432" decoding="async">
-      </section>
-      <section id="optician">
-        <div class="focus">
-          <div class="optics" aria-hidden="true">
-            <img src="blog/optician.webp" width="2880" height="1800" alt="" decoding="async">
-            <div class="glint"></div>
-          </div>
-          <h2>저도 <span>안경사</span>이기<br>때문에 잘 압니다.</h2>
-        </div>
-        <div class="voice">
-          <p>일하다 보면 마케팅에 신경 쓰기 힘들죠.</p>
-          <p>그래서 맡긴 건데, 일이 줄지 않습니다.</p>
-        </div>
-      </section>
-    </div>
-    <section id="author">
-      <div class="responsibility">
+    <section id="optician" class="scene" data-shot="4">
+      <h2 class="copy">저도 안경사이기<br>때문에 잘 압니다.</h2>
+      <div class="voice">
+        <p>일하다 보면<br class="tall"> 마케팅에 신경 쓰기 힘들죠.</p>
+        <p>그래서 맡긴 건데,<br class="tall"> 일이 줄지 않습니다.</p>
+      </div>
+    </section>
+    <section id="author" class="scene" data-shot="5">
+      <div class="copy">
         <h2>안경 얘기는<br>잘 통할 겁니다.</h2>
-        <p>에실로 얼티밋 전국 2위 안경사<br>에실로 공식 블로그 원고 작성 경력</p>
+        <p>에실로 얼티밋 전국 2위 안경사<br>에실로 공식 블로그 원고 작성 경력<br>제가 직접 기획하고 검수합니다.</p>
       </div>
     </section>
-    <section id="written">
-      <div class="tally">
+    <section id="written" class="scene" data-shot="5">
+      <div class="copy tally">
         <p>직접 쓴 안경 제작 사례</p>
         <h2><span>7,000</span>건 이상</h2>
       </div>
     </section>
-  </div>
-  <section id="returning">
-    <div class="silver-stage">
+    <section id="returning" class="scene" data-shot="5">
+      <div class="silver-stage">
       <p class="pledge">대행사를 써 본 원장님들이<br>더 만족하는 대행사.</p>
       <div class="metal">
         <span class="sr">97%</span>
@@ -144,28 +134,16 @@
         <p>기본 3개월 계약 종료 후 기준</p>
       </div>
     </div>
-  </section>
-  <section id="one">
-    <div class="atelier" aria-hidden="true">
-      <div class="cone"></div>
-      <div class="writing"><img alt="" decoding="async" src="../assets/scribe.webp"></div>
-    </div>
-    <div class="capacity">
-      <h2>소수만 맡습니다.</h2>
-      <p>제가 직접 기획하고 검수하니까요.</p>
-      <p>시작까지 기다리셔야 할 수도 있습니다.</p>
-    </div>
-  </section>
-  <section id="invitation">
-    <div class="invitation-sheet">
-      <svg class="emboss" viewBox="0 0 45 50" aria-hidden="true"><use href="#seal"/></svg>
-      <h2>우리 안경원,<br>한 번 와 보시면 아실 텐데.</h2>
-      <p>그런 자신감이 있는 원장님과<br>오래 일하고 싶습니다.</p>
-      <a class="act" href="contact.html?service=blog">블로그 대행 상담하기 <span aria-hidden="true">→</span></a>
-    </div>
-    <img class="signed" src="blog/pencil.webp" alt="" width="4032" height="432" decoding="async">
-    <a class="return" href="#question" aria-label="맨 위로">↑</a>
-  </section>
+    </section>
+    <section id="invitation" class="scene" data-shot="6">
+      <div class="copy">
+        <h2>우리 안경원,<br>한 번 와 보시면<br class="tall"> 아실 텐데.</h2>
+        <p>그런 자신감이 있는 원장님과<br>오래 일하고 싶습니다.</p>
+        <a class="act" href="contact.html?service=blog">블로그 대행 상담하기 <svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H30M21 1L30 10L21 19"/></svg></a>
+      </div>
+    </section>
+    <button class="advance" type="button" aria-label="다음 장면으로" hidden><svg viewBox="0 0 28 52" aria-hidden="true"><path d="M14 1V49M3 37L14 49L25 37"/></svg></button>
+  </div>
 </article>
 </main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
 </body></html>
