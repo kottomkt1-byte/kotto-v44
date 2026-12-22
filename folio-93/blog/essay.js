@@ -16,9 +16,9 @@
  const motion=()=>enabled()&&location.protocol!=='file:'&&'createImageBitmap' in window
  let w,h,unit,position=0,progress=0,raf=0,last=0,mode,epoch=0,dir=1,drawn=-1,wanted=0
  const wake=()=>{if(!raf)raf=requestAnimationFrame(paint)}
- const url=s=>'blog/ink/'+mode+'-'+s
+ const url=s=>'blog/ink/'+mode+'-'+s+'?v=flow2'
  const posters=[],packs=new Map(),decoded=new Map(),decoding=new Set()
- let queue=[],active=0,bank,previous=-1,playing=false,blocked=false
+ let active=0,bank,playing=false,blocked=false,level=0,fast=false,previous=-1,arrowTimer,detailTimer
  function poster(n){
    if(!posters[n]){
      const img=new Image()
@@ -29,63 +29,76 @@
    }
    return posters[n]
  }
- // Keep only a few adjacent full-resolution frames in GPU memory. The other
- // frames stay compressed in the HTTP cache and a map of the current reel.
- function readPack(i,data){
-   const header=new DataView(data), part=[]
+ // Each cut has a lightweight, full-cadence pass. Start that first, then
+ // use 12-frame detail packs where bandwidth allows, on the same timeline.
+ function readPack(data,count){
+   const header=new DataView(data),part=[]
    let p=0
-   while(p<data.byteLength&&part.length<12){
-     if(header.getUint32(p)!==0x52494646)throw Error('Invalid WebP frame')
+   while(p<data.byteLength&&part.length<count){
+     if(header.getUint32(p)!==0x52494646)throw Error('Invalid WebP')
      const size=8+header.getUint32(p+4,true)
      part.push(new Blob([new Uint8Array(data,p,size)],{type:'image/webp'}))
      p+=size
    }
-   if(part.length!==12||p!==data.byteLength)throw Error('Incomplete reel')
-   packs.set(i,part)
+   if(part.length!==count||p!==data.byteLength)throw Error('Incomplete track')
+   return part
  }
- function pump(){
-   while(open()&&motion()&&active<3&&queue.length){
-     const i=queue.shift(), token=epoch
-     if(packs.has(i))continue
-     active++
-     packs.set(i,null)
-     fetch(url(i+'.bin'),{signal:bank.signal,priority:i===Math.floor(wanted/12)?'high':'low'})
-       .then(r=>{if(!r.ok)throw Error('Reel unavailable');return r.arrayBuffer()})
-       .then(buf=>{if(epoch===token)readPack(i,buf)})
-       .catch(()=>{if(token===epoch)packs.set(i,false)})
-       .finally(()=>{active--;pump();wake()})
-   }
+ function fetchTrack(key,priority){
+   const token=epoch,start=performance.now(),base=typeof key==='string'
+   active++
+   packs.set(key,null)
+   fetch(url(key+'.bin'),{signal:bank.signal,priority})
+    .then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()})
+    .then(data=>{
+      if(token!==epoch)return
+      packs.set(key,readPack(data,base?72:12))
+      if(base&&data.byteLength/(performance.now()-start)>2200)fast=true
+    })
+    .catch(()=>{if(token===epoch)packs.set(key,false)})
+    .finally(()=>{if(token===epoch){active--;wake()}})
  }
  function warm(frame){
-   if(!motion())return
-   const k=Math.min(29,Math.floor(frame/12))
-   if(k===previous)return
-   previous=k
-   queue=[]
-   for(const d of [0,1,-1,2,3,4,5,6,7,8,-2]){
-     const i=k+d*dir
-     if(i>=0&&i<30&&!packs.has(i))queue.push(i)
+   // If the connection is constrained, sharpen just the frame where
+   // the visitor stopped. Keep downloading transitions ahead of detail.
+   const cut=Math.min(4,Math.floor(frame/72)),key='pass'+cut
+   if(!packs.has(key)&&active<3)fetchTrack(key,'high')
+   if(packs.get(key)==null)return
+   const target=Math.min(29,Math.floor(frame/12))
+   for(const delta of [1,2,-1,3,-2,4,-3,-4]){
+     const idx=cut+delta*dir
+     if(idx>=0&&idx<5&&!packs.has('pass'+idx)){
+       if(active<(fast?2:1))fetchTrack('pass'+idx,'high')
+       break
+     }
    }
-   pump()
+   if(!fast&&packs.get(key)!==false)return
+   for(const d of [0,1,2,3,4,5,-1,6,7]){
+     const i=target+d*dir
+     if(active>=3||(!fast&&d!==0))break
+     if(i>=0&&i<30&&!packs.has(i))fetchTrack(i,d===0?'auto':'low')
+   }
  }
  function decode(n){
-   const blob=packs.get(Math.floor(n/12))?.[n%12]
-   if(!blob||decoded.has(n)||decoding.has(n)||decoding.size>=3)return
+   if(n<=0||n>=360||n%72===0||decoding.has(n)||decoding.size>=5)return
+   const pack=Math.floor(n/12),hi=packs.get(pack)?.[n%12]
+   const key=hi?pack:'pass'+Math.floor(n/72)
+   const blob=hi||packs.get(key)?.[n%72],quality=hi?2:1
+   if(!blob||(decoded.get(n)?.quality||0)>=quality)return
    const token=epoch
    decoding.add(n)
    createImageBitmap(blob).then(pic=>{
      if(epoch!==token||Math.abs(n-wanted)>10){pic.close();return}
-     decoded.set(n,pic)
-     for(const [i,bitmap] of decoded){
-       if(Math.abs(i-wanted)>5){bitmap.close();decoded.delete(i)}
-     }
-   }).catch(()=>{if(epoch===token)packs.set(Math.floor(n/12),false)})
+     decoded.get(n)?.pic.close()
+     decoded.set(n,{pic,quality})
+     for(const [i,obj] of decoded)if(Math.abs(i-wanted)>7){obj.pic.close();decoded.delete(i)}
+   }).catch(()=>{if(epoch===token)packs.set(key,false)})
      .finally(()=>{if(epoch===token){decoding.delete(n);wake()}})
  }
- function blit(image,id){
-   if(drawn===id||!image?.width||image.naturalWidth===0)return
+ function blit(image,id,quality){
+   if(!image?.width||image.naturalWidth===0||drawn===id&&level>=quality)return
+   if(drawn>=0&&(id-drawn)*dir<0)return
    ctxFilm.drawImage(image,0,0,reel.width,reel.height)
-   drawn=id
+   drawn=id;level=quality
  }
  function loop(on){
    if(playing===on||(on&&blocked))return
@@ -100,44 +113,60 @@
    })
  }
  function film(frame,p){
-   if(frame!==wanted)dir=frame>wanted?1:-1
+   if(frame!==wanted){
+     dir=frame>wanted?1:-1
+     clearTimeout(detailTimer)
+     if(frame%72&&!fast&&motion())detailTimer=setTimeout(()=>{
+       const key=Math.floor(frame/12)
+       if(!packs.has(key)&&open()&&motion()&&wanted===frame)fetchTrack(key,'low')
+     },520)
+   }
    wanted=frame
-   const still=Math.round(frame/72),key=frame%72===0
-   const photo=poster(still)
-   if(p<.005){
-     reel.style.opacity=0
-     drawn=-1
-   }else{
-     reel.style.opacity=ease(p,.005,.138)
+   const cut=Math.min(4,Math.floor(frame/72)),key=frame%72===0
+   const motionOn=motion()&&open()
+   if(motionOn)warm(frame)
+   const ready=packs.get('pass0')!=null
+   loop(p<.16&&enabled()&&open()&&(ready||!motionOn))
+   if(p<.005){reel.style.opacity=0;drawn=-1;level=0;return}
+   reel.style.opacity=ease(p,.005,.16)
+   const a=poster(cut),b=poster(cut+1)
+   if(motionOn){
+     for(const d of [0,1,2,3,-1])decode(frame+d*dir)
    }
-   loop(p<.14&&enabled()&&open())
-   if(!quiet()&&p<.24)poster(1)
-   if(!quiet()&&still<5&&p>.1)poster(still+1)
-   if(!quiet()&&still>0)poster(still-1)
-   if(motion()&&open()){
-     if(p>0||intro.readyState>=2||blocked)warm(frame)
-     if(!key){decode(frame);decode(frame+dir);decode(frame+2*dir)}
+   if(key){
+     blit(frame===360?b:a,frame,3)
+     if(motionOn)for(const d of [1,2,3,4])decode(frame+d*dir)
+     return
    }
-   if(p<.005)return
-   if(!key&&motion()){
-     for(let diff=0;diff<=5;diff++){
-       const i=frame-diff*dir
-       if(decoded.has(i)){blit(decoded.get(i),i);return}
+   if(motionOn){
+     for(let diff=0;diff<=4;diff++){
+       const i=frame-diff*dir,entry=decoded.get(i)
+       if(entry&&(drawn<0||(i-drawn)*dir>=0)){
+         blit(entry.pic,i,entry.quality);return
+       }
      }
-     if(drawn>=0&&Math.abs(drawn-frame)<12)return
+     if(packs.get('pass'+cut)||packs.get(Math.floor(frame/12))||drawn>=0&&Math.abs(drawn-frame)<12)return
    }
-   if(photo.naturalWidth)blit(photo,400+still)
+   // With no matching bitmap yet, dissolve the endpoints in scroll order.
+   // Never show the next poster early and then seek backwards.
+   if(!a.naturalWidth||!b.naturalWidth||drawn===frame)return
+   if(drawn>=0&&(frame-drawn)*dir<0)return
+   ctxFilm.drawImage(a,0,0,reel.width,reel.height)
+   ctxFilm.globalAlpha=frame/72-cut
+   ctxFilm.drawImage(b,0,0,reel.width,reel.height)
+   ctxFilm.globalAlpha=1
+   drawn=frame;level=0
  }
  function setup(){
-   epoch++;blocked=false
+   epoch++;clearTimeout(detailTimer);blocked=false;active=0;fast=false
    bank?.abort();bank=new AbortController()
-   packs.clear();queue=[];decoding.clear()
-   for(const bitmap of decoded.values())bitmap.close()
-   decoded.clear();posters.length=0;previous=drawn=-1
+   packs.clear();decoding.clear()
+   for(const obj of decoded.values())obj.pic.close()
+   decoded.clear();posters.length=0;drawn=previous=-1
    loop(false);intro.removeAttribute('src');intro.load()
    mode=tall.matches?'m':'w'
-   reel.width=tall.matches?810:1440
-   reel.height=tall.matches?1440:810
+   reel.width=tall.matches?720:1280
+   reel.height=tall.matches?1280:720
  }
  // Reuse V44's bending paper and the same silver particle renderer as home.
  const aisle=$('#aisle')
@@ -212,22 +241,22 @@
    let showing=false
    if(archive?.paint&&p>5.18&&p<6.9&&enabled()&&open()){
      try{
-       const k=.409*ease(p,5.32,6.52)
+       const k=.409*ease(p,5.12,6.56)
        if(archive.paint({k,now,key:w+'x'+h,point,top:0,left:0,scale:1}))wake()
        showing=true
      }catch{archive.clear();archive=-1}
    }else archive?.clear?.()
-   lead.style.setProperty('--archive',showing?ease(p,5.2,5.61)*(1-ease(p,6.25,6.83)):0)
-   const peak=showing ? .57:.89
-   const shade=peak*ease(p,5.2,5.72)+(.99-peak)*ease(p,6.16,6.68)-.99*ease(p,7.12,7.63)
+   lead.style.setProperty('--archive',showing?ease(p,5.12,5.87)*(1-ease(p,6.13,6.87)):0)
+   const peak=showing ? .60:.90
+   const shade=peak*ease(p,5.12,5.54)+(.98-peak)*ease(p,6.12,6.70)-.98*ease(p,7.14,7.72)
    lead.style.setProperty('--shade',clamp(shade))
-   const paper=enabled()&&!showing?ease(p,5.14,5.45)*(1-ease(p,5.49,5.71)):0
+   const paper=enabled()?ease(p,5.06,5.41)*(1-ease(p,5.43,showing?5.84:6.16)):0
    lead.style.setProperty('--paper',paper)
-   if(paper&&lastFall!==p){fallFrame(range(p,5.1,5.96));lastFall=p}
+   if(paper&&lastFall!==p){fallFrame(range(p,5.04,5.91));lastFall=p}
    if(p>5.35&&p<7.45&&motion()&&!glitter&&window.WebGL2RenderingContext)prepareSilver()
-   if(p>6.4&&p<7.56&&glitter?.paint&&enabled()&&open()){
-     const k=.25+.75*ease(p,6.38,6.92)
-     metal.style.setProperty('--etched',.48*ease(k,.78,.99))
+   if(p>6.28&&p<7.56&&glitter?.paint&&enabled()&&open()){
+     const k=.48+.52*ease(p,6.29,6.82)
+     metal.style.setProperty('--etched',.84-.36*ease(k,.7,.99))
      const on=glitter.paint(w,h,k,0,box,point,now,[0,0,1],archive?.anchors)
      dust.classList.toggle('loaded',!!on)
    }else{
@@ -239,15 +268,15 @@
  // without advancing the ink until the final camera pullback.
  function expose(p){
    const index=Math.min(7,Math.floor(p)),t=p-index
-   const k=ease(t,index===7 ? .16:.135,.85)
+   const k=ease(t,index===7 ? .06:.09,.91)
    const time=mix(shots[index],shots[index+1],k)
    const tallView=mode==='m'
    const frame=Math.round(time*72)
    const pose=Math.round(time)
-   const proof=p>5.4&&p<7.44
-   const light=proof||(time>.36&&time<1.58&&(tallView||w/h>1.9||time<.77))
+   const proof=p>5.39&&p<7.53
+   const light=proof||(time>(tallView ? .54:.37)&&time<(tallView ? 1.60:1.68)&&(tallView||w/h>1.9||time<.77||time>1.34))
    document.body.classList.toggle('in-wash',Math.abs(time-pose)>.18)
-   const dark=!proof&&(pose===3||pose===5||(!tallView&&pose===2)||tallView&&pose===0)
+   const dark=!proof&&(pose===3||pose===5||(!tallView&&time>1.69&&pose===2)||tallView&&pose===0)
    document.body.classList.toggle('light-left',light)
    document.body.classList.toggle('dark-right',dark)
    stage.classList.toggle('pale-arrow',proof||pose===1||pose===3||pose===4||tallView&&pose===2)
@@ -256,24 +285,30 @@
    const a=Math.floor(time),b=Math.ceil(time),u=time-a
    lead.style.setProperty('--frame-x',mix(pos[a],pos[b],u)+'%')
    lead.style.setProperty('--frame-y',mix(vertical[a],vertical[b],u)+'%')
-   for(let i=0;i<scenes.length;i++){
-     const scene=scenes[i],d=p-i
-     const incoming=i===2||i===6||i===7
-     const outgoing=i===1||i===5||i===6
-     const enter=ease(d,incoming?-.58:-.41,-.17)
-     const leave=ease(d,.18,outgoing ? .49:.40)
-     const alpha=enter*(1-leave)
-     scene.style.opacity=alpha.toFixed(3)
-     scene.classList.toggle('present',alpha>.5)
-     if(alpha>0){
-       scene.style.transform='translate3d(0,'+((1-enter)*19-leave*15).toFixed(2)+'px,0)'
+   // Time-based dissolves finish even with the wheel or finger at rest.
+   // Let each cut choose its own handoff. Keep native scroll fully reversible.
+   const cuts=[tallView ? .525:.44,1.48,2.59,3.47,4.49,5.445,6.475,7.565]
+   const page=cuts.filter(edge=>p>=edge).length
+   if(page!==previous){
+     const instant=previous<0||quiet()||Math.abs(previous-page)>1
+     stage.classList.toggle('instant',instant)
+     for(const [i,scene] of scenes.entries()){
+       const show=page===i
+       scene.classList.toggle('present',show)
+       scene.style.opacity=show?'1':'0'
+       if(i===8)scene.inert=!show
      }
-     if(i===8)scene.inert=alpha<.5
+     if(next===document.activeElement&&page===8)$('#invitation .act').focus({preventScroll:true})
+     clearTimeout(arrowTimer)
+     if(page!==8)next.hidden=false
+     else if(instant)next.hidden=true
+     else arrowTimer=setTimeout(()=>{next.hidden=true},275)
+     previous=page
    }
-   $('#optician .voice').style.opacity=ease(p,3.75,3.965)
-   $('#author p').style.opacity=ease(p,4.75,4.965)
-   next.hidden=p>7.55
-   next.style.opacity=1-.62*Math.sin(t*Math.PI)**4
+   const crossing=1-ease(Math.abs(t-.5),.09,.30)
+   const density=[.84,1,1,1,.20,.74,.72,1,1][page]
+   const veil=index===1||index===6 ? 0:crossing*density
+   scenes[page].style.setProperty('--veil',veil.toFixed(2))
    film(frame,p)
  }
  function paint(now){
@@ -306,9 +341,10 @@
    wake()
  }
  function advance(){
-   const target=Math.min(8,(quiet()?Math.round(scrollY/unit):Math.floor(scrollY/unit+.21))+1)
+   const target=Math.min(8,(quiet()?Math.round(scrollY/unit):previous)+1)
    scrollTo({top:unit*target,behavior:quiet()?'instant':'smooth'})
  }
+ matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',wake)
  intro.addEventListener('loadeddata',wake)
  intro.addEventListener('error',()=>{if(intro.getAttribute('src')){blocked=true;wake()}})
  next.addEventListener('click',advance)

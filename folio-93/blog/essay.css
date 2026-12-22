@@ -40,7 +40,7 @@ body[data-key=blog] .mast{
  #column #thought .copy{left:21%}
  #column #thought h2{font-size:7vw}
  #column #author .copy{top:63%}
- #column #optician .voice{right:6%;font-size:1.86vw}
+
  #column #invitation .copy{left:28%}
 }
 
@@ -77,38 +77,40 @@ body.dark-right{--right:var(--ink);--over:#fff7efbd}
 #column video.playing{opacity:1}
 #column .wash{background:#0e1015;opacity:var(--shade,0)}
 #column #fall{opacity:var(--paper,0);mask-image:linear-gradient(90deg,black,transparent 28%,transparent 72%,black)}
-#column #aisle{opacity:var(--archive,0);transition:opacity .18s linear}
-#column .wash{background:radial-gradient(ellipse at center,#070a10 5%,#0e1015dc 65%,#0e1015c9)}
+#column #aisle{opacity:var(--archive,0);filter:saturate(.38) sepia(.16)}
+#column .wash{background:radial-gradient(ellipse at center,#08090c 7%,#101014ed 62%,#131215bd)}
 #column .tally{text-shadow:0 2px 23px #0008}
 
 .mast:before,.mast:after{transition:opacity .36s}
-body.in-wash .mast:before,body.in-wash .mast:after{opacity:.36}
+body.in-wash .mast:before,body.in-wash .mast:after{opacity:.76}
+body.in-wash .mast:before{background:radial-gradient(ellipse at 33% 27%,#fff0dff5,#fff0dfd6 35%,transparent 71%)}
+body.in-wash.light-left .mast:before{background:radial-gradient(ellipse at 33% 27%,#0b0909ed,#0b0909b6 35%,transparent 71%)}
+body.in-wash .mast:after{background:radial-gradient(ellipse at 73% 27%,#0b0909e8,#0b0909ad 35%,transparent 71%)}
+body.in-wash.dark-right .mast:after{background:radial-gradient(ellipse at 73% 27%,#fff0dfe8,#fff0dfbd 35%,transparent 71%)}
 
 .advance{position:absolute;z-index:2;left:50%;bottom:max(3.8dvh,env(safe-area-inset-bottom));transform:translateX(-50%);width:64px;height:clamp(50px,9dvh,90px);display:grid;place-items:center;color:var(--arrow,var(--ink));filter:drop-shadow(0 0 6px var(--glow,#fff6e9));transition:color .3s,opacity .3s}
 .advance svg{width:clamp(21px,2.3vw,40px);height:70%;fill:none;stroke:currentColor;stroke-width:1.3;transition:transform .5s var(--ease)}
 @media(hover:hover){.advance:hover svg{transform:translateY(7px)}}
 .ink-stage.pale-arrow{--arrow:var(--ivory);--glow:#09090b}
-#column:not(.live) .scene:first-of-type{background-image:url(ink/w-1.webp)}
+#column:not(.live) .scene:first-of-type{background-image:url(ink/w-1.webp?v=flow2)}
 #question .copy{left:25%;top:62%;--x:-50%;--y:-50%;text-align:center}
 #question p{font:500 clamp(14px,1.33vw,27px)/1.5 var(--text);letter-spacing:-.037em;margin-bottom:1.02em}
 #column #question h1{line-height:1.17;letter-spacing:-.048em}
-#draft,#revision{background-image:url(ink/w-2.webp);text-align:right;color:var(--ivory);text-shadow:0 2px 16px #000a;--display:min(4.1vw,6.8svh)}
+#draft,#revision{background-image:url(ink/w-2.webp?v=flow2);text-align:right;color:var(--ivory);text-shadow:0 2px 16px #000a;--display:min(4.1vw,6.8svh)}
 #draft .copy,#revision .copy{right:6.3%;top:66%;--y:-50%}
 #draft{--display:min(3.12vw,5svh)}
 #draft .copy{top:70%}
-#thought{background-image:url(ink/w-3.webp);--display:min(7.8vw,12.8svh)}
+#thought{background-image:url(ink/w-3.webp?v=flow2);--display:min(7.8vw,12.8svh)}
 #thought .copy{left:24%;top:47%;--x:-50%;--y:-50%;text-align:center}
 #column #thought h2{text-align:left;line-height:1.15}
 #thought p{margin-top:1.2em;font-size:.96em}
-#optician{background-image:url(ink/w-4.webp);--display:min(4.12vw,6.8svh)}
-#optician .copy{left:8.1%;top:16.5%;text-shadow:0 0 18px #f6efdf99}
-#optician .voice{right:11%;top:66%;transform:translateY(-50%);text-align:center;color:var(--ivory);text-shadow:0 1px 9px #000,0 0 22px #000;line-height:1.5}
-#optician .voice:before,#author .copy:before,#draft .copy:before,#revision .copy:before{position:absolute;content:"";inset:-115% -42%;z-index:-1;background:radial-gradient(ellipse,#070a10b8,transparent 70%);pointer-events:none}
+#optician{background-image:url(ink/w-4.webp?v=flow2);--display:min(4.12vw,6.8svh)}
+
+#draft .copy:before,#revision .copy:before{position:absolute;content:"";inset:-115% -42%;z-index:-1;background:radial-gradient(ellipse,#070a10b8,transparent 70%);pointer-events:none}
 #draft .copy:before,#revision .copy:before{inset:-50% -22%}
-#author{background-image:url(ink/w-5.webp);--display:min(5.12vw,8.2svh)}
+#author{background-image:url(ink/w-5.webp?v=flow2);--display:min(5.12vw,8.2svh)}
 #author .copy{left:6%;top:64%;--y:-50%}
-#author .copy:before{inset:-16% -32% -17% -38%;background:radial-gradient(ellipse,#ffeedbde,#ffeedb8a 48%,transparent 72%)}
-#column #author p{margin-top:.92em;line-height:1.6}
+
 #written,#returning{color:var(--ivory);text-align:center;background:#11141a}
 .tally{top:39%;left:50%;--x:-50%;--y:-50%}
 #column .tally h2{display:flex;align-items:baseline;justify-content:center;gap:.55em;font:400 clamp(18px,1.65vw,35px)/1 var(--text);letter-spacing:-.045em;margin:.45em 0 0}
@@ -122,8 +124,8 @@ body.in-wash .mast:before,body.in-wash .mast:after{opacity:.36}
 #particles.loaded{opacity:1}
 .metal:has(.loaded) .metal-still{opacity:var(--etched,0);mix-blend-mode:screen}
 #column .definition h2{font:400 clamp(17px,1.55vw,36px)/1.6 var(--text);letter-spacing:-.04em}
-#column .definition p{font:400 clamp(14px,1.1vw,26px)/1.6 var(--text);letter-spacing:-.03em}
-#invitation{background-image:url(ink/w-6.webp);--display:min(4.15vw,6.6svh)}
+#column .definition p{font:400 clamp(16px,1.35vw,26px)/1.6 var(--text);letter-spacing:-.03em}
+#invitation{background-image:url(ink/w-6.webp?v=flow2);--display:min(4.15vw,6.6svh)}
 #invitation .copy{left:29.5%;top:49%;--x:-50%;--y:-50%;text-align:center}
 #column #invitation p{margin-top:1.14em}
 #column .act{font:400 1em/1.4 var(--book);letter-spacing:-.045em;margin-top:1.55em;gap:.56em;min-height:44px;position:relative;border:0}
@@ -138,35 +140,34 @@ body.in-wash .mast:before,body.in-wash .mast:after{opacity:.36}
   .mast #menu span{display:none}
   .mast #menu svg{width:23px}
   .mast .actions{gap:1vw;margin-right:-2vw}
-  #column{font-size:clamp(14px,min(4.22vw,2.1svh),26px)}
+  #column{font-size:clamp(16px,min(4.22vw,2.1svh),26px)}
   #column .tall{display:block}
-  #column:not(.live) .scene:first-of-type{background-image:url(ink/m-1.webp)}
+  #column:not(.live) .scene:first-of-type{background-image:url(ink/m-1.webp?v=flow2)}
   #question{--display:min(9.85vw,4.95svh)}
   #question .copy{left:43.5%;top:61.5%}
   #question p{font-size:clamp(13px,3.5vw,19px);margin-bottom:1.25em}
   #column #question h1{line-height:1.33}
-  #draft,#revision{background-image:url(ink/m-2.webp);--display:min(9.3vw,4.9svh)}
+  #draft,#revision{background-image:url(ink/m-2.webp?v=flow2);--display:min(9.3vw,4.9svh)}
   #draft{--display:min(6.46vw,3.24svh)}
   #draft .copy,#revision .copy{right:7.5%;top:67.5%;line-height:1.4}
   #draft .copy{top:71%}
-  #thought{background-image:url(ink/m-3.webp);--display:min(11vw,5.55svh)}
+  #thought{background-image:url(ink/m-3.webp?v=flow2);--display:min(11vw,5.55svh)}
   #thought .copy{left:9%;top:22%;--x:0%;--y:0%;text-align:left}
   #column #thought h2{line-height:1.32}
   #column #thought p{margin-top:2.15em;font-size:1em}
-  #optician{background-image:url(ink/m-4.webp);--display:min(7.7vw,3.95svh)}
-  #optician .copy{top:18%;left:8.5%;line-height:1.35}
-  #optician .voice{top:77.5%;left:50%;right:auto;transform:translate(-50%,-50%);line-height:1.54}
-  #optician .voice p+p{margin-top:1em}
-  #author{background-image:url(ink/m-5.webp);--display:min(9.65vw,4.85svh)}
+  #optician{background-image:url(ink/m-4.webp?v=flow2);--display:min(7.7vw,3.95svh)}
+
+
+  #author{background-image:url(ink/m-5.webp?v=flow2);--display:min(9.65vw,4.85svh)}
   #author .copy{left:8.2%;top:55.5%}
   #column #author h2{line-height:1.34}
-  #column #author p{margin-top:1.72em;line-height:2.02}
+
   #column .tally h2{font-size:4.3vw}
   .tally h2 span{font-size:27vw}
   .tally{top:34%}
   #column .pledge{font-size:min(7.4vw,4.6svh)}
   .metal{width:min(80vw,66svh)}
-  #invitation{background-image:url(ink/m-6.webp);--display:min(10.3vw,5.25svh)}
+  #invitation{background-image:url(ink/m-6.webp?v=flow2);--display:min(10.3vw,5.25svh)}
   #invitation .copy{left:50%;top:41%}
   #column #invitation h2{line-height:1.38}
   #column #invitation p{margin-top:2.46em}
@@ -178,7 +179,7 @@ body.in-wash .mast:before,body.in-wash .mast:after{opacity:.36}
 @media(min-aspect-ratio:3/4) and (max-aspect-ratio:1/1){
   #question .copy{left:38%;top:66%}
   #thought .copy{top:19%}
-  #optician .copy{top:15%}
+
   #author .copy{top:55%}
   #invitation .copy{top:38%}
   #column #invitation p{margin-top:1.4em}
@@ -186,14 +187,14 @@ body.in-wash .mast:before,body.in-wash .mast:after{opacity:.36}
 }
 @media(min-aspect-ratio:1/1) and (max-height:560px){
   body[data-key=blog]{--top:50px;--edge:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
-  #column{font-size:clamp(13px,3.76svh,17px)}
+  #column{font-size:clamp(16px,3.76svh,17px)}
   #question p{margin-bottom:.4em}
   #question .copy{top:60%}
   #column #invitation p{margin-top:.6em}
   #column .act{margin-top:.6em}
   #column .act:after{bottom:.6em}
   #author .copy{top:61%}
-  #column #author p{margin-top:.52em}
+
   .tally{top:43%}
   .silver-stage{gap:2.3svh}
   .metal{width:59svh}
@@ -213,3 +214,67 @@ body.in-wash .mast:before,body.in-wash .mast:after{opacity:.36}
 #column:not(.live) .scene{background-repeat:no-repeat}
 #column:not(.live) .scene:nth-child(n+2):nth-child(-n+3){background-color:#14171d}
 html:not(:has(#column.live)) body[data-key=blog] .mast{background:linear-gradient(#fff4e4e0,transparent);color:#171411;--right:#171411}
+/* Hold a fully inked sentence at every scroll position. The final copy and
+   link become available together, including keyboard and paused navigation. */
+#column.live .scene{transition:opacity .125s linear,transform .16s ease-in;transform:translate3d(0,-6px,0)}
+#column.live .scene.present{opacity:1;transform:none;transition:opacity .19s ease-out .075s,transform .32s cubic-bezier(.22,.61,.36,1)}
+#column.live .instant .scene,.paused #column.live .scene{transition:none}
+#column .act:focus-visible,.advance:focus-visible,.mast :focus-visible{outline:2px solid currentColor;outline-offset:5px}
+#column.live .scene:before{
+ content:"";position:absolute;inset:-12px;z-index:-1;pointer-events:none;
+ background:linear-gradient(102deg, #fff3dfef 3%, #f8ead8c9 36%, #f8ead842 58%,transparent 76%);
+ opacity:var(--veil,0)
+}
+#column.live :is(#draft,#revision):before{
+ background:linear-gradient(152deg,transparent 24%,#08090d38 42%,#090a10c9 67%,#080910db)
+}
+#column.live #written:before{background:linear-gradient(transparent,#0a0b11ad 28%,#090a1094 55%,transparent)}
+#column.live #returning:before{background:#08090c88}
+@media(max-aspect-ratio:1/1){
+ #column.live .scene:before{background:linear-gradient(170deg,transparent 1%,#ffefddd1 31%,#f8ead8c7 67%,transparent 97%)}
+ #column.live #thought:before{background:linear-gradient(132deg,#fff2e1df 15%,#fcefdac9 37%,transparent 63%)}
+ #column.live :is(#draft,#revision):before{background:linear-gradient(170deg,transparent 30%,#08090d45 46%,#08090dbd 64%,#08090db8 77%,transparent)}
+}
+#column #optician .copy{top:46%;left:8.1%;--y:-50%}
+#column .copy .voice{position:static;line-height:1.48;letter-spacing:-.036em;margin-top:1.08em}
+#column .voice p+p{margin-top:.55em}
+#column #optician .copy:before,#column #author .copy:before{
+ content:"";position:absolute;z-index:-1;inset:-44% -52% -42% -100%;pointer-events:none;
+ background:radial-gradient(ellipse closest-side at 57% 55%,#fff3e1f7 16%,#f8e8d5e8 58%,transparent 99%)
+}
+#column #author .copy:before{inset:-52% -43% -44% -82%;opacity:.66}
+#column #author .copy{top:58%;left:7%}
+#column #author h2{font-size:min(4.88vw,7.9svh);line-height:1.23}
+#column #author .intro-line{margin:0 0 1.1em}
+#column .credits{margin-top:1.45em;font:400 clamp(16px,min(1.48vw,2.65svh),33px)/1.68 var(--text);letter-spacing:-.032em}
+#column .definition p{font-family:var(--text)}
+#column .pledge{text-shadow:0 2px 12px #070809}
+#column #particles{mask-image:linear-gradient(transparent 23%,#000 33%,#000 70%,transparent 79%)}
+#column.live #invitation:before{background:linear-gradient(100deg,#fff3e1f2 1%,#ffefdee6 48%,transparent 73%)}
+@media(max-aspect-ratio:1/1){
+ #column.live #invitation:before{background:linear-gradient(174deg,#fff4e6cb 15%,#fff4e6c2 60%,transparent 74%)}
+ #column #particles{mask-image:linear-gradient(transparent 32%,#000 40%,#000 64%,transparent 72%)}
+}
+#column .advance[hidden]{display:none}
+@media(max-aspect-ratio:1/1){
+ #column #optician .copy{top:16.2%;left:8.4%;--y:0%}
+ #column #author .copy{top:52.5%;left:8.4%}
+ #column #author h2{font-size:min(9.06vw,4.85svh);line-height:1.32}
+ #column #author .copy:before{opacity:.84}
+ #column .credits{font-size:clamp(16px,4.05vw,23px)}
+ #column #optician .copy:before{inset:-36% -51% -40% -69%}
+ #column #question .copy{left:42%}
+ #column #thought p{margin-top:1.2em}
+ #column #author .intro-line{margin-bottom:.93em}
+ #column .silver-stage{gap:4svh}
+}
+@media(min-aspect-ratio:1/1) and (max-height:560px){
+ #column #optician .copy{top:53%}
+ #column .copy .voice{margin-top:.55em;line-height:1.37}
+ #column .voice p+p{margin-top:.28em}
+ #column #author .copy{top:54%}
+ #column .credits{margin-top:.62em}
+ #column #author .intro-line{margin-bottom:.45em}
+ #column .act{margin-top:.28em}
+}
+@media(prefers-reduced-motion:reduce){#column.live .scene,#column.live .scene.present{transition:none}}
