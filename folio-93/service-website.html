@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>홈페이지 제작 · 고또마케팅</title>
-<meta name="description" content="제품을 검색한 손님이 사양을 확인하고 안경원에 문의할 수 있게 만듭니다.">
-<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
+<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>안경원 홈페이지 제작 · 고또마케팅</title>
+<meta name="description" content="안경사인 고또마케팅이 실제 상담 질문을 바탕으로 원고와 메뉴, PC와 모바일 화면을 만듭니다. 피팅과 안경테 두 시안을 체험하고 검색과 AI를 위한 설계 과정을 살펴보세요.">
+<link rel="preload" as="font" type="font/woff2" href="afterhours/serif.woff2" crossorigin>
 <link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
 @view-transition{navigation:auto}
 @keyframes kotto-out{to{opacity:0}}
@@ -58,7 +58,8 @@
 })();
 </script>
 
-<script defer src="v44.js"></script></head><body data-edition="services" data-key="website" class="night">
+<script defer src="v44.js"></script><link rel="stylesheet" href="afterhours/night.css">
+<script defer src="afterhours/night.js"></script></head><body data-edition="services" data-key="afterhours" data-service="website" class="night">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -69,16 +70,178 @@
     </symbol></svg>
 <a class="skip" href="#content">본문으로</a>
 <header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><a class="up" href="services.html">←　하는 일</a>
-<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
-<main tabindex="-1" id="content"><article id="web"><div class="overture stage"><h1>홈페이지 제작</h1><p>제품명으로 찾아온 손님이 사양을 확인하고 매장에 문의할 수 있도록 만듭니다.</p><a class="down" href="#pass">업무 선택부터 문의까지<span aria-hidden="true">↓</span></a></div>
-<section id="pass"><div class="display"><div class="screen"><img src="screen-0.webp" alt="고또마케팅 하는 일 화면"><img src="screen-1.webp" alt="고또마케팅 모델 이미지 제작 화면"><img src="screen-2.webp" alt="고또마케팅 광고 문의 화면"></div></div>
-<div class="following">
-<div><h2>하는 일</h2><p>이 홈페이지의 ‘하는 일’에서 맡기고 싶은 업무를 고를 수 있습니다.</p><a href="services.html">업무 목록 열기　↗</a></div>
-<div><h2>모델 이미지 제작</h2><p>착용 이미지를 살펴보고 의뢰에 필요한 제품 사진의 방향을 확인할 수 있습니다.</p><a href="service-model-images.html">착용 이미지 보기　↗</a></div>
-<div><h2>광고 문의</h2><p>고른 업무가 문의 화면에 그대로 표시됩니다. 필요한 자료도 업무에 맞춰 안내합니다.</p><a href="contact.html?service=model-images">연결된 문의 화면 열기　↗</a></div>
-</div></section>
-<div class="technical"><details><summary>제품 검색을 고려한 홈페이지 설계</summary>
-<p>브랜드와 모델명을 페이지 제목에 쓰고 제품군별로 메뉴를 나눕니다. 제조사가 제공한 렌즈 사양과 안경원에서 상담할 수 있는 내용을 구분해 적습니다.</p>
-<p>검색 결과나 AI 답변에서 제품 정보의 출처를 확인할 수 있도록 구성합니다. 노출 순위나 인용을 보장할 수는 없습니다.</p></details>
-<a class="act" href="contact.html?service=website">홈페이지 제작 문의 <span aria-hidden="true">→</span></a></div></article></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+<div class="actions"><a class="consult" aria-label="홈페이지 제작 상담" href="contact.html?service=website">상담</a><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
+<main tabindex="-1" id="content">
+  <a href="#showroom" class="skip">두 가지 홈페이지 시안 체험하기</a>
+  <article id="after-hours">
+    <div id="threshold">
+      <div class="stage">
+        <section id="arrival" aria-labelledby="headline">
+          <div class="room" aria-hidden="true">
+            <picture>
+              <source media="(max-aspect-ratio:1/1)" srcset="afterhours/gate-tall.webp">
+              <img fetchpriority="high" alt="" src="afterhours/gate-wide.webp" width="2304" height="1440">
+            </picture>
+            <div class="doorway"><div class="leaf"></div></div>
+            <canvas class="light"></canvas>
+          </div>
+          <div class="headline">
+            <p>안경원 홈페이지 제작</p>
+            <h1 id="headline">밤 열한 시,<br>손님이 들어왔습니다.</h1>
+          </div>
+          <a class="advance" href="#visitor" aria-label="손님이 궁금했던 이야기">
+            <svg viewBox="0 0 26 64" width="26" height="64" aria-hidden="true"><path d="M13 1v59M2 48l11 12 11-12" stroke="currentColor" stroke-width="1.25" fill="none"/></svg>
+          </a>
+        </section>
+        <section id="visitor" class="lettering" aria-labelledby="first-question">
+          <div class="hinge">
+            <picture><source media="(max-aspect-ratio:1/1)" srcset="afterhours/ws-hinge-tall-1080.webp"><img src="afterhours/ws-hinge-wide-1920.webp" alt="오래 쓴 안경테의 경첩" width="1920" height="1080"></picture>
+            <video data-film="afterhours/ws-hinge.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          </div>
+          <div class="visitor-copy">
+            <p>문을 닫은 뒤, 홈페이지로 찾아온 손님입니다.</p>
+            <h2 id="first-question">“이 안경테에<br>렌즈만 바꿀 수 있나요?”</h2>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section id="judgement" class="lettering" aria-labelledby="optician-title">
+      <div class="workbench">
+        <img src="afterhours/ws-bench-1280.webp" width="1280" height="958" loading="lazy" alt="작업대에 접어 둔 안경과 드라이버">
+        <span class="loupe" aria-hidden="true"></span>
+      </div>
+      <div class="examination">
+        <p class="old-line">렌즈 교체 가능합니다.</p>
+        <h2 id="optician-title">이렇게만 쓰면<br>한 번 더 묻게 됩니다.</h2>
+        <p>“다른 데서 산 안경도 되나요?”<br>“테가 오래됐는데 괜찮을까요?”</p>
+        <p>안경사인 제가 원장님께 먼저 여쭙습니다. 어떤 테를 받으시는지, 어디까지 확인하고 비용을 안내하시는지요.</p>
+        <p>그 답을 듣고 매장의 안내문을 씁니다.</p>
+        <details class="edit"><summary>고쳐 쓴 문장 읽기</summary>
+          <blockquote>다른 곳에서 맞춘 안경도 가져오세요. 테에 금이 갔는지, 나사와 경첩은 괜찮은지 살펴본 뒤 렌즈를 바꿀 수 있는지와 비용을 알려드립니다.</blockquote>
+          <small>다른 매장에서 구매한 안경도 상담하는 경우의 예입니다.</small>
+        </details>
+      </div>
+    </section>
+    <section id="find" aria-labelledby="find-title">
+      <div class="dial" aria-hidden="true"><img src="afterhours/ws-dial-1280.webp" alt="" width="1280" height="720" loading="lazy"><video data-film="afterhours/ws-dial-turn.mp4" muted playsinline preload="none"></video></div>
+      <div class="find-copy">
+        <h2 id="find-title">손님이 묻는 말이<br>그대로 검색어가 됩니다.</h2>
+        <p>네이버와 구글에서 매장을 찾고, AI 검색에서도 답의 근거를 확인할 수 있도록 만듭니다.</p>
+        <div class="find-notes">
+          <details name="find-methods" open><summary><span>SEO</span>무슨 일을 하는 곳인지</summary><p>‘렌즈 교체’를 매장 소개 한구석에만 두지 않습니다. 매장명과 서비스가 드러나는 페이지 제목을 짓고, 관련 제작 사례를 연결합니다.</p></details>
+          <details name="find-methods"><summary><span>AEO</span>질문에 어떻게 답하는지</summary><p>“쓰던 테에 렌즈만 바꿀 수 있나요?” 바로 아래에 답을 씁니다. 테의 상태에 따라 교체가 어려울 수 있다는 조건까지 한 번에 읽힙니다.</p></details>
+          <details name="find-methods"><summary><span>GEO</span>어디서 확인한 정보인지</summary><p>제조사 사양과 매장에서 직접 확인한 내용을 구분합니다. 공개 가능한 작업 사진과 확인 날짜를 함께 남겨 AI가 인용할 때 참고할 근거를 갖춥니다.</p></details>
+        </div>
+        <small>검색 순위와 AI 인용 여부는 검색 서비스가 결정합니다.</small>
+      </div>
+    </section>
+    <section id="showroom" class="lettering" aria-labelledby="try-title">
+      <div class="choices">
+        <h2 id="try-title">우리 안경원은<br>무엇부터 보여줄까요?</h2>
+        <p>같은 안경원에 두 가지 첫 화면을 만들었습니다. <br>손님처럼 눌러 보세요.</p>
+      </div>
+      <div class="switches" role="group" aria-label="홈페이지 시안 선택">
+        <button data-design="fit" aria-pressed="true" aria-controls="fit">피팅을 먼저</button>
+        <button data-design="frame" aria-pressed="false" aria-controls="frame">안경테를 먼저</button>
+      </div>
+      <div id="demos">
+        <section id="fit" class="design" aria-label="피팅 중심 시안">
+          <div class="imprint"><strong>하루안경</strong><span>가상 안경원 시안</span></div>
+          <div class="sample-copy">
+            <h3>오늘 안경을 <br>몇 번이나 <br>고쳐 쓰셨나요?</h3>
+            <button class="show act" aria-expanded="false" aria-controls="comfort">피팅 과정 보기 <span>↗</span></button>
+            <div class="inspection" id="comfort">
+              <div role="group" aria-label="불편한 위치">
+                <button data-spot="nose" aria-pressed="true">흘러내림</button>
+                <button data-spot="ear" aria-pressed="false">귀 뒤 눌림</button>
+              </div>
+              <p aria-live="polite" class="explain">코받침이 닿는 위치를 살펴봅니다.</p>
+              <details><summary>방문 전 확인하기</summary><p>지금 쓰는 안경을 가져와 주세요. 언제 흘러내리거나 눌리는지 함께 말씀해 주세요.</p></details>
+              <button class="return">처음으로</button>
+            </div>
+          </div>
+          <div class="plate">
+            <div class="face"><img loading="lazy" width="900" height="1125" src="afterhours/tf5922-020-women-02.webp" alt="반투명 프레임의 코받침과 안경 착용 모습">
+              <svg viewBox="0 0 360 450" fill="none" aria-hidden="true"><circle cx="176" cy="173" r="14" stroke="#fff9eb" stroke-width="1.2"/><circle cx="176" cy="173" r="2" fill="#fff9eb"/></svg></div>
+            <svg class="ear" viewBox="0 0 530 455" role="img" aria-label="안경다리가 귀 뒤에 닿는 부분" stroke-linecap="round" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M205 244C168 181 177 90 270 84 352 77 402 144 347 225S321 339 284 359Q238 381 223 323M221 163C229 103 322 98 331 166Q338 202 308 231M243 264Q281 255 249 206M228 180C251 141 310 159 301 202Q298 218 275 225M280 327Q306 313 298 281"/>
+              <path d="M0 112 232 82Q343 69 361 123L402 225Q406 240 395 242L333 139Q313 99 245 103L0 143" fill="currentColor"/>
+              <circle cx="364" cy="168" r="43" stroke="#d6af74"/><circle cx="364" cy="168" r="6" fill="#d6af74"/>
+            </svg>
+          </div>
+        </section>
+        <section id="frame" class="design" aria-label="안경테 중심 시안">
+          <div class="imprint"><strong>HARU</strong><span>하루안경　가상 안경원 시안</span></div>
+          <div class="sample-copy">
+            <h3>같은 안경테, <br>두 사람의 얼굴.</h3>
+            <p class="model">TF5922 020　/　반투명 그레이</p>
+            <button class="show act" aria-expanded="false" aria-controls="angles">착용 사진 비교하기 <span>↗</span></button>
+            <div class="inspection" id="angles">
+              <div role="group" aria-label="착용 사진 각도">
+                <button data-angle="1" aria-pressed="true">정면</button>
+                <button data-angle="2" aria-pressed="false">근접</button>
+              </div>
+              <p>사진을 누르면 크게 볼 수 있습니다.</p>
+              <details><summary>방문 전 확인하기</summary><p>모델명 TF5922 020을 알려 주시면 매장에서 써 보실 수 있는지 확인해 드립니다.</p></details>
+              <button class="return">처음으로</button>
+            </div>
+          </div>
+          <div class="plate diptych">
+            <a data-wearer="women" href="afterhours/tf5922-020-women-03.webp" aria-label="여성 착용 사진 확대"><img width="900" height="1125" loading="lazy" src="afterhours/tf5922-020-women-03.webp" alt="여성 모델 착용 화보"></a>
+            <a data-wearer="men" href="afterhours/tf5922-020-men-03.webp" aria-label="남성 착용 사진 확대"><img width="900" height="1125" loading="lazy" src="afterhours/tf5922-020-men-03.webp" alt="남성 모델 착용 화보"></a>
+          </div>
+        </section>
+      </div>
+      <div class="directions">
+        <a href="service-model-images.html">모델 이미지 제작 과정 보기　↗</a>
+        <a href="#dawn" class="proceed">이 시안으로 상담하기　↓</a>
+      </div>
+      <dialog id="enlarge" aria-label="착용 사진 크게 보기">
+        <button class="close-image">닫기　×</button>
+        <figure></figure>
+        <button class="other-photo">다른 사람의 착용 사진　→</button>
+      </dialog>
+    </section>
+    <section id="approach" class="lettering" aria-labelledby="approach-title">
+      <div>
+        <h2 id="approach-title">어디에서<br>보고 오셨어요?</h2>
+        <p>같은 안경원에 찾아오는 길도 제각각입니다. 휴대폰에서 다음에 누를 메뉴를 먼저 생각합니다.</p>
+        <div class="origins">
+          <details name="origin" open><summary>네이버 플레이스</summary><p>가게 입구를 찾는 분에게는 지도를, 차를 가져오는 분에게는 주차장 입구 사진을 바로 보여줍니다.</p></details>
+          <details name="origin"><summary>브랜드 블로그</summary><p>렌즈를 교체한 사례를 읽었다면 준비물이 궁금하겠죠. 같은 페이지에서 상담 순서와 준비물을 안내합니다.</p></details>
+          <details name="origin"><summary>인스타그램</summary><p>화보 속 안경을 써 보고 싶은 분에게는 모델명과 착용 사진을 보여주고 재고 문의로 연결합니다.</p></details>
+        </div>
+      </div>
+      <div class="pocket">
+        <aside aria-label="하루안경 모바일 구성 예시">
+          <strong>하루안경</strong><small>모바일 시안</small>
+          <div class="order">
+            <h3>이 안경, 제 얼굴에는<br>어떻게 맞을까요?</h3>
+            <div><img loading="lazy" alt="여성 착용 정면" src="afterhours/tf5922-020-women-01.webp"><img loading="lazy" alt="남성 착용 정면" src="afterhours/tf5922-020-men-01.webp"></div>
+          </div>
+          <details class="example"><summary>주차와 길찾기</summary><p>매장 입구 사진과 주차 위치, 영업시간, 지도를 함께 표시합니다.</p></details>
+        </aside>
+      </div>
+    </section>
+    <section id="production" class="lettering" aria-labelledby="produce-title">
+      <h2 id="produce-title">홈페이지 제작을<br>맡기시기 전에.</h2>
+      <div>
+        <details><summary>무엇부터 준비해야 하나요?</summary><p>매장에서 가장 자주 받는 질문 하나부터 들려주세요. 고또가 첫 문장과 메뉴를 잡고 원장님과 함께 취급 품목, 상담 조건을 확인합니다. 기존 블로그나 사진이 있으면 참고합니다.</p></details>
+        <details><summary>어떤 순서로 만드나요?</summary><p>상담 후 원고와 메뉴를 정하고 PC와 모바일 시안을 확인합니다. 개발과 검색 설정을 마치면 매장에 실제로 연결되는 전화, 지도, 상담 링크를 점검한 뒤 공개합니다.</p></details>
+        <details><summary>홈페이지형 블로그와 어떻게 다른가요?</summary><p>홈페이지형 블로그는 네이버 블로그의 첫 화면을 꾸밉니다. 독립 홈페이지는 별도의 주소에서 매장에 맞는 화면과 기능을 설계합니다.</p><a href="service-hpblog.html">홈페이지형 블로그 보기　↗</a></details>
+        <details><summary>사진과 영상도 제작하나요?</summary><p>제품 화보와 착용 사진, 영상은 무엇을 보여줄지 먼저 정합니다. 가지고 계신 자료를 보고 필요한 촬영이나 이미지 제작 범위와 비용을 안내합니다.</p><a href="service-instagram.html">영상과 화보 연출 보기　↗</a></details>
+        <details><summary>비용과 기간, 공개 후 관리는요?</summary><p>페이지 수와 기능, 원고와 촬영 범위에 따라 견적과 일정을 정합니다. 휴무일이나 취급 브랜드 등 자주 바뀌는 내용은 관리 방법과 지원 기간, 비용도 미리 안내합니다.</p></details>
+      </div>
+    </section>
+    <section id="dawn" class="lettering" aria-labelledby="tomorrow">
+      <picture><source media="(max-aspect-ratio:1/1)" srcset="../assets/m3.webp"><img src="../assets/w3.webp" loading="lazy" alt="" width="1672" height="941"></picture>
+      <div>
+        <h2 id="tomorrow">다음 날 아침,<br>손님이 문을 엽니다.</h2>
+        <p>원장님 매장에서는<br>어떤 질문이 가장 자주 들리나요?</p>
+        <label><input type="checkbox" id="include">문의에 <b>피팅</b> 시안 담기</label>
+        <a class="act" id="consult-page" href="contact.html?service=website">홈페이지 제작 상담하기 <span>→</span></a>
+      </div>
+    </section>
+  </article>
+</main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
 </body></html>
