@@ -26,6 +26,45 @@
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" href="optics/type.woff2" crossorigin>
 <link rel="stylesheet" href="optics/design.css">
+<style>
+@view-transition{navigation:auto}
+@keyframes sheet-away{to{opacity:0}}
+@keyframes sheet-in{from{opacity:0}}
+::view-transition{background:#f2f5ee;pointer-events:none}
+::view-transition-old(root){animation:sheet-away .32s ease-in both}
+::view-transition-new(root){animation:sheet-in .38s ease-out both}
+::view-transition-group(exposure){animation-duration:.55s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
+::view-transition-image-pair(exposure){overflow:hidden;isolation:isolate}
+::view-transition-old(exposure),::view-transition-new(exposure){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+::view-transition-old(exposure){animation:sheet-away .44s ease-in both}
+::view-transition-new(exposure){animation:sheet-in .47s ease-out both}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
+}
+</style>
+<script>
+/* Match the selected photo on the services page with the front drawing. */
+function pageChange(event){
+ const transition=event.viewTransition;
+ if(!transition)return;
+ let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
+ if(paused){
+  transition.ready.catch(()=>{});
+  transition.skipTransition();
+  return;
+ }
+ if(event.type==='pageswap')return;
+ const activation=window.navigation?.activation;
+ const sheet=document.querySelector('#optical .plate');
+ const clear=()=>{if(sheet)sheet.style.viewTransitionName=''};
+ transition.ready.then(clear,clear);
+ if(activation?.navigationType==='traverse'||!activation?.from?.url||!sheet)return;
+ if(new URL(activation.from.url).pathname.endsWith('/services.html'))sheet.style.viewTransitionName='exposure';
+}
+addEventListener('pageswap',pageChange);
+addEventListener('pagereveal',pageChange);
+</script>
 <script defer src="optics/gsap.min.js"></script>
 <script defer src="optics/ScrollTrigger.min.js"></script>
 <script defer src="optics/design.js"></script>
