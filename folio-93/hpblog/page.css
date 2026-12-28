@@ -34,7 +34,7 @@ h1,h3{font:inherit;letter-spacing:inherit}h2{font:400 clamp(33px,3.34vw,72px)/1.
 @media (min-aspect-ratio:11/10) and (max-aspect-ratio:3/2){
  .window-art{width:110%;left:-4%}
 }
-.story{height:300svh;position:relative}
+.story{height:270svh;position:relative}
 .step-stops{display:none}
 /* The three touch stops span just the pinned travel. The rest of the page
    scrolls normally, including the vertical mobile portfolio. */
