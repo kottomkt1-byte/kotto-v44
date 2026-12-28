@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>당근 광고 모바일 미리보기 · 고또마케팅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#332822;overflow:hidden}
+iframe{position:absolute;top:50%;left:50%;width:390px;height:844px;border:0;box-shadow:0 14px 80px #10060269;transform:translate(-50%,-50%) scale(var(--fit,1));background:#fcecd3}
+@media(max-width:600px){iframe{width:100%;height:100%;transform:translate(-50%,-50%)}}
+</style>
+</head>
+<body>
+<iframe title="고또마케팅 당근 광고 모바일 화면" data-preview allow="autoplay" autofocus></iframe>
+<script>
+const frame=document.querySelector('iframe')
+frame.src='../service-daangn.html?v=copy1'+location.hash
+addEventListener('hashchange',()=>frame.src='../service-daangn.html?v=copy1'+location.hash)
+
+const fit=()=>document.documentElement.style.setProperty('--fit',Math.min(1.24,(innerWidth-36)/390,(innerHeight-22)/844))
+fit()
+addEventListener('resize',fit)
+document.querySelector('iframe').addEventListener('load',e=>e.target.focus())
+</script>
+</body>
+</html>
