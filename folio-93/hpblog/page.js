@@ -2,7 +2,7 @@
 'use strict';
 const $ = (q,el=document)=>el.querySelector(q);
 const $$ = (q,el=document)=>[...el.querySelectorAll(q)];
-const intro=$('.opening'), macro=$('.macro'), about=$('#hp-details'), works=$('#works'), track=$('.track');
+const intro=$('.opening'), about=$('#hp-details'), works=$('#works'), track=$('.track');
 const steps=$$('.steps>div'), choices=$$('.selector button'), slides=$$('.track article');
 const root=document.documentElement;
 // Load the detailed menu close-up on approach. Keep the first screen on its small preview.
@@ -16,12 +16,17 @@ if('IntersectionObserver' in window){
  preload.observe(about);
 }else $('img',detail).src=detail.href;
 const still=()=>root.classList.contains('paused');
-const hero=$('.hero');
-const clip=x=>Math.min(1,Math.max(0,x)), smooth=t=>clip(t)**2*(3-2*clip(t));
 const span=el=>Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight);
-const progress=el=>clip(-el.getBoundingClientRect().top/span(el));
+const progress=el=>Math.min(1,Math.max(0,-el.getBoundingClientRect().top/span(el)));
 const narrow=()=>getComputedStyle(track).display==='block';
 let step=-1,slide=-1,pending=false,stacked=false;
+// Use whole panels as animation targets. A small dead band at each midpoint
+// keeps trackpad momentum from reversing a transition on its last few pixels.
+function nearest(el,panels,current){
+ const position=progress(el)*(panels.length-1);
+ if(current>=0 && Math.abs(position-current)<.51)return current;
+ return Math.round(position);
+}
 function selectStep(i){
  if(i===step)return;
  step=i;
@@ -31,30 +36,32 @@ function selectStep(i){
 function selectSlide(i){
  if(i===slide)return;
  slide=i;
+ track.style.transform=i<0?'none':'translate3d('+(-100*i)+'%,0,0)';
  slides.forEach((pane,j)=>{pane.inert=(i>=0 && i!==j)});
- $('#prev').disabled=i===0;$('#next').disabled=i===2;
+ $('#prev').disabled=i===0;$('#next').disabled=i===slides.length-1;
 }
 function paint(){
  pending=false;
- if(!still()){
-  const at=progress(intro);
-  macro.style.opacity=smooth((at-.11)/.62);
-  macro.style.setProperty('--visible',smooth((at-.48)/.33));
-  hero.style.visibility=at>=.79?'hidden':'visible';
-  $('.statement').style.opacity=1-smooth((at-.06)/.32);
- } else {macro.style.removeProperty('opacity');macro.style.removeProperty('--visible');hero.style.visibility='visible';$('.statement').style.opacity=1}
- if(!still())selectStep(Math.min(steps.length-1,Math.floor(progress(about)*steps.length)));
- else if(step<0)selectStep(0);
- if(stacked){selectSlide(-1);if(track.style.transform!=='none')track.style.transform='none';return}
- const t=progress(works), x=smooth((t-.175)/.165)+smooth((t-.66)/.165);
- const n=Math.round(x);
- selectSlide(n);
- track.style.transform='translate3d('+(-100*x)+'%,0,0)';
+ const paused=still();
+ const threshold=intro.classList.contains('closeup') ? .22 : .32;
+ const closeup=!paused && progress(intro)>threshold;
+ const nextStep=paused?Math.max(0,step):nearest(about,steps,step);
+ const nextSlide=stacked?-1:nearest(works,slides,slide);
+ intro.classList.toggle('closeup',closeup);
+ selectStep(nextStep);
+ selectSlide(nextSlide);
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}
-function go(el,r){const y=el.getBoundingClientRect().top+scrollY+span(el)*r;scrollTo({top:y,behavior:still()?'instant':'smooth'})}
-choices.forEach((btn,i)=>btn.onclick=()=>still()?selectStep(i):go(about,[.1,.5,.9][i]));
-function move(i){go(works,[.05,.5,.95][Math.max(0,Math.min(2,i))])}
+function go(el,panels,i){
+ const offset=el.getBoundingClientRect().top,range=span(el);
+ // Within a pinned section only the panel needs to animate. Going directly
+ // to its scroll position avoids flashing the middle step on a 1 → 3 tap.
+ const pinned=offset<=1 && offset>=-range-1;
+ scrollTo({top:scrollY+offset+range*i/(panels.length-1),behavior:pinned?'instant':'smooth'});
+ schedule();
+}
+choices.forEach((btn,i)=>btn.onclick=()=>still()?selectStep(i):go(about,steps,i));
+function move(i){go(works,slides,Math.max(0,Math.min(slides.length-1,i)))}
 $('#prev').onclick=()=>move(slide-1);$('#next').onclick=()=>move(slide+1);
 window.addEventListener('scroll',schedule,{passive:true});
 function layout(){stacked=narrow();schedule()}
@@ -135,7 +142,7 @@ document.addEventListener('keydown',e=>{
  const dir=({ArrowLeft:-1,ArrowRight:1})[e.key];
  if(!dir||e.altKey||e.ctrlKey||e.metaKey)return;
  if(viewer.open){if(zoomed() && document.activeElement===port)return;e.preventDefault();show(selected+dir)}
- else if(!$('dialog[open]') && !stacked && works.getBoundingClientRect().top<=0 && works.getBoundingClientRect().bottom>=innerHeight-1){e.preventDefault();move(slide+dir)}
+ else if(!$('dialog[open]') && !stacked && works.getBoundingClientRect().top<=1 && works.getBoundingClientRect().bottom>=innerHeight-1){e.preventDefault();move(slide+dir)}
 });
 paint();
 })();

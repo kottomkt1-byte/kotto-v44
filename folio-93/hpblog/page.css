@@ -21,13 +21,29 @@ h1,h3{font:inherit;letter-spacing:inherit}h2{font:400 clamp(33px,3.34vw,72px)/1.
 .statement h1,.eyebrow,.showline{font-weight:500;letter-spacing:-.02em;font-size:clamp(14px,1.17vw,24px)}
 .statement p{font:400 3.21vw/1.48 var(--serif);letter-spacing:-.067em;margin:.6em 0 1.15em}
 .macro{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:url("macro.webp") center center/cover;opacity:0;pointer-events:none}
-.macro h2{color:#fff;position:absolute;top:54%;left:12%;font-size:2.7vw;line-height:1.6;text-shadow:0 1px 15px #0005;opacity:var(--visible,0)}
+.macro h2{color:#fff;position:absolute;top:54%;left:12%;font-size:2.7vw;line-height:1.6;text-shadow:0 1px 15px #0005;opacity:0}
 .macro:before{content:"";position:absolute;inset:0;background:linear-gradient(10deg,#1d2a3a7a 0%,#1b273c66 37%,#40586b00 80%)}
+/* Finish the dissolve even when a wheel or swipe stops halfway through it. */
+.macro{transition:opacity .62s cubic-bezier(.45,0,.18,1)}
+.statement,.closeup .macro h2{transition:opacity .36s ease-out .24s}
+.macro h2,.closeup .statement{transition:opacity .18s ease-in}
+.closeup .statement{opacity:0}
+.closeup .hero{visibility:hidden;transition:visibility 0s .62s;pointer-events:none}
+.closeup .macro,.closeup .macro h2{opacity:1}
 @media(min-aspect-ratio: 2/1){.window-art{height:56.28vw;top:50%;transform:translateY(-50%)}.statement p{font-size:min(3vw,6vh)}}
 @media (min-aspect-ratio:11/10) and (max-aspect-ratio:3/2){
  .window-art{width:110%;left:-4%}
 }
-.story{height:257svh;position:relative}
+.story{height:300svh;position:relative}
+.step-stops{display:none}
+/* The three touch stops span just the pinned travel. The rest of the page
+   scrolls normally, including the vertical mobile portfolio. */
+@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ html:not(.paused){scroll-snap-type:y proximity}
+ .story{height:232svh}
+ html:not(.paused) .step-stops{position:absolute;inset:0 0 var(--v);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+ .step-stops i{height:1px;scroll-snap-align:start;scroll-snap-stop:always}
+}
 .storybox,.scene{background:#ede9e6 url("wall.webp") 50% center/100% 100% no-repeat}
 .storybox{display:grid;grid-template-columns:37% 63%;align-items:center;padding:0 7vw 4vh 8.3vw}
 .storytext{position:relative;padding-left:4.8vw;z-index:1}
@@ -51,8 +67,8 @@ h1,h3{font:inherit;letter-spacing:inherit}h2{font:400 clamp(33px,3.34vw,72px)/1.
 .story[data-step="2"] .focusPrint{--crop-x:422;--crop-y:1056;--crop-w:768;--crop-h:256}
 .focusPrint img{
  position:absolute;width:calc(100% * 1920 / var(--crop-w));height:auto;
- left:calc(-100% * var(--crop-x) / var(--crop-w));top:calc(-100% * var(--crop-y) / var(--crop-h));
- transition:width .55s ease,left .55s ease,top .55s ease
+ left:0;top:0;transform:translate(calc(-100% * var(--crop-x) / 1920),calc(-100% * var(--crop-y) / 1360));
+ transition:width .55s ease,transform .55s ease
 }
 .story[data-step="1"] .focusPrint .magnify{display:none}
 .story[data-step="2"] .focusPrint .magnify{top:12px;bottom:auto}
@@ -66,7 +82,7 @@ a:hover .magnify{transform:scale(1.1)}
 .exhibit{--foot:clamp(84px,11svh,124px);--heading:max(44px,10svh);background:#f7f6f4}
 .showline{position:absolute;top:0;z-index:2;width:100%;justify-content:space-between;padding:0 var(--gap);height:var(--heading);font-size:clamp(14px,1.02vw,19px)}
 .showline a{display:inline-flex;align-items:center;gap:.4em;min-height:44px}.showline h2{font:500 1em KText;letter-spacing:-.02em}
-.track{display:flex;position:absolute;inset:0;width:100%;height:100%;will-change:auto}
+.track{display:flex;position:absolute;inset:0;width:100%;height:100%;transition:transform .68s cubic-bezier(.22,.7,.18,1)}
 .track article{flex:0 0 100%;display:flex;flex-direction:column;min-width:0}
 .scene{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;background-size:100% 108%;background-position:top}
 .piece{box-shadow:0 6px 16px #41312118,2px 2px 3px #41312114}
@@ -138,7 +154,7 @@ body:has(dialog[open]){overflow:hidden}
 .detail{width:100%}.focusPrint{width:min(100%,63svh)}
 .magnify{width:30px;height:30px;bottom:7px;right:7px}
 #works,.exhibit{height:auto}.exhibit{position:static}.showline{position:relative;height:76px}
-.track{position:static;display:block;transform:none!important}.arrows{display:none}
+.track{position:static;display:block;transform:none!important;transition:none}.arrows{display:none}
 .scene{padding:10vw 5vw 14vw;background-size:135% 100%}
 .piece{width:100%}.piece img{width:100%;max-width:none;max-height:none}
 .placard{height:auto;padding:18px var(--gap) 22px;display:grid;grid-template-columns:1fr auto;gap:13px;font-size:15px}
@@ -226,7 +242,7 @@ body[data-key=hpblog]{--edge:max(5.1vw,env(safe-area-inset-left),env(safe-area-i
 html.paused #content *,html.paused #content *::before{transition:none!important;animation:none!important}
 html.paused .opening,html.paused .opening .sticky,html.paused .story,html.paused #works,html.paused .exhibit{height:auto;position:static}
 html.paused .hero,html.paused .macro,html.paused .storybox{position:relative;height:var(--v)}
-html.paused .macro{opacity:1;--visible:1}
+html.paused .macro,html.paused .macro h2{opacity:1}
 html.paused .track{position:static;display:block;transform:none!important}
 html.paused .arrows{display:none}
 html.paused .showline{position:relative;min-height:64px}
