@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" fill="none" stroke="#234572" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<defs>
+  <path id="eye" d="M 555 265 C555 219 598 197 671 197 C750 197 795 214 795 265 C795 340 766 393 679 393 C589 393 564 346 555 265Z"/>
+  <path id="rim" d="M500 219 C532 219 538 233 550 219 C576 191 628 181 670 181 C744 181 772 199 842 204 Q849 205 849 215 V235 Q849 243 841 244 C821 247 816 257 810 282 C795 344 774 403 679 403 C595 403 556 365 543 289 C539 271 547 264 545 254 C541 240 519 239 500 239"/>
+  <g id="half">
+   <use href="#rim" stroke-width="2.6"/>
+   <use href="#eye" stroke-width="2.2"/>
+   <use href="#eye" transform="translate(676 296)scale(1.041 1.046)translate(-676 -296)" stroke-width=".95"/>
+   <path d="M597 196 Q657 176 748 196 M797 206 L837 211 Q843 211 843 216 V226 M813 253 Q809 261 805 279 M564 348 Q591 395 662 397 M554 271 Q555 304 563 317 M502 233 Q545 233 549 247" stroke-width="1.15"/>
+   <path d="M795 226 Q798 220 810 219 L830 220 Q835 220 835 225 Q836 229 831 230 L807 231 Q801 231 795 226Z" stroke-width="1.6"/>
+   <circle cx="808" cy="225" r="2.15"/><circle cx="829" cy="225" r="2.15"/>
+   <path d="M543 277 Q525 267 524 290 L532 327 C536 343 554 335 551 324" stroke-width="1.5"/>
+   <path d="M540 293 Q527 281 529 296 L536 326 Q539 335 548 326 M539 287l1 16 7 4" stroke-width="1"/>
+   <path d="M544 275 Q534 270 535 276 L541 302 Q545 305 545 302" stroke-width="2"/>
+  </g>
+  <g id="temple">
+   <path d="M158 537 Q158 530 165 530 L295 530 C382 530 477 538 546 538 C645 538 652 548 709 578 C751 601 822 618 834 631 Q844 643 827 645 C787 645 735 610 697 592 C636 562 622 557 540 555 L471 554 C410 554 378 564 320 564 Q238 564 165 562 Q158 562 158 555Z" stroke-width="2.3"/>
+   <path d="M165 556 Q276 561 349 558 C400 556 422 551 456 551 M502 542 Q578 542 621 546 C658 550 668 568 723 590 M813 624 Q844 637 824 639 L790 628 M163 534H340" stroke-width="1"/>
+   <path d="M174 547 Q180 541 187 542 H204 C210 542 210 551 204 551 H186 Q178 551 174 547Z" stroke-width="1.6"/>
+   <circle cx="184" cy="546" r="2.2"/><circle cx="202" cy="546" r="2.2"/>
+   <path d="M159 535 L147 535 Q139 535 139 543 V550 Q139 559 146 559 L159 559Z M141 540 H158M140 545H158M139 550H158 M141 554H158" stroke-width="1.6"/>
+  </g>
+</defs>
+<g opacity=".45" stroke-width=".9">
+ <path d="M98 293H904 M500 105 V438 M324 144 V425 M676 144 V425 M95 403H903 M95 181 H903 M139 506V676 M836 603V672 M116 547 H876 M117 644H876" stroke-dasharray="14 8 2 8"/>
+ <path d="M555 112 V208 M795 112V230 M555 129H795 M445 112V224 M445 129H555 M140 685H837 M139 663V694 M837 663V694"/>
+ <path d="M439 135l12-12M549 135l12-12M789 135l12-12M133 691l12-12M831 691l12-12" stroke-width="2.2"/>
+ <path d="M667 295H685M676 286V304M315 295H333M324 286V304" stroke-width="1.6"/>
+ <circle cx="324" cy="295" r="5"/><circle cx="676" cy="295" r="5"/>
+</g>
+<g font-family="Georgia,serif" text-anchor="middle" fill="#15365b" font-size="24" stroke="none">
+ <text x="675" y="117">48</text><text x="500" y="117">22</text><text x="485" y="673">145</text>
+</g>
+<g id="lines">
+ <use href="#half"/><use href="#half" transform="translate(1000 0)scale(-1 1)"/>
+ <use href="#temple"/>
+</g>
+</svg>

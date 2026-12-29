@@ -1,3 +1,61 @@
+import { mountDirectory, quiet } from "../directory.js";
+import { cursorInk } from "./relief.js";
+import { makeDrawing } from "./drawing.js";
+
+const $ = (selector) => document.querySelector(selector);
+const menu = $("#navigation"),
+  motion = $("#motion");
+const pref = matchMedia("(prefers-reduced-motion: reduce)");
+let reduce = quiet();
+const openMenu = () => menu.showModal();
+$("#menu").onclick = openMenu;
+mountDirectory(menu, openMenu);
+
+if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+let active;
+const printing = cursorInk(() => reduce);
+function setup() {
+  document.documentElement.classList.toggle("quiet", reduce);
+  document.documentElement.classList.toggle("paused", reduce);
+  motion.setAttribute("aria-pressed", String(reduce));
+  motion.textContent = reduce ? "움직임 켜기" : "움직임 줄이기";
+  active?.revert();
+  printing();
+  if (reduce || !window.gsap || !window.ScrollTrigger) return;
+  active = gsap.context(() => {
+    gsap.fromTo(".shine", { x: 355 }, { x: 2110, ease: "sine.inOut", duration: 2.9, delay: 0.18 });
+    gsap.fromTo(
+      ".gleam",
+      { x: -280 },
+      {
+        x: 1500,
+        ease: "sine.inOut",
+        duration: 2.55,
+        scrollTrigger: { trigger: ".plate", start: "top 64%", once: true },
+      },
+    );
+    gsap.fromTo(
+      ".plate .print",
+      { yPercent: -2.4 },
+      {
+        yPercent: 2.4,
+        ease: "none",
+        scrollTrigger: { trigger: ".plate", start: "top bottom", end: "bottom top", scrub: 0.42 },
+      },
+    );
+  });
+}
+pref.addEventListener("change", () => {
+  reduce = quiet();
+  setup();
+});
+motion.onclick = () => {
+  reduce = !reduce;
+  setup();
+};
+setup();
+makeDrawing(() => reduce);
+document.fonts.ready.then(() => window.ScrollTrigger?.refresh());
 (() => {
   const inquiry = document.getElementById("inquiry");
   const title = document.getElementById("inquirytitle");
@@ -44,27 +102,4 @@
     )
       inquiry.close();
   });
-
-  // The two destinations share a row on larger screens.
-  let timer;
-  document.querySelectorAll(".shortcuts a").forEach((link) => {
-    link.addEventListener("click", () => {
-      clearTimeout(timer);
-      document.querySelector(".audiences .chosen")?.classList.remove("chosen");
-      const active = document.querySelector(link.hash);
-      active.classList.add("chosen");
-      timer = setTimeout(() => active.classList.remove("chosen"), 2600);
-    });
-  });
-
-  if (!("IntersectionObserver" in window)) return;
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("seen");
-      observer.unobserve(entry.target);
-    }
-  });
-  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-  document.documentElement.classList.add("js");
 })();
