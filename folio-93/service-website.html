@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f5ee">
+<meta name="theme-color" content="#0b0c0f">
 <title>안경원 홈페이지 제작 | 고또마케팅</title>
 <meta name="description" content="안경원 홈페이지를 제작하려면, 먼저 안경을 알아야 합니다. 마케팅 전문가가 홈페이지를 기획합니다. 안경원 원고와 제품 화보, 브랜드 필름, SEO·AEO·GEO까지 살펴보세요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="안경원 홈페이지 제작 | 고또마케팅">
 <meta property="og:description" content="안경원 홈페이지를 제작하려면, 먼저 안경을 알아야 합니다.">
-<meta property="og:image" content="https://kottomkt1-byte.github.io/kotto-v44/folio-93/optics/stills/01-hinge-sm.webp">
-<meta property="og:image:alt" content="갈색 안경테와 안경다리를 잇는 금속 경첩">
+<meta property="og:image" content="https://kottomkt1-byte.github.io/kotto-v44/folio-93/optics/02c/cover.jpg">
+<meta property="og:image:alt" content="고또 02-C 안경의 티타늄 경첩과 스모크 아세테이트 림">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -19,18 +19,21 @@
   "name":"안경원 홈페이지 제작",
   "provider":{"@type":"Organization","name":"고또마케팅","url":"index.html"},
   "description":"안경을 아는 사람들이 만듭니다. 마케팅 전문가가 홈페이지를 기획합니다.",
-  "image":"optics/stills/01-hinge.webp",
+  "image":"optics/02c/cover.jpg",
   "url":"service-website.html"
 }
 </script>
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" href="optics/type.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="optics/02c/display.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="optics/02c/text.woff2" crossorigin>
 <link rel="stylesheet" href="optics/design.css">
+<link rel="stylesheet" href="optics/02c/opening.css">
 <style>
 @view-transition{navigation:auto}
 @keyframes sheet-away{to{opacity:0}}
 @keyframes sheet-in{from{opacity:0}}
-::view-transition{background:#f2f5ee;pointer-events:none}
+::view-transition{background:#0b0c0f;pointer-events:none}
 ::view-transition-old(root){animation:sheet-away .32s ease-in both}
 ::view-transition-new(root){animation:sheet-in .38s ease-out both}
 ::view-transition-group(exposure){animation-duration:.55s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
@@ -43,7 +46,10 @@
 }
 </style>
 <script>
-/* Match the selected photo on the services page with the front drawing. */
+// Match the first poster to the user's motion settings before the film loads.
+let autoFilm=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+try{if(sessionStorage.getItem('kotto.V43.pause')==='1')autoFilm=false}catch{}
+if(autoFilm)document.documentElement.dataset.film='dark';
 function pageChange(event){
  const transition=event.viewTransition;
  if(!transition)return;
@@ -56,7 +62,7 @@ function pageChange(event){
  }
  if(event.type==='pageswap')return;
  const activation=window.navigation?.activation;
- const sheet=document.querySelector('#optical .plate');
+ const sheet=document.querySelector('#optical .studio');
  const clear=()=>{if(sheet)sheet.style.viewTransitionName=''};
  transition.ready.then(clear,clear);
  if(activation?.navigationType==='traverse'||!activation?.from?.url||!sheet)return;
@@ -65,11 +71,12 @@ function pageChange(event){
 addEventListener('pageswap',pageChange);
 addEventListener('pagereveal',pageChange);
 </script>
+<script defer src="optics/02c/opening.js" onerror="delete document.documentElement.dataset.film"></script>
 <script defer src="optics/gsap.min.js"></script>
 <script defer src="optics/ScrollTrigger.min.js"></script>
-<script defer src="optics/design.js"></script>
+<script defer src="optics/design.js?v=02c"></script>
 </head>
-<body data-edition="services" data-service="website">
+<body class="on-film" data-edition="services" data-service="website">
 <svg aria-hidden="true" width="0" height="0" class="defs">
 <symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
@@ -99,29 +106,28 @@ addEventListener('pagereveal',pageChange);
 </dialog>
 <main id="content" tabindex="-1">
  <section id="optical" aria-labelledby="intro">
-  <div class="heroContainer">
-   <div class="cover bound">
-    <div class="titleblock">
-     <p class="kicker">안경원 홈페이지 제작</p>
-     <h1 class="headline" id="intro">안경원 홈페이지를<br> 제작하려면,<br> 먼저 안경을<span class="wideBreak"></span> 알아야 합니다.</h1>
-    </div>
-    <figure class="plate" aria-label="안경테의 정면과 옆면">
-     <i></i><i></i><i></i><i></i>
-     <svg viewBox="0 0 390 350" role="img" aria-label="안경테의 정면도에서 브리지, 옆면도에서 경첩과 안경다리를 확인합니다." fill="none">
-      <g class="guide"><path d="M9 103H381M193 6V186M22 146V170H365V144M22 47V149M365 47V149M9 228H382M30 302V328H360V300M360 228V310"/></g>
-      <g class="trace front"><path d="M193 81 Q184 81 176 102 C165 145 150 152 108 154 S45 140 34 83 L24 80 V58 Q89 41 156 60 L193 69 M48 80 C49 46 174 59 166 91 S146 143 106 143 Q53 143 48 80 Z"/><path d="M32 67 h8 M180 80 Q187 76 195 76 M46 58 Q106 45 167 67" /><g transform="translate(386 0)scale(-1 1)"><path d="M193 81 Q184 81 176 102 C165 145 150 152 108 154 S45 140 34 83 L24 80 V58 Q89 41 156 60 L193 69 M48 80 C49 46 174 59 166 91 S146 143 106 143 Q53 143 48 80 Z"/><path d="M32 67 h8 M180 80 Q187 76 195 76 M46 58 Q106 45 167 67" /></g></g>
-      <g class="trace side" transform="translate(0 160)"><path d="M35 51 Q26 64 54 152 L61 150 L49 80 C165 75 263 61 312 86 Q328 94 343 127 C351 144 363 134 360 123 Q345 78 320 68 C279 49 177 60 47 56 Z M49 80 L47 56 M69 56 L70 79 M39 64 l15 82 M74 65 H91 M295 67 L321 78"/><circle cx="57" cy="68" r="3"/></g>
-      <g class="callouts"><path d="M193 74L222 26H261M57 228L83 193H107M247 226L268 286H291"/><circle cx="193" cy="74" r="4.5"/><circle class="joint" cx="57" cy="228" r="5"/><circle cx="247" cy="226" r="5"/></g>
-      <g class="labels"><text x="269" y="30">브리지</text><text x="114" y="198">경첩</text><text x="297" y="291">안경다리</text></g>
-     </svg>
-    </figure>
-    <div class="roles">
-     <p>안경을 아는 사람들이 만듭니다.<br>마케팅 전문가가 홈페이지를 기획합니다.</p>
-     <a class="cta" href="contact.html?service=website">홈페이지 제작 상담하기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <div class="opening" data-playback="still">
+   <div class="studio" aria-hidden="true">
+    <div class="composition">
+     <video id="openingFilm" muted playsinline preload="none" disablepictureinpicture></video>
     </div>
    </div>
+   <h1 id="intro"><span>안경원 홈페이지를 제작하려면,</span> <span>먼저 안경을 알아야 합니다.</span></h1>
+   <div class="film-foot bound">
+    <button type="button" class="film-toggle" aria-controls="openingFilm" aria-label="오프닝 재생" hidden>
+     <svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle cx="22" cy="22" r="19" opacity=".38"/>
+      <circle class="elapsed" cx="22" cy="22" r="19" pathLength="1" transform="rotate(-90 22 22)"/>
+      <path class="hold" d="M19.5 16v12m5-12v12" stroke-width="2.4"/>
+      <path class="start" d="M18 15.5l10.5 6.5L18 28.5Z" fill="currentColor" stroke="none"/>
+      <path class="repeat" d="M16 20a6.7 6.7 0 1 1 .2 5M16 15v5h5" stroke-width="1.5"/>
+     </svg>
+    </button>
+    <span>안경원 홈페이지 제작</span>
+    <a class="next-scene" href="#knowledge" aria-label="안경 전문성 살펴보기"><svg viewBox="0 0 22 34" fill="none" aria-hidden="true"><path d="M11 1v30M2 22l9 9 9-9" stroke="currentColor" stroke-width="1.4"/></svg></a>
+   </div>
   </div>
-  <div class="macro dark">
+  <div class="macro dark" id="knowledge">
    <div class="bleed">
     <picture><source media="(max-width: 600px)" srcset="optics/stills/01-hinge-sm.webp"><img loading="lazy" decoding="async" src="optics/stills/01-hinge.webp" alt="짙은 갈색 안경테와 안경다리를 잇는 금속 경첩" width="2560" height="1440"></picture>
     <video id="detailFilm" muted playsinline preload="none" data-source="afterhours/ws-hinge.mp4" aria-hidden="true"></video>
@@ -147,7 +153,30 @@ addEventListener('pagereveal',pageChange);
     <blockquote>고객이 안경원을<span class="narrowBreak"></span> 발견하는 순간부터,<br> 방문을 결정하는 순간까지<span class="narrowBreak"></span> 생각합니다.</blockquote>
    </div>
    <div class="plan">
-    <div class="proof" aria-hidden="true"><div class="mini"></div><b>1</b><b>2</b><b>3</b></div>
+    <div class="proof" aria-hidden="true"><div class="mini" inert>
+  <div class="heroContainer">
+   <div class="cover bound">
+    <div class="titleblock">
+     <p class="kicker">안경원 홈페이지 제작</p>
+     <div class="headline">안경원 홈페이지를<br> 제작하려면,<br> 먼저 안경을<span class="wideBreak"></span> 알아야 합니다.</div>
+    </div>
+    <figure class="plate" aria-label="안경테의 정면과 옆면">
+     <i></i><i></i><i></i><i></i>
+     <svg viewBox="0 0 390 350" role="img" aria-label="안경테의 정면도에서 브리지, 옆면도에서 경첩과 안경다리를 확인합니다." fill="none">
+      <g class="guide"><path d="M9 103H381M193 6V186M22 146V170H365V144M22 47V149M365 47V149M9 228H382M30 302V328H360V300M360 228V310"/></g>
+      <g class="trace front"><path d="M193 81 Q184 81 176 102 C165 145 150 152 108 154 S45 140 34 83 L24 80 V58 Q89 41 156 60 L193 69 M48 80 C49 46 174 59 166 91 S146 143 106 143 Q53 143 48 80 Z"/><path d="M32 67 h8 M180 80 Q187 76 195 76 M46 58 Q106 45 167 67" /><g transform="translate(386 0)scale(-1 1)"><path d="M193 81 Q184 81 176 102 C165 145 150 152 108 154 S45 140 34 83 L24 80 V58 Q89 41 156 60 L193 69 M48 80 C49 46 174 59 166 91 S146 143 106 143 Q53 143 48 80 Z"/><path d="M32 67 h8 M180 80 Q187 76 195 76 M46 58 Q106 45 167 67" /></g></g>
+      <g class="trace side" transform="translate(0 160)"><path d="M35 51 Q26 64 54 152 L61 150 L49 80 C165 75 263 61 312 86 Q328 94 343 127 C351 144 363 134 360 123 Q345 78 320 68 C279 49 177 60 47 56 Z M49 80 L47 56 M69 56 L70 79 M39 64 l15 82 M74 65 H91 M295 67 L321 78"/><circle cx="57" cy="68" r="3"/></g>
+      <g class="callouts"><path d="M193 74L222 26H261M57 228L83 193H107M247 226L268 286H291"/><circle cx="193" cy="74" r="4.5"/><circle class="joint" cx="57" cy="228" r="5"/><circle cx="247" cy="226" r="5"/></g>
+      <g class="labels"><text x="269" y="30">브리지</text><text x="114" y="198">경첩</text><text x="297" y="291">안경다리</text></g>
+     </svg>
+    </figure>
+    <div class="roles">
+     <p>안경을 아는 사람들이 만듭니다.<br>마케팅 전문가가 홈페이지를 기획합니다.</p>
+     <a class="cta" href="contact.html?service=website">홈페이지 제작 상담하기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+   </div>
+  </div>
+    </div><b>1</b><b>2</b><b>3</b></div>
     <div class="twoTabs group" role="group" aria-label="첫 화면 비교">
      <button aria-pressed="true" aria-controls="notes" data-annotate="on">설계 보기</button>
      <button aria-pressed="false" aria-controls="finished" data-annotate="off">완성 화면</button>

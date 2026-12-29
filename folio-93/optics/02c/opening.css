@@ -1,0 +1,128 @@
+/* The same two faces, weights and tracking used in the 02-C end plates. */
+@font-face{font-family:FilmText;src:url(text.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:FilmDisplay;src:url(display.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--film-paper:#e6e5e3;--film-ink:#242322;--film-fg:var(--film-ink)}
+html[data-film=dark]{--film-paper:#0b0c0e;--film-fg:#faf8f5}
+body>.mast{position:fixed;inset:0 0 auto;padding-top:env(safe-area-inset-top)}
+.on-film>.mast{background:transparent;color:var(--film-fg)}
+.on-film>.mast nav{border-color:transparent}
+.on-film>.mast #motion{display:none}
+.on-film>.mast #menu{margin-left:clamp(20px,2.15vw,44px)}
+.on-film>.mast :is(a,button):hover{color:inherit;opacity:.72}
+.on-film>.mast :focus-visible,.opening :focus-visible{outline-color:currentColor}
+
+.opening{
+ position:relative;isolation:isolate;overflow:hidden;container-type:size;
+ height:100vh;height:100dvh;min-height:340px;color:var(--film-fg);
+ background:var(--film-paper);
+ --still:url(wide.webp);--first:url(wide-start.webp);
+}
+.studio,.composition,.composition video,.studio:after{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.studio{z-index:-1}
+.composition{
+ margin:auto;background:var(--still) 50% 50%/cover no-repeat;
+ max-width:190cqh;max-height:68cqw;
+}
+.composition video{opacity:0;object-fit:cover}
+[data-film] .composition{background-image:var(--first)}
+.opening.has-frame video{opacity:1}
+[data-film=dark] .studio:after{
+ content:"";background:linear-gradient(to bottom,#06070866,transparent 15%,transparent 80%,#06070878);
+}
+/* The close-ups run edge to edge. On the reveal, feather only the empty
+   studio margins beyond the safe crop on tablets and wider monitors. */
+@container (aspect-ratio > 19/10){
+ .composition{mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+}
+@container (9/10 < aspect-ratio < 25/17){
+ .composition{mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+}
+
+#intro{
+ position:absolute;inset:0;color:var(--film-ink);font-synthesis:none;
+ text-align:center;pointer-events:none;user-select:text;
+}
+#intro span{
+ position:absolute;left:50%;white-space:nowrap;
+ transform:translate(-50%,-50%) translateY(var(--rise,0px));
+ opacity:var(--shown,1);
+}
+[data-film] #intro span{opacity:var(--shown,0)}
+#intro span:first-child{
+ top:max(16.39%,calc(46cqh - 19.6cqw),calc(var(--cap) + 1em + env(safe-area-inset-top)));
+ font:420 min(2.084cqw,3.704cqh)/1.2 FilmText,Optics,sans-serif;letter-spacing:-.041em;
+}
+#intro span:last-child{
+ top:max(24.63%,calc(46cqh - 14.9cqw),calc(var(--cap) + 1.88em + env(safe-area-inset-top)));
+ font:600 min(3.49cqw,6.204cqh)/1.2 FilmDisplay,Editorial,serif;letter-spacing:-.052em;
+}
+.film-foot{
+ position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));
+ display:flex;align-items:center;gap:clamp(10px,1vw,22px);font-weight:530;
+ font-size:clamp(14px,1.05vw,19px);line-height:1.25;
+}
+.film-toggle,.next-scene{width:44px;height:44px;display:grid;place-items:center}
+.film-toggle svg{width:100%;height:100%;overflow:visible}
+.elapsed{stroke-dasharray:1;stroke-dashoffset:var(--remaining,1);stroke-width:1.6}
+.film-toggle :is(.hold,.repeat),
+[data-playback=playing] .start,[data-playback=ended] .start{display:none}
+[data-playback=playing] .hold,[data-playback=ended] .repeat{display:block}
+.next-scene{margin-left:auto;justify-items:end}
+.next-scene svg{width:21px;transition:transform .3s}
+@media(hover:hover){
+ .next-scene:hover svg{transform:translateY(4px)}
+ .film-toggle:hover circle:first-child{opacity:.8}
+}
+@media(max-aspect-ratio:9/10){
+ .opening{--still:url(tall.webp);--first:url(tall-start.webp)}
+ .composition{max-width:51cqh;max-height:240cqw}
+ #intro span:first-child{
+  top:max(14.02%,calc(var(--cap) + 1em + env(safe-area-inset-top)));
+  font-size:min(4.815cqw,2.46cqh);
+ }
+ #intro span:last-child{
+  top:max(18.85%,calc(var(--cap) + 1.99em + env(safe-area-inset-top)));
+  font-size:min(6.667cqw,3.4cqh);
+ }
+ .film-foot{bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)));gap:7px;font-size:14px}
+ .film-toggle{margin-left:-4px}
+ .film-toggle svg{width:38px}
+ .next-scene svg{width:16px}
+}
+@container (51/100 < aspect-ratio <= 9/10){
+ .composition{mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
+}
+@container (aspect-ratio < 5/12){
+ .composition{mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+}
+
+[data-film=dark] .opening:not([data-shot=frame]) .composition,
+[data-film=light] .opening[data-shot=rim] .composition{
+ max-width:none;max-height:none;mask-image:none;
+}
+@media(min-aspect-ratio:9/10){
+ .opening[data-shot=frame] video{object-position:100% 52%}
+ .opening[data-shot=rim] video{object-position:24% 50%}
+}
+@media(max-aspect-ratio:9/10){
+ .opening[data-shot=frame] .composition{max-width:none;mask-image:none}
+ .opening[data-shot=frame] video{object-position:50% 55%}
+ .opening[data-shot=rim] video{object-position:50% 65%}
+}
+@media(max-height:720px){
+ .on-film>.mast nav{height:clamp(46px,9vh,64px)}
+ #intro{--cap:clamp(46px,9vh,64px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .on-film>.mast nav{font-size:14px;height:44px}
+ .on-film>.mast .logo{font-size:17px}
+ .film-foot{bottom:env(safe-area-inset-bottom);font-size:13px}
+ .film-toggle svg{width:30px}.next-scene svg{width:14px}
+ #intro{--cap:42px}
+}
+@media(max-width:380px){
+ .on-film>.mast #menu{margin-left:12px}
+ .film-foot{font-size:13px}
+}

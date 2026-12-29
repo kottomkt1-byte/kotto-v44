@@ -19,12 +19,9 @@
  const reveal=(el)=>{if (!reduce && window.gsap) gsap.fromTo(el,{opacity:0},{opacity:1,duration:.22,ease:'power1.out',overwrite:true,clearProps:'opacity'})};
  root.classList.add('js');
 
- // Mirror the live hero; measurements come from the same text and call to action.
+ // Keep the annotated layout in section 02 independent of the opening film.
  const mini = $('.mini'), proof = $('.proof');
- mini.inert=true;
- mini.append($('body>.mast').cloneNode(true),$('.heroContainer').cloneNode(true));
- const title=$('h1',mini), copy=document.createElement('div');
- copy.className=title.className;copy.append(...title.childNodes);title.replaceWith(copy);
+ mini.prepend($('body>.mast').cloneNode(true));
  all('[id]',mini).forEach(n=>n.removeAttribute('id'));
  all('a,button',mini).forEach(n=>{n.removeAttribute('href');n.tabIndex=-1});
  const marks=all('.proof>b');
@@ -72,7 +69,7 @@
 
  const visit=$('#visitFilm'), detail=$('#detailFilm');
  detail.addEventListener('ended',()=>detail.classList.remove('ready'));
- const players=all('video'), controls=all('[data-play]');
+ const players=all('video[data-source]'), controls=all('[data-play]');
  const steps=all('[data-time]'), captions=all('[data-frame]');
  const times=steps.map(s=>Number(s.dataset.time)).concat([13]);
  const entered=new Set();
@@ -227,6 +224,7 @@
  function sync(){
   reduce=cap.matches||preference;
   root.classList.toggle('quiet',reduce);
+  document.dispatchEvent(new CustomEvent('kotto:motion',{detail:{reduce}}));
   pressed(motion,reduce);motion.setAttribute('aria-disabled',String(cap.matches));
   motion.title=cap.matches?'기기에서 동작 줄이기 사용 중':reduce?'움직임 켜기':'움직임 줄이기';
   if(reduce)stopAll();
@@ -234,15 +232,8 @@
   if(reduce||!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);
   animation=gsap.context(()=>{
-   const tl=gsap.timeline({defaults:{ease:'power2.inOut'}});
-   for(const [sel,duration] of [['.front',.45],['.side',.35]]){
-    const lines=all('#optical '+sel+' path');
-    lines.forEach(p=>{const len=p.getTotalLength()+1;gsap.set(p,{strokeDasharray:len,strokeDashoffset:len})});
-    tl.to(lines,{strokeDashoffset:0,duration,clearProps:'strokeDasharray,strokeDashoffset'});
-   }
    const scene=$('.macro');
    gsap.fromTo($('.bleed'),{clipPath:'inset(0% 9% 0% 9%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',scrollTrigger:{trigger:scene,start:'top 95%',end:'top 38%',scrub:true}});
-   gsap.fromTo($('.joint'),{strokeWidth:1},{strokeWidth:3.2,scrollTrigger:{trigger:scene,start:'top 100%',end:'top 76%',scrub:true}});
    gsap.from('.knowledge',{y:25,duration:.65,ease:'power2.out',scrollTrigger:{trigger:'.knowledge',start:'top 91%',once:true},clearProps:'transform'});
   })
  }
