@@ -5,6 +5,14 @@ float S(float a,float b,float t){return smoothstep(a,b,t);}
 float sq(float x){return x*x;}
 float bell(float x){return exp(-x*x);}
 float luma(vec3 c){return dot(c,vec3(.213,.715,.072));}
+// Optical coordinates are expressed in lens radii. Follow the upper edge
+// of the titanium arm from the screw to the right, in both passes.
+float shoulder(float x){return -.063-.39*max(0.,x);}
+float releaseGlass(vec2 q,float t){
+  float height=q.y-shoulder(q.x);
+  float delay=.023*abs(height)+.009*q.x+.004*sin(q.x*10.+height*6.);
+  return S(.104,.195,t-delay);
+}
 vec2 filmUV(vec2 p){
   vec2 ray=(p-lens.xy)/lens.z;
   float d=dot(ray,ray);
@@ -63,32 +71,50 @@ vec3 air(vec2 xy,float t){
   return sky;
 }
 vec4 negative(vec2 p){
-  float t=road.w, m=road.z;
+  float t=road.w;
   vec2 q=(p-lens.xy)/lens.z;
   float r=length(q),width=max(1./lens.z,.001);
-  float show=S(-.033,.042,t);
+  float show=S(0.,.027,t-.014*S(.99,1.86,r+.085*q.y));
+  // A feathered contact shadow on the paper. At rest, no photograph or
+  // particles are visible beyond the polished rim.
+  float shadow=0.;
+  if(show<1.){
+    float edge=max(0.,length(q-vec2(.013,.047))-1.);
+    shadow=.155*bell(edge*8.5)+.14*bell((r-1.02)*52.);
+    if(t<=0. && r>1.045)return vec4(vec3(.103,.126,.164)*shadow,shadow);
+  }
+  const vec2 centre=vec2(.458,.496);
+  const vec2 axes=vec2(.248,.248*1200./630.);
   vec3 ink=air(pos,t);
+  if(t>0. && t<.145 && r>.98){
+    // The defocused reflection continues the sharp diagonal through the rim.
+    vec2 at=centre+q*axes*.94;
+    vec3 soft=daylight(textureLod(windowPlate,at,5.45).rgb);
+    soft=mix(soft,vec3(.72,.75,.77),.09+.35*(1.-S(-.94,.43,q.y+.39*q.x)));
+    ink=mix(soft,ink,S(.035,.145,t));
+  }
   float d=breaker(pos,t);
-  float inside=1.-S(.998-width,1.+width,r);
+  float inside=0.;
   vec3 ground=ink;
-  if(r<1.045 && t<.34){
-    vec2 centre=mix(vec2(.721,.464),vec2(.5,.567),m);
-    vec2 axes=mix(vec2(.335*941./1672.,.335),vec2(.345,.345*780./1688.),m);
+  if(r<1.045 && t<.24){
     vec2 n=q*.81;
     vec3 normal=vec3(n,sqrt(max(0.,1.-dot(n,n))));
     vec3 bent=refract(vec3(0.,0.,-1.),normal,1./1.51);
     float focus=max(0.,1.-r*r);
     vec2 ray=q+focus*(bent.xy*.448+control.xy*.028)*control.z;
-    // Aim through the lower portion of the optic as the camera approaches.
-    float lean=S(.171,.307,t);
-    ray=mix(ray,ray*.657+vec2(0.,.332),lean);
+    float lean=S(.026,.19,t);
+    ray=mix(ray,ray*.866+vec2(.088,-.026),lean);
     vec2 at=centre+ray*axes;
-    vec3 view=daylight(texture(windowPlate,at).rgb);
+    vec3 view=daylight(textureLod(windowPlate,at,0.).rgb);
     float spot=1.-S(.04,.47,length(q-control.xy*.72));
     view+=spot*.035*(view-.41)+spot*.012;
     view=mix(view,vec3(.61,.76,.8),.052);
-    view=mix(view,(view-.53)*1.092+.53,show);
-    view+=.043*vec3(1.,.886,.762)*bell((q.y+.38+q.x*.48)*3.4);
+    view=mix(view,(view-.53)*1.092+.53,S(-.033,.042,t));
+    view+=.017*vec3(1.,.886,.762)*bell((q.y+.38+q.x*.48)*3.4);
+    float polish=S(.16,.72,luma(view));
+    float streak=ray.x+.24*ray.y-.33*control.x+.12*control.y;
+    float sweep=mix(-.33,.97,S(.025,.158,t));
+    view+=vec3(.76,.88,1.)*polish*(.25*bell((streak-sweep)*12.)+.056*bell((streak-sweep)*4.));
     // Twin polished bevels and a glancing, slightly chromatic reflection.
     float angle=atan(q.y,q.x);
     float s=angle-.48*control.x+.36*control.y-.33*sin(t*22.);
@@ -105,11 +131,19 @@ vec4 negative(vec2 p){
     view+=S(.86,1.,r)*(.027+.205*flare)-.043*bell((r-.982)*67.);
     vec3 band=mix(view,edge,inner);
     ground=mix(ink,band,outer);
-    ground+=vec3(1.,.93,.82)*flare*.12*bell((r-1.006)*33.);
-    ground+=vec3(.41,.46,.54)*catchRim*bell((r-.989)*21.);
+    ground+=vec3(1.,.93,.82)*flare*.12*bell((r-1.006)*33.)*outer;
+    ground+=vec3(.41,.46,.54)*catchRim*bell((r-.989)*21.)*outer;
+    ground=mix(ground,ink,releaseGlass(q,t));
     inside=outer;
   }
-  float aperture=mix(inside,1.,show);
+  if(show<1.){
+    // Composite premultiplied layers, so a partially open plate cannot
+    // leave a light fringe or a second outline around the moving lens.
+    vec3 base=mix(vec3(.103,.126,.164)*shadow,ink,show);
+    vec3 rgb=ground-(1.-inside)*ink+(1.-inside)*base;
+    float aperture=mix(inside+(1.-inside)*shadow,1.,show);
+    return vec4(rgb,aperture);
+  }
   if(t>.135){
     vec2 uv=filmUV(p);
     vec3 raw=waves(uv);
@@ -120,14 +154,10 @@ vec4 negative(vec2 p){
     float veil=S(-.116,.132,d+(y-.44)*.145);
     ground=mix(ground,deep,veil);
     ground+=vec3(.072,.09,.102)*bell((d+(y-.44)*.145)*12.);
-    // A slim refracted edge survives over the spray until it leaves the frame.
-    float catchLight=bell((r-1.005)*167.)+.22*bell((r-1.)*37.);
-    float along=bell(3.4*(q.x-.129-control.x*.38)+q.y);
-    ground+=vec3(.78,.872,.913)*catchLight*veil*(.23+.45*along)*(1.-S(.256,.324,t));
     ground=mix(ground,seaTone(raw),wet);
   }
   ground+=(rnd(floor(gl_FragCoord.xy))-.5)*.011*(1.-S(.34,.46,t));
-  return vec4(ground*aperture,aperture);
+  return vec4(ground,1.);
 }
 `;
 const particles=`#version 300 es
@@ -203,10 +233,27 @@ void main(){
   float turbulence=arc*(.036+.112*plume+.176*loose);
   vec2 turn=vec2(cos(11.*u+phase+4.*morph),sin(7.*u+3.*phase+4.*morph));
   vec2 p=mix(position,target,morph)+turbulence*(turn+.58*grain);
-  float outer=S(1.02,1.033,length((p*viewport-lens.xy)/lens.z));
+  float visibility=1.,glint=0.;
+  if(t<.24){
+    vec2 q=(p*viewport-lens.xy)/lens.z;
+    visibility=mix(S(1.02,1.033,length(q)),1.,releaseGlass(q,t));
+  }
+  // Let a ribbon of existing droplets lift from the lit metal. Both ends
+  // use the same particle IDs so reversing the scroll retraces each arc.
+  if(a<.29 && t<.24){
+    float along=clamp(target.x*1.27-.42+.077*grain.x,-.435,.894);
+    float start=.083+.036*(along+.435)+.023*b;
+    float rise=S(start,start+.084,t);
+    vec2 hinge=vec2(along,shoulder(along)+.184*f*f-.035*e);
+    vec2 origin=(lens.xy+hinge*lens.z)/viewport;
+    float loft=sin(3.14159265*rise);
+    p=mix(origin,p,rise)+loft*vec2(.025*(.7+grain.x),-.017-.075*plume+.046*grain.y);
+    glint=S(start,start+.024,t)*(1.-S(.48,1.,rise));
+    visibility*=rise;
+  }
   float breaking=breaker(p,t);
   float enter=S(-.19,.15,breaking);
-  float visibility=mix(outer,1.,enter);
+  visibility=mix(visibility,1.,enter);
   // In the still, dark grains read against silk, the near sheet catches silver light.
   float ridge=S(-.5,1.,crest+.16*slope);
   float silver=S(.073,.24,v)+.23*curl;
@@ -247,9 +294,11 @@ void main(){
     size+=close*(5.+11.*k);opacity*=1.-.79*close;
     blur=close;
   }else{blur=0.;}
+  ink=mix(ink,vec3(.926,.966,1.),glint);
+  visibility=max(visibility,glint*.77);
   float header=1.-S(.035,.144,p.y);
   opacity*=1.-header*mix(.966,.48,S(.177,.239,t));
-  opacity*=visibility*S(-.028,.067,t);
+  opacity*=visibility*S(.005,.071,t);
   drop=vec4(ink,opacity);
   gl_PointSize=clamp(size*sz,1.,46.);
   gl_Position=vec4((p-.5)*vec2(2.,-2.),0.,1.);
@@ -273,7 +322,7 @@ export function makeSpray(gl,dots){
   gl.uniform1i(loc('swell'),1);gl.uniform1i(loc('nextStill'),2);
   const [vp,L,C,F,R,A,D,B]=['viewport','lens','control','film','road','lattice','dissolve','beat'].map(loc);
   return function spray(w,h,circle,angle,film,road,scale,blend,beat){
-    if(road[3]<=-.036||road[3]>=.469)return;
+    if(road[3]<=.005||road[3]>=.469)return;
     const ratio=w/h;
     const total=road[2]?82000:183000;
     const nx=Math.round(Math.sqrt(total*ratio)),ny=Math.round(total/nx);

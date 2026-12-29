@@ -1,4 +1,4 @@
-import {shared,exposure,linkSpray,makeSpray} from './tide.js';
+import {shared,exposure,linkSpray,makeSpray} from './tide.js?v=44.6';
 // The registered photograph, moving reflection, and opening to the field
 // share a single canvas and camera, in CSS pixel coordinates.
 const vertex=`#version 300 es
@@ -244,6 +244,9 @@ export function glassView(canvas,img,notify,windowImage){
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D,portalMap);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,windowImage);
+      // The soft field outside the optic uses the same frame at lower resolution.
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       portalSrc=windowImage.currentSrc;previous='';
     }
     return true;

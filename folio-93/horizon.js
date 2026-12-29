@@ -1,5 +1,5 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js';
-import {glassView} from './sea-glass.js?v=44.5';
+import {glassView} from './sea-glass.js?v=44.6';
 import {graphite} from './graphite.js?v=39.2';
 import {station,camera,captions,ripples} from './reflection.js?v=44.5';
 import {seaFrames} from './swell.js?v=44.5';
@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s);
 const sat=x=>Math.max(0,Math.min(1,x));
 const lerp=(a,b,p)=>a+(b-a)*p;
 function ease(a,b,t){const d=sat((t-a)/(b-a));return d*d*(3-2*d)}
-const wide=1672/941,tall=780/1688;
+const wide=1672/941;
 const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 const entire=[0,0,1,1];
 function put(el,property,value){
@@ -181,7 +181,7 @@ export function exhibit(queue,handheld=false){
     const r=art.getBoundingClientRect(),frame=print.getBoundingClientRect();
     numberBox=[(r.left-frame.left)/w,(r.top-frame.top)/h,r.width/w,r.height/h];
     for(const el of [coast,ivy,passage,portal,gate]){
-      const aspect=el===passage?w/h:phone&&el===ivy?941/1672:phone&&el===portal?tall:el===gate?16/9:wide;
+      const aspect=el===passage?w/h:phone&&el===ivy?941/1672:el===portal?1200/630:el===gate?16/9:wide;
       el.sw=Math.max(w,h*aspect);el.sh=el.sw/aspect;
       el.style.width=el.sw+'px';el.style.height=el.sh+'px';el.style.transformOrigin='0 0';
     }
@@ -356,13 +356,12 @@ export function exhibit(queue,handheld=false){
     }
     graded=true;
   }
-  function handoff(exit,cx,cy,radius,scroll,ray){
+  function handoff(exit,cx,cy,radius,scroll,ray,progress){
     const above=optics.top-scroll;
     const keep=above>0?-above:Math.min(h,Math.max(0,-above-optics.len));
     if(!handheld)put(optics.pin,'transform',keep?'translate3d(0,'+keep.toFixed(2)+'px,0)':'none');
     const el=optics.frame;
-    if(exit>=1){
-      opacity(portal,1);
+    if(exit>=1&&(ray||progress>=.047)){
       ungrade();put(el,'transform','none');put(stop,'clipPath','none');put(stop,'maskImage','none');
       return;
     }
@@ -374,16 +373,13 @@ export function exhibit(queue,handheld=false){
     const dx=lerp(u,cx,carry)-cx*scale,dy=lerp(v,cy,carry)-cy*scale;
     put(el,'transform','translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) scale('+scale.toFixed(6)+')');
     opacity(el,ease(.033,.239,exit));
-    // Begin in the lower counter of the percent sign. Open from that
-    // exact rim to the four sides of the photograph without a second disc.
-    const spread=ease(.603,.91,exit);
+    // The shader owns all alpha, including the shadow. Use the same opening
+    // on the still image while the WebGL context is unavailable.
+    const spread=ease(0,.047,progress);
     const cut=radius*scale*1.019;
     const ax=dx+cx*scale,ay=dy+cy*scale;
     ring=[ax,ay,cut];
     dawn(exit,ax,ay);
-    // With WebGL the outer bevel already has its own antialiased alpha.
-    // Fade the photograph behind it without compositing another large mask.
-    opacity(portal,ray?spread:1);
     if(ray){
       put(stop,'maskImage','none');put(stop,'clipPath','none');
     }else if(!spread){
@@ -400,23 +396,21 @@ export function exhibit(queue,handheld=false){
   function lens({t:progress,frame,pass,cross,phase},light,vertical,scroll,exit,leave,lights){
     // Keep the original length for the optician's page, then give the film
     // its own travel. All transitions derive from scroll, including in reverse.
-    const t=sat(progress/.426);
-    const into=ease(.026,.122,progress),push=ease(.155,.324,progress);
+    const into=ease(.041,.133,progress),push=ease(.155,.324,progress);
     const start=opticalFrame();
     const rect=blend(start,entire,into);
     bounds(optics.frame,rect);
     const read=ease(.65,.93,exit);
-    shift(expert,.996*read*(1-ease(.024,.063,progress)),(1-read)*23-30*into);
-    const x=phone?.5:.721,y=phone?.567:.464;
-    const unit=phone?.345*portal.sw:.335*portal.sh;
-    const pose1=pose(portal,rect,x,y);
-    // Release the original crop once the liquid meniscus is carrying the horizon.
-    const centre=ease(.017,.121,progress);
-    const ox=pose1.left+portal.sw*pose1.scale*x,oy=pose1.top+portal.sh*pose1.scale*y;
+    shift(expert,.996*read*(1-ease(.039,.074,progress)),(1-read)*23-30*into);
+    // The first circle stays registered to the percent counter while the
+    // field opens around it. Centre the camera only once the print is visible.
+    const centre=ease(.038,.138,progress);
+    const ox=(start[0]+start[2]*.5)*w,oy=(start[1]+start[3]*(phone?.5:.464))*h;
+    const first=phone?.345*start[2]*w:.335*start[3]*h;
     const active=centre*(1-ease(.171,.274,progress));
     const cx=lerp(ox,w*.5,centre)+active*light*w*.013;
     const cy=lerp(oy,h*(phone?.501:.482),centre)+active*vertical*h*.011;
-    const still=lerp(unit*pose1.scale,Math.min(w,h)*(phone?.369:.307),centre);
+    const still=lerp(first,Math.min(w,h)*(phone?.385:.342),centre);
     const radius=lerp(still*(1+.06*ease(.10,.19,progress)),Math.hypot(w,h)*.581,Math.pow(push,1.48));
     const strength=1-ease(.222,.321,progress);
     gateBox=camera(w,h,phone);
@@ -428,6 +422,8 @@ export function exhibit(queue,handheld=false){
     const noGlass=!ray&&source&&exit>0;
     if(noGlass){
       // CSS path if the lens context is temporarily lost.
+      const cover=Math.max(w*rect[2]/portal.sw,h*rect[3]/portal.sh);
+      pose(portal,rect,.458,.496,Math.max(1,radius/(.248*portal.sw*cover)));
       const mask=strength?'circle('+radius+'px at '+cx+'px '+cy+'px)':'none';
       put(backup,'clipPath',mask);
       const url=source.image?.currentSrc;
@@ -443,10 +439,8 @@ export function exhibit(queue,handheld=false){
       put(gate,'clipPath',strength?'circle('+(radius/sc)+'px at '+((cx-left)/sc)+'px '+((cy-top)/sc)+'px)':'none');
     }
     opacity(refraction,ray?1:0);opacity(gate,ray?0:(source?mirror*ease(0,.5,cross):1));
-    put(portal,'visibility',ray?progress>=.061?'hidden':'visible':progress>=.32?'hidden':'visible');
-    edgeLight(optics,light+.24*Math.sin(t*5.2));
-    portal.classList.toggle('coated',!!ray);
-    handoff(exit,cx,cy,radius,scroll,ray);
+    put(portal,'visibility',ray||progress>=.32?'hidden':'visible');
+    handoff(exit,cx,cy,radius,scroll,ray,progress);
     if(exit>=1)opacity(optics.frame,1-ease(ray?.52:.075,ray?.76:.618,leave));
     return into>.998&&leave<.02;
   }
@@ -485,7 +479,7 @@ export function exhibit(queue,handheld=false){
       : atLens&&lensPhase>.212&&shot.pass<(phone?.805:.697);
     root.classList.toggle('in-optics',!reduced&&atLens&&scroll<optics.top+optics.len+.32*h);
     root.classList.toggle('under-sea',waterline);
-    root.classList.toggle('on-surf',!reduced&&atLens&&lensPhase>.103&&shot.pass<.703);
+    root.classList.toggle('on-surf',!reduced&&atLens&&lensPhase>.119&&shot.pass<.703);
     if(!reduced&&!blocked&&scroll>archive.top+archive.len*.41&&scroll<optics.top+optics.len*1.04){
       sea.warm(w/h);
     }else sea.hide(reduced);
