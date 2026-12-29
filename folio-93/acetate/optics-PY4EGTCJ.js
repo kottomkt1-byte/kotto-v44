@@ -3848,7 +3848,7 @@ void main(){
 }`,pp=`
 precision highp float;
 varying vec3 vLocal,vWorld,vNormal;
-uniform sampler2D lightMap,polymer,letter,product;
+uniform sampler2D lightMap,polymer,letter,consultation;
 uniform vec2 resolution, objectOffset,photoOrigin;
 uniform float paperMove, wash, progress,shine, photoWidth,appear,tilt;
 uniform vec2 rotScale;
@@ -3874,11 +3874,7 @@ vec3 paper(vec2 p){
 }
 vec3 onPaper(vec3 c){
  float grain=(hash(floor(gl_FragCoord.xy))-.5)*.018;
- vec2 s=gl_FragCoord.xy/resolution;
- float right=smoothstep(.74,.96,s.x);
- float left=1.-smoothstep(.08,.21,s.x);
- float pad=smoothstep(.84,.982,s.y)*max(left,right)+right*(1.-smoothstep(.046,.149,s.y));
- return mix(c,vec3(1.),.97*pad*smoothstep(.12,.25,progress)*(1.-smoothstep(.78,.94,progress)))+grain;
+ return c+grain;
 }
 vec3 acetate(vec3 colour,vec2 point,vec3 n){
  // In the beveled rim a refracted ray travels further in the tinted polymer.
@@ -3934,11 +3930,15 @@ void main(){
  c=mix(c,vec3(.97,.91,1.),fresnel*.42)+coating;
  #if PART == 3
  vec2 pixel=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
- vec2 tc=(pixel-photoOrigin)/vec2(photoWidth,photoWidth*2./3.);
- vec3 cherry=texture2D(product,tc).rgb;
- vec2 edge=abs(tc-.5);
- float fade=1.-smoothstep(.47,.5,max(edge.x,edge.y));
- c=mix(c,mix(vec3(1.),cherry,fade),appear);
+ // Align the image with the new scene as we leave the physical lens.
+ vec2 extent=vec2(photoWidth,photoWidth/1.6);
+ vec2 tc=(pixel-photoOrigin)/extent;
+ float bend=1.-smoothstep(.49,.76,progress);
+ vec2 delta=shift*.0011*bend;
+ vec3 room=texture2D(consultation,tc+delta).rgb;
+ room.r=texture2D(consultation,tc+delta*.982).r;
+ room.b=texture2D(consultation,tc+delta*1.019).b;
+ c=mix(c,room,appear);
  #endif
  gl_FragColor=vec4(onPaper(c),1.);
 #else
