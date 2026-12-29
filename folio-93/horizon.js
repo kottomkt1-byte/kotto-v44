@@ -36,7 +36,7 @@ export function exhibit(queue,handheld=false){
   const current=ripples($('.current')),routes=$('.routes');
   let gateBox=null;
   const mission=$('.mission'),bio=$('.credential'),facts=$('.capture'),expert=$('.expert');
-  const passage=$('.passage'),paper=$('.memory canvas'),portal=$('.portal'),gate=$('.sail');
+  const passage=$('.passage'),poster=$('.passage img'),paper=$('.memory canvas'),portal=$('.portal'),gate=$('.sail');
   const writing=$('#writing'),phrase=$('#writing h2'),glow=$('.paper-light');
   const shadows=glow.querySelectorAll('.shadows');
   const grains=$('.graphite'),dust=graphite(grains,queue);
@@ -288,15 +288,23 @@ export function exhibit(queue,handheld=false){
   }
   // The last hanging sheets give way to the light behind the particle field.
   function records(t,now,scroll,exit,point){
-    const g=cloudTime=sat((t-.223)/.493);
+    const cloudStart=.223;
+    const g=cloudTime=sat((t-cloudStart)/.493);
     // The last silver flecks hang in the paper banks during the pullback.
     const stop=g>=.367;
     const reveal=threshold(scroll,stop);
-    const k=.409*ease(.116,.365,t);
-    const after=scroll-archive.top-archive.len;
+    // Follow the scroll through the fade-in, before the pinned track starts.
+    // Rejoin the original camera as the paper turns into particles.
+    const offset=scroll-archive.top;
+    const lead=.074*ease(-.112,.18,offset/archive.len)*(1-ease(.116,cloudStart,t));
+    const k=.409*ease(.116,.365,t)+lead;
+    const after=offset-archive.len;
     if(!handheld&&after>0)put(archive.pin,'transform','translate3d(0,'+Math.min(h,after).toFixed(2)+'px,0)');
     const origin=pose(passage,entire);
-    opacity(facts,reveal*(1-ease(.111,.205,t)));
+    const readable=reveal*(1-ease(.111,.205,t));
+    opacity(facts,readable);
+    put(facts,'transform',readable>0?'translate3d(0,'+(-.12*offset).toFixed(2)+'px,0)':'none');
+    put(poster,'transform',!stage&&k>0?'scale('+(1+.48*k).toFixed(5)+')':'none');
     if(stage&&!stop){
       try{
         const busy=stage.paint({k,now,key:cacheKey,point,...origin});
@@ -486,6 +494,7 @@ export function exhibit(queue,handheld=false){
       paintCloud?.sleep();current.stop(blocked&&!reduced);
       stage?.clear();root.classList.remove('cinema');lastPhase=-1;
       if(reduced){
+        put(facts,'transform','none');put(poster,'transform','none');
         endLettering();dust.hide();root.classList.remove('taking-ink');
         labels.reset();routes.inert=false;opacity(finale,1);put(finale,'translate','none');
       }
