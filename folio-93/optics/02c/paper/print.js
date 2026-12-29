@@ -366,7 +366,7 @@
   const near=y>h+unit*(atPad ? .014 : .105);
   const bevel=y>h+unit*(atRim ? 1 : 1.124);
   const joint=y>h+unit*(atHinge ? 2.05 : 2.195);
-  const inPassage=y<=stage.offsetHeight-h*.85;
+  const inPassage=y<=stage.offsetHeight-h*.85&&!document.body.classList.contains('on-visit');
   const restoring=y>h*1.33||(enter&&location.hash==='#knowledge'&&y>h*.6);
   if(enter!==reading)switchTo(enter,restoring||near||atPad);
   if(!enter&&shot.time()>0&&!atPad){shot.pause().progress(0);meter()}
@@ -439,6 +439,7 @@
    if(target.id==='marketing')target.querySelector('h2').focus({preventScroll:true});
   });
  }
+ document.addEventListener('kotto:visit',update);
  window.addEventListener('pageshow',update);
  update();
  ScrollTrigger.refresh();
