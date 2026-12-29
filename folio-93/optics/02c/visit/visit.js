@@ -23,7 +23,7 @@
  let active=false, current=0, live=false, readingPosition=null, trigger, handoff, open, words;
  let width,height, travel, stride, start, previousTall;
  let waiting, ticket=0, callback=0, target=-1, warmed=false;
- const held=()=>!live||!active||document.hidden||menu.open||theatre.open;
+ const held=()=>!live||!active||body.classList.contains('on-search')||document.hidden||menu.open||theatre.open;
  const shine=white=>{
   body.classList.toggle('visit-light',white);
   if(active){const color=white?'#151c20':'#f3efe6';if(theme.content!==color)theme.content=color}
@@ -118,6 +118,7 @@
   if(document.hidden)screening.pause();
  }
  document.addEventListener('visibilitychange',hold);
+ document.addEventListener('kotto:search',hold);
  window.addEventListener('pagehide',()=>{cancel();screening.pause()});
  new MutationObserver(hold).observe(menu,{attributes:true,attributeFilter:['open']});
  play.addEventListener('click',()=>{
@@ -236,6 +237,28 @@
   const wait=opening&&!tall.matches ? .63 : target===index ? arrival[index] : .25;
   showWords(index,false,wait);
  }
+ // Only a direct link to the final shot should play the optician-to-lens cut.
+ let preview=location.hash==='#search-intro'&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward';
+ function playClosing(){
+  preview=false;
+  if(navigator.connection?.saveData||!sources.has(clip()))return;
+  const id=ticket;
+  const ready=()=>ticket===id&&!held()&&current===last&&window.scrollY<start+travel;
+  showPlate(last-1);
+  showWords(last-1,true);
+  clearTimeout(waiting);
+  waiting=setTimeout(()=>{if(id===ticket){still(last);showWords(last,true)}},3500);
+  sources.get(clip()).then(()=>{
+   if(!ready())return;
+   function begin(){
+    if(!ready())return;
+    animateShot(last,0);
+    showWords(last,false,target===last?1.98:0);
+   }
+   if(video.readyState>=2)begin();
+   else video.addEventListener('loadeddata',begin,{once:true});
+  });
+ }
  function enter(index,animate){
   const moveFocus=hingeFoot.contains(document.activeElement);
   active=true;
@@ -247,6 +270,7 @@
   if(moveFocus)heading.focus({preventScroll:true});
   warm();
   setSection(index,true);
+  if(index===last&&preview)playClosing();
   if(animate&&!index){
    shine(true);
    handoff.timeScale(1).restart();
@@ -269,7 +293,7 @@
  function track(){
   if(!live||!stride)return;
   const offset=window.scrollY-start;
-  if(offset>=-height*1.2&&offset<=travel+height)warm();
+  if(offset>=-height*1.2&&offset<travel+height-1)warm();
   if(offset< -1||offset>=travel+height-1){
    if(active)leave(offset>0);
    return;
@@ -285,7 +309,9 @@
   if(!live)return;
   start=section.getBoundingClientRect().top+window.scrollY;
   height=stage.offsetHeight;width=stage.offsetWidth;
-  travel=section.offsetHeight-height;
+  // The extra sticky page is shared with the search aperture. It does
+  // not change the scroll positions of any of the eight original stops.
+  travel=section.offsetHeight-height*(root.classList.contains('search-live')?2:1);
   stride=travel/(last+1);
   previousTall=tall.matches;
  }
@@ -303,7 +329,7 @@
  next.addEventListener('click',()=>navigate(current+1));
  back.addEventListener('click',()=>navigate(current-1));
  document.addEventListener('keydown',e=>{
-  if(!active||menu.open||theatre.open||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+  if(!active||body.classList.contains('on-search')||menu.open||theatre.open||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
   if(e.target.closest('input,textarea,select,[contenteditable]'))return;
   e.preventDefault();
@@ -391,6 +417,7 @@
  },{passive:true});
  function configure(){
   if(live===canMove())return;
+  document.dispatchEvent(new Event('kotto:before-visit-layout'));
   const restore=active||(!live&&section.getBoundingClientRect().top<=2&&section.getBoundingClientRect().bottom>0);
   if(restore&&!live){
    current=readingPosition??readPosition();
