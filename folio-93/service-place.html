@@ -1,85 +1,626 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>플레이스 관리 · 고또마케팅</title>
-<meta name="description" content="네이버와 카카오, 구글 지도에 표시되는 안경원 정보를 관리합니다.">
-<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
-<link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
-@view-transition{navigation:auto}
-@keyframes kotto-out{to{opacity:0}}
-@keyframes kotto-in{from{opacity:0}}
-@keyframes kotto-cut{0%,16%{opacity:0}100%{opacity:1}}
-::view-transition{background:#111619;pointer-events:none}
-::view-transition-old(root){animation:kotto-out .42s ease-in both}
-::view-transition-new(root){animation:kotto-in .38s ease-out both}
-::view-transition-group(exposure){animation-duration:.57s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
-::view-transition-image-pair(exposure){overflow:hidden;isolation:isolate}
-::view-transition-old(exposure),::view-transition-new(exposure){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
-::view-transition-old(exposure){animation:kotto-out .54s ease-in both}
-::view-transition-new(exposure){animation:kotto-cut .56s ease-out both}
-@media(prefers-reduced-motion:reduce){
- ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
-}
-</style><script>
-(()=>{
- const root=document.documentElement;
- function expose(e,out){
-   const vt=e.viewTransition;
-   if(!vt)return;
-   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
-   try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
-   if(paused||location.protocol==='file:'){vt.skipTransition();return}
-   if(!out){const stop=()=>vt.skipTransition(),release=()=>{removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true)};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);vt.finished.then(release,release)}
-   const step=out?e.activation:window.navigation?.activation;
-   if(step?.navigationType==='traverse')return;
-   const url=out?step?.entry?.url:step?.from?.url;
-   if(!url||document.querySelector('dialog[open]'))return;
-   const dest=new URL(url).pathname.split('/').pop();
-   const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
-   let shot;
-   if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
-   if(/^service-[a-z-]+\.html$/.test(dest)){
-     const row=document.querySelector('.item[href="'+dest+'"]');
-     const peek=row && document.getElementById(row.dataset.preview);
-     if(seen(peek))shot=peek;
-     else if(row&&seen(row)&&document.querySelector('.index-cover img')?.getAttribute('src')===row.dataset.image)shot=document.querySelector('.index-cover .print');
-     else if(!row){
-       const c=document.querySelector('.also a[href="'+dest+'"]');
-       if(seen(c))shot=c;
-       else if(seen(document.querySelector('.stage')))shot=document.querySelector('.stage')
-     }
-   }
-   if(!shot)return;
-   shot.style.viewTransitionName='exposure';
-   const clear=()=>{shot.style.viewTransitionName=''};
-   (out?vt.finished:vt.ready).then(clear,clear);
-   if(!out){root.classList.add('arriving');vt.finished.then(()=>root.classList.remove('arriving'),clear)}
- }
- addEventListener('pageswap',e=>expose(e,true));
- addEventListener('pagereveal',e=>expose(e,false));
-})();
-</script>
-
-<script defer src="v44.js"></script></head><body data-edition="services" data-key="place" class="">
-<svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
-      <g fill="none" stroke="currentColor">
-        <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
-        <path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/>
-        <path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>플레이스 관리 · 고또마케팅</title>
+<meta name="description" content="고또마케팅은 안경을 이해하고 플레이스를 관리합니다. 네이버 플레이스와 카카오맵, 구글 지도에 등록된 안경원 정보를 관리합니다.">
+<meta name="theme-color" content="#c9e0f3">
+<link rel="icon" href="data:,">
+<link rel="preload" as="font" type="font/woff2" href="place/assets/WantedSansVariable.woff2" crossorigin>
+<link rel="stylesheet" href="place/site.css">
+<script src="place/assets/gsap.min.js" defer></script>
+<script src="place/assets/ScrollTrigger.min.js" defer></script>
+<script src="place/site.js" defer></script>
+</head>
+<body data-edition="services" data-key="place">
+<template id="desktop">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="roofKey" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+ <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  3.8 4.9 1 0 -.49"/>
+</filter>
+<symbol id="pin" viewBox="0 0 24 30"><path fill="currentColor" fill-rule="evenodd" d="M12 29C10 25 1 18 1 11.5a11 11 0 1 1 22 0C23 18 14 25 12 29M12 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M1 12h21M13.5 3.5L22 12l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4.2 9a8.6 8.6 0 1 1-.1 6M4 2v7h7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="check" viewBox="0 0 38 38"><path d="M30 5C13 -2 -3 17 6 30C16 42 36 32 35 17Q34 7 25 5C18 3 10 5 5 13" stroke="currentColor" stroke-width="2.3" fill="none"/><path d="M12 19l5 5 10-12" stroke="currentColor" fill="none" stroke-width="2.6"/></symbol>
+<symbol id="blocks" viewBox="0 0 320 260">
+ <path fill="#eeeae3" d="M0 0H320V260H0Z"/>
+ <g transform="rotate(-21 160 120)" fill="none">
+  <path fill="#dbe6cb" d="M19 51h58v33H19zM222 147h78v42h-78zM138 -27h28V6h-28zM105 141h30v29h-30z"/>
+  <path stroke="#d8d4cd" opacity=".48" stroke-width="8" stroke-dasharray="13 4 7 5 19 6 8 3" d="M-25 16h360M-10 39H200M-6 98H360M-5 111h348M-45 221h300M109 60h116M242 74h130M18 154H86M167 177H206"/>
+  <g stroke="#fcfbf9">
+   <path stroke-width="5" d="M-55 29H359M-60 90H360M-30 179H160V74H385M-15 212H330M-10 264H240M44 49V-50M138 31V210M196-10V80M275 -20V130M206 135V280M9 -16V250M76 106V154M278 190V320M217 161H340M-28 153H87V33M267 25V66H360"/>
+   <path stroke-width="12" d="M-40 131H390M97 -50V315M217 -50V320M-60 48H350"/>
+   <path stroke-width="6" d="M-50 -10H380M-50 198H350M171 195V310M247 5V135M59 131V200"/>
+  </g>
+  <path stroke="#a9d0dc" stroke-width="31" d="M-70 255Q107 192 208 250T427 277"/>
+  <path stroke="#faf9f4" stroke-width="11" d="M97 181V290M217 185V320"/>
+ </g>
+</symbol>
+<symbol id="waypoint" viewBox="0 0 34 44">
+ <path d="M17 42C13 36 2 25 2 17a15 15 0 1 1 30 0c0 8-11 20-15 25Z" fill="#d83222" stroke="#fffcf5" stroke-width="1.7"/>
+ <circle cx="17" cy="17" r="5.7" fill="#fffdfa"/>
+</symbol>
+</svg>
+<main id="reel">
+ <section id="stage" aria-label="플레이스 관리" data-state="intro">
+  <a href="index.html" class="kotto" aria-label="고또마케팅 홈">KOTTO</a>
+  <button class="navKey" aria-haspopup="dialog" aria-controls="placeNav" aria-label="메뉴 열기"><svg viewBox="0 0 33 16" width="32" height="16" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 3H32M1 13H32"/></svg></button>
+  <div id="prior" class="screen">
+  <div id="streetView" class="screen">
+   <div class="layer" id="street" aria-hidden="true">
+    <img class="layer" id="front" src="place/assets/facade.webp" fetchpriority="high" alt="">
+    <div class="screen" id="sunset"></div>
+    <div class="screen" id="blueHour"></div>
+    <svg class="layer" id="lights" viewBox="0 0 1672 941" fill="none">
+     <defs>
+      <radialGradient id="amber"><stop stop-color="#ffcb80" stop-opacity=".9"/><stop offset=".35" stop-color="#ffaf66" stop-opacity=".4"/><stop offset="1" stop-color="#ff9e47" stop-opacity="0"/></radialGradient>
+      <radialGradient id="signRay"><stop stop-color="#fff1bf" stop-opacity=".98"/><stop offset=".31" stop-color="#ffdf90" stop-opacity=".4"/><stop offset=".63" stop-color="#ffc789" stop-opacity=".1"/><stop offset="1" stop-color="#ffd581" stop-opacity="0"/></radialGradient>
+      <radialGradient id="disc" cx=".4" cy=".4" r=".62"><stop stop-color="#fffef0"/><stop offset=".75" stop-color="#ffecc4"/><stop offset="1" stop-color="#ffc586"/></radialGradient>
+      <linearGradient id="trim" x2="0" y2="1"><stop stop-color="#fff4d2"/><stop offset=".2" stop-color="#b99271"/><stop offset=".57" stop-color="#947056"/><stop offset="1" stop-color="#3e3735"/></linearGradient>
+      <linearGradient id="glass" x2="1" y2=".25"><stop stop-color="#040c1e" stop-opacity=".78"/><stop offset=".55" stop-color="#121626" stop-opacity=".83"/><stop offset=".62" stop-color="#263041" stop-opacity=".78"/><stop offset="1" stop-color="#0c1122" stop-opacity=".9"/></linearGradient>
+      <clipPath id="shopWindow"><path d="M1316 110 1509 138 1509 585 1317 600 1317 530H1329V301H1316Z"/></clipPath>
+     </defs>
+     <g id="lamps">
+      <g clip-path="url(#shopWindow)">
+       <path fill="#ff8c31" fill-opacity=".45" d="M1300 90H1520V630H1300Z"/>
+       <ellipse cx="1444" cy="303" rx="95" ry="116" fill="url(#amber)"/>
+       <ellipse cx="1367" cy="269" rx="56" ry="65" fill="url(#amber)"/>
+       <ellipse cx="1395" cy="189" rx="44" ry="45" fill="url(#amber)"/>
+       <ellipse cx="1445" cy="302" rx="19" ry="4" fill="#fffadc"/>
+       <ellipse cx="1366" cy="268" rx="11" ry="2.8" fill="#fffadc"/>
+       <ellipse cx="1398" cy="190" rx="9" ry="3" fill="#fffadc"/>
       </g>
-      <path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/>
-    </symbol></svg>
-<a class="skip" href="#content">본문으로</a>
-<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><a class="up" href="services.html">←　하는 일</a>
-<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
-<main tabindex="-1" id="content"><section id="street"><div class="city stage"><div id="miniature">
-<img src="place.webp" alt="도시 모형 속 붉은 매장">
-<svg viewBox="0 0 1672 941" fill="none" stroke="#fff2cc" stroke-width="3" aria-hidden="true">
-<path class="line" d="M395 433 Q626 490 899 592 Q927 602 941 577 L973 527" pathLength="1"/>
-<path d="M1020 325V222"/><circle cx="1020" cy="215" r="8" fill="#fff2cc"/>
-<path class="door" d="M959 435L1046 460V551L959 523Z" pathLength="1"/></svg>
-</div></div>
-<div class="walk">
-<article><h1>플레이스 관리</h1><p>네이버와 카카오, 구글 지도에 안경원 정보를 등록하고 관리합니다.</p><a class="down" href="#entry">매장 위치와 입구<span aria-hidden="true">↓</span></a></article>
-<article id="entry"><h2>매장 입구를 찾기 쉽게</h2><p>지도 핀이 매장 위치와 일치하는지 확인합니다. 길 안내에는 간판과 입구가 보이는 사진을 고릅니다.</p></article>
-<article><h2>영업시간이 바뀌면</h2><p>새 영업시간과 휴무일을 지도에 반영합니다. 전화번호와 취급하는 안경테, 렌즈 정보는 매장에 확인합니다.</p><a class="act" href="contact.html?service=place">매장 정보 관리 문의 <span aria-hidden="true">→</span></a></article>
-</div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
-</body></html>
+      <ellipse cx="1402" cy="648" rx="266" ry="162" fill="url(#amber)" transform="rotate(-8 1402 648)" opacity=".87"/>
+      <ellipse cx="1394" cy="376" rx="284" ry="403" fill="url(#amber)" opacity=".23"/>
+     </g>
+     <g id="unlit" clip-path="url(#shopWindow)">
+      <path d="M1300 100H1550V620H1300Z" fill="url(#glass)"/>
+      <path fill="#abccf4" opacity=".045" d="M1316 190L1387 131 1516 136 1316 271ZM1316 294L1516 155 1516 161 1316 301Z"/>
+     </g>
+     <g id="lampSign">
+      <ellipse cx="1243" cy="123" rx="237" ry="259" fill="url(#signRay)" opacity=".63"/>
+      <ellipse cx="1243" cy="118" rx="93" ry="134" fill="url(#signRay)"/>
+      <path d="M1253 47Q1308 34 1312 111C1315 165 1286 198 1240 181Q1299 104 1253 47Z" fill="url(#trim)" opacity=".7"/>
+      <ellipse cx="1248" cy="115.5" rx="41" ry="68.3" transform="rotate(7 1248 115.5)" fill="url(#disc)" stroke="#ffebc5" stroke-width="1.5"/>
+      <ellipse cx="1247" cy="116" rx="104" ry="177" fill="url(#signRay)" opacity=".42"/>
+     </g>
+    </svg>
+   </div>
+   <div id="falloff" class="screen" aria-hidden="true"></div>
+   <div id="phone" class="layer">
+    <img id="grip" class="layer" alt="" fetchpriority="high" src="place/assets/grip.webp">
+    <div id="bounce" aria-hidden="true"></div>
+    <div id="display" aria-label="고객이 보는 플레이스 예시" role="group">
+     <svg id="dayMap" viewBox="0 0 266 588" fill="none" aria-hidden="true">
+      <rect width="266" height="588" fill="#f8f6f0"/>
+      <use href="#blocks" x="-24" y="-28" width="320" height="260"/>
+      <path id="route" d="M20 147L77 125L62 87L174 44L198 108" stroke="#d73321" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>
+      <circle id="origin" cx="20" cy="147" r="5.6" stroke="#fff" stroke-width="2" fill="#d93322"/>
+      <use href="#waypoint" x="179" y="61" width="38" height="50"/>
+      <g id="dayBar" stroke="#1a242a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M0 490H266V600H0Z" stroke="none" fill="#fffdfa"/>
+       <path d="M41 510l7-5 7 9-4 5q4 7 11 10l5-5 9 7-5 7q-19 2-30-28Z" transform="translate(-5 11) scale(.96) translate(2 19)"/>
+       <path d="M122 516h22v28l-11-7-11 7Z"/>
+       <path d="M198 528l28-12-9 29-5-12-14-5ZM212 533l14-17"/>
+      </g>
+     </svg>
+     <div id="nightUi" inert>
+      <div id="query" aria-hidden="true">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+       <span>근처 안경원</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4L16 16M16 4L4 16"/></svg>
+      </div>
+      <section id="business" aria-label="가상 안경원의 플레이스">
+       <div class="shopLine">
+        <div><h3>빨간문안경원</h3><p>시력 검사 · 누진렌즈 상담</p></div>
+        <button id="save" aria-label="안경원 저장 체험" aria-pressed="false">
+          <svg viewBox="0 0 24 26" stroke-linejoin="round" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 3H20V23L12 17L4 23Z"/></svg><span>저장</span>
+        </button>
+       </div>
+       <div id="tabs" aria-label="매장 정보">
+        <button data-go="night" aria-pressed="true">사진</button>
+        <button data-go="news" aria-pressed="false">소식</button>
+        <i></i>
+       </div>
+       <div class="rail">
+        <div id="album" aria-label="안경원 사진">
+         <button aria-label="매장 외관 보기"><img alt=""></button>
+         <button aria-label="실내 보기"><img alt=""></button>
+         <button aria-label="검안실 보기"><img alt=""></button>
+        </div>
+        <article id="story">
+         <h4>누진렌즈를 처음 맞출 때<br>무엇을 준비하면 될까요?</h4>
+         <img alt="검안 장비와 의자가 있는 검안실">
+         <p>지금 쓰는 안경을 가져오세요.<br>책을 읽거나 모니터를 볼 때 어떤 점이 불편한지도 알려 주세요.</p>
+        </article>
+       </div>
+      </section>
+      <div id="signal" aria-hidden="true">
+       <b>22:14</b><svg viewBox="0 0 62 12" fill="currentColor"><path d="M0 11V8H3V11H0M5 11V6H8V11H5M10 11V3H13V11H10M15 11V1H18V11H15"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" d="M23 4q7-6 14 0M25 7q5-4 10 0M28 9q2-2 4 0"/><circle cx="30" cy="10" r="1.1"/>
+        <rect x="42" y="1.5" width="17" height="9" rx="2.1" fill="none" stroke="currentColor"/><rect x="43.6" y="3" width="13.6" height="6" rx=".9"/><path d="M60 4h1.4v4H60Z"/></svg>
+      </div>
+     </div>
+     <div id="homeBar"></div>
+    </div>
+   </div>
+  </div>
+  <div id="worktop" class="screen" aria-hidden="true">
+   <img src="place/assets/desk.webp" class="layer" id="surface" alt="">
+  </div>
+  <section class="copy" id="opening">
+    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
+    <h1>안경원을 선택하기 전,<br>고객은 어떤 정보를<br>확인할까요?</h1>
+    <button class="line" data-go="desk">대표 사진 고르기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </section>
+  <section class="copy" id="arrival" inert>
+    <h2>처음 오는 고객은<br>사진을 보고<br>입구를 찾습니다.</h2>
+    <button class="line" data-go="desk">대표 사진 고르기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </section>
+  <section id="picker" class="screen" aria-labelledby="question" inert>
+   <div id="editor">
+    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
+    <h2 id="question">대표 사진을 한 장 골라보세요.</h2>
+   </div>
+   <div id="prints" role="group" aria-labelledby="question">
+    <button class="print" data-photo="entrance" aria-label="매장 외관" aria-pressed="false">
+     <span class="print-slot"></span>
+     <span class="caption"><span>매장 외관</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+    </button>
+    <button class="print" data-photo="inside" aria-label="실내" aria-pressed="false">
+     <span class="print-slot"></span>
+     <span class="caption"><span>실내</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+    </button>
+    <button class="print" data-photo="exam" aria-label="검안실" aria-pressed="false">
+     <span class="print-slot"></span>
+     <span class="caption"><span>검안실</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+    </button>
+   </div>
+   <button class="line skip" data-go="night">고객 화면 보기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button class="back" data-go="top"><svg aria-hidden="true"><use href="#undo"/></svg>처음부터 보기</button>
+  </section>
+  <div id="photos" class="screen" aria-hidden="true">
+   <div class="shot" data-image="entrance"><div class="window"><img src="place/assets/entrance.webp" alt="" fetchpriority="high"></div></div>
+   <div class="shot" data-image="inside"><div class="window"><img src="place/assets/inside.webp" alt=""></div></div>
+   <div class="shot" data-image="exam"><div class="window"><img src="place/assets/exam.webp" alt=""></div></div>
+  </div>
+  <div class="screen" id="light" aria-hidden="true"></div>
+  <div class="screen" id="artist" aria-hidden="true">
+   <svg id="drawing" viewBox="-300 -300 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs><path id="track" d="M154 206C42 287 -116 265 -208 172C-296 83 -281 -73 -195 -171C-86 -300 111 -284 206 -171C303 -56 282 105 176 195Q125 242 56 255"/></defs>
+    <g id="grain"></g>
+   </svg>
+   <img id="hand" src="place/assets/hand.webp" class="layer" alt="">
+  </div>
+  <section class="copy" id="listing" inert>
+    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 대표 사진</p>
+    <h2 id="choiceName"></h2>
+    <p id="reason"></p>
+    <div class="links">
+     <button class="line" data-go="night">고객 화면 보기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+     <button id="again" class="secondary"><svg aria-hidden="true"><use href="#undo"/></svg>다른 사진 고르기</button>
+    </div>
+  </section>
+  <section class="copy" id="afterHours" aria-labelledby="statement" inert>
+    <p class="nightTag">
+     <svg width="24" height="24" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+       <path d="M24.7 20A12 12 0 0110 4.1a11.9 11.9 0 1014.7 15.9Z" fill="#ffe7b9"/>
+       <path d="M21 1.6q.4 5.6 5.7 6.2-5.3.8-5.7 6.4-.9-5.6-6.1-6.4Q20.1 7.2 21 1.6" fill="#ffe7b9"/>
+     </svg>
+     <span id="timeLabel">밤 10시 14분</span>
+    </p>
+    <h2 id="statement"><span>안경원은 문을 닫아도,</span>
+     <span>플레이스는 홍보를</span>
+     <span>멈추지 않습니다.<svg id="under" viewBox="0 0 510 32" fill="none" aria-hidden="true" preserveAspectRatio="none">
+       <path id="underlineGuide" d="M5 24Q129 6 306 10T497 21Q392 11 245 17"/>
+       <g id="fibers" stroke-linecap="round" stroke-linejoin="round"></g>
+     </svg></span></h2>
+    <div class="passage">
+     <div id="browse">
+      <p>내일 안경을 맞출 곳을 찾는 고객은<br>오늘 밤에 매장 사진과 소식을 살펴봅니다.</p>
+      <button class="line" data-go="news">매장 소식 보기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+     </div>
+     <div id="explain" inert>
+      <p>고또마케팅은 고객이 자주 묻는 질문과<br>원장님의 답변을 플레이스 소식으로 전합니다.</p>
+      <div class="links">
+       <button class="line" data-go="town">다른 고객은 어디서 찾을까요?<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+       <button class="secondary" data-go="desk">다른 사진 고르기</button>
+      </div>
+     </div>
+    </div>
+  </section>
+  </div>
+<section id="nocturne" aria-label="밤 10시 16분, 세 사람이 찾는 안경원" inert>
+  <div id="hills" aria-hidden="true"><img src="place/assets/hill.webp" alt="" fetchpriority="high"></div>
+  <div id="celestial" aria-hidden="true"></div>
+  <div id="aerial" aria-hidden="true"></div>
+  <div id="foundation"></div>
+  <div id="theatre">
+    <div id="aerials" aria-hidden="true"></div><div id="leaves" aria-hidden="true"></div>
+    <div id="shell" aria-hidden="true">
+      <img id="tenement" width="911" height="1726" src="place/assets/house.webp" alt="" fetchpriority="high">
+      <div id="blueWash"></div>
+      <div id="doorGlass"></div>
+      <div id="shopLamp"></div>
+      <div id="lamp0" class="pool"></div><div id="lamp1" class="pool"></div><div id="lamp2" class="pool"></div>
+      <div id="spill"></div>
+      <div id="atmos"></div>
+      <div class="vapor" aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <div id="rooms"></div>
+  </div>
+  <div id="curtain"></div>
+  <div id="captionNight" aria-hidden="true"></div>
+  <div id="dawn"></div>
+  <div id="lightbox" aria-hidden="true"><div class="printMount"><img id="placard" alt=""><div class="patina"></div></div></div>
+  <div id="titles">
+    <h2 id="title2216">
+      <span class="sr">밤 10시 16분</span>
+      <svg id="timepiece" viewBox="0 0 482 186" aria-hidden="true">
+        <defs>
+          <linearGradient id="ivory" x1="0" y1="0" x2=".15" y2="1">
+             <stop stop-color="#fff5d6"/><stop offset=".68" stop-color="#ffe5b8"/><stop offset="1" stop-color="#ffc480"/>
+          </linearGradient>
+          <path id="figureTwo" d="M6 47 C8 21 27 5 54 5 C83 5 100 22 100 46 C100 73 84 90 59 109 L12 150 C19 148 24 148 30 148 H73 C95 148 100 140 105 117 L108 117 L100 169 H1 V161 L50 112 C72 89 77 69 77 45 C77 23 69 9 52 9 C36 9 20 18 16 31 C14 39 29 36 29 49 C29 57 24 62 17 62 C10 62 5 57 6 47Z"/>
+          <path id="figureOne" d="M30 27 L3 35 L2 31 C25 23 39 14 47 3 L53 3 V146 C53 162 55 165 81 165 V169 H1 V165 C27 165 30 162 30 147Z"/>
+          <path id="figureSix" fill-rule="evenodd" d="M24 88 C31 73 45 64 61 64 C90 64 107 87 107 116 C107 148 86 173 54 173 C17 173 0 141 0 98 C0 44 29 5 67 5 C86 5 102 17 102 32 C102 41 97 46 90 46 C82 46 78 41 78 34 C78 25 83 22 83 18 C83 13 77 9 67 9 C39 9 25 38 24 88 Z M24 110 C24 148 35 169 55 169 C74 169 82 150 82 118 C82 84 73 69 57 69 C40 69 24 89 24 110 Z"/>
+          <path id="astral" d="M0 -17 C1 -5 4 -2 14 0 C4 2 1 5 0 17 C-1 5 -4 2 -14 0 C-4 -2 -1 -5 0 -17"/>
+        </defs>
+        <g fill="url(#ivory)">
+          <use x="0" href="#figureTwo"/><use x="111" href="#figureTwo"/>
+          <use x="276" href="#figureOne"/><use x="372" href="#figureSix"/>
+        </g>
+        <g fill="#ffb663"><use x="246" y="65" href="#astral"/><use x="246" y="134" href="#astral"/></g>
+      </svg>
+      <span class="filmTitle">지금 이 동네에서<br>세 사람이 안경원을 찾습니다.</span>
+    </h2>
+    <button class="trail" data-go="naver"><span></span>한 층씩 내려가기</button>
+  </div>
+  <nav id="directory" aria-label="층별로 살펴보기"></nav>
+  <div id="chapters" aria-live="off"></div>
+  <nav id="topline" aria-label="장면 이동">
+     <button id="skyReturn" data-go="town" aria-label="건물 전체 보기">
+       <svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M24.25 20.1A12.1 12.1 0 0 1 10 3.1a12.5 12.5 0 1 0 14.25 17Z"/><use x="22" y="10" transform="scale(.51) translate(21 9)" href="#astral" fill="currentColor"/></svg>22:16
+     </button>
+     <button id="different" data-go="desk" aria-label="첫 화면에서 다른 대표 사진 고르기">
+       <svg viewBox="0 0 25 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 4.5H21V20H1Z M4 2H24V17 M1 16L8 10L13 15L16 12L21 17"/><circle cx="15" cy="9" r="1.5"/></svg>
+       <span>대표 사진 바꾸기</span>
+     </button>
+  </nav>
+  <div id="ending" tabindex="-1" aria-label="고또마케팅">
+    <h2>안경을 이해하고<br>플레이스를 관리합니다.</h2>
+    <svg class="pencil-mark" aria-hidden="true" viewBox="0 0 425 20" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M4 14 Q169 -.7 413 9 Q249 5 31 16" stroke-width="4"/>
+      <path d="M6 18 Q191 2 421 11 M28 12Q158 0 396 8" stroke-width="1.3"/>
+      <path d="M17 13 Q165 6 418 8 M1 15 Q210 1 416 6" stroke-width=".8"/>
+    </svg>
+  </div>
+  <nav class="lastLinks" aria-label="플레이스 관리 메뉴" inert>
+    <button data-go="desk">다른 사진 고르기</button>
+    <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
+  </nav>
+  <div id="vellum" aria-hidden="true"></div>
+</section>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+ </section>
+</main>
+</template>
+<template id="mobile">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="roofKey" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+ <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  3.8 4.9 1 0 -.49"/>
+</filter>
+<symbol id="pin" viewBox="0 0 24 30"><path fill="currentColor" fill-rule="evenodd" d="M12 29C10 25 1 18 1 11.5a11 11 0 1 1 22 0C23 18 14 25 12 29M12 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M1 12h21M13.5 3.5L22 12l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4.2 9a8.6 8.6 0 1 1-.1 6M4 2v7h7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="check" viewBox="0 0 38 38"><path d="M30 5C13 -2 -3 17 6 30C16 42 36 32 35 17Q34 7 25 5C18 3 10 5 5 13" stroke="currentColor" stroke-width="2.3" fill="none"/><path d="M12 19l5 5 10-12" stroke="currentColor" fill="none" stroke-width="2.6"/></symbol>
+<symbol id="blocks" viewBox="0 0 320 260">
+ <path fill="#eeeae3" d="M0 0H320V260H0Z"/>
+ <g transform="rotate(-21 160 120)" fill="none">
+  <path fill="#dbe6cb" d="M19 51h58v33H19zM222 147h78v42h-78zM138 -27h28V6h-28zM105 141h30v29h-30z"/>
+  <path stroke="#d8d4cd" opacity=".48" stroke-width="8" stroke-dasharray="13 4 7 5 19 6 8 3" d="M-25 16h360M-10 39H200M-6 98H360M-5 111h348M-45 221h300M109 60h116M242 74h130M18 154H86M167 177H206"/>
+  <g stroke="#fcfbf9">
+   <path stroke-width="5" d="M-55 29H359M-60 90H360M-30 179H160V74H385M-15 212H330M-10 264H240M44 49V-50M138 31V210M196-10V80M275 -20V130M206 135V280M9 -16V250M76 106V154M278 190V320M217 161H340M-28 153H87V33M267 25V66H360"/>
+   <path stroke-width="12" d="M-40 131H390M97 -50V315M217 -50V320M-60 48H350"/>
+   <path stroke-width="6" d="M-50 -10H380M-50 198H350M171 195V310M247 5V135M59 131V200"/>
+  </g>
+  <path stroke="#a9d0dc" stroke-width="31" d="M-70 255Q107 192 208 250T427 277"/>
+  <path stroke="#faf9f4" stroke-width="11" d="M97 181V290M217 185V320"/>
+ </g>
+</symbol>
+<symbol id="waypoint" viewBox="0 0 34 44">
+ <path d="M17 42C13 36 2 25 2 17a15 15 0 1 1 30 0c0 8-11 20-15 25Z" fill="#d83222" stroke="#fffcf5" stroke-width="1.7"/>
+ <circle cx="17" cy="17" r="5.7" fill="#fffdfa"/>
+</symbol>
+<symbol id="routeguide" viewBox="0 0 320 260">
+ <path d="M-12 196L101 153 86 115 198 72 222 136" stroke="#d83a27" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4"/>
+ <use href="#waypoint" x="205" y="96" width="34" height="44"/>
+</symbol>
+</svg>
+<main id="reel">
+ <section id="stage" aria-label="안경원 플레이스 관리" data-state="intro">
+  <a href="index.html" class="kotto" aria-label="고또마케팅 홈">KOTTO</a>
+  <button class="navKey" aria-haspopup="dialog" aria-controls="placeNav" aria-label="메뉴 열기"><svg viewBox="0 0 33 16" width="32" height="16" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 3H32M1 13H32"/></svg></button>
+  <div id="safe" aria-hidden="true"></div>
+  <div id="prior" class="screen">
+  <div id="streetView" class="screen">
+   <img class="layer" id="street" width="863" height="1823" src="place/assets/portrait.webp" fetchpriority="high" alt="">
+   <div id="dusk" class="screen" aria-hidden="true"></div>
+   <div id="phone" class="layer">
+    <img id="grip" class="layer" alt="" fetchpriority="high" src="place/assets/grip.webp">
+    <div id="bezel">
+    <svg id="display" viewBox="0 0 266 588.3096" preserveAspectRatio="none" fill="none">
+      <defs>
+       <linearGradient id="sheen" x1="0" y1="0" x2=".93" y2=".34">
+        <stop offset="0" stop-color="#fff" stop-opacity=".21"/>
+        <stop offset=".58" stop-color="#fff" stop-opacity=".012"/>
+        <stop offset="1" stop-color="#3e454c" stop-opacity=".028"/>
+       </linearGradient>
+      </defs>
+      <g id="mapInk">
+       <rect width="266" height="586.123" fill="#eeeae3"/>
+       <use href="#blocks" x="-24" y="-28" width="320" height="260"/>
+       <path id="route" d="M20 147L77 125L62 87L174 44L198 108" stroke="#d73321" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>
+       <circle id="origin" cx="20" cy="147" r="5.6" stroke="#fff" stroke-width="2" fill="#d93322"/>
+       <use href="#waypoint" x="179" y="61" width="38" height="50"/>
+       <g id="continuation" transform="translate(0 215)">
+        <use href="#blocks" x="-42" y="0" width="355" height="290"/>
+       </g>
+      </g>
+      <g id="toolbar" transform="translate(0 10)">
+       <path d="M0 480H266V600H0Z" fill="#fffdfa"/>
+       <g stroke="#1a242a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M41 510l7-5 7 9-4 5q4 7 11 10l5-5 9 7-5 7q-19 2-30-28Z" transform="translate(-5 1) scale(.96) translate(2 19)"/>
+        <path d="M122 506h22v28l-11-7-11 7Z"/>
+        <path d="M198 518l28-12-9 29-5-12-14-5ZM212 523l14-17"/>
+       </g>
+       <rect x="100" y="558" width="66" height="3.3" rx="2" fill="#1c2326"/>
+      </g>
+      <rect width="266" height="586.123" fill="url(#sheen)"/>
+    </svg>
+     <div id="nightUi" inert>
+      <div id="query" aria-hidden="true">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+       <span>근처 안경원</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4L16 16M16 4L4 16"/></svg>
+      </div>
+      <section id="business" aria-label="가상 안경원의 플레이스">
+       <div class="shopLine">
+        <div><h3>빨간문안경원</h3><p>시력 검사 · 누진렌즈 상담</p></div>
+        <button id="save" aria-label="안경원 저장 체험" aria-pressed="false">
+          <svg viewBox="0 0 24 26" stroke-linejoin="round" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 3H20V23L12 17L4 23Z"/></svg><span>저장</span>
+        </button>
+       </div>
+       <div id="tabs" aria-label="매장 정보">
+        <button data-go="night" aria-pressed="true">사진</button>
+        <button data-go="news" aria-pressed="false">소식</button>
+        <i></i>
+       </div>
+       <div class="rail">
+        <div id="album" aria-label="안경원 사진">
+         <button aria-label="매장 외관 보기"><img alt=""></button>
+         <button aria-label="실내 보기"><img alt=""></button>
+         <button aria-label="검안실 보기"><img alt=""></button>
+        </div>
+        <article id="story">
+         <h4>누진렌즈를 처음 맞출 때<br>무엇을 준비하면 될까요?</h4>
+         <img alt="검안 장비와 의자가 있는 검안실">
+         <p>지금 쓰는 안경을 가져오세요.<br>책을 읽거나 모니터를 볼 때 어떤 점이 불편한지도 알려 주세요.</p>
+        </article>
+       </div>
+      </section>
+      <div id="signal" aria-hidden="true">
+       <b>22:14</b><svg viewBox="0 0 62 12" fill="currentColor"><path d="M0 11V8H3V11H0M5 11V6H8V11H5M10 11V3H13V11H10M15 11V1H18V11H15"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" d="M23 4q7-6 14 0M25 7q5-4 10 0M28 9q2-2 4 0"/><circle cx="30" cy="10" r="1.1"/>
+        <rect x="42" y="1.5" width="17" height="9" rx="2.1" fill="none" stroke="currentColor"/><rect x="43.6" y="3" width="13.6" height="6" rx=".9"/><path d="M60 4h1.4v4H60Z"/></svg>
+      </div>
+     </div>
+     <div id="homeBar"></div>
+    </div>
+   </div>
+  </div>
+  <div id="desk" class="screen" aria-hidden="true">
+    <div id="stationery" class="screen"></div>
+    <div id="foldout">
+     <svg viewBox="0 0 320 260"><use href="#blocks" width="320" height="260"/><use href="#routeguide" width="320" height="260"/></svg>
+    </div>
+    <div id="dapple" class="screen"></div>
+  </div>
+  <section id="opening" class="copy">
+   <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
+   <h1>안경원을 선택하기 전,<br>고객은 어떤 정보를<br>확인할까요?</h1>
+   <button class="start" data-go="desk">대표 사진 고르기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </section>
+  <section id="arrival" class="copy" inert>
+    <h2>처음 오는 고객은<br>사진을 보고 입구를 찾습니다.</h2>
+    <button class="start" data-go="desk">대표 사진 고르기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </section>
+  <section id="picker" aria-labelledby="question" inert>
+   <div id="editor" class="copy">
+    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
+    <h2 id="question">대표 사진을 골라보세요.</h2>
+    <p class="hint">좌우로 넘겨 보고 원하는 사진을 누르세요.</p>
+   </div>
+   <div id="cards" role="group" aria-label="대표 사진 후보">
+    <div class="mount" data-image="entrance">
+     <button type="button" class="print" aria-label="매장 외관" aria-pressed="false" data-photo="entrance">
+      <span class="paper"></span>
+      <span class="caption"><span>매장 외관</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+     </button>
+     <div class="shot" aria-hidden="true"><img draggable="false" src="place/assets/entrance.webp" alt=""></div>
+    </div>
+    <div class="mount" data-image="inside">
+     <button type="button" class="print" aria-label="실내" aria-pressed="false" data-photo="inside">
+      <span class="paper"></span>
+      <span class="caption"><span>실내</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+     </button>
+     <div class="shot" aria-hidden="true"><img draggable="false" src="place/assets/inside.webp" alt=""></div>
+    </div>
+    <div class="mount" data-image="exam">
+     <button type="button" class="print" aria-label="검안실" aria-pressed="false" data-photo="exam">
+      <span class="paper"></span>
+      <span class="caption"><span>검안실</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+     </button>
+     <div class="shot" aria-hidden="true"><img draggable="false" src="place/assets/exam.webp" alt=""></div>
+    </div>
+   </div>
+   <div id="browse">
+    <button id="prev" aria-label="이전 사진 크게 보기"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button id="next" aria-label="다음 사진 크게 보기"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+   </div>
+   <button class="back" data-go="top"><svg aria-hidden="true"><use href="#undo"/></svg>처음부터 보기</button>
+  </section>
+  <div class="screen" id="artist" aria-hidden="true">
+   <svg id="drawing" viewBox="-300 -300 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs><path id="track" d="M154 206C42 287 -116 265 -208 172C-296 83 -281 -73 -195 -171C-86 -300 111 -284 206 -171C303 -56 282 105 176 195Q125 242 56 255"/></defs>
+    <g id="grain"></g>
+   </svg>
+   <img id="hand" src="place/assets/hand.webp" class="layer" alt="">
+  </div>
+  <section id="listing" aria-labelledby="choiceName" inert>
+   <div class="copy">
+    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 대표 사진</p>
+    <h2 id="choiceName"></h2>
+    <p id="reason"></p>
+   </div>
+   <button class="back" id="again"><svg aria-hidden="true"><use href="#undo"/></svg>다른 사진 고르기</button>
+   <button class="evening" data-go="night">고객 화면 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </section>
+<section class="copy" id="afterHours" aria-labelledby="statement" inert>
+    <p class="nightTag">
+     <svg width="24" height="24" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+       <path d="M24.7 20A12 12 0 0110 4.1a11.9 11.9 0 1014.7 15.9Z" fill="#ffe7b9"/>
+       <path d="M21 1.6q.4 5.6 5.7 6.2-5.3.8-5.7 6.4-.9-5.6-6.1-6.4Q20.1 7.2 21 1.6" fill="#ffe7b9"/>
+     </svg>
+     <span id="timeLabel">밤 10시 14분</span>
+    </p>
+    <h2 id="statement"><span>안경원은 문을 닫아도,</span>
+     <span>플레이스는 홍보를</span>
+     <span>멈추지 않습니다.<svg id="under" viewBox="0 0 510 32" fill="none" aria-hidden="true" preserveAspectRatio="none">
+       <path id="underlineGuide" d="M5 24Q129 6 306 10T497 21Q392 11 245 17"/>
+       <g id="fibers" stroke-linecap="round" stroke-linejoin="round"></g>
+     </svg></span></h2>
+    <div id="nightLines">
+      <div id="late"><p>내일 안경을 맞출 곳을 찾는 고객은<br>오늘 밤에 매장 사진과 소식을 살펴봅니다.</p>
+       <button class="start" data-go="news">매장 소식 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+      <div id="later"><p>고또마케팅은 고객이 자주 묻는 질문과<br>원장님의 답변을 플레이스 소식으로 전합니다.</p>
+       <button class="start" data-go="town">다른 고객은 어디서 찾을까요? <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+    </div>
+   </section>
+  </div>
+  <section id="nocturne" aria-label="밤 10시 16분, 세 사람이 찾는 안경원" inert>
+  <div id="hills" aria-hidden="true"><img src="place/assets/hill.webp" alt="" fetchpriority="high"></div>
+  <div id="celestial" aria-hidden="true"></div>
+  <div id="aerial" aria-hidden="true"></div>
+  <div id="foundation"></div>
+  <div id="theatre">
+    <div id="aerials" aria-hidden="true"></div><div id="leaves" aria-hidden="true"></div>
+    <div id="shell" aria-hidden="true">
+      <img id="tenement" width="911" height="1726" src="place/assets/house.webp" alt="" fetchpriority="high">
+      <div id="blueWash"></div>
+      <div id="doorGlass"></div>
+      <div id="shopLamp"></div>
+      <div id="lamp0" class="pool"></div><div id="lamp1" class="pool"></div><div id="lamp2" class="pool"></div>
+      <div id="spill"></div>
+      <div id="atmos"></div>
+      <div class="vapor" aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <div id="rooms"></div>
+  </div>
+  <div id="signs" role="group" aria-label="방을 눌러 플랫폼 보기"></div>
+  <div id="captionNight" aria-hidden="true"></div>
+  <div id="dawn"></div>
+  <div id="lightbox" aria-hidden="true"><div id="mountLight"></div><div class="printMount"><img id="placard" alt=""><div class="patina" id="varnish"></div></div></div>
+  <div id="titles">
+    <h2 id="title2216">
+      <span class="sr">밤 10시 16분</span>
+      <svg id="timepiece" viewBox="0 0 482 186" aria-hidden="true">
+        <defs>
+          <linearGradient id="ivory" x1="0" y1="0" x2=".15" y2="1">
+             <stop stop-color="#fff5d6"/><stop offset=".68" stop-color="#ffe5b8"/><stop offset="1" stop-color="#ffc480"/>
+          </linearGradient>
+          <path id="figureTwo" d="M6 47 C8 21 27 5 54 5 C83 5 100 22 100 46 C100 73 84 90 59 109 L12 150 C19 148 24 148 30 148 H73 C95 148 100 140 105 117 L108 117 L100 169 H1 V161 L50 112 C72 89 77 69 77 45 C77 23 69 9 52 9 C36 9 20 18 16 31 C14 39 29 36 29 49 C29 57 24 62 17 62 C10 62 5 57 6 47Z"/>
+          <path id="figureOne" d="M30 27 L3 35 L2 31 C25 23 39 14 47 3 L53 3 V146 C53 162 55 165 81 165 V169 H1 V165 C27 165 30 162 30 147Z"/>
+          <path id="figureSix" fill-rule="evenodd" d="M24 88 C31 73 45 64 61 64 C90 64 107 87 107 116 C107 148 86 173 54 173 C17 173 0 141 0 98 C0 44 29 5 67 5 C86 5 102 17 102 32 C102 41 97 46 90 46 C82 46 78 41 78 34 C78 25 83 22 83 18 C83 13 77 9 67 9 C39 9 25 38 24 88 Z M24 110 C24 148 35 169 55 169 C74 169 82 150 82 118 C82 84 73 69 57 69 C40 69 24 89 24 110 Z"/>
+          <path id="astral" d="M0 -17 C1 -5 4 -2 14 0 C4 2 1 5 0 17 C-1 5 -4 2 -14 0 C-4 -2 -1 -5 0 -17"/>
+        </defs>
+        <g fill="url(#ivory)">
+          <use x="0" href="#figureTwo"/><use x="111" href="#figureTwo"/>
+          <use x="276" href="#figureOne"/><use x="372" href="#figureSix"/>
+        </g>
+        <g fill="#ffb663"><use x="246" y="65" href="#astral"/><use x="246" y="134" href="#astral"/></g>
+      </svg>
+      <span class="filmTitle">지금 이 동네에서<br>세 사람이 안경원을 찾습니다.</span>
+    </h2>
+  </div>
+  <button id="entry" data-go="naver"><span class="swipeCue" aria-hidden="true"></span>방을 누르거나 위로 밀어 보세요</button>
+  <nav id="topline" aria-label="장면 이동">
+    <button class="whole" data-go="town"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M17 3l-9 9 9 9"/></svg>건물 전체</button>
+    <button id="change" data-go="desk"><svg viewBox="0 0 25 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 4.5H21V20H1Z M4 2H24V17 M1 16L8 10L13 15L16 12L21 17"/><circle cx="15" cy="9" r="1.5"/></svg>대표 사진 바꾸기</button>
+  </nav>
+  <div id="narrative"></div>
+  <nav id="elevator" aria-label="층 선택. 숫자를 누르거나 좌우로 밀어 보세요">
+    <div id="silver" aria-hidden="true"><span id="spark"></span></div>
+    <button data-level="1" aria-label="4층 네이버 플레이스">4<span>층</span></button>
+    <button data-level="2" aria-label="3층 카카오맵">3<span>층</span></button>
+    <button data-level="3" aria-label="2층 구글 지도">2<span>층</span></button>
+    <button data-level="4" aria-label="1층 안경원">1<span>층</span></button>
+  </nav>
+  <div id="ending" tabindex="-1" aria-label="고또마케팅">
+    <h2>안경을 이해하고<br>플레이스를 관리합니다.</h2>
+    <svg class="pencil-mark" aria-hidden="true" viewBox="0 0 425 20" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M4 14 Q169 -.7 413 9 Q249 5 31 16" stroke-width="4"/>
+      <path d="M6 18 Q191 2 421 11 M28 12Q158 0 396 8" stroke-width="1.3"/>
+      <path d="M17 13 Q165 6 418 8 M1 15 Q210 1 416 6" stroke-width=".8"/>
+    </svg>
+  </div>
+  <nav class="lastLinks" aria-label="플레이스 관리 메뉴" inert>
+    <button data-go="desk">다른 사진 고르기</button>
+    <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
+  </nav>
+  <div id="vellum" aria-hidden="true"></div>
+  <div id="drawer" hidden>
+   <button type="button" id="shadow" aria-label="예시 닫기" tabindex="-1"></button>
+   <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+     <div id="pull">
+      <i aria-hidden="true"></i>
+      <span id="sheetName"></span>
+      <button type="button" aria-label="닫기" id="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M4 4l16 16M4 20L20 4"/></svg></button>
+     </div>
+     <div id="pressPhoto"><img alt=""></div>
+     <div id="article">
+       <p class="byline"><svg aria-hidden="true"><use href="#pin"/></svg>빨간문안경원<span></span></p>
+       <h3></h3><p id="articleText"></p>
+     </div>
+     <div id="pages" role="group" aria-label="다른 플랫폼의 예시">
+       <button type="button" aria-label="이전 예시"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+       <span id="pageNo"></span>
+       <button type="button" aria-label="다음 예시"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+     </div>
+   </section>
+  </div>
+ </section>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+ </section>
+</main>
+</template>
+<dialog id="placeNav" aria-label="플레이스 관리 메뉴">
+  <button type="button" id="closeNav" aria-label="메뉴 닫기">×</button>
+  <nav aria-label="페이지 안에서 이동">
+    <button data-go="top">플레이스 관리</button>
+    <button data-go="desk">대표 사진 고르기</button>
+    <button data-go="night">영업이 끝난 뒤</button>
+    <button data-go="town">네이버 · 카카오 · 구글</button>
+    <button data-go="end">고또마케팅의 플레이스 관리</button>
+  </nav>
+  <nav aria-label="사이트 메뉴">
+    <a href="index.html">홈</a>
+    <a href="services.html">하는 일</a>
+    <a href="contact.html?service=place">플레이스 관리 문의 ↗</a>
+  </nav>
+</dialog>
+<div id="fallback">
+<h1>안경을 이해하고<br>플레이스를 관리합니다.</h1>
+<a href="services.html">하는 일</a>　<a href="contact.html?service=place">플레이스 관리 문의 ↗</a>
+</div>
+</body>
+</html>
