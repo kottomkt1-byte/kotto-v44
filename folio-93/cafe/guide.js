@@ -1,7 +1,6 @@
 // Six scenes. Both product selectors and the comparison table share one choice.
 (()=>{
 const routes=['opening','city','eyewear','criteria','faq','contact'];
-const stops=[0,1.45,2.45,3.45,4.45,5.45];
 const last=routes.length-1;
 const labels=['','품목 선택','카페 비교','자주 묻는 질문','상담 문의','맨 위로 ↑'];
 const stageImage=$('#stage'), firstText=$('#overture');
@@ -35,11 +34,12 @@ cafeComparison.watch((index,choice,animate)=>{
  lightPath.choose(index,animate)
 });
 items.forEach((btn,n)=>btn.onclick=()=>cafeComparison.choose(n));
-let waiting,holding=false,lastY=scrollY,velocity=0,lastTime=0;
+let waiting,holding=false,lastY=scrollY,wheel=false;
+let origin=Math.round(indexAt(scrollY)),furthest=0;
+let followFrame=0,lastFrame=0,goal=0;
 
 function indexAt(y){
- const n=y/height;
- return clamp(n<=stops[1]?n/stops[1]:n-stops[1]+1,0,last)
+ return clamp(y/height,0,last)
 }
 function frameAt(y){
  const q=indexAt(y),i=Math.floor(q);
@@ -94,9 +94,9 @@ function paint(q){
  visible(selector,ramp(inFrame,.27,.45)*(1-ramp(inMap,.01,.33)));
  visible(criteria,ramp(inMap,.17,.61)*(1-ramp(inStudio,.17,.72)));
  visible(summary,ramp(inMap,.18,.31)*(1-ramp(inStudio,.01,.31)));
- visible(faq,ramp(inStudio,.32,.83)*(1-ramp(atDoor,.055,.5)));
+ visible(faq,ramp(inStudio,.32,.83)*(1-ramp(atDoor,.055,.44)));
  visible(copy,ramp(inStudio,.35,.41)*(1-ramp(atDoor,.01,.32)));
- visible(entrance,ramp(atDoor,.15,.71));
+ visible(entrance,ramp(atDoor,.18,.62));
  visible(invitation,ramp(atDoor,.18,.33));
  visible(external,ramp(atDoor,.59,.79));
  activate(eyewear,position>=1.76&&position<2.13);
@@ -107,20 +107,35 @@ function paint(q){
  controls(at)
 }
 
+// Follow slow drags directly. A large wheel step crosses the intervening light
+// cues over several frames. New input replaces the target, never queues a tween.
+function follow(now){
+ followFrame=0;
+ const dt=clamp((now-lastFrame)/1000,0,.065);
+ lastFrame=now;
+ const gap=goal-position;
+ const stride=dt*Math.max(1.12,Math.abs(gap)*2.5);
+ if(Math.abs(gap)<=stride+.002){paint(goal);return}
+ paint(position+Math.sign(gap)*stride);
+ followFrame=requestAnimationFrame(follow)
+}
 function stop(){
  clearTimeout(waiting);
+ cancelAnimationFrame(followFrame);followFrame=0;
  interrupt()
 }
 function shift(y){
  scrollTo(0,y);
  lastY=scrollY;
+ origin=Math.round(indexAt(y));furthest=0;wheel=false;
  paint(frameAt(y))
 }
 function visit(n,quick=false,settling=false){
+ const moving=!!followFrame;
  stop();
  const to=clamp(n,0,last);
  if(menu.open)menu.close();
- const end=Math.round(stops[to]*height);
+ const end=to*height;
  const distance=Math.abs(position-to);
  if(quick||low||distance<.002){shift(end);return}
  if(!settling)sounds.pulse(to===last?'door':to>2?'paper':'glass');
@@ -130,25 +145,25 @@ function visit(n,quick=false,settling=false){
   move=null
  }
  // Menu jumps do not play the chapters in between.
- if(distance>1.02){
+ if(!settling&&distance>1.02){
   move=gsap.timeline({onComplete:finish})
    .to(stage,{opacity:0,duration:.17,ease:'power1.in'})
    .call(()=>shift(end))
    .to(stage,{opacity:1,duration:.29,ease:'sine.out'});
   return
  }
- const start=position;
+ const start=position,startY=scrollY;
  const seconds=typography.lengths[Math.ceil(Math.max(start,to))];
- const duration=settling?.22+distance*1.16:Math.max(.28,distance*seconds);
- // Map each beat back to its scroll position, including the stationary margins.
- // Rendering from the same clock keeps the final line smooth on low-height screens.
+ const duration=settling?.21+Math.min(1,distance)*1.46:Math.max(.28,distance*seconds);
+ // Keep native scroll moving from its actual location during catch-up.
+ // Chapter buttons still use the full, authored timeline and its margins.
  const clock={value:start};
- move=gsap.to(clock,{value:to,duration,ease:settling?'sine.inOut':'none',
+ move=gsap.to(clock,{value:to,duration,ease:settling?(moving?'sine.out':'sine.inOut'):'none',
    onUpdate:()=>{
     const value=clock.value,i=Math.floor(value),pause=i===0?.055:.12;
     const fraction=pause+(value-i)*(1-pause*2);
-    const y=i===last?stops[last]:mix(stops[i],stops[i+1],fraction);
-    scrollTo(0,y*height);
+    const y=settling?mix(startY,end,(value-start)/(to-start)):Math.min(last,i+fraction)*height;
+    scrollTo(0,y);
     lastY=scrollY;
     paint(value)
    },onComplete:finish
@@ -157,21 +172,31 @@ function visit(n,quick=false,settling=false){
 function settle(){
  clearTimeout(waiting);
  if(holding||move||$('dialog[open]'))return;
- const raw=indexAt(scrollY);
- if(Math.abs(raw-Math.round(raw))<.003)return;
- const target=Math.round(raw+clamp(velocity*.087,-.15,.15));
  waiting=setTimeout(()=>{
-  if(!holding&&!move&&!$('dialog[open]'))visit(target,false,true)
- },190)
+  if(holding||move||$('dialog[open]'))return;
+  const raw=indexAt(scrollY),delta=raw-origin,distance=Math.abs(delta);
+  // Commit on distance, independent of the speed of the last input event.
+  // A deliberate reversal or overshoot settles at the closest stop.
+  const threshold=Math.min(.28,(wheel?96:260)/height);
+  const advance=distance>=threshold&&distance<.5&&furthest-distance<.065;
+  const target=advance?origin+Math.sign(delta):Math.round(raw);
+  if(raw===target&&!followFrame&&position===target){
+   origin=target;furthest=0;wheel=false;return
+  }
+  visit(target,false,true)
+ },165)
 }
 function track(){
  const y=scrollY;
  if(move||y===lastY||$('dialog[open]'))return;
- const time=performance.now();
- velocity=(y-lastY)/clamp(time-lastTime,16,120);
- lastTime=time;
+ furthest=Math.max(furthest,Math.abs(indexAt(y)-origin));
+ goal=frameAt(y);
  lastY=y;
- paint(frameAt(y));
+ if(low)paint(goal);
+ else if(!followFrame){
+  lastFrame=performance.now()-16;
+  followFrame=requestAnimationFrame(follow)
+ }
  settle()
 }
 function align(){
@@ -180,8 +205,8 @@ function align(){
  lightPath.resize();
  if(before!==height){
   stop();
-  shift(Math.round(stops[Math.max(0,part)]*height))
- }else if(!move)paint(frameAt(scrollY))
+  shift(Math.max(0,part)*height)
+ }else if(!move&&!followFrame)paint(frameAt(scrollY))
 }
 function fromHash(){
  const n=location.hash==='#examples'?2:routes.indexOf(location.hash.slice(1));
@@ -221,7 +246,10 @@ const dialogWatch=new MutationObserver(syncDialogs);
 for(const dialog of $$('dialog'))dialogWatch.observe(dialog,{attributes:true,attributeFilter:['open']});
 addEventListener('hashchange',fromHash);
 addEventListener('resize',align);
-addEventListener('wheel',settle,{passive:true});
+addEventListener('wheel',event=>{
+ if(event.ctrlKey||!event.deltaY||$('dialog[open]'))return;
+ wheel=true;settle()
+},{passive:true});
 addEventListener('scroll',track,{passive:true});
 document.addEventListener('motionchange',()=>{
  if(low){
@@ -259,6 +287,7 @@ function stepWithin(direction){
 }
 let touch;
 stage.addEventListener('touchstart',e=>{
+ wheel=false;
  holding=true;
  clearTimeout(waiting);
  touch=e.touches.length===1?e.touches[0]:null

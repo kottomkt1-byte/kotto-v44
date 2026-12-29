@@ -96,6 +96,7 @@
  .cafe:after{height:6.35svh}
  .cafe:before{top:calc(100% + 7svh)}
  #basis{top:62.9%;width:89%;font-size:min(3.79vw,2.08svh);max-width:22em}
+ #basis .reason-line{display:block}
  .choice{top:70.7%;font-size:min(5.65vw,3.16svh)}
  .measure .read{top:76.4%}
  #criteria .note{font-size:max(11px,min(3.22vw,1.78svh));bottom:12.3svh}

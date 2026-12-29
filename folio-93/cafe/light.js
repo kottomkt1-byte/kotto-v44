@@ -71,7 +71,10 @@ const lightPath=(()=>{
   trail=curve(shop+street+' '+tip);
   const start=P(focus,...throughLens(item,...[[1195,665],[1138,676],[1172,603]][item])),end=P(atlas,...hubs[item]);
   forward=curve('M'+start+' C'+[start[0]-.015*W,start[1]-.15*H]+' '+[end[0]+.045*W,end[1]+.053*H]+' '+end);
-  const dest=P(studio,...table[0]);
+  linkRoom()
+ }
+ function linkRoom(){
+  const end=P(atlas,...hubs[item]),dest=P(studio,...table[room]);
   print=curve('M'+end+' C'+[end[0]-.035*W,end[1]-.04*H]+' '+[dest[0]+.04*W,dest[1]+.084*H]+' '+dest)
  }
  function resize(){
@@ -206,7 +209,7 @@ const lightPath=(()=>{
  }
  function doorway(t){
   plane(entry);
-  if(t>0&&t<1)ray(sign,ramp(t,.022,.83),1-ramp(t,.74,1),.37,1.88,t<.81);
+  if(t>0&&t<1)ray(sign,ramp(t,0,.9),ramp(t,0,.16)*(1-ramp(t,.82,1)),.37,1.88,t<.9);
   halo(1256,144,168,ramp(t,.42,1)*.28,true);
   halo(1260,745,182,ramp(t,.5,1)*.105);c.restore()
  }
@@ -235,7 +238,9 @@ const lightPath=(()=>{
   }else{
    const r=q-4;
    if(r<.33){c.save();c.globalAlpha=1-ramp(r,0,.33);lamp(t);c.restore()}
-   if(r>.11)doorway((r-.11)/.89)
+   // On narrow screens the sign shares the outgoing answer's coordinates.
+   // Let the copy clear at .32 and the storefront develop before tracing it.
+   if(r>.36)doorway((r-.36)/.64)
   }
  }
  // One light pass per arrival or deliberate selection, with no idle replay.
@@ -264,7 +269,9 @@ const lightPath=(()=>{
   else if(changed||!animate){cancel();paint()}
  }
  function select(n,animate){
+  const changed=room!==n;
   room=n;
+  if(initialized&&changed)linkRoom();
   if(animate&&chapter===4)run(.55);
   else paint()
  }

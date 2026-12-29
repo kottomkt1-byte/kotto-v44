@@ -7,21 +7,21 @@ const cafeComparison=(()=>{
  const baseRow=i=>[rows[i].cells[1].textContent,rows[i].cells[2].textContent];
  const profiles=[
   {
-   lead:$('#report .lead').textContent, choice:'B',districts:baseRow(1),
+   lead:$('#report .lead').textContent, group:'시 전체를',choice:'B',districts:baseRow(1),
    query:headings[2].firstChild.nodeValue, counts:baseRow(2),views:baseRow(3),
-   metric:2, summary:'학교 근처에 사는 회원이 많고, 아이 안경을 묻는 글도 더 자주 올라옵니다.',
+   metric:2,summary:'학교 근처에 사는 회원이 많고, ',line:'아이 안경을 묻는 글도 더 자주 올라옵니다.',
    reason:$('#report .answer p').textContent
   },
   {
    lead:'가온역 근처 안경원에서 업무용 누진렌즈를 소개합니다. 역 주변에서 일하는 직장인들의 카페와 인근 아파트 입주민 카페를 비교해 봤습니다.',
-   choice:'A',districts:['역 주변 업무 지구','인근 아파트'],
+   group:'역 주변에서',choice:'A',districts:['역 주변 업무 지구','인근 아파트'],
    query:'모니터용 안경 질문',counts:['11건','1건'],views:['560회','240회'],
    metric:2,summary:'A 카페에는 매장 근처로 출근하는 분들이 모입니다.',
    reason:'A 카페에는 매장 근처로 출근하는 분들이 모입니다. 모니터용 안경을 묻는 글도 많습니다. 월 제휴비와 게시 횟수를 확인하고, 글에는 직장인들이 점심시간에 방문할 수 있는지 안내하겠습니다.'
   },
   {
    lead:'강변 자전거길 입구의 안경원에서 도수 고글을 알리려고 합니다. 전국 자전거 카페와 근처 강변에서 자주 모이는 동호회를 비교해 봤습니다.',
-   choice:'B',districts:['전국','매장 앞 강변'],
+   group:'전국 자전거 카페와',choice:'B',districts:['전국','매장 앞 강변'],
    query:'도수 고글 질문',counts:['16건','5건'],views:['1,280회','370회'],
    metric:1,summary:'헬멧을 쓰고 고글을 고르려면 매장을 직접 방문해야 합니다.',
    reason:'A 카페의 조회 수가 더 높습니다. 다만 헬멧을 쓰고 고글을 고르려면 매장을 직접 방문해야 합니다. 매장 앞에서 정기적으로 모이는 B 카페에 고글을 직접 써 볼 수 있다고 알리겠습니다.'
@@ -59,6 +59,14 @@ const cafeComparison=(()=>{
    gsap.fromTo('.cafe strong,.datum',{opacity:.20},{opacity:1,duration:.24,overwrite:true,ease:'sine.out',clearProps:'opacity'})
   }
  }
+ function setCopy(node,text,group,style){
+  const start=group?text.indexOf(group):-1;
+  if(start<0){node.textContent=text;return}
+  const span=document.createElement('span');
+  span.className=style;
+  span.textContent=group;
+  node.replaceChildren(text.slice(0,start),span,text.slice(start+group.length))
+ }
  function choose(index,animate=true){
   item=index;
   const data=profiles[index];
@@ -66,12 +74,12 @@ const cafeComparison=(()=>{
   $('#scope span').textContent=picker.value;
   area.dataset.pick=scene.dataset.side=data.choice;
   $('#report caption').textContent=picker.value+' 광고를 위한 가상 카페 비교';
-  $('#report .lead').textContent=data.lead;
+  setCopy($('#report .lead'),data.lead,data.group,'keep');
   [data.districts,data.counts,data.views].forEach((pair,n)=>{
    pair.forEach((value,k)=>rows[n+1].cells[k+1].textContent=value)
   });
   headings[2].firstChild.nodeValue=data.query;
-  $('#basis').textContent=data.summary;
+  setCopy($('#basis'),data.summary+(data.line||''),data.line,'reason-line');
   $('.choice').textContent=$('#report .answer span').textContent=data.choice+' 카페부터 알아보겠습니다.';
   $('#report .answer p').textContent=data.reason;
   maps.forEach((img,i)=>img.classList.toggle('selected',index===i));

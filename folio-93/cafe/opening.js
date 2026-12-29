@@ -153,7 +153,7 @@ film.to(state,{p:1,duration:1,ease:'none'},0);
 function progress(p){
  film.progress(p);if(p>.025&&enter.progress()<1)enter.progress(1);
 }
-const maxScroll=()=>Math.round(stage.offsetHeight*1.45);
+const maxScroll=()=>stage.offsetHeight;
 // Keep the eye on the new view at 68.5% before expanding the second face.
 function pageTurn(t){
  const ease=v=>.5-.5*Math.cos(Math.PI*v);
