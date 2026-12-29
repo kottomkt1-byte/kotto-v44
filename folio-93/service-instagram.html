@@ -96,6 +96,182 @@ html[data-render="baked"].motion.scrolling #room::after{content:"";position:abso
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
+<style>@font-face{font-family:Print;src:url("acetate/Print-c0143eeabd.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Note;src:url("acetate/Note-7362d478b3.woff2") format("woff2");font-display:swap}
+html.print-ready{--type:Print;--editorial:Note}
+html:not(.motion) #guide-space{height:var(--guide-height,max(100svh,55vw))}
+#story{position:relative}
+#story .sightline{position:absolute;top:calc(46% / 1.22);left:0;width:100%;height:0;pointer-events:none}
+#story .comparison-fallback{margin-block:2em}
+#story .cut.missing img{inset:0;transform:none!important;width:100%!important}
+#story .print .pose.missing{clip-path:none;top:0}
+#story .print .pose{aspect-ratio:4/5}
+#story #composer textarea{word-break:normal}
+#edition .spread button{touch-action:manipulation}
+#edition:focus-visible{outline:0}
+#story,#edition{font-family:var(--type,Pre),Pre,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;--edge:5.15vw;--g:clamp(14px,1.67vw,31px);--b:#1c1517;--ink2:#645c5e;--wine:#620e20;--hair:#d7d2ce;--small:clamp(14px,1.1vw,18px);--body:clamp(17px,1.36vw,24px);letter-spacing:-.028em;color:var(--b);font-size:var(--body);line-height:1.55}
+#story *{box-sizing:border-box}#story [hidden]{display:none!important}
+#story :is(h3,dl,dd){margin:0}#story :is(a,button){min-height:44px;display:inline-flex;align-items:center}#story :is(button,a,textarea):focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#story .skip{position:absolute;left:0;transform:translateX(-160%);padding:10px 14px;background:white;color:#2d0312;z-index:5}
+#story .skip:focus{transform:none}
+#story .paper{width:min(100% - var(--edge)*2,1660px);margin-inline:auto}
+#story :is(.message,.transcript,.lead,.sequence article,.catalog-top,.overview,.invite,#composer){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g)}
+#story .label,#story h3,#story .draft label{font-size:var(--small);line-height:1.45;font-weight:590;letter-spacing:-.012em}
+#story .label{font-size:clamp(18px,1.56vw,27px);letter-spacing:-.04em;font-weight:565}
+#story h2{font-size:clamp(36px,3.36vw,64px);font-weight:635;line-height:1.19;letter-spacing:-.056em}
+#story .cut{position:relative;overflow:hidden;isolation:isolate}
+#story .cut img{position:absolute;left:50%;top:50%;height:auto;display:block;max-width:none}
+#story #memo{padding-block:clamp(42px,5.2vw,122px) clamp(140px,15vw,305px)}
+#story .message{align-items:start;border-top:1px solid var(--b);padding-top:clamp(26px,3.2vw,62px)}
+#story .message h3{grid-column:1/4;padding-top:.78em}
+#story .message p{grid-column:4/-1;font-family:var(--editorial,serif),serif;font-size:clamp(32px,4.02vw,76px);font-weight:400;letter-spacing:-.07em;line-height:1.43;color:var(--wine);text-indent:-.41em}
+#story .transcript{margin-top:clamp(66px,7.5vw,148px);align-items:center}
+#story .transcript .cut{grid-column:1/7;aspect-ratio:3.28}
+#story .transcript>div+div{grid-column:8/13;padding-right:1vw}
+#story .transcript h3{color:var(--ink2)}
+#story .transcript p{font-size:clamp(19px,1.8vw,33px);font-weight:510;line-height:1.5;letter-spacing:-.037em;margin-top:.65em;max-width:23em}
+#story .lead{align-items:start;row-gap:22px;margin-bottom:clamp(42px,5vw,98px)}
+#story .lead .label{grid-column:1/4}
+#story .lead h2{grid-column:4/-1}
+#story .lead p{grid-column:4/-1;line-height:1.6}
+#story .sequence article{align-items:center;padding-block:1.05vw;border-top:1px solid var(--hair)}
+#story .sequence article:first-child{border-color:var(--b)}
+#story .explain{grid-column:1/4;padding-right:.75vw}
+#story .explain h3{font-size:clamp(22px,1.88vw,35px);letter-spacing:-.05em;display:flex;align-items:baseline;gap:.63em}
+#story .explain h3 span{font-size:.54em;letter-spacing:-.017em;font-variant-numeric:tabular-nums;font-weight:520}
+#story .explain p{max-width:16em;line-height:1.6;margin:1em 0 0;font-size:clamp(16px,1.23vw,21px);color:#474041}
+#story .pair{grid-column:4/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#story .pair .cut{aspect-ratio:1.77}
+#story .sequence article:nth-child(2) .cut{aspect-ratio:2.55}
+#story .sequence article:nth-child(3) .cut{aspect-ratio:2.2}
+#story .credit{color:var(--ink2);font-size:var(--small);line-height:1.48}
+#story #comparison .credit{margin-top:6px;text-align:right}
+#story #prints{padding-block:clamp(136px,14vw,260px) clamp(145px,15.7vw,290px);outline:none}
+#story .catalog-top{align-items:end}
+#story .catalog-top h2{grid-column:1/7;font-size:clamp(52px,5.1vw,96px);font-weight:550;letter-spacing:-.068em;line-height:.95;margin-left:-.035em}
+#story .catalog-top p{grid-column:9/-1;font-size:clamp(16px,1.22vw,21px)}
+#story .catalog-links{display:flex;align-items:center;justify-content:space-between;margin-top:clamp(42px,4.65vw,98px);border-bottom:1px solid var(--b);padding-bottom:.43em}
+#story .choose{display:flex;gap:1.8em;font-size:clamp(16px,1.24vw,22px);align-items:center}
+#story .choose button{font-weight:485;color:var(--ink2);letter-spacing:-.024em;gap:.35em;position:relative}
+#story .choose [aria-pressed=true]{font-weight:720;color:var(--b)}
+#story .choose [aria-pressed=true]::after{content:'';height:2px;background:currentColor;position:absolute;bottom:2px;left:0;right:0}
+#story sup{font-size:.69em;align-self:flex-start;line-height:2;letter-spacing:0}
+#story .tally{font-size:var(--small);color:var(--ink2)}
+#story #strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,22px);margin-top:2.5vw}
+#story #strip button{display:block;text-align:left;min-width:0}
+#story #strip .mat{display:block;width:100%;aspect-ratio:8/12.2;position:relative}
+#story .pose{display:block;position:absolute;width:100%;height:auto;top:calc((.46 - var(--eyes)) * 100% / 1.22);left:0;clip-path:inset(calc((var(--eyes) - .152)*(1 - var(--reveal,1))*100%) 0 calc((1 - var(--eyes) - .152)*(1 - var(--reveal,1))*100%) 0)}
+#story .folio{display:block;font-size:clamp(14px,1.14vw,21px);letter-spacing:-.026em;font-weight:530;line-height:1.4;margin-top:10px}
+#story .print:hover .folio,#story .print:focus-visible .folio{text-decoration:underline;text-underline-offset:4px}
+#story .print:focus-visible img{clip-path:none}
+#story #prints .credit{margin-top:2.6em}
+#story #answers{padding-bottom:clamp(140px,13vw,269px)}
+#story .overview{align-items:baseline;margin-bottom:clamp(35px,4.7vw,79px)}
+#story .overview .label{grid-column:1/4}
+#story .overview h2{grid-column:4/-1}
+#story dl{border-top:1px solid var(--b)}
+#story dl>div{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);padding-block:clamp(26px,2.45vw,44px);border-bottom:1px solid var(--hair);align-items:baseline}
+#story dt{grid-column:1/6;font-size:clamp(19px,1.65vw,30px);line-height:1.42;letter-spacing:-.045em;font-weight:610}
+#story dd{grid-column:7/13;color:#403b3c;font-size:clamp(16px,1.3vw,22px);line-height:1.68;max-width:34em}
+#story #letter{background:#370811;color:#fffaf5;padding-top:clamp(80px,8.55vw,175px)}
+#story .invite{align-items:start}
+#story .invite>.label{grid-column:1/4}
+#story .invite>div{grid-column:4/-1}
+#story #letter h2{font-family:var(--editorial,serif),serif;font-weight:400;line-height:1.43;letter-spacing:-.072em;font-size:clamp(40px,4.1vw,76px)}
+#story #write,#story .tools>*{display:inline-flex;gap:1.1em;align-items:center;font-size:clamp(17px,1.5vw,25px);font-weight:605;border-bottom:1px solid currentColor;padding-bottom:.32em}
+#story #write{margin-top:clamp(34px,4vw,58px)}
+#story #letter svg{width:3.2em;height:1em;stroke-width:1.8}
+#story #write[aria-expanded=true] svg{transform:rotate(90deg);width:1em}
+#story #composer{border-top:1px solid #fff5;padding-top:clamp(34px,4vw,76px);margin-top:clamp(60px,7vw,135px);scroll-margin:12svh}
+#story .subjects{grid-column:1/6}
+#story .subjects h3{font-size:clamp(28px,2.55vw,47px);font-weight:590;letter-spacing:-.045em;line-height:1.27;margin:1.05em 0;outline:none}
+#story .subjects .choose{align-items:start;flex-direction:column;gap:4px}
+#story .subjects .choose button{color:#e1bcbf}
+#story .subjects .choose [aria-pressed=true]{color:#fff}
+#story .draft{grid-column:6/13}
+#story textarea{font:inherit;line-height:1.62;background:transparent;color:inherit;width:100%;margin-top:1.6em;border:0;border-block:1px solid #fffcf666;padding:.9em 0;resize:vertical;border-radius:0;letter-spacing:-.02em}
+#story .tools{display:flex;justify-content:space-between;gap:1em;margin-top:.9em}
+#story .tools>*{font-size:clamp(16px,1.3vw,22px)}
+#story .draft p,#story #message{font-size:var(--small);color:#f4d9d5;letter-spacing:0;line-height:1.65}
+#story #message{margin-block:1em}
+#story footer{margin-top:clamp(90px,11vw,202px);padding-block:22px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #fff5}
+#story footer strong{letter-spacing:-.04em;font-weight:920;font-size:clamp(23px,2vw,42px)}
+#story footer a{font-size:var(--small);font-weight:560}
+#edition{width:min(1120px,94vw,136svh);max-height:94svh;overscroll-behavior:contain}
+#edition .viewer{display:grid;grid-template-columns:52% 48%;position:relative}
+#edition .spread{position:relative;aspect-ratio:4/5;touch-action:pan-y pinch-zoom}
+#edition #plate{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#edition .productline{align-self:center;padding:54px 12%}
+#edition .productline>span,#edition small{font-size:var(--small);color:var(--ink2)}
+#edition h2{font-size:clamp(24px,2.5vw,42px);letter-spacing:-.05em;margin:.6em 0}
+#edition p{white-space:pre-line}
+#edition small{display:block;margin-top:2.5em}
+#edition #backshot,#edition #nextshot{top:calc(50% - 24px);left:0}
+#edition #nextshot{left:auto;right:0}
+#edition #closepost{top:6px;right:6px}
+@media(max-width:1060px){
+#story .transcript>div+div{grid-column:7/-1}
+#story .catalog-top p{grid-column:8/-1}
+#story #strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 14px}
+#story .explain p{font-size:15px}
+#story .pair .cut,#story .sequence article:nth-child(n+2) .cut{aspect-ratio:1.7}
+#story .lead h2,#story .lead p{grid-column:4/-1}
+#story dt{grid-column:1/7}
+}
+@media(max-width:760px){
+#story :is(.message,.transcript,.lead,.sequence article,.catalog-top,.overview,.invite,#composer){display:flex;flex-direction:column;align-items:stretch}
+#story #memo{padding:28px 0 112px}
+#story .message{padding-top:22px}
+#story .message h3{padding:0}
+#story .message p{padding-left:.36em;margin-top:25px;font-size:clamp(18px,5.63vw,36px);letter-spacing:-.078em;line-height:1.6}
+#story .transcript{margin-top:40px;gap:26px}
+#story .transcript .cut{aspect-ratio:3.1}
+#story .transcript>div+div{padding:0 0 0 12%;max-width:475px}
+#story .transcript p{font-size:clamp(17px,4.7vw,23px);margin-top:.55em;line-height:1.55}
+#story .label{font-size:17px}
+#story .lead{gap:0;margin-bottom:31px}
+#story h2{font-size:clamp(26px,7.33vw,39px);margin-top:15px}
+#story .lead p{line-height:1.62;margin-top:15px;font-size:clamp(15px,4.05vw,18px)}
+#story .sequence article{padding-block:22px 30px;gap:18px}
+#story .explain{padding:0}
+#story .explain h3{font-size:20px}
+#story .explain h3 span{font-size:13px}
+#story .explain p{max-width:100%;margin-top:6px;font-size:16px}
+#story .pair{gap:4px;margin-inline:calc(-1 * var(--edge))}
+#story .pair .cut,#story .sequence article:nth-child(n+2) .cut{aspect-ratio:1.52}
+#story #comparison .credit{text-align:left;margin:0}
+#story #prints{padding-block:109px 115px}
+#story .catalog-top h2{margin-top:0;font-size:44px}
+#story .catalog-top p{font-size:16px;margin-top:18px}
+#story .catalog-links{margin-top:25px}
+#story .choose{gap:clamp(9px,4vw,24px)}
+#story #strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px;margin-top:22px}
+#story .folio{margin-top:6px}
+#story #prints .credit{margin-top:26px}
+#story #answers{padding-bottom:100px}
+#story .overview{margin-bottom:26px}
+#story dl>div{display:block;padding:20px 0 24px}
+#story dt{font-size:clamp(17px,4.72vw,22px)}
+#story dd{font-size:16px;margin-top:8px;line-height:1.62}
+#story #letter{padding-top:55px}
+#story #letter h2{font-size:clamp(22px,6.5vw,38px);margin-top:30px;letter-spacing:-.072em}
+#story #write{margin-top:28px}
+#story .subjects h3{font-size:25px;margin:16px 0}
+#story .subjects .choose{gap:0}
+#story .draft{margin-top:36px}
+#story textarea{margin-top:8px}
+#story #composer{scroll-margin-top:5svh}
+#story footer{margin-top:75px;padding-block:12px}
+#edition{width:94vw;max-height:93svh}
+#edition .viewer{display:flex;flex-direction:column}
+#edition .spread{height:min(46svh,113vw);min-height:232px}
+#edition .productline{padding:22px 20px}
+#edition h2{margin:.2em 0}
+#edition small{margin-top:1.3em}
+}
+@media(max-width:355px){#story .choose{font-size:15px}#story .tally{font-size:13px}#story .lead p br{display:none}#story .message p{font-size:5.6vw}}
+</style>
+<noscript><style>#story #write,#story .catalog-links{display:none}#story .print{pointer-events:none}#story noscript a{margin-top:1.5rem}</style></noscript>
 </head>
 <body>
 <main>
@@ -121,6 +297,139 @@ html[data-render="baked"].motion.scrolling #room::after{content:"";position:abso
 <img id="cherry" src="acetate/cherry-f606922862.webp" alt="체리색 안경 예시" width="1536" height="1024">
 </section>
 </section>
+
+<div id="guide-space" aria-hidden="true"></div>
+<div id="story">
+<a href="#prints" class="skip">게시물 모음으로 건너뛰기</a>
+<section id="memo" class="paper" aria-labelledby="memo-title">
+  <div class="message">
+    <h3 id="memo-title">원장님 메모 예시</h3>
+    <p>“빛을 받으면 붉은색이 돌아요.<br>옆에 있는 은색 장식도 보여주세요.”</p>
+  </div>
+  <div class="transcript">
+    <div class="cut"><img loading="lazy" decoding="async" width="1536" height="1024" alt="" src="acetate/cherry-f606922862.webp" style="width:248.94651539708266%;transform:translate(-22.526041666666668%,-42.96875%)"></div>
+    <div><h3>게시물 예시</h3><p>빛을 받으면 짙은 체리색이 도는 뿔테입니다. 안경다리가 시작되는 곳엔 작은 은색 장식 두 개가 나란히 있습니다.</p></div>
+  </div>
+</section>
+<section id="comparison" class="paper" aria-label="안경사 검수">
+  <div class="lead">
+    <span class="label">Details</span><h2>안경사가 직접 검수합니다.</h2>
+    <p>매장에서 보내주신 제품 사진과 착용 이미지를<br>대조해 안경테의 모양을 확인합니다.</p>
+  </div>
+  <div class="sequence">
+    <article>
+      <div class="explain"><h3><span>01</span>테 모양</h3><p>테 윗선의 굴곡과 아래쪽 모서리가 둥근 정도를 비교합니다.</p></div>
+      <div class="pair"><div class="cut"><img loading="lazy" decoding="async" width="1536" height="1024" alt="체리색 안경 예시" src="acetate/cherry-f606922862.webp" style="width:193.20754716981133%;transform:translate(-32.03125%,-54.8828125%)"></div><div class="cut"><img loading="lazy" decoding="async" width="1100" height="1375" alt="체리색 안경 착용 이미지" src="acetate/portrait-80892b4250.webp" style="width:207.54716981132074%;transform:translate(-48%,-45.6%)"></div></div>
+    </article>
+    <article>
+      <div class="explain"><h3><span>02</span>브리지</h3><p>두 렌즈를 잇는 브리지의 위치와 두께를 확인합니다.</p></div>
+      <div class="pair"><div class="cut"><img loading="lazy" decoding="async" width="1536" height="1024" alt="체리색 안경 예시" src="acetate/cherry-f606922862.webp" style="width:357.2093023255814%;transform:translate(-58.333333333333336%,-47.8515625%)"></div><div class="cut"><img loading="lazy" decoding="async" width="1100" height="1375" alt="체리색 안경 착용 이미지" src="acetate/portrait-80892b4250.webp" style="width:366.6666666666667%;transform:translate(-58.81818181818182%,-41.89090909090909%)"></div></div>
+    </article>
+    <article>
+      <div class="explain"><h3><span>03</span>양끝 장식</h3><p>안경다리와 만나는 지점의 장식 모양과 위치를 살핍니다.</p></div>
+      <div class="pair"><div class="cut"><img loading="lazy" decoding="async" width="1536" height="1024" alt="체리색 안경 예시" src="acetate/cherry-f606922862.webp" style="width:462.65060240963857%;transform:translate(-17.024739583333332%,-44.873046875%)"></div><div class="cut"><img loading="lazy" decoding="async" width="1100" height="1375" alt="체리색 안경 착용 이미지" src="acetate/portrait-80892b4250.webp" style="width:488.2379050155348%;transform:translate(-20.681818181818183%,-39.85454545454545%)"></div></div>
+    </article>
+  </div>
+  <p class="comparison-fallback" hidden>브리지의 폭과 위치, 안경다리로 이어지는 장식까지 제품과 비교합니다.</p>
+  <p class="credit">검수 부위를 설명하기 위한 연출 이미지입니다.</p>
+</section>
+<section id="prints" tabindex="-1" aria-label="인스타그램 게시물 모음" class="paper">
+  <div class="catalog-top"><h2>The Feed</h2><p>사진을 누르면 같은 제품의 다른 사진과<br>인스타그램 소개 글을 볼 수 있습니다.</p></div>
+  <div class="catalog-links">
+    <div class="choose" role="group" aria-label="제품별로 보기">
+      <button aria-pressed="true">전체<sup>6</sup></button>
+      <button aria-pressed="false">안경테<sup>3</sup></button>
+      <button aria-pressed="false">선글라스<sup>3</sup></button>
+    </div>
+    <span class="tally" aria-live="polite">6개 게시물</span>
+  </div>
+  <div id="strip">
+    <button class="print" data-type="1" aria-label="체리색 뿔테 게시물 보기" aria-haspopup="dialog" style="--eyes:0.445">
+      <span class="mat"><span class="sightline" aria-hidden="true"></span><img loading="lazy" decoding="async" class="pose" width="900" height="1125" src="acetate/portrait-80892b4250.webp" alt="체리색 뿔테를 쓴 여성"></span>
+      <span class="folio">체리색 뿔테</span>
+    </button>
+    <button class="print" data-type="2" aria-label="TF1380 01A 게시물 보기" aria-haspopup="dialog" style="--eyes:0.244">
+      <span class="mat"><span class="sightline" aria-hidden="true"></span><img loading="lazy" decoding="async" class="pose" width="900" height="1125" src="lookbook/frames/thumbs/tf1380-01a-men-01.webp" alt="검정 선글라스와 회색 재킷"></span>
+      <span class="folio">TF1380 01A</span>
+    </button>
+    <button class="print" data-type="2" aria-label="TF1387 52F 게시물 보기" aria-haspopup="dialog" style="--eyes:0.355">
+      <span class="mat"><span class="sightline" aria-hidden="true"></span><img loading="lazy" decoding="async" class="pose" width="900" height="1125" src="lookbook/frames/thumbs/tf1387-52f-women-02.webp" alt="갈색 선글라스 착용 모습"></span>
+      <span class="folio">TF1387 52F</span>
+    </button>
+    <button class="print" data-type="1" aria-label="TF5922 020 게시물 보기" aria-haspopup="dialog" style="--eyes:0.346">
+      <span class="mat"><span class="sightline" aria-hidden="true"></span><img loading="lazy" decoding="async" class="pose" width="900" height="1125" src="lookbook/frames/thumbs/tf5922-020-men-02.webp" alt="반투명 회색 안경을 쓴 남성"></span>
+      <span class="folio">TF5922 020</span>
+    </button>
+    <button class="print" data-type="2" aria-label="TF1381 01A 게시물 보기" aria-haspopup="dialog" style="--eyes:0.261">
+      <span class="mat"><span class="sightline" aria-hidden="true"></span><img loading="lazy" decoding="async" class="pose" width="900" height="1125" src="lookbook/frames/thumbs/tf1381-01a-men-03.webp" alt="검정 선글라스를 쓴 남성"></span>
+      <span class="folio">TF1381 01A</span>
+    </button>
+    <button class="print" data-type="1" aria-label="TF6032 001 게시물 보기" aria-haspopup="dialog" style="--eyes:0.271">
+      <span class="mat"><span class="sightline" aria-hidden="true"></span><img loading="lazy" decoding="async" class="pose" width="900" height="1125" src="lookbook/frames/thumbs/tf6032-001-women-01.webp" alt="두꺼운 검정 뿔테를 쓴 여성"></span>
+      <span class="folio">TF6032 001</span>
+    </button>
+  </div>
+  <p class="credit">고또 보유 이미지와 시안용 화보로 구성한 게시물 예시입니다.</p>
+</section>
+<section class="paper" id="answers" aria-labelledby="faq-title">
+  <div class="overview"><span class="label">Q&A</span><h2 id="faq-title">자주 묻는 질문</h2></div>
+  <dl>
+    <div><dt>제품 사진은 어떻게 찍어 보내면 되나요?</dt><dd>테 모양이 잘 보이는 정면 사진과 안경다리가 보이는 옆면 사진을 보내주세요. 모델명과 색상도 함께 알려주시면 됩니다.</dd></div>
+    <div><dt>소개 글도 써서 보내야 하나요?</dt><dd>소개 글은 고또가 작성합니다. 손님이 자주 묻는 점이나 매장에서 강조하고 싶은 특징이 있다면 짧게 메모해 주세요.</dd></div>
+    <div><dt>게시 전에 내용을 확인할 수 있나요?</dt><dd>게시 일정과 함께 원고를 확인할 방법을 미리 정합니다. 신제품 입고일처럼 날짜가 중요한 소식은 준비할 때 알려주세요.</dd></div>
+    <div><dt>매장에 직접 촬영하러 오시나요?</dt><dd>먼저 보유하신 사진과 영상을 살펴봅니다. 방문 촬영이 필요하면 매장 위치와 일정을 확인한 뒤 가능 여부와 비용을 안내합니다.</dd></div>
+    <div><dt>릴스나 스토리도 맡길 수 있나요?</dt><dd>어떤 제품을 소개할지, 쓸 수 있는 영상과 사진이 얼마나 있는지 살펴본 뒤 게시 형식과 횟수를 상담할 때 정합니다.</dd></div>
+    <div><dt>댓글과 메시지에는 누가 답하나요?</dt><dd>상담할 때 응대 범위를 정합니다. 재고나 예약처럼 매장에서 직접 확인할 질문은 어떻게 전달할지도 함께 정합니다.</dd></div>
+  </dl>
+</section>
+<section id="letter" aria-label="인스타그램 운영 상담">
+  <div class="paper">
+    <div class="invite">
+      <span class="label">Contact</span>
+      <div><h2>매장 인스타그램 운영,<br>어디까지 맡기고 싶으세요?</h2>
+        <button id="write" aria-expanded="false" aria-controls="composer">상담 문구 작성하기<svg viewBox="0 0 72 18" aria-hidden="true"><path d="M0 9H70 M61 1L70 9L61 17"/></svg></button>
+        <noscript><a href="mailto:communication@kotto.kr">communication@kotto.kr<br>메일 앱에서 내용을 확인하고 직접 보내실 수 있습니다.</a></noscript>
+      </div>
+    </div>
+    <div id="composer" hidden>
+      <div class="subjects">
+        <span class="label">인스타그램 운영 상담</span>
+        <h3 tabindex="-1">어떤 일을<br>맡기고 싶으세요?</h3>
+        <div class="choose" role="group" aria-label="상담 주제 선택">
+          <button aria-pressed="true">정기적인 계정 운영</button>
+          <button aria-pressed="false">신제품 소개</button>
+          <button aria-pressed="false">착용 이미지 제작</button>
+        </div>
+      </div>
+      <div class="draft">
+        <label for="mailtext">문의 내용</label>
+        <textarea id="mailtext" rows="5" aria-describedby="message" autocomplete="off">안경원 인스타그램을 정기적으로 운영하고 싶습니다. 착용 이미지 제작과 소개 글 작성, 게시까지 맡길 경우 진행 방식과 비용이 궁금합니다.</textarea>
+        <div class="tools"><button id="duplicate">문구 복사</button><a href="mailto:communication@kotto.kr" id="compose">메일 앱 열기<svg viewBox="0 0 72 18" aria-hidden="true"><path d="M0 9H70 M61 1L70 9L61 17"/></svg></a></div>
+        <div role="status" id="message"></div>
+        <p>communication@kotto.kr<br>메일 앱에서 내용을 확인하고 직접 보내실 수 있습니다.</p>
+      </div>
+    </div>
+    <footer><strong>KOTTO.</strong><a href="#first" id="back">처음으로</a></footer>
+  </div>
+</section>
+</div>
+<dialog id="edition" aria-labelledby="shopname" aria-describedby="storytext disclosure">
+  <div class="viewer">
+    <div class="spread">
+      <img id="plate" alt="">
+      <button id="backshot" aria-label="이전 사진"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M19 3 8 14 19 25"/></svg></button>
+      <button id="nextshot" aria-label="다음 사진"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 3 20 14 9 25"/></svg></button>
+    </div>
+    <div class="productline">
+      <span>게시물 예시　<span id="shotcount" aria-live="polite"></span></span>
+      <h2 id="shopname"></h2>
+      <p id="storytext"></p>
+      <small id="disclosure"></small>
+    </div>
+    <button id="closepost" aria-label="닫기" autofocus><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m4 4 20 20 M4 24 24 4"/></svg></button>
+  </div>
+</dialog>
+<script id="catalog-data" type="application/json">{"posts":[{"body":"빛을 받으면 짙은 체리색이 도는 뿔테입니다.\n\n테는 가로로 길고 모서리는 둥급니다. 안경다리가 시작되는 곳엔 작은 은색 장식 두 개가 나란히 있습니다.","note":"디자인 검토용으로 생성한 화보와 소개 글 예시입니다.","photos":[{"src":null,"alt":"체리색 뿔테 착용 사진 1"},{"src":"acetate/cherry-f606922862.webp","alt":"체리색 뿔테 안경 단독 연출 컷"}]},{"body":"같은 검정 선글라스를 두 사람이 썼습니다.\n\n눈썹 아래로 곧게 뻗은 윗선과 둥글게 깎인 아래 모서리를 눈여겨보세요.","note":"고또의 보유 이미지로 구성한 게시물 예시입니다.","photos":[{"src":null,"alt":"TF1380 01A 착용 사진 1"},{"src":"lookbook/frames/thumbs/tf1380-01a-women-02.webp","alt":"TF1380 01A 착용 사진 2"},{"src":"lookbook/frames/thumbs/tf1380-01a-men-03.webp","alt":"TF1380 01A 착용 사진 3"}]},{"body":"가까이서 보면 갈색 테에 짙고 옅은 무늬가 섞여 있어요.\n\n옆으로 넘기면 정면에서 본 테의 모양과 조금 떨어져서 본 착용 모습이 이어집니다.","note":"고또의 보유 이미지로 구성한 게시물 예시입니다.","photos":[{"src":null,"alt":"TF1387 52F 착용 사진 1"},{"src":"lookbook/frames/thumbs/tf1387-52f-women-01.webp","alt":"TF1387 52F 착용 사진 2"},{"src":"lookbook/frames/thumbs/tf1387-52f-women-03.webp","alt":"TF1387 52F 착용 사진 3"},{"src":"lookbook/frames/thumbs/tf1387-52f-men-02.webp","alt":"TF1387 52F 착용 사진 4"}]},{"body":"검정 뿔테가 너무 진해 보이셨다면 반투명 회색은 어떠세요?\n\n윗선은 비교적 곧고 아래 모서리는 둥글어요. 같은 안경을 두 사람이 쓴 모습을 함께 담았습니다.","note":"고또의 보유 이미지로 구성한 게시물 예시입니다.","photos":[{"src":null,"alt":"TF5922 020 착용 사진 1"},{"src":"lookbook/frames/thumbs/tf5922-020-women-01.webp","alt":"TF5922 020 착용 사진 2"},{"src":"lookbook/frames/thumbs/tf5922-020-men-03.webp","alt":"TF5922 020 착용 사진 3"},{"src":"lookbook/frames/thumbs/tf5922-020-women-02.webp","alt":"TF5922 020 착용 사진 4"}]},{"body":"검정 테 옆으로 이어지는 은색 장식이 보이시나요?\n\n렌즈 옆에서 안경다리까지 짧은 선이 이어집니다. 두 번째 사진에서 가까이 볼 수 있어요.","note":"고또의 보유 이미지로 구성한 게시물 예시입니다.","photos":[{"src":null,"alt":"TF1381 01A 착용 사진 1"},{"src":"lookbook/frames/thumbs/tf1381-01a-men-02.webp","alt":"TF1381 01A 착용 사진 2"}]},{"body":"검정 뿔테를 고를 때 테의 굵기도 살펴보세요.\n\n이 안경은 위쪽 테가 두껍고 또렷해요. 다음 사진에서 눈썹과 안경 사이의 간격도 확인해 보세요.","note":"고또의 보유 이미지로 구성한 게시물 예시입니다.","photos":[{"src":null,"alt":"TF6032 001 착용 사진 1"},{"src":"lookbook/frames/thumbs/tf6032-001-women-02.webp","alt":"TF6032 001 착용 사진 2"}]}],"letters":[{"name":"정기적인 계정 운영","draft":"안경원 인스타그램을 정기적으로 운영하고 싶습니다. 착용 이미지 제작과 소개 글 작성, 게시까지 맡길 경우 진행 방식과 비용이 궁금합니다."},{"name":"신제품 소개","draft":"새로 입고된 안경을 인스타그램에 소개하고 싶습니다. 어떤 사진과 제품 정보를 보내드리면 될까요?"},{"name":"착용 이미지 제작","draft":"매장에서 판매하는 안경으로 인스타그램용 착용 이미지를 만들고 싶습니다. 제작 방법과 비용을 알려주세요."}],"mailSubjects":["안경원 인스타그램 문의 · 정기적인 계정 운영","안경원 인스타그램 문의 · 신제품 소개","안경원 인스타그램 문의 · 착용 이미지 제작"],"copyFeedback":["문의 내용을 입력해 주세요.","문의 문구를 복사했습니다.","선택한 문구를 복사해 주세요."],"filterCounts":["3개 게시물","6개 게시물"]}</script>
 </main>
 <dialog id="post" aria-labelledby="product">
 <div class="post-layout">
@@ -135,7 +444,7 @@ html[data-render="baked"].motion.scrolling #room::after{content:"";position:abso
 <small>디자인 검토용으로 생성한 화보와 소개 글 예시입니다.</small></div>
 <button class="close" aria-label="닫기" autofocus><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m4 4 20 20 M4 24 24 4"/></svg></button>
 </div></dialog>
-<script type="module" src="acetate/main-GAPOXOA7.js"></script>
+<script type="module" src="acetate/main-UX6YOTGC.js"></script>
 </body></html>
 
 <!--Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
@@ -255,3 +564,97 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 GSAP 3.15.0 · Copyright GreenSock · https://gsap.com/standard-license/-->
+<!--Google Inc.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
