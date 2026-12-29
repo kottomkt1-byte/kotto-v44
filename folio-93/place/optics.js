@@ -162,7 +162,9 @@ function makeOptics({photos,ring,mix,ramp,show}){
      const centerX=portrait?w/2-(n?0:kern*scale/2):
         mix(left+(widths[n]/2-(n?0:kern))*initialScale,w/2,compose);
      const shiftY=(n?1:-1)*lineHeight*.5*(scale-1);
-     row.style.transform=pos(centerX-w*.5+w*.035*leave,centerY-h*.5+shiftY-h*.012*leave)+' scale('+(scale-.055*leave)+')';
+     const dx=portrait?0:w*(tap?-.035:.035)*leave;
+     const dy=portrait?usable*.035*leave:-h*.012*leave;
+     row.style.transform=pos(centerX-w*.5+dx,centerY-h*.5+shiftY+dy)+' scale('+(scale-.055*leave)+')';
      const localX=(cx-centerX)/scale+widths[n]/2;
      const localY=(cy-centerY)/scale+(1-n)*lineHeight;
      row.style.setProperty('--center',localX+'px '+localY+'px');

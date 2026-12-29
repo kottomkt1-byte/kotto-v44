@@ -48,6 +48,29 @@ function makePlaceMap({ramp,mix,show}){
  // The illustration is built once. The red route is the only animated part of the sheet.
  foldMap(id('mapRoads'));
  const road=id('way');
+ let phone=null;
+ // The paper has a separate cut and a different street intersection for
+ // each orientation. Its transform origin is always the tip of the pin.
+ function resize({W:w,H,top,bottom,wide}){
+   const h=H-top-bottom;
+   const origin=wide?370:621;
+   const tx=w*(wide?.742:.50),ty=top+h*(wide?.65:.394);
+   const angle=wide?6:-6;
+   const unit=(wide?Math.min(w*.117,h*.151):Math.min(w*.226,h*.107))/128;
+   const scale=wide?Math.max(w*.00069,H*.00094):Math.max(w/690,(ty+.13*w)/794);
+   // In portrait the lower edge of the sheet is visible just above the copy.
+   // Keep that edge centered at 55.6% of the unobstructed reading height.
+   const edge=wide?575:Math.min(575,.162*h*Math.cos(angle*Math.PI/180)/scale);
+   paper.style.height=(805+edge)+'px';
+   paper.style.left=-origin+'px';
+   paper.style.transformOrigin=origin+'px 805px';
+   const path=wide?'M621 1171V813Q621 805 613 805H370':'M370 1171V813Q370 805 378 805H621';
+   if(road.getAttribute('d')!==path){
+     road.previousElementSibling.setAttribute('d',path);
+     road.setAttribute('d',path);
+   }
+   phone={wide,tx,ty,angle,unit,scale,edge,h};
+ }
  function select(p){
    photo.src=p.img.src;
    // Keep the same local crop as the 01 print and the 04 lens.
@@ -64,21 +87,28 @@ function makePlaceMap({ramp,mix,show}){
      return;
    }
    scene.hidden=false;
-   const wide=ramp(w/h,1.1,1.6);
-   const unit=Math.min(w/1600,h/830);
-   const scale=Math.max(w/1600,h/1240);
-   const tx=w*mix(.236,.285,wide),ty=h*.604;
-   const slide=ramp(t,.065,.642),angle=mix(-18,mix(-7,-10,wide),slide);
+   const portrait=phone&&!phone.wide;
+   const desktopWidth=ramp(w/h,1.1,1.6);
+   const unit=phone?phone.unit:Math.min(w/1600,h/830);
+   const scale=phone?phone.scale:Math.max(w/1600,h/1240);
+   const tx=phone?phone.tx:w*mix(.236,.285,desktopWidth),ty=phone?phone.ty:h*.604;
+   const slide=phone?ramp(t,.106,.64):ramp(t,.065,.642);
+   const angle=phone?mix(phone.wide?14:-13,phone.angle,slide):mix(-18,mix(-7,-10,desktopWidth),slide);
+   const fromX=portrait?tx-w*.19:phone?w+610*scale:-660*scale;
+   const fromY=portrait?-(phone.edge+180)*scale:phone?ty+h*.07:h+440*scale;
    // The transform origin is the route's final printed intersection. This
    // point lands under the pin even when the paper is rotated or resized.
-   paper.style.transform=pos(mix(-660*scale,tx,slide),mix(h+440*scale,ty,slide))+
+   paper.style.transform=pos(mix(fromX,tx,slide),mix(fromY,ty,slide))+
      ' rotate('+angle+'deg) scale('+scale+')';
-   road.setAttribute('stroke-dashoffset',1-ramp(t,.422,.831));
+   const ink=phone?ramp(t,.48,.842):ramp(t,.422,.831);
+   road.setAttribute('stroke-dashoffset',1-ink);
 
-   const round=ramp(t,.129,.561),fill=ramp(t,.244,.472),tip=ramp(t,.45,.692);
-   const settle=ramp(t,.127,.686);
-   const x=mix(start.endX,tx,settle);
-   const y=mix(start.endY,ty-195*unit,settle)-Math.sin(Math.PI*settle)*h*.054;
+   const round=portrait?ramp(t,.136,.516):ramp(t,.129,.561);
+   const fill=portrait?ramp(t,.224,.445):ramp(t,.244,.472);
+   const tip=phone?ramp(t,.465,.723):ramp(t,.45,.692);
+   const settle=portrait?ramp(t,.088,.673):ramp(t,.127,.686);
+   const x=mix(start.endX,tx,portrait?ramp(t,.126,.595):settle);
+   const y=mix(start.endY,ty-195*unit,settle)-Math.sin(Math.PI*settle)*h*(portrait?.085:.054);
    const sx=mix(start.rx/128,unit,round),sy=mix(start.ry/128,unit,round);
    const center=pos(x,y)+' rotate('+(-6*(1-round))+'deg) ';
    pencil.style.transform=center+'scale('+(128*sx/260)+','+(128*sy/260)+')';
@@ -90,10 +120,10 @@ function makePlaceMap({ramp,mix,show}){
    shape.setAttribute('d','M0 '+bottom+' C'+(-control)+' '+by+' -128 74 -128 0 C-128 -171 128 -171 128 0 C128 74 '+control+' '+by+' 0 '+bottom+' Z');
    shadow.style.transform=pos(tx,ty)+' scale('+unit+')';
    show(shadow,ramp(t,.546,.69)*.82);
-   const text=ramp(t,.539,.844);
-   note.style.transform=pos(w*.033*(1-text),0);
+   const text=phone?ramp(t,.573,.872):ramp(t,.539,.844);
+   note.style.transform=portrait?pos(0,h*.052*(1-text)):pos(w*(phone?-.033:.033)*(1-text),0);
    show(note,text);
    scene.inert=text<.82;
  }
- return {select,paint};
+ return {select,paint,resize};
 }

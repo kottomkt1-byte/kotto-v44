@@ -15,6 +15,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  }
  const town=$('nocturne'),previous=$('prior'),building=$('theatre'),rail=$('elevator'),sky=$('hills'),bill=$('lightbox'),cover=$('placard');
  const optics=makeOptics({photos,ring,mix,ramp,show:(el,v)=>fade(el,v,el.id==='ending')});
+ const atlas=makePlaceMap({ramp,mix,show:fade});
  $('lensTap').onclick=()=>go('end');
  // Keep the miniature print behind the existing storefront light and shadow.
  $('captionNight').before(bill);
@@ -24,7 +25,8 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
     fragment.removeAttribute('id');$(key).appendChild(fragment);
  }
  const names=['naver','kakao','google','shop'];
- const chapters=['town',...names,'end'];
+ const chapters=['town',...names,'end','map'];
+ const sequence=['news','town',...names,'lens','end','map'];
  const labels=['네이버 플레이스','카카오맵','구글 지도','빨간문안경원'];
  const quotes=[
    ['누진렌즈 처음인데,','뭘 가져가야 하지?'],
@@ -124,6 +126,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
     const photo=photos[i],v=variants[i];
     cover.src=photo.img.src;
     optics.select(i);
+    atlas.select(photo);
     const k=202/photo.crop;
     cover.style.width=px(photo.size[0]*k);cover.style.height=px(photo.size[1]*k);
     cover.style.left=px(101-photo.anchor[0]*k);cover.style.top=px(103-photo.anchor[1]*k);
@@ -153,6 +156,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
      pitches.push([target-u*x[i],mark-u*cent[i],u]);
    }
    optics.measure(width,opts.H,opts);
+   atlas.resize(opts);
    const space=wide?0:titleY-top;
    const mid=wide?titleY:top+space*.52;
    town.style.setProperty('--titleY',px(mid));
@@ -189,8 +193,9 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  }
  function paint(raw,pic){
    if(!live){town.hidden=false;town.inert=false;town.style.visibility='visible';live=true}
-   const sequence=['news','town',...names,'lens','end'];
-   const pos=reduce.matches?stops[sequence.reduce((a,b)=>Math.abs(raw-stops[a])<Math.abs(raw-stops[b])?a:b)]:raw;
+   // A rounded scroll offset at the 04/05 boundary should still show 04.
+   const pos=reduce.matches?stops[sequence.reduce((a,b)=>Math.abs(raw-stops[a])<Math.abs(raw-stops[b])?a:b)]:
+     Math.abs(raw-stops.end)<.001?stops.end:raw;
    sceneTime=pos;pick(pic);
    const arrival=ramp(pos,stops.news,2.847);
    previous.style.opacity=1-arrival;
@@ -204,7 +209,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    const direct=flight&&level>flight.low&&level<flight.high;
    const u=direct?(level-flight.low)/(flight.high-flight.low):0;
    const arrivalLevel=direct&&!flight.low?u:level;
-   const depth=ramp(level,0,4),zoom=ramp(arrivalLevel,.08,.94),last=clamp(level-4);
+   const depth=ramp(level,0,4),zoom=ramp(arrivalLevel,.08,.94),last=clamp(level-4),route=clamp(level-5);
    let [x,y,z]=pitches[0];
    if(direct){
      [x,y,z]=lerp(pitches[flight.low],pitches[flight.high],ramp(u,.061,.94));
@@ -225,13 +230,14 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    $('titles').style.transform='translateY(calc(-50% + '+px(h*(.022*(1-a)-.055*zoom))+'))';
    fade($('signs'),a*(1-ramp(arrivalLevel,.04,.36)),true);
    const focus=ramp(arrivalLevel,.09,.83);
-   const active=direct?(u<.5?flight.low:flight.high):last>.19?5:Math.round(level);
+   const active=direct?(u<.5?flight.low:flight.high):route>.24?6:last>.19?5:Math.round(level);
    if(active!==shown){
       shown=active;
       if(shown)delete town.dataset.lit;
       town.dataset.floor=chapters[shown];
       hands.forEach((el,i)=>el.setAttribute('aria-current',i+1===active?'step':'false'));
-      if(!open&&shown>0)$('status').textContent=shown===5?'안경을 이해하고 플레이스를 관리합니다.':labels[shown-1]+' '+quotes[shown-1].join(' ');
+      if(!open&&shown>0)$('status').textContent=shown===6?'안경원 지도 링크를 보내 주세요.':
+        shown===5?'안경을 이해하고 플레이스를 관리합니다.':labels[shown-1]+' '+quotes[shown-1].join(' ');
    }
    const visible=focus*(1-ramp(last,.005,.125));
    fade($('captionNight'),focus);
@@ -255,7 +261,8 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
         body.style.opacity=ramp(d,-.48,-.13);
       }
    });
-   optics.paint(last,{x,y,z});
+   const outline=optics.paint(last,{x,y,z},route);
+   atlas.paint(route,outline,width,h,last);
    $('vellum').style.opacity=.041*arrival;
    return pos>=stops.town-.002;
  }
@@ -404,12 +411,12 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
     if(!live||sceneTime<stops.town-.12)return false;
     const to=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
     if(!to)return false;
-    go(chapters[clamp(Math.round(level)+to,0,5)]);e.preventDefault();return true;
+    go(chapters[clamp(Math.round(level)+to,0,chapters.length-1)]);e.preventDefault();return true;
  }
  function cancel(){
     delete town.dataset.lit;slide=null;flight=null;rail.classList.remove('seeking');
     if(open)closeSheet(true);
  }
  return {resize,paint,transfer,exit,cancel,key,plan,free:()=>{flight=null},busy:()=>open||!!slide?.active,
-   control:key=>key==='town'?roomButtons[0]:key==='end'?$('ending'):key==='lens'?$('lensTap'):lines[names.indexOf(key)]?.read};
+   control:key=>key==='map'?$('mapNote').querySelector('a'):key==='town'?roomButtons[0]:key==='end'?$('ending'):key==='lens'?$('lensTap'):lines[names.indexOf(key)]?.read};
 }

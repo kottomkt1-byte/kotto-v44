@@ -39,6 +39,8 @@ const cards=id('cards'),desk=id('desk'),artist=id('artist'),browse=id('browse'),
 const rotIndex=i=>(i%3+3)%3,primary=()=>rotIndex(Math.round(clock.turn));
 const clock={page:0,turn:0,q:0,press:0};
 const stops={top:0,desk:1,day:1.4,night:1.99,news:2.52,town:3.14,naver:3.82,kakao:4.44,google:5.06,shop:5.68,lens:6.08,end:6.88};
+// Extend the original 1031.46svh by 108svh, keeping the existing stops in place.
+stops.map=stops.end*(1+108/1031.46);
 const waypoints=Object.keys(stops);
 const nearest=(page,ids=waypoints)=>ids.reduce((a,b)=>Math.abs(page-stops[a])<Math.abs(page-stops[b])?a:b);
 let preview=-1,booted=false,settling=0;
@@ -485,9 +487,9 @@ id('again').addEventListener('click',()=>rewind());
 // sample paper run on separate clocks and never intercept a vertical pan.
 function jump(page){
  refreshing=true;
- scrollTo(0,Math.round(controller.end*page/stops.end));
+ scrollTo(0,Math.round(controller.end*page/stops.map));
  ScrollTrigger.update();controller.getTween()?.progress?.(1);
- timeline.progress(page/stops.end);clock.page=page;refreshing=false;paint();
+ timeline.progress(page/stops.map);clock.page=page;refreshing=false;paint();
 }
 function go(name,instant=false){
  if(!booted||inAction()||!Object.hasOwn(stops,name))return;
@@ -517,7 +519,9 @@ function go(name,instant=false){
  const limit=name==='town'&&previous>stops.shop+.1?1.42:target>=stops.town?1.07:1.75;
  const throughLens=Math.min(previous,target)>=stops.shop-.07;
  const distance=Math.abs(target-previous);
- const duration=throughLens?Math.max(.28,4.35*distance/(stops.end-stops.shop)):
+ const throughMap=Math.min(previous,target)>=stops.end-.025;
+ const duration=throughMap?Math.max(.28,3.65*distance/(stops.map-stops.end)):
+   throughLens?Math.max(.28,4.35*distance/(stops.end-stops.shop)):
    Math.min(limit,Math.max(.44,Math.sqrt(distance)*1.055));
  travel=gsap.to(pc,{page:target,duration,ease:throughLens?'none':'power2.inOut',onUpdate:()=>jump(pc.page),onComplete:done});
 }
@@ -589,7 +593,7 @@ const timeline=gsap.timeline({paused:true,onUpdate:()=>{
  paint();
 }});
 Object.entries(stops).forEach(([key,v])=>timeline.addLabel(key,v));
-timeline.to(clock,{page:stops.end,duration:stops.end,ease:'none'},0);
+timeline.to(clock,{page:stops.map,duration:stops.map,ease:'none'},0);
 ScrollTrigger.config({autoRefreshEvents:'none',ignoreMobileResize:true});
 size();
 controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',
