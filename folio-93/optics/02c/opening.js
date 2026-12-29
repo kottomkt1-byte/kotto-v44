@@ -13,7 +13,8 @@
  let reduced=!root.dataset.film;
  let wantsPlay=!reduced, visible=true;
  let token=0, frameId, loadingTimer, lastTime=0;
- const onScreen=()=>visible && !document.hidden && !menu.open;
+ let onPaper=false;
+ const onScreen=()=>visible && !onPaper && !document.hidden && !menu.open;
  const state=key=>{
   if(hero.dataset.playback!==key)hero.dataset.playback=key;
   toggle.setAttribute('aria-label',labels[key]);
@@ -136,7 +137,11 @@
   visible=entry.intersectionRatio>=.7;
   refresh();
  },{threshold:.7}).observe(hero);
- const headerMode=()=>document.body.classList.toggle('on-film',scrollY<24);
+ document.addEventListener('kotto:paper',e=>{
+  onPaper=e.detail.active;
+  headerMode();refresh();
+ });
+ const headerMode=()=>document.body.classList.toggle('on-film',!onPaper && (scrollY<24 || root.classList.contains('has-print')));
  window.addEventListener('scroll',headerMode,{passive:true});
  headerMode();
  if(reduced)still();

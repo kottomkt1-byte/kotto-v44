@@ -1,0 +1,118 @@
+@font-face{font-family:PaperInk;src:url(ink-109.woff2);font-weight:325;font-display:swap;unicode-range:U+0020,U+B4ED}
+@font-face{font-family:PaperInk;src:url(ink-116.woff2);font-weight:325;font-display:swap;unicode-range:U+B78C}
+@font-face{font-family:PaperInk;src:url(ink-118.woff2);font-weight:325;font-display:swap;unicode-range:U+ACBD,U+B294,U+B2C8,U+B4E4,U+B9CC,U+C544,U+C548,U+C744}
+@font-face{font-family:PaperInk;src:url(ink-119.woff2);font-weight:325;font-display:swap;unicode-range:U+002E,U+B2E4,U+C0AC,U+C774}
+
+/* The film and the photograph occupy a single viewport. With no animation
+   engine they remain two ordinary, independently readable sections. */
+.lens-passage{position:relative;--screen:max(340px,100dvh)}
+.lens-deck{position:relative;background:#e6e5e3}
+#knowledge{position:absolute;top:var(--screen);width:1px;height:1px}
+.has-print .lens-passage{height:calc(var(--screen) + 117svh)}
+.has-print .lens-deck{position:sticky;top:0;height:var(--screen);isolation:isolate;overflow:hidden}
+.end-paper,.has-print .print-scene{position:absolute;inset:0}
+.end-paper{pointer-events:none;opacity:0;background:#e6e5e3;container-type:size;overflow:hidden}
+.end-pose{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:190cqh;max-height:68cqw;background:url(../wide.webp) center/cover no-repeat}
+@container (aspect-ratio <= 9/10){
+ .end-pose{max-width:51cqh;max-height:240cqw;background-image:url(../tall.webp)}
+}
+.end-pose{
+ /* Feather the moving plate against the seamless studio background. */
+ mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),
+            linear-gradient(transparent,#000 8%,#000 92%,transparent);
+ mask-composite:intersect;
+}
+.print-scene{
+ position:relative;isolation:isolate;container-type:size;height:var(--screen);
+ background:#ece6dc;overflow:hidden;color:#231c17;
+}
+.has-print .print-scene{opacity:0;pointer-events:none}
+.has-print .is-reading .print-scene{pointer-events:auto}
+.is-reading .opening{pointer-events:none}
+.print-field,.print-lens,.light-mask,#print-title{position:absolute;inset:0}
+.print-field{overflow:hidden}
+.print-lens{
+ /* Centre the whole optical assembly around the lens, including its light. */
+ --cx:65.28%;--cy:50.31%;--tilt:0deg;
+ top:var(--cy);left:var(--cx);bottom:auto;right:auto;width:136%;aspect-ratio:16/9;
+ transform-origin:65.5% 52.8%;transform:translate(-65.5%,-52.8%) rotate(var(--tilt));
+}
+.print-lens img,.light-mask{width:100%;height:100%;pointer-events:none;user-select:none}
+.light-mask{mix-blend-mode:screen}
+.lens-edge,.lens-light{opacity:0}
+#print-title{
+ font:325 4.739583cqw/1 PaperInk,Editorial,serif;letter-spacing:-.035em;
+ font-synthesis:none;white-space:nowrap;mix-blend-mode:multiply;pointer-events:none;
+}
+#print-title span{position:absolute;left:24.65%;top:50%;transform:translate(-50%,-50%);width:max-content}
+#print-title span+span{left:65.85%;color:#741a34}
+#print-title b{display:block;font:inherit;letter-spacing:inherit;pointer-events:auto}
+.print-foot{
+ position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));
+ display:flex;align-items:center;pointer-events:none
+}
+.print-foot>*{pointer-events:auto}
+.has-print .lens-deck:not(.is-reading) .print-scene *{pointer-events:none}
+.refocus{width:44px;height:44px;display:grid;place-items:center}
+.refocus svg{width:100%}
+.refocus:hover circle{opacity:1}
+.quiet .refocus{display:none}
+.on-paper>.mast{background:transparent;color:#231c17}
+.on-paper>.mast nav{border-color:transparent}
+.on-paper>.mast #motion{display:none}
+.on-paper>.mast #menu{margin-left:clamp(20px,2.15vw,44px)}
+.on-paper>.mast :is(a,button):hover{color:inherit;opacity:.72}
+#craft .lines{grid-column:-2/-1}
+#craft .macroBody{padding-top:max(3vw,calc(var(--cap) + 1.1rem))}
+#craft .rail{align-items:center}
+/* A square window has more paper above and below the horizontal composition. */
+@container (9/10 < aspect-ratio < 7/5){
+ .print-field{background:#ece6dc url(ivory.jpg) 0 0/540% auto no-repeat}
+ .print-lens{mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+}
+@container (aspect-ratio > 2/1){
+ .print-lens{--cy:52%}
+ #print-title span{top:51.69%}
+ .print-foot{bottom:2cqh}
+}
+/* Portrait is composed vertically around the upper lens of the end plate.
+   Only the photograph turns. Both lines stay horizontal. */
+@container (aspect-ratio <= 9/10){
+ .print-lens{
+   --cx:50%;--cy:58%;--tilt:73deg;
+   width:max(calc(181cqw + 48cqh),calc(44cqw + 119cqh),calc(164cqw + 59cqh));
+ }
+ #print-title{font-size:min(7.41cqw,4.6cqh)}
+ #print-title span{left:50%;top:max(15.4%,calc(var(--cap) + .8em + env(safe-area-inset-top)))}
+ #print-title span+span{left:50%;top:58%}
+ .print-foot{bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)))}
+ .refocus{margin-left:-4px}
+ .refocus svg{width:38px}
+}
+@container (53/100 < aspect-ratio <= 3/5){
+ .print-lens{--cy:60%}
+ #print-title{font-size:7.07cqw}
+ #print-title span+span{top:60%}
+}
+@container (3/5 < aspect-ratio <= 9/10){
+ .print-lens{--tilt:84deg;--cy:61%;width:max(calc(196cqw + 17cqh),calc(17cqw + 121cqh))}
+ #print-title{font-size:6.05cqw}
+ #print-title span{top:17%}
+ #print-title span+span{top:61%;left:49.6%}
+}
+@container (77/100 < aspect-ratio <= 9/10){
+ .print-lens{--tilt:88deg;width:196cqw}
+ #print-title{font-size:5.76cqw}
+ #print-title span{top:max(13%,calc(6.2cqh + 1em))}
+ #print-title span+span{top:61%;left:49.1%}
+}
+@media(max-height:720px){
+ .on-paper>.mast nav{height:clamp(46px,9vh,64px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .on-paper>.mast nav{font-size:14px;height:44px}
+ .on-paper>.mast .logo{font-size:17px}
+ .print-foot{bottom:env(safe-area-inset-bottom)}
+ .refocus svg{width:30px}
+}
+@media(max-width:380px){.on-paper>.mast #menu{margin-left:12px}}
