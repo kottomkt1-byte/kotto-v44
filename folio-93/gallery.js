@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js';
 import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.8';
+import {exhibit} from './horizon.js?v=44.9';
 import {touchFilm} from './touch-film.js?v=44.2';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -18,7 +18,7 @@ const marker=el('.journey i'),contact=el('#contact button');
 let recentTime=0,cooling=0,lastReflection=-Infinity;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const state={active:!reduce.matches,w:0,h:0,scroll:0,point:null,metrics:{},intro:1,restore:loadWall};
-let render=null,raf=0,entered=-1,lastY=-1,delta=0,smoothId=0,drawn=0;
+let render=null,raf=0,entered=-1,lastY=-1,glide=null,drawn=0;
 let lens=null;
 const limit=(x,l,h)=>Math.min(h,Math.max(l,x));
 function queue(){
@@ -44,7 +44,8 @@ function tick(now){
   raf=0;
   const {h,point,active}=state;
   if(document.hidden)return;
-  const y=film?limit(scrollY,0,state.metrics.span):scrollY;
+  // Advance the document and its pinned scenes in the same frame.
+  const y=glide?advanceWheel(now):film?limit(scrollY,0,state.metrics.span):scrollY;
   state.scroll=film?film.sample(y,now,active):y;
   // On high refresh displays the small water loop is already composited
   // independently. Only rate-limit a stationary tower highlight, never scroll.
@@ -73,6 +74,7 @@ function tick(now){
   }
   state.swiping=!!film?.moving;
   const covered=show.draw(state,now);
+  if(glide)queue();
   const end=el('#contact .end');
   end.inert=active&&Number(end.style.opacity||1)<.35;
   el('.identity').inert=active&&y>h*.93;
@@ -98,32 +100,47 @@ function setMotion(on){
   root.classList.toggle('paused',!on);
   film?.reset();stopWheel();show.restore(place);measure();
 }
-function stopWheel(){cancelAnimationFrame(smoothId);smoothId=delta=0}
+function stopWheel(){glide=null}
 function easeWheel(e){
-  // Discrete desktop notches only. Retain native trackpad, touch and keyboard scrolling.
-  if(!state.active||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||!e.cancelable||e.deltaX||document.querySelector('dialog[open]'))return;
-  if(e.deltaMode===0&&(!Number.isInteger(e.deltaY)||Math.abs(e.deltaY)<85||e.deltaY%5))return;
-  const pixels=e.deltaY*(e.deltaMode===1?34:e.deltaMode===2?innerHeight:1);
-  const remaining=root.scrollHeight-innerHeight-scrollY;
-  if((pixels<0&&scrollY<=0)||(pixels>0&&remaining<=0))return;
+  const mode=e.deltaMode;
+  if(film||!state.active||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||
+     e.defaultPrevented||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||
+     document.querySelector('dialog[open]'))return stopWheel();
+  const pixels=e.deltaY*(mode===1?34:mode===2?state.h:1);
+  const y=scrollY,span=state.metrics.span;
+  if((pixels<0&&y<=0)||(pixels>0&&y>=span))return stopWheel();
   e.preventDefault();
-  if(Math.sign(pixels)!==Math.sign(delta))delta=0;
-  delta=limit(delta+pixels,-scrollY,remaining);
-  if(smoothId)return;
-  let time=performance.now(),fraction=0;
-  function advance(t){
-    const distance=delta*(1-Math.exp(-limit(t-time,5,63)/106));
-    time=t;
-    const final=Math.abs(delta)<1.05;
-    const amount=final?delta:distance;
-    // Retain subpixel travel on high-refresh displays.
-    const step=Math.round(amount+fraction);
-    fraction+=amount-step;
-    if(step)scrollBy({top:step,behavior:'instant'});
-    delta=final?0:delta-amount;
-    smoothId=delta?requestAnimationFrame(advance):0;
+  // Each notch extends the destination without restarting the acceleration.
+  // Reverse immediately. Fine pixel gestures already have some OS momentum.
+  const time=performance.now();
+  if(!glide||Math.abs(y-glide.y)>1||pixels*(glide.target-glide.y)<=0){
+    const fine=mode===0&&(Math.abs(pixels)<36||!Number.isInteger(pixels));
+    glide={y,target:y,speed:0,time,tau:fine?28:88};
   }
-  smoothId=requestAnimationFrame(advance);
+  glide.input=time;
+  glide.target=limit(glide.target+pixels,0,span);
+  queue();
+}
+function advanceWheel(now){
+  const g=glide;
+  if(Math.abs(scrollY-g.y)>1){stopWheel();return scrollY}
+  // Exact critical damping in elapsed time. Catch up over a few paints
+  // after a long stall, so the whole scroll never lands in a single jump.
+  const dt=limit(now-g.time,0,120);
+  g.time+=dt;
+  const gap=g.target-g.y;
+  const slope=g.speed-gap/g.tau;
+  const decay=Math.exp(-dt/g.tau);
+  g.y=g.target-(gap-slope*dt)*decay;
+  g.speed=(g.speed-slope*dt/g.tau)*decay;
+  // Keep fractional deltas across consecutive fine trackpad samples.
+  if(Math.abs(g.target-g.y)<.5&&now-g.input>50){
+    scrollTo({top:g.target,behavior:'instant'});
+    stopWheel();
+    return scrollY;
+  }
+  scrollTo({top:g.y,behavior:'instant'});
+  return g.y;
 }
 function openDialog(dialog){
   stopWheel();state.point=lens=null;
@@ -179,7 +196,7 @@ const quick=el('.enquiry');if(quick)quick.href=location.protocol==='file:'?'dist
 
 addEventListener('scroll',queue,{passive:true});
 addEventListener('wheel',easeWheel,{passive:false});
-for(const event of ['pointerdown','keydown','touchstart'])addEventListener(event,stopWheel,{passive:true});
+for(const event of ['pointerdown','keydown','touchstart','blur','hashchange'])addEventListener(event,stopWheel,{passive:true});
 // The opening lens observes touches passively, even when the browser
 // cancels pointer events to pan. Later chapters still accept taps only.
 for(const event of ['pointermove','pointerdown'])addEventListener(event,e=>{
@@ -234,12 +251,12 @@ for(const event of ['touchcancel','pagehide','blur','orientationchange'])addEven
 let opticalRange;
 function resize(){
   if(film&&!film.fit()&&state.active){queue();return}
+  stopWheel();
   const prev=opticalRange;
   const move=prev && state.active && prev.w!==innerWidth && lastY>=prev.records && lastY<=prev.bottom;
   const from=lastY;
   measure();
   if(move){
-    stopWheel();
     const paper=from<prev.top;
     const [lo,hi]=paper?['records','top']:['top','bottom'];
     const fraction=limit((from-prev[lo])/(prev[hi]-prev[lo]),0,1);

@@ -212,31 +212,35 @@ export function glassView(canvas,img,notify,windowImage){
   let failed=false;
   // Limit the moving raster only if the device falls behind. Once scrolling
   // stops, render the same pose at full resolution, including on high-DPI phones.
-  let lastPose=-1,probe=0,slow=0,restore=0;
+  let lastPose=-1,probe=0,slow=0,restore=0,light=false;
   function pixelBudget(position){
     if(position!==lastPose){
       lastPose=position;
       clearTimeout(restore);
+      // Only lower resolution on a new pose, never on a stationary image.
+      light=position>=0&&slow>=2;
       if(position<0){
         cancelAnimationFrame(probe);
         probe=slow=0;
       }else{
         // Measure a paint interval, not the time between two wheel events.
-        if(!probe && slow<2){
+        if(!probe){
           const start=performance.now();
           probe=requestAnimationFrame(()=>{
             probe=0;
-            slow=performance.now()-start>34?slow+1:0;
+            const elapsed=performance.now()-start;
+            if(slow<2)slow=elapsed>90?2:elapsed>34?slow+1:0;
+            // Count idle time from the paint, even when it took longer
+            // than the settling delay to render the moving spray.
+            restore=setTimeout(()=>{
+              slow=0;
+              if(light){light=false;notify()}
+            },380);
           });
         }
-        restore=setTimeout(()=>{
-          const redraw=slow>=2;
-          slow=0;
-          if(redraw)notify();
-        },380);
       }
     }
-    return slow>=2?540000:1990000;
+    return light?540000:1990000;
   }
   function portalTexture(){
     if(!windowImage.complete||!windowImage.naturalWidth)return false;
@@ -306,8 +310,9 @@ export function glassView(canvas,img,notify,windowImage){
       const fw=Math.max(w,minHeight*ratio),fh=fw/ratio;
       // Crop extra width symmetrically, never the feet in a wide browser.
       const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
-      // Settle the moving resolution on the approach, before the split.
-      const budget=pixelBudget(road[3]>=.469 && !cross ? progress+road[0] : -1);
+      // Include the moving lens and spray in the same slow-frame check as
+      // the film. The initial lens pose can be slightly below zero.
+      const budget=pixelBudget(cross ? -1 : 1+road[3]+progress+road[0]);
       const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(budget/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
       // During the full-screen film, redraw for a decoded frame or a change in
