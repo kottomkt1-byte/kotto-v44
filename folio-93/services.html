@@ -24,6 +24,8 @@
  function expose(e,out){
    const vt=e.viewTransition;
    if(!vt)return;
+   // Quick taps and destinations without a transition can cancel the snapshot.
+   vt.ready.catch(error=>{if(error.name!=='AbortError')throw error});
    let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
    try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
    if(paused||location.protocol==='file:'){vt.skipTransition();return}
@@ -33,6 +35,8 @@
    const url=out?step?.entry?.url:step?.from?.url;
    if(!url||document.querySelector('dialog[open]'))return;
    const dest=new URL(url).pathname.split('/').pop();
+   // Place starts its own scroll sequence and does not opt into view transitions.
+   if(out&&dest==='service-place.html'){vt.skipTransition();return}
    const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
    let shot;
    if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
@@ -58,7 +62,8 @@
 })();
 </script>
 
-<script defer src="v44.js"></script></head><body data-edition="services" data-key="services" class="">
+<script defer src="v44.js?v=routes-1"></script><link href="services.css" rel="stylesheet">
+<script defer src="services.js"></script></head><body data-edition="services" data-key="services" class="">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -69,16 +74,42 @@
     </symbol></svg>
 <a class="skip" href="#content">본문으로</a>
 <header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><span class="identity">하는 일</span>
-<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
+<div class="actions"><a class="book-ask" href="contact.html">상담 문의</a><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
 <main tabindex="-1" id="content"><section id="book"><h1 class="sr">하는 일</h1>
-<div class="spread" aria-hidden="true"><div id="pic0" class=""><img src="noon/preview.webp" style="object-position:28% 54%" alt=""></div><div id="pic1" class=""><img src="hpblog/window-s.webp" style="object-position:68% 56%" alt=""></div><div id="pic2" class=""><img src="optics/stills/01-hinge-sm.webp" style="object-position:59% 40%" alt=""></div><div id="pic3" class="lit"><img src="lookbook/frames/thumbs/tf1380-01a-women-02.webp" style="object-position:50% 30%" alt=""></div><div id="pic4" class=""><img src="amber.webp" style="object-position:49% 58%" alt=""></div><div id="pic5" class=""><img src="thread.webp" style="object-position:64% 48%" alt=""></div><div id="pic6" class=""><img src="place.webp" style="object-position:47% 49%" alt=""></div><div id="pic7" class=""><img src="basin.webp" style="object-position:55% 44%" alt=""></div></div>
-<div id="work"><a class="item" data-preview="pic0" data-copy="안경사가 제품과 상담 내용을 바탕으로 블로그 글을 씁니다." href="service-blog.html">브랜드 블로그 대행</a>
-<a class="item" data-preview="pic1" data-copy="주소와 글은 그대로 두고 네이버 블로그의 첫 화면과 메뉴를 바꿉니다." href="service-hpblog.html">홈페이지형 블로그</a>
-<a class="item" data-preview="pic2" data-copy="안경원 홈페이지를 제작하려면, 먼저 안경을 알아야 합니다." href="service-website.html">홈페이지 제작</a>
-<a class="item lit" data-preview="pic3" data-copy="안경테와 선글라스의 모델 착용 이미지를 만듭니다. 안경사가 직접 검수합니다." href="service-model-images.html">모델 이미지 제작</a>
-<a class="item" data-preview="pic4" data-copy="제품 사진과 영상을 편집해 인스타그램에 올리고 계정을 운영합니다." href="service-instagram.html">인스타그램 마케팅</a>
-<a class="item" data-preview="pic5" data-copy="광고를 허용하는 카페에 안경원과 제품을 소개합니다." href="service-cafe.html">카페 바이럴 마케팅</a>
-<a class="item" data-preview="pic6" data-copy="네이버와 카카오, 구글 지도에 표시되는 안경원 정보를 관리합니다." href="service-place.html">플레이스 관리</a>
-<a class="item" data-preview="pic7" data-copy="당근에 안경원 소식을 올리고 동네 주민에게 광고합니다." href="service-daangn.html">당근 마케팅</a></div>
-<div id="summary"><p id="brief">안경테와 선글라스의 모델 착용 이미지를 만듭니다. 안경사가 직접 검수합니다.</p><a id="link" href="service-model-images.html">모델 이미지 제작 <span>→</span></a></div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+<div class="spread" hidden></div>
+<div id="work">
+  <a class="item" data-preview="pic0" data-copy="안경사가 제품과 상담 내용을 바탕으로 블로그 글을 씁니다." href="service-blog.html">
+    <span class="service-name">브랜드 블로그 대행</span><small>안경사가 제품과 상담 사례를 글로 씁니다.</small>
+    <span class="sample" id="pic0"><img src="noon/preview.webp" style="object-position:28% 54%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic1" data-copy="주소와 글은 그대로 두고 네이버 블로그의 첫 화면과 메뉴를 바꿉니다." href="service-hpblog.html">
+    <span class="service-name">홈페이지형 블로그</span><small>네이버 블로그 첫 화면과 메뉴를 바꿉니다.</small>
+    <span class="sample" id="pic1"><img src="hpblog/window-s.webp" style="object-position:68% 56%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic2" data-copy="제품을 검색한 손님이 사양을 확인하고 안경원에 문의할 수 있게 만듭니다." href="service-website.html">
+    <span class="service-name">홈페이지 제작</span><small>안경원 전용 웹사이트를 만듭니다.</small>
+    <span class="sample" id="pic2"><img src="optics/stills/01-hinge-sm.webp" style="object-position:59% 40%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic3" data-copy="안경테의 정면과 옆면 사진으로 모델 착용 이미지를 만듭니다." href="service-model-images.html">
+    <span class="service-name">모델 이미지 제작</span><small>안경테와 선글라스 착용 이미지를 만듭니다.</small>
+    <span class="sample" id="pic3"><img src="lookbook/frames/thumbs/tf1380-01a-women-02.webp" style="object-position:50% 30%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic4" data-copy="제품 사진과 영상을 편집해 인스타그램에 올리고 계정을 운영합니다." href="service-instagram.html">
+    <span class="service-name">인스타그램 마케팅</span><small>사진과 영상을 편집하고 계정을 운영합니다.</small>
+    <span class="sample" id="pic4"><img src="amber.webp" style="object-position:49% 58%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic5" data-copy="광고를 허용하는 카페에 안경원과 제품을 소개합니다." href="service-cafe.html">
+    <span class="service-name">카페 바이럴 마케팅</span><small>광고가 허용된 카페에 매장을 소개합니다.</small>
+    <span class="sample" id="pic5"><img src="thread.webp" style="object-position:64% 48%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic6" data-copy="네이버와 카카오, 구글 지도에 표시되는 안경원 정보를 관리합니다." href="service-place.html">
+    <span class="service-name">플레이스 관리</span><small>네이버·카카오·구글 지도 정보를 관리합니다.</small>
+    <span class="sample" id="pic6"><img src="place.webp" style="object-position:47% 49%" alt=""></span>
+  </a>
+  <a class="item" data-preview="pic7" data-copy="당근에 안경원 소식을 올리고 동네 주민에게 광고합니다." href="service-daangn.html">
+    <span class="service-name">당근 마케팅</span><small>동네 주민에게 매장 소식과 광고를 전합니다.</small>
+    <span class="sample" id="pic7"><img src="basin.webp" style="object-position:55% 44%" alt=""></span>
+  </a>
+</div>
+<div id="summary" hidden><p id="brief">안경테와 선글라스의 모델 착용 이미지를 만듭니다. 안경사가 직접 검수합니다.</p><a id="link" href="service-model-images.html">모델 이미지 제작 <span>→</span></a></div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
 </body></html>

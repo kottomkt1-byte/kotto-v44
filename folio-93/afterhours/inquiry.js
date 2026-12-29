@@ -1,7 +1,7 @@
 (() => {
   const query = new URLSearchParams(location.search);
   const note = document.getElementById('note');
-  if (query.get('service') !== 'website' || !note || note.value) return;
+  if (document.getElementById('topic')?.value !== 'website' || !note || note.value) return;
   const mode = query.get('direction');
   if (mode !== 'fit' && mode !== 'frame') return;
   note.value = mode === 'fit'

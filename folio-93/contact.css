@@ -1,0 +1,20 @@
+#desk .send {flex-wrap:wrap; gap:0 1.4em; margin-top:.6em}
+#desk .send a {min-width:max-content; min-height:48px; color:#63351f}
+#desk .send #chat {color:#88371c}
+#chat-help {font-size:clamp(14px,1.03vw,17px); color:#585047; margin-top:1em; word-break:keep-all}
+#desk .address {min-height:44px; margin:.4em 0 0; display:inline-flex; align-items:center}
+#desk :is(#terms,.status):empty {display:none}
+#desk .status:not(:empty),#desk [readonly] {margin-top:1em}
+#desk .status {color:#85391b}
+#desk #note {font-size:max(16px,1em)}
+#desk .select-subject {margin-bottom:.65em; font-size:.94em; color:#624733}
+#desk [aria-pressed=true]::before {content:"✓ "; color:#922d27}
+.mast .back-list {margin-right:1em; white-space:nowrap}
+@media(max-width:410px) {
+  #desk .send {gap:0 .8em; font-size:15px}
+  #desk .send a {gap:5px}
+  .mast .back-list {margin-right:.35em}
+}
+@media(max-width:350px) {
+  #desk .send a {flex-basis:100%; padding-block:10px}
+}

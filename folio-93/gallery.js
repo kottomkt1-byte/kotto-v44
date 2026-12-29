@@ -1,4 +1,4 @@
-import {mountDirectory,bindControls} from './directory.js';
+import {mountDirectory,bindControls} from './directory.js?v=routes-1';
 import {startWall} from '../pair-93/wall.js?v=39.3';
 import {exhibit} from './horizon.js?v=44.9';
 import {touchFilm} from './touch-film.js?v=44.2';
@@ -192,6 +192,7 @@ const directory=mountDirectory(menu,()=>openDialog(menu));
 contact.onclick=()=>directory.showContact();
 for(const button of document.querySelectorAll('[data-work]'))button.onclick=()=>directory.showWork(!!button.closest('#services'));
 addEventListener('pagehide',()=>{show.hide();stopWheel()});
+if(location.protocol==='file:')el('.work-quick').href='dist/folio-93/services.html';
 const quick=el('.enquiry');if(quick)quick.href=location.protocol==='file:'?'dist/folio-93/contact.html':'contact.html';
 
 addEventListener('scroll',queue,{passive:true});

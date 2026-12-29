@@ -58,9 +58,11 @@
 })();
 </script>
 
-<script defer src="v44.js"></script><script defer src="afterhours/inquiry.js"></script>
-<script defer src="acetate/inquiry.js"></script>
-<script type="module" src="lookbook/inquiry.js"></script></head><body data-edition="contact" data-key="contact" class="">
+<script defer src="v44.js?v=routes-1"></script><link href="contact.css" rel="stylesheet">
+<script defer src="contact.js"></script>
+<script defer src="afterhours/inquiry.js?v=routes-1"></script>
+<script defer src="acetate/inquiry.js?v=routes-1"></script>
+<script type="module" src="lookbook/inquiry.js?v=routes-1"></script></head><body data-edition="contact" data-key="contact" class="">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -71,15 +73,22 @@
     </symbol></svg>
 <a class="skip" href="#content">본문으로</a>
 <header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><span class="identity">광고 문의</span>
-<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
+<div class="actions"><a class="back-list" href="services.html">← 하는 일</a><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
 <main tabindex="-1" id="content"><section id="desk"><div class="imprint"><h1>광고 문의</h1><div class="sign"><svg viewBox="0 0 45 50" aria-hidden="true"><use href="#seal"/></svg></div></div>
-<div class="letter"><label for="topic" class="sr">문의할 업무</label><div class="choose"><select id="topic"><option value="">어떤 일을 맡기시나요?</option><option value="blog">브랜드 블로그 대행</option><option value="hpblog">홈페이지형 블로그</option><option value="website">홈페이지 제작</option><option value="model-images">모델 이미지 제작</option><option value="instagram">인스타그램 마케팅</option><option value="cafe">카페 바이럴 마케팅</option><option value="place">플레이스 관리</option><option value="daangn">당근 마케팅</option><option value="visit">방문 상담 예약</option></select></div>
-<p id="prepare" aria-live="polite"></p><div class="send"><a href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener">카카오톡 상담 <span aria-hidden="true">↗</span></a><a id="email" href="mailto:communication@kotto.kr">이메일 보내기 <span>↗</span></a></div>
-<a class="address" href="mailto:communication@kotto.kr">communication@kotto.kr</a>
-<details id="draft"><summary>문의 내용 미리 쓰기</summary>
-<label for="note">받고 싶은 상담 내용을 적어 주세요.</label><textarea id="note" rows="4" maxlength="1500"></textarea>
-<p>이메일은 내용을 채워 메일 앱을 엽니다. 카카오톡은 아래에서 복사한 뒤 대화창에 붙여 넣어 주세요.</p>
-<div class="write"><button id="copy">문의 내용 복사</button><a href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener">카카오톡 열기 <span aria-hidden="true">↗</span></a><a id="compose" href="mailto:communication@kotto.kr">이메일 열기 ↗</a></div><p class="status" role="status"></p>
+<div class="letter"><label for="topic" class="sr">문의할 업무</label><div class="choose"><select id="topic" autocomplete="off"><option value="">어떤 일을 맡기시나요?</option><option value="blog">브랜드 블로그 대행</option><option value="hpblog">홈페이지형 블로그</option><option value="website">홈페이지 제작</option><option value="model-images">모델 이미지 제작</option><option value="instagram">인스타그램 마케팅</option><option value="cafe">카페 바이럴 마케팅</option><option value="place">플레이스 관리</option><option value="daangn">당근 마케팅</option><option value="visit">방문 상담 예약</option></select></div>
+<p id="prepare" aria-live="polite"></p>
+<details id="draft">
+  <summary>문의 내용 미리 쓰기</summary>
+  <label for="note">받고 싶은 상담 내용을 적어 주세요. (선택)</label>
+  <textarea id="note" rows="4" maxlength="1500" autocomplete="off"></textarea>
+</details>
+<div class="send">
+  <a id="chat" href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener" aria-describedby="chat-help"><span>카카오톡 상담</span><span aria-hidden="true">↗</span></a>
+  <a id="email" href="mailto:communication@kotto.kr">메일 앱에서 작성 <span aria-hidden="true">↗</span></a>
+</div>
+<p id="chat-help">카카오톡 대화창이나 메일 앱에서 직접 보내 주세요.</p>
+<p class="status" role="status"></p>
 <textarea readonly hidden aria-label="직접 복사할 문의 내용"></textarea>
-</details><p id="terms"></p><a href="https://www.kotto.kr/contact.html#contactForm" target="_blank" rel="noopener">기존 홈페이지 문의 양식 <span aria-hidden="true">↗</span></a></div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+<a class="address" href="mailto:communication@kotto.kr">communication@kotto.kr</a>
+<p id="terms"></p><a href="https://www.kotto.kr/contact.html#contactForm" target="_blank" rel="noopener">기존 홈페이지 문의 양식 <span aria-hidden="true">↗</span></a></div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
 </body></html>

@@ -1,0 +1,134 @@
+/* The common menu uses its original shadow tree, fonts and wave effect.
+   Local controls stay in the existing dialog so film pause/resume still runs. */
+@font-face{font-family:KText;font-weight:100 900;font-display:swap;src:url(sans.woff2) format('woff2')}
+@font-face{font-family:KMyeong;font-weight:400;font-display:swap;src:url(myeong.woff2) format('woff2')}
+@font-face{font-family:KLatin;font-weight:400;font-display:swap;src:url(../iris/instrument-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:KItalic;font-weight:400;font-display:swap;src:url(../iris/instrument-serif-latin-400-italic.woff2) format('woff2')}
+html:has(dialog[data-directory][open]) {overflow:hidden}
+body dialog:is(#directory,#navigation,#site-menu,#placeNav)[data-directory][open] {
+  position:fixed; inset:0; max-height:none; max-width:none; height:100%; width:100%;
+  display:block; padding:0; margin:0; border:0; border-radius:0; overflow:hidden;
+  transform:none; translate:none; background:#1a2831; animation:none;
+}
+body dialog:is(#directory,#navigation,#site-menu,#placeNav)[data-directory][open]::backdrop {background:#1a2831}
+body dialog:is(#directory,#navigation,#site-menu,#placeNav)[data-directory] > :not(#folio-menu),
+body dialog:is(#directory,#navigation,#site-menu,#placeNav).has-local:not([data-directory]) > #folio-menu {display:none!important}
+body dialog:is(#directory,#navigation,#site-menu,#placeNav)[data-directory] > #folio-menu {display:block; position:absolute; inset:0; height:100%; width:100%}
+
+body[data-key] :is(a.route-list,a[data-inquiry]) {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  min-width:44px; font:540 clamp(14px,1.13vw,20px)/1.3 KText,sans-serif;
+  text-decoration:none; letter-spacing:-.03em; white-space:nowrap; touch-action:manipulation;
+}
+body[data-key] :is(a.route-list,a[data-inquiry]):is(:hover,:focus-visible) {text-decoration:underline; text-underline-offset:.32em}
+body[data-key] :is(a.route-list,a[data-inquiry]):focus-visible {outline:2px solid; outline-offset:2px}
+body[data-key] header :is(#menu,#nav,#full,.menu-open) {min-width:44px; min-height:44px}
+
+/* Preserve the art direction on the opening frame, provide contrast on scroll. */
+body:is([data-key=hpblog],[data-key=daangn]) .mast {position:fixed; z-index:15}
+body:is([data-key=hpblog],[data-key=daangn]) .mast [data-inquiry] {margin-right:.7em}
+body:is([data-key=hpblog],[data-key=daangn]) .mast.scrolled {
+  background:linear-gradient(#faf7efed 12%,#faf7efe0 72%,transparent);
+  height:calc(58px + env(safe-area-inset-top)); color:#192d2a;
+}
+body[data-key=website] .mast .up {display:inline-flex}
+body[data-key=website] .mast :is(.consult,.up) {color:inherit}
+body[data-key=blog] header .brand .route-list {display:inline-flex!important}
+body[data-key=blog] header :is(.consult,.back) {visibility:visible!important}
+body[data-key=blog] .transport :is(#end,#prev) {min-width:44px; min-height:44px; justify-content:center}
+body[data-key=blog] #end {text-decoration:underline; text-underline-offset:.22em}
+body[data-key=cafe] .route-list {margin-left:2.6vw; margin-right:auto; color:inherit}
+body[data-key=cafe] .ident [data-inquiry] {color:inherit}
+
+body[data-key=instagram] header {
+  position:fixed; z-index:12; opacity:1!important; top:env(safe-area-inset-top); height:clamp(68px,10svh,115px);
+  gap:clamp(18px,2.5vw,48px); justify-content:flex-start;
+}
+body[data-key=instagram] header.scrolled::before {
+  content:''; position:absolute; z-index:-1; inset:0 -8vw; pointer-events:none;
+  background:linear-gradient(#fffe 30%,#fffffff2 75%,transparent);
+}
+body[data-key=instagram] header .guide {margin-left:auto; font-size:clamp(14px,1.15vw,19px)}
+body[data-key=instagram] header #menu {display:grid; place-items:center}
+body[data-key=instagram] header #menu svg {stroke-width:1.7}
+body[data-key=model-images] .v-head.site-header {position:fixed; z-index:15}
+body[data-key=model-images] .v-head.scrolled {
+  color:white; padding-top:env(safe-area-inset-top);
+  background:linear-gradient(#071328ed,#071328c4 76%,transparent); padding-bottom:13px
+}
+body[data-key=model-images] .v-head .route-list {margin-left:1.7vw; margin-right:auto; text-shadow:0 1px 6px #081223a3}
+body[data-key=model-images] .v-head .v-ask {color:white}
+@media(hover:hover){body[data-key=model-images] .v-head .v-ask:hover {color:#0b1425}}
+
+/* Place has two rendered layouts and its own floor switcher. */
+body[data-key=place] #stage .place-routes {
+  display:flex; align-items:center; gap:clamp(17px,2.1vw,44px); position:absolute;
+  top:calc(env(safe-area-inset-top) + 3vh); right:5.6%; color:#14202b;
+  z-index:48; pointer-events:none;
+}
+body[data-key=place] #stage .place-routes > * {pointer-events:auto; color:inherit}
+body[data-key=place] #stage .place-routes .navKey {
+  position:static; display:inline-flex; min-width:44px; min-height:44px;
+}
+body[data-key=place] #stage:not(.atStart,.atFinish) .place-routes {
+  background:#faf6eaf2; border-radius:4px; padding-left:17px; gap:16px;
+}
+@media(max-width:760px),(max-aspect-ratio:11/10),(pointer:coarse) and (max-height:560px) {
+  body[data-key=place] #stage .place-routes {
+    top:var(--safeT,env(safe-area-inset-top)); left:var(--pad,5%); right:3%;
+    justify-content:space-between; gap:14px;
+  }
+  body[data-key=place] #stage .place-routes .route-list {margin-right:auto}
+  body[data-key=place] #stage:not(.atStart,.atFinish) .place-routes {
+    background:linear-gradient(#fffaf2f5,#fffaf2de 83%,transparent); border-radius:0;
+    left:0; right:0; padding:0 3% 4px 6%;
+  }
+  body[data-key=place] #stage #topline {top:calc(var(--safeT,0px) + 46px)}
+  body[data-key=place] #stage .kotto {display:none}
+}
+
+@media(max-width:760px) {
+  body:is([data-key=daangn],[data-key=hpblog]) header.mast {gap:clamp(6px,2.6vw,17px); padding-inline:4%; flex-wrap:nowrap}
+  body:is([data-key=daangn],[data-key=hpblog]) .mast .actions {gap:0; margin-right:-6px}
+  body:is([data-key=daangn],[data-key=hpblog]) .mast .actions [data-inquiry] {margin-right:5px}
+  body[data-key=blog] header .brand {display:flex; gap:12px}
+  body[data-key=blog] header nav {gap:2px}
+  body[data-key=blog] header #menu {margin-right:-9px}
+  body[data-key=blog] .transport {gap:5px}
+  body[data-key=website] .mast .up {margin-left:3vw}
+  body[data-key=website].on-film .mast #menu {margin-left:12px}
+  body[data-key=cafe] header .ident > span {display:none}
+  body[data-key=cafe] header .ident {gap:5px}
+  body[data-key=cafe] header .route-list {margin-left:3vw}
+  body[data-key=instagram] header {height:66px; gap:clamp(5px,2.5vw,16px)}
+  body[data-key=instagram] header .guide {font-size:14px}
+  body[data-key=instagram] header [data-inquiry] {margin-left:4px}
+  body[data-key=instagram] header #menu {margin-right:-10px}
+  body[data-key=model-images] .v-head.site-header {gap:5px; padding-top:env(safe-area-inset-top); min-height:65px}
+  body[data-key=model-images] .v-head .v-ask {padding:0 6px}
+  body[data-key=model-images] .v-head .v-ask svg {display:none}
+  body[data-key=model-images] .v-head nav {gap:7px}
+  body[data-key=model-images] .v-head .menu-open {margin-left:0}
+}
+@media(max-width:379px) {
+  body[data-key=model-images] .v-head .v-logo {font-size:0}
+  body[data-key=model-images] .v-head .v-logo svg {width:38px}
+  body:is([data-key=daangn],[data-key=hpblog]) header.mast .logo {font-size:0; gap:0}
+  body:is([data-key=daangn],[data-key=hpblog]) header.mast .logo svg {width:25px; height:28px}
+  body[data-key=model-images] .v-head nav {gap:4px}
+  body[data-key=model-images] .v-head .route-list {margin-left:0}
+}
+@media(max-width:365px) {
+  body[data-key=instagram] header {gap:5px}
+  body[data-key=instagram] header .brand svg {width:74px}
+  body[data-key=instagram] header .guide svg {display:none}
+  body[data-key=instagram] header .guide {font-size:13px}
+}
+@media(max-width:360px) {
+  body[data-key] :is(a.route-list,a[data-inquiry]) {font-size:13px}
+  body[data-key=website] .mast .logo {font-size:0; gap:0}
+  body[data-key=website] .mast .logo svg {width:26px;height:29px}
+  body[data-key=blog] header .sign {font-size:15px}
+  body[data-key=cafe] header .brand {font-size:16px}
+  body[data-key=model-images] .v-head .v-logo svg {width:30px}
+}

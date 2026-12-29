@@ -19,6 +19,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
 <script src="place/optics.js?v=pin-3" defer></script>
 <script src="place/site.js?v=pin-3" defer></script>
+<link rel="stylesheet" href="service-nav.css">
+<script type="module" src="service-nav.js"></script>
 </head>
 <body data-edition="services" data-key="place">
 <template id="desktop">
@@ -52,7 +54,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 <main id="reel">
  <section id="stage" aria-label="플레이스 관리" data-state="intro">
   <a href="index.html" class="kotto" aria-label="고또마케팅 홈">KOTTO</a>
-  <button class="navKey" aria-haspopup="dialog" aria-controls="placeNav" aria-label="메뉴 열기"><svg viewBox="0 0 33 16" width="32" height="16" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 3H32M1 13H32"/></svg></button>
+  <div class="place-routes"><a class="route-list" href="services.html">← 하는 일</a><a data-inquiry href="contact.html?service=place" aria-label="플레이스 관리 상담 문의">상담 문의</a>
+  <button class="navKey" aria-haspopup="dialog" aria-controls="placeNav" aria-label="메뉴 열기"><svg viewBox="0 0 33 16" width="32" height="16" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 3H32M1 13H32"/></svg></button></div>
   <div id="prior" class="screen">
   <div id="streetView" class="screen">
    <div class="layer" id="street" aria-hidden="true">
@@ -334,7 +337,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 <main id="reel">
  <section id="stage" aria-label="안경원 플레이스 관리" data-state="intro">
   <a href="index.html" class="kotto" aria-label="고또마케팅 홈">KOTTO</a>
-  <button class="navKey" aria-haspopup="dialog" aria-controls="placeNav" aria-label="메뉴 열기"><svg viewBox="0 0 33 16" width="32" height="16" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 3H32M1 13H32"/></svg></button>
+  <div class="place-routes"><a class="route-list" href="services.html">← 하는 일</a><a data-inquiry href="contact.html?service=place" aria-label="플레이스 관리 상담 문의">상담 문의</a>
+  <button class="navKey" aria-haspopup="dialog" aria-controls="placeNav" aria-label="메뉴 열기"><svg viewBox="0 0 33 16" width="32" height="16" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 3H32M1 13H32"/></svg></button></div>
   <div id="safe" aria-hidden="true"></div>
   <div id="prior" class="screen">
   <div id="streetView" class="screen">

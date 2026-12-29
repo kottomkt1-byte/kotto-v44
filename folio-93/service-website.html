@@ -82,8 +82,10 @@ addEventListener('pagereveal',pageChange);
 <script defer src="optics/02c/paper/print.js?v=visit-1"></script>
 <script defer src="optics/02c/visit/visit.js?v=search-1"></script>
 <script defer src="optics/02c/search/search.js?v=search-1"></script>
+<link rel="stylesheet" href="service-nav.css">
+<script type="module" src="service-nav.js"></script>
 </head>
-<body class="on-film" data-edition="services" data-service="website">
+<body data-key="website" class="on-film" data-edition="services" data-service="website">
 <svg aria-hidden="true" width="0" height="0" class="defs">
 <symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
@@ -99,8 +101,8 @@ addEventListener('pagereveal',pageChange);
 <header class="mast">
  <nav class="bound" aria-label="고또마케팅">
   <a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a>
-  <a class="up" href="services.html">하는 일</a>
-  <a class="consult" href="contact.html?service=website" aria-label="홈페이지 제작 상담">상담</a>
+  <a class="up route-list" href="services.html">← 하는 일</a>
+  <a class="consult" data-inquiry href="contact.html?service=website" aria-label="홈페이지 제작 상담 문의">상담 문의</a>
   <button id="motion" type="button" aria-pressed="false" aria-label="움직임 줄이기" title="움직임 줄이기">
    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3v12M13 3v12" stroke="currentColor" stroke-width="2.6"/><path d="M4 2L16 9 4 16Z" fill="currentColor"/></svg>
   </button>

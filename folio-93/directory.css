@@ -25,3 +25,9 @@ html.paused *{animation:none!important;transition:none!important;scroll-behavior
 #folio-menu{width:100%;height:100%;position:absolute;inset:0}
 #channels #subject{font-family:KMyeong,serif;word-break:keep-all;font-size:clamp(25px,4.2vw,60px);letter-spacing:-.056em;line-height:1.48}
 @media(max-width:480px){#channels #subject{font-size:clamp(20px,5.8vw,26px)}}
+
+/* A direct path to the work index, without skipping the opening animation. */
+header .work-quick {margin-left:auto; margin-right:clamp(14px,2vw,40px); min-width:44px}
+@media(max-width:760px) {
+  html.reading header .work-quick {visibility:hidden}
+}

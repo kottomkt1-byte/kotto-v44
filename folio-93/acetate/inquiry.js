@@ -14,7 +14,10 @@
   list.setAttribute('role', 'group');
   list.setAttribute('aria-label', '문의 내용에 추가할 주제');
   list.style.cssText = 'display:flex;flex-wrap:wrap;gap:.25em 1.1em;margin-top:.7em;font-size:max(15px,.87em)';
-  intro.append(lead, list);
+  const label = document.createElement('p');
+  label.className = 'select-subject';
+  label.textContent = '문의 내용에 넣을 주제를 골라 주세요. 여러 개를 선택할 수 있습니다.';
+  intro.append(lead, label, list);
   hint.before(intro);
   const buttons = options.map(text => {
     const button = document.createElement('button');

@@ -78,14 +78,17 @@
  addEventListener('pagereveal',e=>expose(e,false));
 })();
 </script>
+<link rel="stylesheet" href="service-nav.css">
+<script type="module" src="service-nav.js"></script>
 </head>
 <body data-key="cafe" data-edition="services">
 <a href="#faq" class="skip">자주 묻는 질문</a>
 <header>
     <a class="brand" href="index.html" aria-label="고또마케팅 홈" data-site>KOTTO</a>
-    <div class="ident"><span>카페 바이럴 마케팅</span>
+    <a class="route-list" href="services.html">← 하는 일</a>
+    <div class="ident"><span>카페 바이럴 마케팅</span><a data-inquiry href="contact.html?service=cafe" aria-label="카페 바이럴 마케팅 상담 문의">상담 문의</a>
     <button id="sound" type="button" aria-pressed="false" aria-label="효과음 켜기" title="효과음 켜기"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M2 9v4m6-8v12M14 2v18m6-15v12m6-8v4"/><path d="M1 19L27 3"/></svg></button>
-    <button id="nav" aria-label="메뉴" aria-haspopup="dialog"><svg viewBox="0 0 36 14" aria-hidden="true"><path d="M1 3H35M1 11H35"/></svg></button>
+    <button id="nav" aria-controls="navigation" aria-label="메뉴" aria-haspopup="dialog"><svg viewBox="0 0 36 14" aria-hidden="true"><path d="M1 3H35M1 11H35"/></svg></button>
     </div>
   </header>
 

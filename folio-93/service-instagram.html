@@ -184,16 +184,24 @@ html:not(.journey) .examples{position:relative}
  .album button:is(:hover,:focus-visible):after{opacity:1}
 }
 </style>
+<link rel="stylesheet" href="service-nav.css">
+<script type="module" src="service-nav.js"></script>
+<script defer src="mast.js"></script>
 </head>
-<body>
-<main>
-<div class="opening"><div class="track">
-<section class="first" id="first" aria-labelledby="question">
+<body data-key="instagram" data-edition="services">
 <header>
 <a class="brand" aria-label="KOTTO. 처음으로" href="index.html">
 <svg viewBox="0 0 156 32" aria-hidden="true"><path fill-rule="evenodd" d="M1 2H9.3V13L19 2H29L17.5 14.6L29.5 30H19L11.8 20L9.3 22.4V30H1Z M43 1Q50 1 54 5Q58.5 9 58.5 16Q58.5 22.6 54 26.9Q50 31 43 31Q36.4 31 32 26.9Q27.8 22.6 27.8 16Q27.8 9.5 32 5.5Q36.4 1 43 1 M43 8.4C33.7 8.4 33.7 23.6 43 23.6C52.5 23.6 52.5 8.4 43 8.4 M59 2H84.5V9H76V30H67.4V9H59Z M86 2H111.5V9H103V30H94.4V9H86Z M127 1Q133.8 1 138 5Q142.3 9.3 142.3 16Q142.3 22.6 138 26.9Q133.8 31 127 31Q120 31 116 26.9Q111.7 22.6 111.7 16Q111.7 9.5 116 5.5Q120 1 127 1 M127 8.4C117.5 8.4 117.5 23.6 127 23.6C136.5 23.6 136.5 8.4 127 8.4Z"/><circle cx="149.4" cy="25.9" r="5.1"/></svg></a>
+<a class="route-list" href="services.html">← 하는 일</a>
 <a class="guide" href="#work">운영 안내<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 20 20 2M3.5 2H20V18.5"/></svg></a>
+<a data-inquiry href="contact.html?service=instagram" aria-label="인스타그램 운영 상담 문의">상담 문의</a>
+<button type="button" id="menu" aria-controls="navigation" aria-label="메뉴" aria-haspopup="dialog"><svg width="23" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button>
 </header>
+<dialog id="navigation" aria-label="전체 메뉴"></dialog>
+<main>
+<div class="opening"><div class="track">
+<section class="first" id="first" aria-labelledby="question">
+
 <div id="room" role="img" aria-label="Instagram 글자 위에 놓인 주황, 분홍, 보라색 투명 안경테">
 <div class="still"><img class="studio" decoding="async" src="acetate/light-9375f02f2a.webp" alt=""><img class="glyph" decoding="async" src="acetate/type-05bc59bf9e.png" alt=""><img class="spec" fetchpriority="high" src="acetate/ray-649f289b55.webp" alt=""></div>
 </div>

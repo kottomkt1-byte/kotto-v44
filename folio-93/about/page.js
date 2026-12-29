@@ -1,4 +1,4 @@
-import { mountDirectory, quiet } from "../directory.js";
+import { mountDirectory, quiet } from "../directory.js?v=routes-1";
 import { cursorInk } from "./relief.js";
 import { makeDrawing } from "./drawing.js";
 
