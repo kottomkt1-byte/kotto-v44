@@ -23,7 +23,7 @@ const page=`<!doctype html>
 <script defer src="optics/gsap.min.js"></script>
 <script defer src="optics/ScrollTrigger.min.js"></script>
 <script defer src="lookbook/DrawSVGPlugin.min.js"></script>
-<script type="module" src="lookbook/main.js?v=3"></script>
+<script type="module" src="lookbook/main.js?v=3.1"></script>
 </head>
 <body data-page="model-images" data-key="model-images">
 <a class="skip-link" href="#main">본문 바로가기</a>

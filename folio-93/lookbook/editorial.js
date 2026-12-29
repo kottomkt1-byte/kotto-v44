@@ -186,10 +186,19 @@ export function sheetSetup({root,gsap,mobile,signal}){
   // with the two opening images. Reuse these files in the product selector.
   const approach=new IntersectionObserver(entries=>{
     if(!entries.some(e=>e.isIntersecting))return;
-    for(const cell of [...grid.children].sort((a,b)=>Number(b.classList.contains('v-principal'))-Number(a.classList.contains('v-principal')))){
+    // Chromium can defer a first paint of offscreen, asynchronously decoded
+    // tiles until after they enter a rapidly shrinking sheet. Warm the images
+    // in reading order from the featured pair and keep each tile's paint atomic.
+    const ordered=[...grid.children];
+    const center=ordered.findIndex(cell=>cell.classList.contains('v-principal'));
+    const queue=ordered.map((cell,i)=>({cell,distance:Math.abs(i-center)}))
+      .sort((a,b)=>a.distance-b.distance);
+    for(const {cell} of queue){
       const img=cell.firstElementChild;
       img.fetchPriority=cell.classList.contains('v-principal')?'auto':'low';
+      img.decoding='sync';
       img.loading='eager';
+      img.decode().catch(()=>{}); // Normal <img> fallback remains available.
     }
     approach.disconnect();
   },{rootMargin:'80% 0px'});

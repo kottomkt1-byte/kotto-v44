@@ -1,4 +1,4 @@
-import {frontMatter,pressArtwork,rimArtwork,wallMarkup,sheetSetup,proofSetup,aperture,letterpress} from './editorial.js?v=3';
+import {frontMatter,pressArtwork,rimArtwork,wallMarkup,sheetSetup,proofSetup,aperture,letterpress} from './editorial.js?v=3.1';
 import {dragSlides} from './gestures.js?v=3';
 import { arrow, cross, external, image, media, pad, sku, stories } from './model-looks.js?v=3';
 import { renderModelGallery, initModelGallery } from './model-gallery.js?v=3';
