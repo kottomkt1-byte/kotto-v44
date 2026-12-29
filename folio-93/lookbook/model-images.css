@@ -25,7 +25,7 @@ body[data-page="model-images"]{
 .v-head .menu-open{margin:0 -9px 0 -.65em}
 .v-head .menu-lines i{height:2px}
 .v-cover{position:relative;isolation:isolate;height:100vh;height:100svh;min-height:370px;max-height:92vw;overflow:hidden;background:#0b1425;font-weight:670;touch-action:pan-y pinch-zoom}
-.v-poster,.v-photos,.v-photos:after,#v-compare,.v-doors{position:absolute;inset:0}
+.v-poster,.v-photos,.v-photos:after,.v-comparison,.v-doors{position:absolute;inset:0}
 .v-photos{display:grid;grid-template-columns:var(--split,55%) 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden}
 .v-photos:after{content:'';pointer-events:none;background:linear-gradient(#030a1bc9,transparent 20%,transparent 46%,#0a1322e0 97%)}
 .v44 .v-shot{min-height:0;min-width:0;position:relative;display:block;overflow:hidden;cursor:zoom-in;width:100%;height:100%;background:#1a2a3e}
@@ -37,7 +37,7 @@ body[data-page="model-images"]{
 .v-headline{position:absolute;inset:auto var(--v-gap) 13.55% var(--v-gap);display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
 .v-mast{width:var(--mark,50.6%);height:min(26.25svh,18.3vw);overflow:hidden}
 .v-mast svg{width:100%;height:100%;display:block;fill:var(--v-yellow);font-family:VAnton,Impact,sans-serif;letter-spacing:-.04em}
-#mi-title{font-weight:800;line-height:1.09;font-size:min(5vw,9.3svh);letter-spacing:-.03em;text-shadow:0 1px 15px #06122342}
+.v-headline h1{font-weight:800;line-height:1.09;font-size:min(5vw,9.3svh);letter-spacing:-.03em;text-shadow:0 1px 15px #06122342}
 .v-rail,.v-comp-bottom,.v-comp-top{display:flex;align-items:center;justify-content:space-between;color:var(--v-yellow);font-size:clamp(16px,1.52vw,28px)}
 .v-rail{position:absolute;inset:auto var(--v-gap) max(2.5%,env(safe-area-inset-bottom)) var(--v-gap)}
 .v-sku,[data-sku],.v-paging{white-space:nowrap;letter-spacing:0;font-variant-numeric:tabular-nums}
@@ -48,7 +48,7 @@ body[data-page="model-images"]{
 .v-paging button:first-child,.v-tools [data-zoom-step="-1"]{transform:rotate(180deg)}
 .v-paging .v-arrow{width:clamp(32px,3.2vw,76px);height:auto;transition:translate .24s var(--v-ease)}
 .v-sep{opacity:.72;font-size:.9em}
-#v-compare{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.v-comparison{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .v-comp-bottom,.v-comp-top{height:clamp(59px,13svh,144px);padding-inline:var(--v-gap)}
 .v-comp-top{color:white}.v-comp-top h2{font-size:clamp(25px,3vw,58px);letter-spacing:-.04em}
 #back-cover svg,.v-close svg{transform:rotate(45deg)}
@@ -101,7 +101,7 @@ body[data-page="model-images"]{
   .v-photos .v-shot:nth-child(2){position:absolute;z-index:1;right:var(--v-gap);top:110%;height:25.5%;width:36.35%;cursor:pointer}
   .v-headline{display:block;top:56.4%;bottom:auto;height:35%}
   .v-mast{width:100%;height:37.25%}
-  #mi-title{font-size:min(6.95vw,4.3svh);line-height:1.1;position:absolute;bottom:26.7%}
+  .v-headline h1{font-size:min(6.95vw,4.3svh);line-height:1.1;position:absolute;bottom:26.7%}
   .v-rail{font-size:clamp(14px,3.85vw,24px);height:6%;bottom:max(1.8%,env(safe-area-inset-bottom))}
   .v-rail .v-yellow{padding:.85em 1.15em}
   .v-sku{left:0;bottom:155%;transform:none;width:auto;gap:0}
@@ -172,11 +172,7 @@ body[data-page="model-images"]{
 .v-paper a{position:absolute;inset:auto auto 6% 3.7vw;font-size:max(15px,1.5vw);font-weight:730;border-bottom:2px solid;min-height:44px}
 .v-paper a .v-arrow,.v-footer [data-top] .v-arrow{width:1.1em;transform:rotate(90deg)}
 .v-proof-photo{overflow:hidden;min-width:0;min-height:0}
-.v-proof-photo .v-shot img{object-position:center 33%;scale:1.38;transform-origin:25% 29%}
-.v-proof[data-look="1"] img{scale:1.25;transform-origin:50% 27%}
-.v-proof[data-look="2"] img{scale:1.28;transform-origin:52% 26%}
-.v-proof[data-look="3"] img{scale:1.2;transform-origin:31% 25%;object-position:39% 20%}
-.v-proof[data-look="4"] img{scale:1.51;transform-origin:50% 21%}
+
 @media (max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
  .v-cover .v-photos:after,.v-cover[data-look] .v-photos:after{
    background:linear-gradient(#030a1bdf,transparent 20%,transparent 70%,#0a1322be)}
@@ -232,7 +228,7 @@ body[data-page="model-images"]{
  .v-direct .v-paper br{display:initial}
 }
 
-#v-compare{z-index:3;background:var(--v-navy)}
+.v-comparison{z-index:3;background:var(--v-navy)}
 .v-focus{position:absolute;inset:0;transform-origin:0 0;display:block}
 .v-pair .v-shot:first-child{overflow:visible;clip-path:inset(0% 0% 0% 0%);z-index:1}
 .v-seam{z-index:2}

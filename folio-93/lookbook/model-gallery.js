@@ -1,4 +1,4 @@
-import { groups, byId, draftFor, order, arrow, cross, external, media, image, pad, sku, swipe } from './model-looks.js';
+import { groups, byId, draftFor, order, arrow, cross, external, media, image, pad, sku, swipe } from './model-looks.js?v=3';
 
 const inquiryLink = 'contact.html?service=model-images';
 const bigPhoto = p => `<a class="v-enlarge" href="${p.fullSrc}" data-view="${p.id}" aria-label="${p.title} 사진 확대">${image(p)}${cross}</a>`;
@@ -363,7 +363,6 @@ export function initModelGallery({gsap,reduced,signal}) {
     const data=el.dataset;
     if(data.filter){
       filter(data.filter,e.detail!==0);
-      gsap.set('.v-strip img',{clearProps:'clipPath,transform'});
     }
     if(data.group)openShelf(el,e.detail===0);
     if(el.hasAttribute('data-collapse'))closeShelf();

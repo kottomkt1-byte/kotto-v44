@@ -16,12 +16,14 @@ const page=`<!doctype html>
 <link rel="preload" as="font" type="font/woff2" href="lookbook/Anton.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="lookbook/KottoText.woff2" crossorigin>
 <link rel="stylesheet" href="lookbook/base.css">
-<link rel="stylesheet" href="lookbook/model-images.css">
+<link rel="stylesheet" href="lookbook/model-images.css?v=3">
 <link rel="stylesheet" href="lookbook/model-gallery.css">
+<link rel="stylesheet" href="lookbook/editorial.css?v=3">
 <script src="lookbook/transfer.js"></script>
 <script defer src="optics/gsap.min.js"></script>
 <script defer src="optics/ScrollTrigger.min.js"></script>
-<script type="module" src="lookbook/main.js"></script>
+<script defer src="lookbook/DrawSVGPlugin.min.js"></script>
+<script type="module" src="lookbook/main.js?v=3"></script>
 </head>
 <body data-page="model-images" data-key="model-images">
 <a class="skip-link" href="#main">본문 바로가기</a>

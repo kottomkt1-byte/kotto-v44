@@ -19,7 +19,7 @@ function story(key, cover, close, positions, compare='착용 비교', portraitFi
   return { cover: pair(cover), close: pair(close), positions, compare, portraitFirst };
 }
 export const stories = [
-  story('tf1380-01a', ['women-02','men-03'], ['women-02','men-01'],
+  story('tf1380-01a', ['women-02','men-01'], ['women-02','men-01'],
     [[110,50,17,112,30,16],[146,30,5.5,160,28,11]]),
   story('tf1387-52f', ['men-02','women-03'], ['men-02','women-02'],
     [[105,50,10,104,50,14],[110,54,14,108,54,22]]),

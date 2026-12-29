@@ -1,5 +1,7 @@
-import { arrow, cross, external, image, media, pad, sku, stories, swipe } from './model-looks.js';
-import { renderModelGallery, initModelGallery } from './model-gallery.js';
+import {frontMatter,pressArtwork,rimArtwork,wallMarkup,sheetSetup,proofSetup,aperture,letterpress} from './editorial.js?v=3';
+import {dragSlides} from './gestures.js?v=3';
+import { arrow, cross, external, image, media, pad, sku, stories } from './model-looks.js?v=3';
+import { renderModelGallery, initModelGallery } from './model-gallery.js?v=3';
 
 export function modelHeader() {
   return `<header class="site-header v-head">
@@ -9,8 +11,8 @@ export function modelHeader() {
   </header>`;
 }
 
-function shot(p, primary = false) {
-  return `<button type="button" class="v-shot" data-shot="${p.id}" aria-label="${p.title} 크게 보기">${image(p, primary ? 'hero' : 'lazy')}</button>`;
+function shot(p, primary = false, decoration = '') {
+  return `<button type="button" class="v-shot" data-shot="${p.id}" aria-label="${p.title} 크게 보기">${image(p, primary ? 'hero' : 'lazy')}${decoration}</button>`;
 }
 function paging() {
   return `<div class="v-paging"><button data-step="-1" aria-label="이전 제품">${arrow}</button><span class="v-unit">제품</span><span data-counter>01</span><span class="v-sep">/</span>${pad(stories.length)}<button data-step="1" aria-label="다음 제품">${arrow}</button></div>`;
@@ -18,35 +20,38 @@ function paging() {
 export function renderModelImages() {
   const first = stories[0];
   return `<article class="v44">
-    <section class="v-cover" data-look="0" aria-label="대표 화보">
+    <div class="v-slider"><section class="v-cover" data-look="0" aria-label="대표 화보">
       <div class="v-poster">
         <div class="v-photos stage">${first.cover.map(p=>shot(p,true)).join('')}</div>
+        ${frontMatter()}
         <div class="v-headline"><div class="v-mast"><svg role="img" lang="en" aria-label="KOTTO" viewBox="0 0 240 90" preserveAspectRatio="none"><text x="-2" y="88" font-size="100" textLength="241" lengthAdjust="spacingAndGlyphs">KOTTO</text></svg></div>
         <h1 id="mi-title">안경테·선글라스<br>모델 이미지 제작</h1></div>
         <div class="v-rail"><button class="v-yellow" id="compare" aria-controls="v-compare" aria-expanded="false"><span>착용 비교</span>${cross}</button>
         <span class="v-sku" data-sku>${sku(first.cover[0])}</span>${paging()}</div>
       </div>
-      <div id="v-compare" hidden>
+      <div id="v-compare" class="v-comparison" hidden>
         <div class="v-comp-top"><h2>착용 비교</h2><button id="back-cover">표지로 ${cross}</button></div>
         <div class="v-pair">${first.close.map(p=>shot(p)).join('')}<i class="v-seam" aria-hidden="true"></i></div>
         <div class="v-comp-bottom"><span data-sku>${sku(first.cover[0])}</span>${paging()}</div>
       </div>
       <div class="v-doors" aria-hidden="true" hidden><i></i><i></i></div>
+      ${pressArtwork()}
       <div class="v-status" role="status" hidden></div>
       <div class="v-live" role="status" aria-atomic="true"></div>
-    </section>
+    </section></div>
     <section class="v-proof" id="mi-approach" aria-label="제작과 검수">
       <i class="v-bridge" aria-hidden="true"></i>
       <div class="v-paper">
         <span class="v-reference" data-sku>${sku(first.cover[0])}</span>
         <div class="v-claims">
-          <p>안경테 모양이 실제 제품과 같은지 <strong>안경사가 직접 검수합니다.</strong></p>
+          <p>안경테 모양이 <br class="v-big-break">실제 제품과 같은지 <strong>안경사가 직접 <br class="v-big-break">검수합니다.</strong></p>
           <p>자체 개발한 프로그램으로 <br>모델 착용 이미지를 만듭니다.</p>
         </div>
         <a data-portfolio href="#model-portfolio">전체 화보 ${arrow}</a>
       </div>
-      <div class="v-proof-photo">${shot(first.close[0])}</div>
+      <div class="v-proof-photo">${shot(first.close[0],false,rimArtwork())}</div>
     </section>
+    ${wallMarkup()}
     ${renderModelGallery()}
     <footer class="v-footer"><div><a class="v-sign" href="index.html" aria-label="고또마케팅 홈">KOTTO</a>
       <button data-ask>제작 문의 ${external}</button><button data-top>맨 위로 ${arrow}</button></div>
@@ -79,8 +84,12 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
   focusFrame.className='v-focus';
   focusFrame.append(second[0].querySelector('img'));
   second[0].append(focusFrame);
-  let open, turn, morph, swap, loadingTimer;
-  let revision=0, visited=false, ready=false;
+  const press=$('.v-press');
+  const intro=aperture({gsap,cover,mobile,signal});
+  const outline=proofSetup($('.v-proof-photo'),gsap);
+  const sheet=sheetSetup({root,gsap,mobile,signal});
+  let turn, morph, swap, loadingTimer, drag;
+  let revision=0, pressed=false;
   let shown={index:0,comparing:false,swapped:false}, target=shown;
 
   function photos(s) {
@@ -116,6 +125,8 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
     const close=group.pair.find(p=>!p.id.endsWith('-03')) || group.pair[0];
     replace($('.v-proof-photo .v-shot'),close);
     proof.dataset.look=s.index;
+    outline.set(close);
+    sheet.arrange(group.pair);
     all('[data-sku]').forEach(el=>el.textContent=label);
     all('[data-counter]').forEach(el=>el.textContent=pad(s.index+1));
     if(updateLead)gallery.feature(group.cover[0]);
@@ -210,12 +221,10 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
     if(old.length)swap=gsap.to(old,{
       yPercent:i=>i?102:-102,duration:.32,ease:'power3.out',onComplete:()=>old.forEach(el=>el.remove())});
   }
-  function endOpening(){
-    ready=true;
-    if(open){open.progress(1).kill();open=null;}
-  }
+  const endOpening=intro.end;
   function clearDoors() {
-    doors.hidden=true;
+    press.hidden=doors.hidden=true;
+    header.classList.remove('on-yellow');
     gsap.set(leaves,{clearProps:'transform,clipPath'});
   }
   function refreshCrop() {
@@ -230,6 +239,7 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
     endOpening();
     showStatus();
     target=shown;
+    drag?.reset();
     turn?.kill();
     swap?.kill();
     all('.v-old').forEach(el=>el.remove());
@@ -254,6 +264,18 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
     };
     if(instant){turn?.kill();clearDoors();commit();return;}
     const direction=back?-1:1;
+    if(!pressed && !s.comparing && !shown.comparing){
+      const group=photos(s);
+      const next=group.pair.find(p=>group.cover.includes(p)&&!p.id.endsWith('-03'));
+      // The first complete turn is a full-frame type cut. Fast repeats shorten it.
+      if(next){
+        pressed=true;
+        turn?.kill();
+        clearDoors();
+        turn=letterpress(press,next,gsap,direction,commit,clearDoors,header);
+        return;
+      }
+    }
     if(doors.hidden){
       doors.hidden=false;
       gsap.set(leaves,{xPercent:i=>direction*(i?100:-100)});
@@ -282,6 +304,7 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
   }
   async function change(type,dir=1,instant=false) {
     endOpening();
+    drag?.reset();
     const id=++revision;
     const s={...target};
     if(type==='step'){s.index=wrap(s.index+dir);s.swapped=false;}
@@ -291,7 +314,8 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
     showStatus();
     if(turn?.isActive()) {
       turn.kill();
-      turn=gsap.to(leaves,{xPercent:i=>i?100:-100,duration:.12,ease:'power3.out',onComplete:clearDoors});
+      if(!press.hidden)clearDoors();
+      else turn=gsap.to(leaves,{xPercent:i=>i?100:-100,duration:.12,ease:'power3.out',onComplete:clearDoors});
     }
     if(s.index===shown.index && s.comparing===shown.comparing && s.swapped===shown.swapped)return;
     const group=photos(s);
@@ -339,23 +363,41 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
       e.preventDefault();change('step',e.key==='ArrowRight'?1:-1,true);
     }
   },{signal});
-  swipe(cover,d=>change('step',d),signal);
+  drag=dragSlides({
+    cover,gsap,reduced,signal,
+    start(){
+      revision++;
+      endOpening();
+      target=shown;
+      turn?.kill();
+      swap?.kill();
+      all('.v-old').forEach(el=>el.remove());
+      showStatus();
+      clearDoors();
+      refreshCrop();
+      return shown.comparing;
+    },
+    prepare(dir){
+      const s={...shown,index:wrap(shown.index+dir),swapped:false};
+      const group=photos(s);
+      return {s,group};
+    },
+    done(s){
+      target=s;
+      productTo(s,true,false);
+    },
+    request(dir){change('step',dir,true);}
+  });
   mobile.addEventListener('change',settle,{signal});
-  window.addEventListener('pageshow',e=>{if(e.persisted)settle();},{signal});
-  for(const event of ['pointerdown','keydown','wheel','touchstart','scroll']){
-    window.addEventListener(event,endOpening,{signal,once:true,passive:true});
+  function entrance(){
+    if(!reduced.matches&&!location.hash&&scrollY<2&&shown.index===0&&!shown.comparing&&!shown.swapped&&!document.querySelector('dialog[open]')){
+      intro.play();
+    }else endOpening();
   }
-  try{visited=sessionStorage.getItem('v44-look-enter');sessionStorage.setItem('v44-look-enter','1');}catch{}
+  window.addEventListener('pageshow',e=>{if(e.persisted){settle();entrance();}},{signal});
   render(shown);
   activate(shown);
-  if(!visited && !reduced.matches && !location.hash && !scrollY){
-    const mask=mobile.matches?'inset(0% 50% 0% 50%)':'inset(0% 45% 0% 55%)';
-    open=gsap.timeline({paused:true}).addLabel('spread')
-      .fromTo($('.v-photos'),{clipPath:mask},{clipPath:'inset(0% 0% 0% 0%)',duration:.48,ease:'power3.out',clearProps:'clipPath'},'spread')
-      .fromTo($('.v-mast svg'),{yPercent:106},{yPercent:0,duration:.24,ease:'power3.out',clearProps:'transform'},'spread+=0.42');
-    Promise.race([Promise.allSettled(first.map(b=>b.firstElementChild.decode())),new Promise(r=>setTimeout(r,450))])
-      .then(()=>{if(!ready)open?.play();});
-  }
+  entrance();
   // Reserve the space used by the proof and filters instead of assuming
   // that a fixed photograph height fits on every browser or in every font.
   const tabs=$('.v-tabs'), lead=$('#v-album');
@@ -387,6 +429,7 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
   }
   header.querySelector('[data-gallery]').addEventListener('click',jump,{signal});
   $('[data-portfolio]').addEventListener('click',jump,{signal});
+  $('[data-index]').addEventListener('click',jump,{signal});
   let passed=false;
   window.addEventListener('scroll',()=>{
     if(scrollY>cover.offsetHeight*.6)passed=true;
@@ -405,40 +448,52 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
   let mm;
   function motion() {
     mm?.revert();
+    outline.reset();
     if(reduced.matches)return;
     mm=gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)',()=>{
-      const reveals=all('.v-strip').map(strip=>gsap.timeline({scrollTrigger:{
-        trigger:strip,start:'top 96%',once:true,invalidateOnRefresh:true
-      }}).fromTo(strip.querySelectorAll('img'),{
-        clipPath:i=>'inset('+(i?'100% 0% 0% 0%':'0% 0% 100% 0%')+')',scale:1.065
-      },{clipPath:'inset(0% 0% 0% 0%)',scale:1,duration:.48,ease:'power3.out',clearProps:'clipPath,transform'}));
-      const reveal=()=>reveals.forEach(tl=>tl.progress(1));
-      collection.addEventListener('focusin',reveal,{signal});
-      return ()=>collection.removeEventListener('focusin',reveal);
-    });
-    mm.add('(min-width:761px) and (min-aspect-ratio:4/5) and (prefers-reduced-motion:no-preference)',()=>{
-      const paper=$('.v-paper'), photo=$('.v-proof-photo');
+      const paper=$('.v-paper'),photo=$('.v-proof-photo');
       gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
-        trigger:proof,start:'top bottom',end:'top 24%',scrub:true,invalidateOnRefresh:true
-      }}).addLabel('rule')
-        .fromTo($('.v-bridge'),{scaleX:0,transformOrigin:'100% 50%'},{scaleX:1,duration:.15},'rule')
-        .addLabel('exam')
-        .fromTo(paper,{clipPath:'inset(0% 0% 99.5% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.65},'exam')
-        .fromTo(photo,{clipPath:'inset(0% 0% 0% 100%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.48},'exam')
-        .fromTo(photo.querySelector('button'),{scale:1.12},{scale:1,duration:.85},'exam');
-    });
-    mm.add('(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5)',()=>{
-      gsap.fromTo($('.v-proof-photo'),{clipPath:'inset(0 0 0 100%)'},{
-        clipPath:'inset(0 0 0 0%)',duration:.48,ease:'power3.out',clearProps:'clipPath',
-        scrollTrigger:{trigger:proof,start:'top 78%',once:true}
-      });
+        trigger:proof,start:'top bottom',end:'top 28%',scrub:true,invalidateOnRefresh:true
+      }}).addLabel('exam')
+        .fromTo(photo.querySelector('button'),{scale:1.14},{scale:1,duration:.8},'exam')
+        .fromTo(paper,{clipPath:'inset(0% 0% 86% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.64},'exam');
+      ScrollTrigger.create({trigger:photo,start:'top 57%',end:'bottom 20%',
+        onEnter:outline.draw,onEnterBack:outline.draw,onLeave:outline.reset,onLeaveBack:outline.reset});
+      gsap.fromTo(all('.v-claims p'),{y:18,clipPath:'inset(0% 0% 100% 0%)'},
+        {y:0,clipPath:'inset(0% 0% 0% 0%)',duration:.45,ease:'power3.out',stagger:.115,
+         clearProps:'clipPath,transform',scrollTrigger:{trigger:$('.v-claims'),start:'top 89%',once:true}});
+      const dispose=sheet.unfold();
+      const strips=new Map();
+      for(const el of all('.v-spread')){
+        const strip=el.querySelector('.v-strip');
+        const tl=gsap.timeline({paused:true}).fromTo(strip.querySelectorAll('img'),{
+          yPercent:4,scale:1.09,clipPath:i=>'inset('+(i?'92% 0% 0% 0%':'0% 0% 92% 0%')+')'
+        },{yPercent:0,scale:1,clipPath:'inset(0% 0% 0% 0%)',duration:.29,
+          stagger:.055,ease:'power3.out',clearProps:'clipPath,transform'});
+        strips.set(el,tl);
+      }
+      const view=new IntersectionObserver(entries=>{
+        for(const item of entries)if(item.isIntersecting){
+          // Only a row that has actually come into view may consume its reveal.
+          view.unobserve(item.target);
+          strips.get(item.target).play();
+        }
+      },{threshold:.065});
+      for(const el of strips.keys())view.observe(el);
+      const showCurrent=e=>{
+        const card=e.target.closest('.v-spread');
+        if(card){view.unobserve(card);strips.get(card)?.progress(1);}
+      };
+      collection.addEventListener('focusin',showCurrent,{signal});
+      return ()=>{view.disconnect();dispose?.();collection.removeEventListener('focusin',showCurrent);};
     });
   }
   motion();
   reduced.addEventListener('change',()=>{settle();motion();},{signal});
   document.fonts.ready.then(()=>{measure();ScrollTrigger.refresh();});
   return ()=>{events.abort();revision++;clearTimeout(loadingTimer);sizes.disconnect();
-    for(const tl of [open,turn,swap,morph])tl?.kill();
+    endOpening();drag.reset();outline.destroy();
+    for(const tl of [turn,swap,morph])tl?.kill();
     mm?.revert();gallery.destroy();};
 }

@@ -1,4 +1,4 @@
-import { initModelImages } from './model-images.js';
+import { initModelImages } from './model-images.js?v=3';
 const {gsap,ScrollTrigger}=window;
 const menu=document.querySelector('#site-menu');
 const opener=document.querySelector('[data-menu-open]');
@@ -35,6 +35,7 @@ menu.addEventListener('close',()=>{
 });
 if(gsap && ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
+  if(window.DrawSVGPlugin)gsap.registerPlugin(window.DrawSVGPlugin);
   document.documentElement.classList.remove('no-js');
   const destroy=initModelImages({gsap,ScrollTrigger,reduced});
   addEventListener('pagehide',e=>{if(!e.persisted)destroy();});
