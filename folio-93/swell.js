@@ -71,8 +71,11 @@ function frameWindow(buffer, notify, fallback) {
       // Seek only across keyframes. Fill a new group in decode order even
       // when the reader is scrolling backwards. Limit work already in flight.
       const limit = shown >= 0 && Math.abs(wanted-shown)>5 ? 2 : 5;
+      // A reversal may straddle a keyframe (notably 278 -> 279). Keep
+      // both neighbours, even when the closest integer is in the next group.
+      const start = interpolate && wanted >= 184 && wanted <= 312 ? wanted-direction : wanted;
       const end = direction > 0 ? high : low;
-      for (let i=wanted; (end-i)*direction>=0 && pending.size<limit; i+=direction) {
+      for (let i=start; (end-i)*direction>=0 && pending.size<limit; i+=direction) {
         if (cache.has(i) || pending.has(i)) continue;
         const key = i - i%9;
         if (cursor < key || cursor > i) cursor = key;
@@ -93,7 +96,10 @@ function frameWindow(buffer, notify, fallback) {
   function sample(position) {
     const n = Math.round(position);
     if (n !== wanted) {
-      interpolate = Math.abs(n-wanted) === 1 || wanted < 0;
+      // A fractional playhead can cross two rounding boundaries in a single
+      // tick. Keep blending on those ticks inside the moving split.
+      const stride = Math.abs(n-wanted);
+      interpolate = wanted < 0 || stride === 1 || (n >= 184 && n <= 312 && stride === 2);
       direction = wanted < 0 ? (n > last-8 ? -1 : 1) : Math.sign(n-wanted);
       if (Math.abs(n-wanted) > 45) {
         // A direct anchor jump should not replay the old scene.

@@ -16,6 +16,8 @@ uniform sampler2D scene;
 uniform sampler2D windowPlate;
 uniform sampler2D swell;
 uniform sampler2D nextStill;
+uniform sampler2D drift;
+uniform vec2 driftTile;
 uniform float dissolve;
 uniform vec4 film;
 uniform vec2 beat;
@@ -70,7 +72,16 @@ vec4 clearing(vec2 p){
   vec3 c;
   if(beat.y>=1.) c=texture(scene,uv).rgb;
   else {
-    c=waves(st);
+    if(driftTile.x<0.) c=waves(st);
+    else {
+      // 16 x 8 midpoint motion fields, each 80 x 45. The portrait cut
+      // is the centre crop of the same film. One unit is a 1600px pixel.
+      vec2 pad=.5/vec2(80.,45.);
+      vec2 at=(driftTile+clamp(uv,pad,1.-pad))/vec2(16.,8.);
+      vec2 shift=(textureLod(drift,at,0.).rg*255.-128.)/vec2(1600.*ratio,900.);
+      c=mix(textureLod(swell,st-dissolve*shift,0.).rgb,
+            textureLod(nextStill,st+(1.-dissolve)*shift,0.).rgb,dissolve);
+    }
     if(beat.y>0.) c=mix(c,texture(scene,uv).rgb,beat.y);
   }
   if(uv.y<.151 && ride>.001 && road.z>0.){
@@ -121,7 +132,9 @@ void main(){
   color.rgb*=1.-.48*head*dark-.23*foot;
 }`;
 export function glassView(canvas,img,notify,windowImage){
-  let portalMap,portalSrc,filmRatio=16/9;
+  let portalMap,portalSrc,filmRatio=16/9,driftReady=false;
+  const driftImage=new Image();
+  driftImage.decoding='async';
   let gl,program,map,sea,plateB,lastB,params,src,lastImage,lastFrame=-1,previous='',spray,dots;
   function link(vs,fs){
     const obj=gl.createProgram();
@@ -156,7 +169,7 @@ export function glassView(canvas,img,notify,windowImage){
     }
     spray=makeSpray(gl,dots);
     gl.useProgram(program);
-    params=['viewport','lens','plate','control','road','film','beat','dissolve','accent'].map(key=>gl.getUniformLocation(program,key));
+    params=['viewport','lens','plate','control','road','film','beat','dissolve','accent','driftTile'].map(key=>gl.getUniformLocation(program,key));
     function surface(slot,name){
       const texture=gl.createTexture();
       gl.activeTexture(gl.TEXTURE0+slot);
@@ -171,6 +184,25 @@ export function glassView(canvas,img,notify,windowImage){
     sea=surface(1,'swell');
     plateB=surface(2,'nextStill');
     portalMap=surface(3,'windowPlate');
+    const drift=surface(4,'drift');
+    driftReady=false;
+    if(!navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType||'')){
+      // Upload once during lens warm-up. A missing map falls back to the
+      // regular two-frame dissolve without delaying the first paint.
+      const context=gl;
+      const upload=()=>{
+        if(context!==gl||context.isContextLost())return;
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D,drift);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,driftImage);
+        driftReady=true;previous='';notify();
+      };
+      if(driftImage.naturalWidth)upload();
+      else{
+        driftImage.onload=upload;
+        driftImage.src=new URL('drift.webp',import.meta.url);
+      }
+    }
     return true;
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();notify()});
@@ -271,7 +303,8 @@ export function glassView(canvas,img,notify,windowImage){
       const fw=Math.max(w,minHeight*ratio),fh=fw/ratio;
       // Crop extra width symmetrically, never the feet in a wide browser.
       const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
-      const budget=pixelBudget(road[3]>=.469 && !cross ? road[0] : -1);
+      // Settle the moving resolution on the approach, before the split.
+      const budget=pixelBudget(road[3]>=.469 && !cross ? progress+road[0] : -1);
       const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(budget/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
       // During the full-screen film, redraw for a decoded frame or a change in
@@ -301,6 +334,9 @@ export function glassView(canvas,img,notify,windowImage){
       gl.uniform2f(params[6],frameTime,cross);
       gl.uniform1f(params[7],source?.blend||0);
       gl.uniform4fv(params[8],accent);
+      const tile=lastFrame-184;
+      const moving=driftReady && source?.blend && tile>=0 && tile<128;
+      gl.uniform2f(params[9],moving?tile%16:-1,moving?Math.floor(tile/16):0);
       gl.drawArrays(gl.TRIANGLES,0,3);
       spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat);
       return true;

@@ -13,13 +13,41 @@ function pace(track,mobile){
   const phase=pullback(track*span),end=pullback(span);
   return sat(phase+(1-end)*ease(.845,end,phase));
 }
+// Distance per source frame. The crest and the widening sky move much
+// faster than the nearly vertical seam. Give them more of the same scroll
+// travel. The four long steps each cover almost two exposures in both cuts.
+const splitTimes=[0];
+const weights=[[146,.97],[156,.9],[180,.78],[194,1.02],[206,1.36],[210,1.36],
+  [222,.93],[242,.74],[252,.74],[260,.82],[268,.98],[280,1.30],[290,1.32],[298,1.26],[312,1.26]];
+for(let i=1;i<weights.length;i++){
+  const [a,lo]=weights[i-1], [b,hi]=weights[i];
+  for(let n=a+1;n<=b;n++){
+    const step=mix(lo,hi,(n-.5-a)/(b-a));
+    const span=[208,232,279,303].includes(n)?1.88:1;
+    splitTimes.push(splitTimes[splitTimes.length-1]+span*step);
+  }
+}
+function splitFrame(raw,phase,base){
+  if(raw<=146||raw>=312)return raw;
+  // Join the existing zoom on both sides, including its endpoint velocity.
+  const start=.684*base,end=mix(.816*base,.845,.792);
+  let lo=0,hi=splitTimes.length-1;
+  const x=sat((phase-start)/(end-start))*splitTimes[hi];
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(splitTimes[mid]<=x)lo=mid;else hi=mid;
+  }
+  const pose=146+lo+(x-splitTimes[lo])/(splitTimes[hi]-splitTimes[lo]);
+  return mix(raw,pose,ease(146,158,raw)*(1-ease(306,312,raw)));
+}
 export function station(track,mobile){
   const phase=pace(track,mobile);
   const base=mobile?5.1/7.9:5.4/8.25;
   const t=sat(phase/base);
   const u=sat((t-.214)/.602);
   const v=sat((phase-.816*base)/(.845-.816*base));
-  const frame=192*u*(.88+.12*u)+135*(v+.63*ease(.42,.98,v)*(1-v));
+  const raw=192*u*(.88+.12*u)+135*(v+.63*ease(.42,.98,v)*(1-v));
+  const frame=splitFrame(raw,phase,base);
   return {t,frame,phase,pass:sat((frame-184)/143),cross:ease(.832,.845,phase)};
 }
 export function camera(w,h,mobile){
@@ -48,7 +76,8 @@ export function ripples(video){
   }
   function draw(shot,box,w,h,phone,leave){
     const {phase,pass}=shot;
-    if(!supported||economical||phase<.708||leave>.44){stop();return}
+    // Load the reflection before the sky opens, without starting playback.
+    if(!supported||economical||phase<.39||leave>.44){stop();return}
     if(!video.hasAttribute('src')){
       video.muted=true;video.src=new URL('silver.mp4',import.meta.url);
       video.preload='auto';video.load();
