@@ -25,22 +25,39 @@ html:has(#placeNav[open]){overflow:hidden}
 #placeNav nav+nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:25px;padding-top:12px;border-top:1px solid #c9bbaa}
 #placeNav nav+nav a{font-size:15px}
 #placeNav nav+nav a:last-child{margin-left:auto;color:#8e2719}
-#stage #ending{outline:none;width:44%}
-#stage #ending h2{font-size:calc(4.01 * var(--q));letter-spacing:-.074em;line-height:1.36;white-space:nowrap;margin:0}
-.pencil-mark{position:absolute;pointer-events:none;left:0;top:100%;width:calc(28 * var(--q));clip-path:inset(0 var(--stroke,100%) 0 0);color:#c93622;transform:rotate(-.85deg)}
-#stage .lastLinks{position:absolute;left:7.05%;bottom:6%;display:flex;align-items:center;gap:2em;color:#62291e;visibility:hidden;opacity:0;font:550 clamp(15px,1.15vw,21px)/1.35 Wanted,sans-serif}
+#stage .lastLinks{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:2em;color:#62291e;visibility:hidden;opacity:0;font:550 clamp(15px,1.15vw,21px)/1.35 Wanted,sans-serif}
 #stage .lastLinks button,#stage .lastLinks a{color:inherit;min-height:44px;display:flex;align-items:center;gap:.62em;border-bottom:1px solid #88493777;text-decoration:none;letter-spacing:-.035em;pointer-events:auto}
 #stage .lastLinks[inert]>*{pointer-events:none}
 #stage .lastLinks :focus-visible,#stage .kotto:focus-visible{outline:2px solid #a42816;outline-offset:3px}
-.mobile #stage:not(.wide) #ending{top:calc(var(--safeT) + 68 * var(--h));width:90%}
-.mobile #stage:not(.wide) #ending h2{font-size:min(8.75cqw,calc(var(--h)*4.91))}
-.mobile #stage:not(.wide) .pencil-mark{width:min(57cqw,calc(var(--h)*33))}
-.mobile #stage .lastLinks{bottom:calc(var(--safeB) + 5.5 * var(--h));left:var(--pad);gap:1.6em;font-size:clamp(13px,3.9cqw,18px)}
-.mobile #stage.wide #ending h2{font-size:min(4.4cqw,7.9dvh)}
-.mobile #stage.wide .pencil-mark{width:min(29cqw,52dvh)}
-.mobile #stage.wide .lastLinks{gap:1.25em;font-size:clamp(12px,1.78cqw,16px)}
-@media(max-aspect-ratio:11/10),(max-width:740px){
-  .desktop #stage #ending{width:89%;top:65%}
-  .desktop #stage #ending h2{font-size:min(8.6vw,4.84dvh)}
-  .desktop #stage .pencil-mark{width:min(57vw,30dvh)}
+
+/* 04. Both the outline and the glass have an origin at the centre of the lamp. */
+#optics,#focusField,#focusField::after{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#optics,#ending{visibility:hidden}
+#focusField{background:#061723}
+#focusField img,#lensPhoto{position:absolute;inset:0;transform-origin:0 0;max-width:none}
+#focusField img{filter:blur(clamp(8px,1.15vw,26px)) saturate(.75)}
+#focusField::after{content:"";background:
+ linear-gradient(90deg,#001421e6 4%,#001825c7 33%,#0122304a 80%,#05243345),
+ linear-gradient(0deg,#061423ad,transparent 70%,#180e0454);box-shadow:inset 15px 25px 95px #00111c66}
+#dawn{background:linear-gradient(98deg,#fffaeab0,#fff8e983 55%,#f5e9d736),url("assets/desk.webp") 53% 0/max(174%,300vh) auto no-repeat,#f8f2dc}
+#shopLens,#lensPencil,#rimLight{position:absolute;top:0;left:0;transform-origin:center}
+#shopLens{width:520px;height:520px;margin:-260px;border-radius:50%;isolation:isolate;overflow:hidden;
+ background:#ffebc1;box-shadow:0 26px 42px -8px #00070f80,0 7px 10px #03122177,0 -2px 4px #d9f2ff85}
+#lensGlow,.glassFilm,#lensRim{position:absolute;inset:0;border-radius:50%}
+#lensGlow{background:radial-gradient(ellipse,#fff9da 15%,#ffdfa4d9 50%,#acbfc65c 70%)}
+.glassFilm{box-shadow:inset 0 0 19px 5px #00314f9c,inset -21px -24px 55px #0b283752,inset 14px 20px 35px #78c4f759;
+ background:radial-gradient(ellipse 68% 55% at 25% -6%,#ecfcffd9,#c5f6ff22 57%,transparent 61%),radial-gradient(ellipse 54% 45% at 96% 109%,#2939748c,transparent 68%)}
+#lensShine{position:absolute;inset:-32% -49%;background:linear-gradient(117deg,transparent 34%,#feffe621 45%,#d0ffff2b 49%,#f8f9e11c 53%,transparent 60%);mix-blend-mode:screen}
+#lensRim{background:conic-gradient(from -37deg,#c5e0f0,#e6ffff 2%,#89d4da 5.1%,#c6f6ff 7%,#1d4758 13%,#6196a7 15%,#cbf8ff 17%,#1a4354 25%,#0a3245 34%,#84c4cf 37%,#ffd7a2 43%,#e0fafd 49%,#538498 52%,#11394c 59%,#0d374a 74%,#326271 76%,#99dfea 82%,#efffff 85%,#81715a 88%,#a5d5e2 93%,#c5e0f0);
+ --bevel:radial-gradient(circle closest-side,transparent 96.2%,#0008 96.5%,#000 97%,#0005 97.4%,#fff 98%,#000 99%,#fffc 99.7%);
+ -webkit-mask:var(--bevel);mask:var(--bevel);border:1px solid #c9edff}
+#lensPencil{width:600px;height:600px;margin:-300px;overflow:visible}
+#rimLight{margin:-36px;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 3%,#fffadd 7%,#ffd999af 16%,#ffa55054 34%,transparent 69%);mix-blend-mode:screen}
+#stage #nocturne #ending{position:absolute;outline:none;top:50%;left:50%;width:max-content;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#stage #nocturne #ending h2{font:400 min(7.65vw,13.12vh)/1.47 var(--story);letter-spacing:-.077em;text-indent:0;color:#231f1b;white-space:nowrap;margin:0}
+.inkLine{position:relative;display:inline-block}
+#opticalWord{position:relative;display:inline-block;margin-right:.158em}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ .inkLine{color:transparent;background:radial-gradient(circle at var(--center,50% 50%),#231f1b var(--cut,0px),#fff5e4 var(--cut,0px));background-clip:text;-webkit-background-clip:text}
 }
+@media (forced-colors:active){.inkLine{color:CanvasText}}

@@ -63,35 +63,7 @@ function size(){
  }
  district.measure(W,H);
 }
-// Draw the pencil mark once with multiple slightly offset, irregular fibers.
-// Paper, stroke and tip stay in a common coordinate system through resizes.
-const track=id('track'),grain=id('grain'),len=track.getTotalLength();
-const sample=t=>track.getPointAtLength(clamp(t)*len);
-const pts=Array.from({length:640},(_,i)=>sample(i/639));
-// Keep the same start point, pressure and overlap, but lay the stroke on the rim.
-const ring=pts.map(p=>{
- const r=Math.hypot(p.x,p.y),k=(260+.13*(r-260))/r;
- return {x:p.x*k,y:p.y*k};
-});
-let seed=39412;
-const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
-for(let j=0;j<17;j++){
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');
- let d='',rimPath='';
- pts.forEach((p,i)=>{
-   const from=pts[Math.max(0,i-1)],to=pts[Math.min(639,i+1)],angle=Math.atan2(to.y-from.y,to.x-from.x);
-   const delta=(j-8)*.66*(.9+.13*Math.cos(i*.052)+.09*Math.sin(i*.13))+(random()-.5)*(j%3===0?3.1:1.7);
-   const point=v=>(i?'L':'M')+(v.x-Math.sin(angle)*delta).toFixed(2)+' '+(v.y+Math.cos(angle)*delta).toFixed(2);
-   d+=point(p);rimPath+=point(ring[i]);
- });
- path.setAttribute('d',d);path.setAttribute('stroke-width',.75+random()*.9);
- path.setAttribute('pathLength',len);path.setAttribute('stroke',['#e32816','#fb311a','#c8170c'][j%3]);
- path.setAttribute('opacity',j>2&&j<14?.88:.48);grain.appendChild(path);
- const rimStroke=path.cloneNode();
- rimStroke.setAttribute('d',rimPath);rimStroke.setAttribute('pathLength',1);
- id('lensGrain').appendChild(rimStroke);
-}
-grain.setAttribute('stroke-dasharray',len+' '+len);
+const {grain,len,sample,random,ring}=createPlacePencil(false);
 // The same pencil texture returns under the owner's sentence.
 const fibers=id('fibers'),guide=id('underlineGuide'),run=guide.getTotalLength();
 for(let i=0;i<12;i++){

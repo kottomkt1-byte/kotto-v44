@@ -7,13 +7,12 @@ function placeFinish(t){
  bar.inert=amount<.9;
  bar.style.opacity=amount;
  bar.style.visibility=amount?'visible':'hidden';
- document.getElementById('ending').style.setProperty('--stroke',(1-amount)*100+'%');
 }
 (()=>{
  const touch=matchMedia('(max-width:760px), (max-aspect-ratio:11/10), (pointer:coarse) and (max-height:560px)').matches;
  const name=touch?'mobile':'desktop';
- // The PC template, styles and animation share the same release.
- const revision=touch?'':new URL(document.currentScript.src).search;
+ // The templates, styles and animation share the same release.
+ const revision=new URL(document.currentScript.src).search;
  const load=(path,style=false)=>new Promise((ok,fail)=>{
    const node=document.createElement(style?'link':'script');
    const url='place/'+path+revision;
@@ -36,6 +35,8 @@ function placeFinish(t){
    const css=load(name+'.css',true);
    const model=load(touch?'district.js':'theatre.js');
    const main=id(name).content;
+   main.querySelector('#vellum').before(id('outro').content);
+   id('outro').remove();
    document.body.insertBefore(main,nav);
    id('desktop').remove();id('mobile').remove();
    document.querySelector('.navKey').onclick=()=>nav.showModal();

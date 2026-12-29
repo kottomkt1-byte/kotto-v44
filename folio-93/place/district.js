@@ -1,6 +1,6 @@
 'use strict';
 // Measurements are in the 911 x 1726 miniature, not the viewport.
-function createTown({photos,stops,go,reduce,stopTravel,jump}){
+function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  const $=id=>document.getElementById(id), many=sel=>[...document.querySelectorAll(sel)];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
  const ramp=(v,a,b)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
@@ -14,6 +14,10 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
     if(control)el.inert=v<.6;
  }
  const town=$('nocturne'),previous=$('prior'),building=$('theatre'),rail=$('elevator'),sky=$('hills'),bill=$('lightbox'),cover=$('placard');
+ const optics=makeOptics({photos,ring,mix,ramp,show:(el,v)=>fade(el,v,el.id==='ending')});
+ $('lensTap').onclick=()=>go('end');
+ // Keep the miniature print behind the existing storefront light and shadow.
+ $('captionNight').before(bill);
  const hands=many('#elevator button');
  for(const key of ['aerials','leaves']){
     const fragment=$('tenement').cloneNode();
@@ -62,7 +66,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
  ];
  const proofLabels=['소식 보기','길 안내 보기','등록 사진 보기'];
  let selected=-1,level=0,live=false,shown=-1,frame,sceneTime=0;
- let width,h,top,bottom,wide,pitches,smallPlate,flight;
+ let width,h,top,bottom,wide,pitches,flight;
  function plan(from,to){
    flight=null;
    if(reduce.matches||from<stops.town-.05)return;
@@ -113,13 +117,13 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
    lines.push({a,read,question:[...a.querySelectorAll('h3 b')],body:a.querySelector('.answer')});
    return row.firstElementChild;
  });
- // Use a single copy of the photo on its way from the handset to the lit
- // storefront frame, and from that frame to the final paper print.
+ // The wall and the lens always carry the photo chosen on the first screen.
  function pick(i){
     if(i===selected)return;
     selected=i;
     const photo=photos[i],v=variants[i];
     cover.src=photo.img.src;
+    optics.select(i);
     const k=202/photo.crop;
     cover.style.width=px(photo.size[0]*k);cover.style.height=px(photo.size[1]*k);
     cover.style.left=px(101-photo.anchor[0]*k);cover.style.top=px(103-photo.anchor[1]*k);
@@ -148,8 +152,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
      const mark=i===3?baseline-(wide?0:.01*h):baseline;
      pitches.push([target-u*x[i],mark-u*cent[i],u]);
    }
-   const edge=wide?Math.min(.39*width,.71*h):Math.min(.728*width,.361*h);
-   smallPlate=[width*(wide?.74:.5),top+h*(wide?.5:.309),edge,edge,wide?2:-2.4];
+   optics.measure(width,opts.H,opts);
    const space=wide?0:titleY-top;
    const mid=wide?titleY:top+space*.52;
    town.style.setProperty('--titleY',px(mid));
@@ -162,14 +165,13 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
    });
    if(open)placePaper(0);
  }
- function renderPhoto(box,opacity,paper=0){
+ function renderPhoto(box,opacity){
     const [x,y,w,b,ang]=box;
     const z=w/202;
     move(bill,x-101*z,y-103*z,z,ang);
     const pct=clamp((1-b/(z*206))*50,0,49.9);
-    bill.style.clipPath=pct>.08&&paper===0?'inset('+pct+'% 0)':'none';
-    $('mountLight').style.opacity=paper;
-    $('varnish').style.opacity=(1-paper)*ramp(sceneTime,2.65,3.01);
+    bill.style.clipPath=pct>.08?'inset('+pct+'% 0)':'none';
+    $('varnish').style.opacity=ramp(sceneTime,2.65,3.01);
     fade(bill,opacity);
  }
  function transfer(source,preview){
@@ -187,7 +189,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
  }
  function paint(raw,pic){
    if(!live){town.hidden=false;town.inert=false;town.style.visibility='visible';live=true}
-   const sequence=['news',...chapters];
+   const sequence=['news','town',...names,'lens','end'];
    const pos=reduce.matches?stops[sequence.reduce((a,b)=>Math.abs(raw-stops[a])<Math.abs(raw-stops[b])?a:b)]:raw;
    sceneTime=pos;pick(pic);
    const arrival=ramp(pos,stops.news,2.847);
@@ -202,12 +204,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
    const direct=flight&&level>flight.low&&level<flight.high;
    const u=direct?(level-flight.low)/(flight.high-flight.low):0;
    const arrivalLevel=direct&&!flight.low?u:level;
-   const depth=ramp(level,0,4),zoom=ramp(arrivalLevel,.08,.94),last=ramp(level,4.07,4.94);
-   // The shop print belongs behind the same mask as the rooms until
-   // the reader reaches the storefront and the print lifts off the wall.
-   const mask=$('captionNight');
-   if(level<=4&&bill.nextElementSibling!==mask)mask.before(bill);
-   if(level>4&&bill.previousElementSibling!==$('dawn'))$('dawn').after(bill);
+   const depth=ramp(level,0,4),zoom=ramp(arrivalLevel,.08,.94),last=clamp(level-4);
    let [x,y,z]=pitches[0];
    if(direct){
      [x,y,z]=lerp(pitches[flight.low],pitches[flight.high],ramp(u,.061,.94));
@@ -222,17 +219,13 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
    sky.firstElementChild.style.transform='translate3d(-50%,'+px(h*(.028*(1-a)+.064*zoom-.205*depth))+',0) scale('+(1+.13*zoom)+')';
    move($('celestial'),0,-h*.21*depth);
    frame=[x+z*267.4,y+z*1377,202*z,206*z,0];
-   if(pos>=stops.town-.002){
-      const m=lerp(frame,smallPlate,last);
-      m[1]-=Math.sin(last*Math.PI)*h*.04;
-      renderPhoto(m,1,ramp(last,.1,.79));
-   }
+   if(pos>=stops.town-.002)renderPhoto(frame,1);
    const title=ramp(pos,2.733,3.05)*(1-ramp(arrivalLevel,.05,.48));
    fade($('titles'),title);fade($('entry'),title,true);
    $('titles').style.transform='translateY(calc(-50% + '+px(h*(.022*(1-a)-.055*zoom))+'))';
    fade($('signs'),a*(1-ramp(arrivalLevel,.04,.36)),true);
    const focus=ramp(arrivalLevel,.09,.83);
-   const active=direct?(u<.5?flight.low:flight.high):Math.round(level);
+   const active=direct?(u<.5?flight.low:flight.high):last>.19?5:Math.round(level);
    if(active!==shown){
       shown=active;
       if(shown)delete town.dataset.lit;
@@ -240,7 +233,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
       hands.forEach((el,i)=>el.setAttribute('aria-current',i+1===active?'step':'false'));
       if(!open&&shown>0)$('status').textContent=shown===5?'안경을 이해하고 플레이스를 관리합니다.':labels[shown-1]+' '+quotes[shown-1].join(' ');
    }
-   const visible=focus*(1-ramp(last,0,.39));
+   const visible=focus*(1-ramp(last,.005,.125));
    fade($('captionNight'),focus);
    fade($('topline'),visible,true);fade(rail,visible,true);
    $('spark').style.transform='translate3d('+((clamp(level,1,4)-1)*100)+'%,0,0)';
@@ -250,10 +243,10 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
       const on=ramp(pos,2.635+i*.056,2.832+i*.056);
       const cold=(1-on)*.95+focus*ramp(dist,.1,.82)*(i===3?.67:.91);
       shades[i].style.opacity=clamp(cold);
-      shades[i].nextElementSibling.inert=level>.14&&dist>.23;
+      shades[i].nextElementSibling.inert=(level>.14&&dist>.23)||last>.035;
       if(i<3)bulbs[i].style.opacity=clamp(1-cold);
       roomButtons[i].style.opacity=ramp(pos,2.723+i*.048,2.962+i*.047);
-      const intro=ramp(d,-.59,-.15),done=ramp(d,.13,.49);
+      const intro=ramp(d,-.59,-.15),done=i===3?ramp(last,.018,.15):ramp(d,.13,.49);
       const weight=intro*(1-done);
       fade(a,weight,true);
       if(weight>0){
@@ -262,11 +255,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
         body.style.opacity=ramp(d,-.48,-.13);
       }
    });
-   fade($('dawn'),ramp(last,.06,.74));
-   const copy=ramp(last,.42,.95);
-   fade($('ending'),copy,true);
-    placeFinish(last);
-   $('ending').style.transform='translateY(calc(-50% + '+px(22*(1-copy))+'))';
+   optics.paint(last,{x,y,z});
    $('vellum').style.opacity=.041*arrival;
    return pos>=stops.town-.002;
  }
@@ -422,5 +411,5 @@ function createTown({photos,stops,go,reduce,stopTravel,jump}){
     if(open)closeSheet(true);
  }
  return {resize,paint,transfer,exit,cancel,key,plan,free:()=>{flight=null},busy:()=>open||!!slide?.active,
-   control:key=>key==='town'?roomButtons[0]:key==='end'?$('ending'):lines[names.indexOf(key)]?.read};
+   control:key=>key==='town'?roomButtons[0]:key==='end'?$('ending'):key==='lens'?$('lensTap'):lines[names.indexOf(key)]?.read};
 }

@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#c9e0f3">
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" href="place/assets/WantedSansVariable.woff2" crossorigin>
-<link rel="stylesheet" href="place/site.css">
+<link rel="stylesheet" href="place/site.css?v=lens-2">
 <script src="place/assets/gsap.min.js" defer></script>
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
-<script src="place/site.js?v=pc-lens-1" defer></script>
+<script src="place/optics.js?v=lens-2" defer></script>
+<script src="place/site.js?v=lens-2" defer></script>
 </head>
 <body data-edition="services" data-key="place">
 <template id="desktop">
@@ -286,28 +287,6 @@
        <span>대표 사진 바꾸기</span>
      </button>
   </nav>
-  <div id="optics" aria-hidden="true">
-    <div id="focusField"><img alt=""></div>
-    <div id="dawn"></div>
-    <div id="shopLens">
-      <img id="lensPhoto" alt="">
-      <div class="glassFilm"></div>
-      <div id="lensShine"></div>
-      <div id="lensRim"></div>
-      <div id="lensGlow"></div>
-    </div>
-    <svg id="lensPencil" width="600" height="600" viewBox="-300 -300 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g id="lensGrain" stroke-dasharray="1 1" stroke-dashoffset="1"></g>
-    </svg>
-    <div id="rimLight"></div>
-  </div>
-  <div id="ending" tabindex="-1" aria-label="고또마케팅">
-    <h2><span class="inkLine"><span id="opticalWord">안경</span>을 이해하고</span><br><span class="inkLine">플레이스를 관리합니다.</span></h2>
-  </div>
-  <nav class="lastLinks" aria-label="플레이스 관리 메뉴" inert>
-    <button data-go="desk">다른 사진 고르기</button>
-    <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
-  </nav>
   <div id="vellum" aria-hidden="true"></div>
 </section>
   <div class="sr" id="status" role="status" aria-live="polite"></div>
@@ -537,8 +516,7 @@
   </div>
   <div id="signs" role="group" aria-label="방을 눌러 플랫폼 보기"></div>
   <div id="captionNight" aria-hidden="true"></div>
-  <div id="dawn"></div>
-  <div id="lightbox" aria-hidden="true"><div id="mountLight"></div><div class="printMount"><img id="placard" alt=""><div class="patina" id="varnish"></div></div></div>
+  <div id="lightbox" aria-hidden="true"><div class="printMount"><img id="placard" alt=""><div class="patina" id="varnish"></div></div></div>
   <div id="titles">
     <h2 id="title2216">
       <span class="sr">밤 10시 16분</span>
@@ -574,19 +552,8 @@
     <button data-level="3" aria-label="2층 구글 지도">2<span>층</span></button>
     <button data-level="4" aria-label="1층 안경원">1<span>층</span></button>
   </nav>
-  <div id="ending" tabindex="-1" aria-label="고또마케팅">
-    <h2>안경을 이해하고<br>플레이스를 관리합니다.</h2>
-    <svg class="pencil-mark" aria-hidden="true" viewBox="0 0 425 20" fill="none" stroke="currentColor" stroke-linecap="round">
-      <path d="M4 14 Q169 -.7 413 9 Q249 5 31 16" stroke-width="4"/>
-      <path d="M6 18 Q191 2 421 11 M28 12Q158 0 396 8" stroke-width="1.3"/>
-      <path d="M17 13 Q165 6 418 8 M1 15 Q210 1 416 6" stroke-width=".8"/>
-    </svg>
-  </div>
-  <nav class="lastLinks" aria-label="플레이스 관리 메뉴" inert>
-    <button data-go="desk">다른 사진 고르기</button>
-    <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
-  </nav>
   <div id="vellum" aria-hidden="true"></div>
+  <button id="lensTap" type="button" aria-label="렌즈에서 마지막 문장까지 보기" hidden></button>
   <div id="drawer" hidden>
    <button type="button" id="shadow" aria-label="예시 닫기" tabindex="-1"></button>
    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
@@ -611,6 +578,30 @@
   <div class="sr" id="status" role="status" aria-live="polite"></div>
  </section>
 </main>
+</template>
+<template id="outro">
+  <div id="optics" aria-hidden="true">
+    <div id="focusField"><img alt=""></div>
+    <div id="dawn"></div>
+    <div id="shopLens">
+      <img id="lensPhoto" alt="">
+      <div class="glassFilm"></div>
+      <div id="lensShine"></div>
+      <div id="lensRim"></div>
+      <div id="lensGlow"></div>
+    </div>
+    <svg id="lensPencil" width="600" height="600" viewBox="-300 -300 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g id="lensGrain" stroke-dasharray="1 1" stroke-dashoffset="1"></g>
+    </svg>
+    <div id="rimLight"></div>
+  </div>
+  <div id="ending" tabindex="-1" aria-label="고또마케팅">
+    <h2><span class="inkLine"><span id="opticalWord">안경</span>을 이해하고</span><br><span class="inkLine">플레이스를 관리합니다.</span></h2>
+  </div>
+  <nav class="lastLinks" aria-label="플레이스 관리 메뉴" inert>
+    <button data-go="desk">다른 사진 고르기</button>
+    <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
+  </nav>
 </template>
 <dialog id="placeNav" aria-label="플레이스 관리 메뉴">
   <button type="button" id="closeNav" aria-label="메뉴 닫기">×</button>

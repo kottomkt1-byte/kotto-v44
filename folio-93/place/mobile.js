@@ -33,31 +33,12 @@ const rect=(w,h)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
 const polygon=pts=>'polygon('+pts.map(p=>p.map(v=>v.toFixed(2)+'px').join(' ')).join(',')+')';
 const visible=(el,ok)=>{el.style.visibility=ok?'visible':'hidden'};
 const phoneSlot=[[882,402],[1148,400],[1148,679],[882,680]];
-// Draw the pencil mark once with multiple slightly offset, irregular fibers.
-// Paper, stroke and tip stay in a common coordinate system through resizes.
-const track=id('track'),grain=id('grain'),len=track.getTotalLength();
-const sample=t=>track.getPointAtLength(clamp(t)*len);
-const pts=Array.from({length:384},(_,i)=>sample(i/383));
-let seed=39412;
-const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
-for(let j=0;j<13;j++){
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');
- let d='';
- pts.forEach((p,i)=>{
-   const from=pts[Math.max(0,i-1)],to=pts[Math.min(383,i+1)],angle=Math.atan2(to.y-from.y,to.x-from.x);
-   const delta=(j-6)*.9*(.9+.13*Math.cos(i*.052)+.09*Math.sin(i*.13))+(random()-.5)*(j%3===0?3.1:1.7);
-   d+=(i?'L':'M')+(p.x-Math.sin(angle)*delta).toFixed(2)+' '+(p.y+Math.cos(angle)*delta).toFixed(2);
- });
- path.setAttribute('d',d);path.setAttribute('stroke-width',.75+random()*.9);
- path.setAttribute('pathLength',len);path.setAttribute('stroke',['#e32816','#fb311a','#c8170c'][j%3]);
- path.setAttribute('opacity',j>2&&j<11?.88:.48);grain.appendChild(path)
-}
-grain.setAttribute('stroke-dasharray',len+' '+len);
+const {grain,len,sample,random,ring}=createPlacePencil(true);
 
 const cards=id('cards'),desk=id('desk'),artist=id('artist'),browse=id('browse'),editor=id('editor');
 const rotIndex=i=>(i%3+3)%3,primary=()=>rotIndex(Math.round(clock.turn));
 const clock={page:0,turn:0,q:0,press:0};
-const stops={top:0,desk:1,day:1.4,night:1.99,news:2.52,town:3.14,naver:3.82,kakao:4.44,google:5.06,shop:5.68,end:6.35};
+const stops={top:0,desk:1,day:1.4,night:1.99,news:2.52,town:3.14,naver:3.82,kakao:4.44,google:5.06,shop:5.68,lens:6.08,end:6.88};
 const waypoints=Object.keys(stops);
 const nearest=(page,ids=waypoints)=>ids.reduce((a,b)=>Math.abs(page-stops[a])<Math.abs(page-stops[b])?a:b);
 let preview=-1,booted=false,settling=0;
@@ -99,7 +80,8 @@ function size(){
  const fk=wide?hk:Math.min(H*.00089,W*.00216);
  hero={x:W*(wide?.69:.402),y:wide?H*.57:Math.max(topPad+.702*h,H-hk*366),k:hk,d:-2.1};
  finalPhone={x:W*(wide?.69:.442),y:wide?H*.57:H-394*fk,k:fk,d:0};
- district.resize({W,H,top:topPad,bottom:bottomPad,wide});
+ const pad=wide?12+Math.max(id('safe').offsetLeft,W-id('safe').offsetLeft-id('safe').offsetWidth):0;
+ district.resize({W,H,top:topPad,bottom:bottomPad,wide,pad});
 }
 function photo(i,x,y,width,angle,slot=0,alpha=1){
  const src=photos[i],k=width/src.crop;
@@ -171,7 +153,7 @@ for(let i=0;i<12;i++){
 }
 fibers.setAttribute('stroke-dasharray','1 1');
 
-const district=createTown({photos,stops,go,reduce,stopTravel,jump});
+const district=createTown({photos,stops,go,reduce,stopTravel,jump,ring});
 const thumbs=all('#album button'),tabs=all('#tabs button');
 thumbs.forEach((el,i)=>{
  el.querySelector('img').src=photos[i].img.src;
@@ -533,8 +515,11 @@ function go(name,instant=false){
  const pc={page:previous};
  district.plan(previous,name);
  const limit=name==='town'&&previous>stops.shop+.1?1.42:target>=stops.town?1.07:1.75;
- const duration=Math.min(limit,Math.max(.44,Math.sqrt(Math.abs(target-previous))*1.055));
- travel=gsap.to(pc,{page:target,duration,ease:'power2.inOut',onUpdate:()=>jump(pc.page),onComplete:done});
+ const throughLens=Math.min(previous,target)>=stops.shop-.07;
+ const distance=Math.abs(target-previous);
+ const duration=throughLens?Math.max(.28,4.35*distance/(stops.end-stops.shop)):
+   Math.min(limit,Math.max(.44,Math.sqrt(distance)*1.055));
+ travel=gsap.to(pc,{page:target,duration,ease:throughLens?'none':'power2.inOut',onUpdate:()=>jump(pc.page),onComplete:done});
 }
 all('[data-go]').forEach(el=>el.addEventListener('click',()=>{
  const key=el.dataset.go;
@@ -572,6 +557,13 @@ function gentleSettle(){
     if(travel||inAction()||touches||refreshing||district.busy()||reduce.matches)return;
     const p=clock.page;
     if(p<stops.desk-.113)return;
+    // Let the reader pause in the lens or reverse a partial pencil stroke.
+    // Only settle the short, static tail so the final actions are available.
+    if(p>stops.shop){
+       panStart=null;
+       if(p>stops.end-.102&&p<stops.end-.015)go('end');
+       return;
+    }
     let name=nearest(p);
     // Native momentum can cover several floors. Give only the first
     // quarter of a deliberate, slow swipe a shorter activation threshold.
