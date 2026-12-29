@@ -159,6 +159,30 @@ html:not(.journey) .captions{min-height:5em}
  .journey .close a{bottom:4%}
  .journey .captions{bottom:4.8%}
 }
+
+.refraction{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html:not(.journey) .refraction,.refraction[hidden]{display:none}
+.inspection{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;bottom:1px;left:50%}
+.formats{-webkit-user-select:none;user-select:none}
+.album{position:absolute;top:var(--album-y);left:0;width:100%;height:var(--album-size);transform:translateY(-50%);display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}
+.album button{width:23%;height:100%;pointer-events:auto;position:relative;touch-action:pan-y pinch-zoom}
+.album .play{position:absolute;left:50%;transform:translateX(-50%);width:calc(var(--album-size)*var(--shape,.8));border-radius:8%}
+.album button:focus-visible{outline-offset:-4px}
+.album .prev{cursor:w-resize}
+.album .next{cursor:e-resize}
+.album .prev:after,.album .next:after{position:absolute;top:50%;content:"";width:15px;height:15px;border-bottom:2.5px solid white;border-left:2.5px solid white;filter:drop-shadow(0 1px 4px #11041a99);opacity:.85}
+.album .prev:after{left:3vw;transform:rotate(45deg)}
+.album .next:after{right:3vw;transform:rotate(225deg)}
+.portrait .album button:not(.play),html:not(.journey) .album button:not(.play){display:none}
+html:not(.journey) .examples{position:relative}
+.journey .scene.formats:not(.active) button{pointer-events:none}
+.journey .modes{z-index:1}
+.journey .close a::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(92deg,#fc9435,#eb1362,#6527d9);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.journey .close a:is(:hover,:focus-visible,:active)::after{transform:scaleX(1)}
+@media(hover:hover){
+ .album .prev:after,.album .next:after{opacity:0;transition:opacity .2s}
+ .album button:is(:hover,:focus-visible):after{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -197,7 +221,13 @@ html:not(.journey) .captions{min-height:5em}
    <div class="modes" role="tablist" aria-label="인스타그램 운영 형식"><button type="button" role="tab" id="format-0" aria-controls="format-view" aria-selected="true" tabindex="0">피드</button><button type="button" role="tab" id="format-1" aria-controls="format-view" aria-selected="false" tabindex="-1">릴스</button><button type="button" role="tab" id="format-2" aria-controls="format-view" aria-selected="false" tabindex="-1">스토리</button><button type="button" role="tab" id="format-3" aria-controls="format-view" aria-selected="false" tabindex="-1">하이라이트</button></div>
    <div class="examples" id="format-view" role="tabpanel" aria-labelledby="format-0">
     <div class="format-art" role="img" aria-label="주황색, 붉은색, 보라색 렌즈의 겹치는 색"><canvas aria-hidden="true"></canvas></div>
-    <div class="captions" aria-live="polite" aria-atomic="true"><p data-alt="주황색, 붉은색, 보라색 렌즈의 겹치는 색">새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p><p hidden data-alt="회색 안경테의 옆 장식에서 착용 모습으로 이어지는 사진">안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p><p hidden data-alt="흰 바닥 위에 놓인 투명 안경테">재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p><p hidden data-alt="주황색 출입문으로 찾아가는 길">찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p></div>
+    <video muted playsinline preload="none" class="inspection" data-file="acetate/inspection-dfc458459b.mp4" aria-hidden="true" tabindex="-1"></video>
+    <div class="album">
+     <button type="button" class="prev" aria-label="이전 형식"></button>
+     <button type="button" class="play" aria-label="피드 다음 사진"></button>
+     <button type="button" class="next" aria-label="다음 형식"></button>
+    </div>
+    <div class="captions" aria-live="polite" aria-atomic="true"><p data-alt="주황색, 붉은색, 보라색 렌즈의 겹치는 색">새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p><p hidden data-alt="렌즈와 피팅 기준점, 코받침과 경첩을 살펴보는 과정">안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p><p hidden data-alt="흰 바닥 위에 놓인 투명 안경테">재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p><p hidden data-alt="주황색 출입문으로 찾아가는 길">찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p></div>
    </div>
    <dl class="plain-formats"><dt>피드</dt><dd>새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</dd><dt>릴스</dt><dd>안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</dd><dt>스토리</dt><dd>재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</dd><dt>하이라이트</dt><dd>찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</dd></dl>
   </section>
@@ -207,10 +237,10 @@ html:not(.journey) .captions{min-height:5em}
    <p>매장에서 주로 만나는 손님과 알리고 싶은 업무에 맞춰 게시물 주제와 운영 방법을 제안합니다.</p>
    <a href="contact.html?service=instagram">인스타그램 운영 문의하기<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></a>
   </section>
-  <div hidden aria-hidden="true"><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/paper-soft-6dca83ff49.webp" data-art="paperSoft" alt="" decoding="async" draggable="false" ><img src="acetate/monitors-soft-e37746f12f.webp" data-art="twoSoft" alt="" decoding="async" draggable="false" ><img src="acetate/round-rim-e40172f2e4.webp" data-art="roundrim" alt="" decoding="async" draggable="false" ><img src="acetate/round-light-6847a0372a.webp" data-art="roundlight" alt="" decoding="async" draggable="false" ><img src="acetate/frame-rim-d381d6dec6.webp" data-art="framerim" alt="" decoding="async" draggable="false" ><img src="acetate/frame-light-b400b7a3f0.webp" data-art="framelight" alt="" decoding="async" draggable="false" ><img src="acetate/vert-rim-b97b81f87b.webp" data-art="vertrim" alt="" decoding="async" draggable="false" ><img src="acetate/vert-light-7068e07854.webp" data-art="vertlight" alt="" decoding="async" draggable="false" ></div>
+  <div hidden aria-hidden="true"><img src="acetate/cover-b26b54d9fa.webp" data-art="poster" alt="" decoding="async" draggable="false" ><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/paper-soft-6dca83ff49.webp" data-art="paperSoft" alt="" decoding="async" draggable="false" ><img src="acetate/monitors-soft-e37746f12f.webp" data-art="twoSoft" alt="" decoding="async" draggable="false" ><img src="acetate/round-rim-e40172f2e4.webp" data-art="roundrim" alt="" decoding="async" draggable="false" ><img src="acetate/round-light-6847a0372a.webp" data-art="roundlight" alt="" decoding="async" draggable="false" ><img src="acetate/frame-rim-d381d6dec6.webp" data-art="framerim" alt="" decoding="async" draggable="false" ><img src="acetate/frame-light-b400b7a3f0.webp" data-art="framelight" alt="" decoding="async" draggable="false" ><img src="acetate/vert-rim-b97b81f87b.webp" data-art="vertrim" alt="" decoding="async" draggable="false" ><img src="acetate/vert-light-7068e07854.webp" data-art="vertlight" alt="" decoding="async" draggable="false" ></div>
  </div></div>
 </main>
-<script type="module" src="acetate/main-3K6LIDVS.js"></script>
+<script type="module" src="acetate/main-2LGF6GGP.js"></script>
 </body>
 </html>
 
