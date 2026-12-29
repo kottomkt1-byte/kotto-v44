@@ -37,7 +37,7 @@ html.cinema.over-gate .journey{color:#fffdf6;filter:drop-shadow(0 1px 2px #11192
   html:not(.paused) #optics{height:610svh}
   .still-sea img{height:70svh}
 }
-html.on-surf.cinema .journey{color:#fffbf3;filter:drop-shadow(0 1px 2px #0b182488)}
+html.on-surf.in-optics .journey{color:#fffbf3;filter:drop-shadow(0 1px 2px #0b182488)}
 @media(min-aspect-ratio:1001/1000) and (min-width:761px) and (min-height:511px){
   html.on-surf.reading:not(.paper-head) .perimeter{
     color:#fffbf3;text-shadow:0 1px 4px #101b25
@@ -45,7 +45,6 @@ html.on-surf.cinema .journey{color:#fffbf3;filter:drop-shadow(0 1px 2px #0b18248
 }
 html.on-surf:not(.under-sea) #menu{text-shadow:0 1px 5px #fff,0 0 3px #fff}
 html.in-optics .expert{will-change:transform,opacity}
-html.in-optics #optics .aperture{will-change:clip-path}
 /* Grade the film behind the controls on the existing GPU surface, without
    mounting a new gradient, shadow filter or layer as the lens crosses them. */
 html.in-optics header:after{display:none}

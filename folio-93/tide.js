@@ -8,6 +8,18 @@ float luma(vec3 c){return dot(c,vec3(.213,.715,.072));}
 // Register the first spray with the window reflected in the demo lens.
 // Coordinates are relative to the centre of the optic, in lens radii.
 const vec2 windowLight=vec2(.37,-.36);
+// Propagate the exposure outwards from the rim, faster along the swell.
+// The bounded delay lets the wash reach even the widest viewport by .133.
+float tideOpening(vec2 q,float r,float t){
+  if(t>=.133)return 1.;
+  if(t<=0.)return 0.;
+  vec2 dir=q/max(r,1.);
+  float crossWave=dir.y+.48*dir.x;
+  float ripple=.12*sin(4.7*q.y+2.3*q.x-27.*t)+.06*sin(8.2*q.x-3.5*q.y+23.*t);
+  float distanceOut=max(0.,r-1.)*(.84+.47*sq(crossWave)-.29*dir.x+ripple);
+  float delay=.088*distanceOut/(1.38+distanceOut);
+  return S(delay,delay+.045,t);
+}
 float releaseGlass(vec2 q,float t){
   float delay=.025*length(q-windowLight)+.003*sin(7.*q.x+4.*q.y);
   return S(.085,.184,t-delay);
@@ -75,14 +87,14 @@ vec4 negative(vec2 p){
   float r=length(q),width=max(1./lens.z,.001);
   // Sample near screen resolution to keep the fine lashes and pen tip stable.
   float detail=max(0.,log2(fwidth(q.x)*.42*float(textureSize(windowPlate,0).x)));
-  float show=S(0.,.027,t-.014*S(.99,1.86,r+.085*q.y));
+  float show=tideOpening(q,r,t);
   // A feathered contact shadow on the paper. At rest, no photograph or
   // particles are visible beyond the polished rim.
   float shadow=0.;
   if(show<1.){
     float edge=max(0.,length(q-vec2(.013,.047))-1.);
     shadow=.155*bell(edge*8.5)+.14*bell((r-1.02)*52.);
-    if(t<=0. && r>1.045)return vec4(vec3(.103,.126,.164)*shadow,shadow);
+    if(show<=0. && r>1.045)return vec4(vec3(.103,.126,.164)*shadow,shadow);
   }
   vec3 ink=air(pos,t);
   if(t>0. && t<.145 && (r>.98 || t>.085)){
@@ -230,7 +242,15 @@ void main(){
   float visibility=1.,glint=0.;
   if(t<.24){
     vec2 q=(p*viewport-lens.xy)/lens.z;
-    visibility=mix(S(1.02,1.033,length(q)),1.,S(.34,1.,releaseGlass(q,t)));
+    float r=length(q);
+    visibility=mix(S(1.02,1.033,r),1.,S(.34,1.,releaseGlass(q,t)));
+    // Let the finer droplets catch the light just ahead of the water.
+    visibility*=tideOpening(q,r,t+.006+.012*b);
+    // Keep the type clear until its last stroke fades, above on portrait
+    // screens and to the left on desktop. Feather the advancing spray.
+    float margin=S(.32,.59,mix(p.x,p.y,m));
+    visibility*=mix(margin,1.,S(.058,.081,t));
+    visibility*=mix(S(.067,.164,p.y),1.,S(.104,.176,t));
   }
   // A small share of the wave starts in the highlight above the pen.
   // Keep the eye clear until the reflection has washed over the lens.

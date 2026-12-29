@@ -1,5 +1,5 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js';
-import {glassView} from './sea-glass.js?v=44.7';
+import {glassView} from './sea-glass.js?v=44.8';
 import {graphite} from './graphite.js?v=39.2';
 import {station,camera,captions,ripples} from './reflection.js?v=44.5';
 import {seaFrames} from './swell.js?v=44.5';
@@ -361,7 +361,7 @@ export function exhibit(queue,handheld=false){
     const keep=above>0?-above:Math.min(h,Math.max(0,-above-optics.len));
     if(!handheld)put(optics.pin,'transform',keep?'translate3d(0,'+keep.toFixed(2)+'px,0)':'none');
     const el=optics.frame;
-    if(exit>=1&&(ray||progress>=.047)){
+    if(exit>=1&&(ray||progress>=.133)){
       ungrade();put(el,'transform','none');put(stop,'clipPath','none');put(stop,'maskImage','none');
       return;
     }
@@ -375,22 +375,22 @@ export function exhibit(queue,handheld=false){
     opacity(el,ease(.033,.239,exit));
     // The shader owns all alpha, including the shadow. Use the same opening
     // on the still image while the WebGL context is unavailable.
-    const spread=ease(0,.047,progress);
     const cut=radius*scale*1.019;
     const ax=dx+cx*scale,ay=dy+cy*scale;
     ring=[ax,ay,cut];
     dawn(exit,ax,ay);
     if(ray){
       put(stop,'maskImage','none');put(stop,'clipPath','none');
-    }else if(!spread){
+    }else if(progress<=0){
       put(stop,'maskImage','none');
       put(stop,'clipPath','circle('+cut.toFixed(2)+'px at '+ax.toFixed(2)+'px '+ay.toFixed(2)+'px)');
     }else{
-      // Develop the rectangular plate evenly beneath its central lens.
-      // A circular crop expanding into the dark base would create a second rim.
-      const rim=cut+1+radius*.115*Math.sin(Math.PI*spread);
+      // Let the feather cross the last corner before releasing the CSS mask.
+      const reach=Math.hypot(Math.max(ax,w-ax),Math.max(ay,h-ay));
+      const inner=lerp(cut,reach,ease(.048,.133,progress));
+      const outer=inner+1+reach*ease(0,.116,progress);
       put(stop,'clipPath','none');
-      put(stop,'maskImage',spread===1?'none':'radial-gradient(circle at '+ax.toFixed(2)+'px '+ay.toFixed(2)+'px,#000 '+cut.toFixed(2)+'px,rgba(0,0,0,'+spread.toFixed(4)+') '+rim.toFixed(2)+'px)');
+      put(stop,'maskImage','radial-gradient(circle at '+ax.toFixed(2)+'px '+ay.toFixed(2)+'px,#000 '+inner.toFixed(2)+'px,transparent '+outer.toFixed(2)+'px)');
     }
   }
   function lens({t:progress,frame,pass,cross,phase},light,vertical,scroll,exit,leave,lights){
@@ -398,12 +398,10 @@ export function exhibit(queue,handheld=false){
     // its own travel. All transitions derive from scroll, including in reverse.
     const into=ease(.041,.133,progress),push=ease(.155,.324,progress);
     const start=opticalFrame();
-    const rect=blend(start,entire,into);
-    bounds(optics.frame,rect);
     const read=ease(.65,.93,exit);
     shift(expert,.996*read*(1-ease(.039,.074,progress)),(1-read)*23-30*into);
-    // The first circle stays registered to the percent counter while the
-    // field opens around it. Centre the camera only once the print is visible.
+    // Use the starting layout only to place the lens. The water can travel
+    // all the way to the viewport edge from the first visible droplet.
     const centre=ease(.038,.138,progress);
     const ox=(start[0]+start[2]*.5)*w,oy=(start[1]+start[3]*(phone?.5:.464))*h;
     const first=phone?.345*start[2]*w:.335*start[3]*h;
@@ -482,7 +480,7 @@ export function exhibit(queue,handheld=false){
       : atLens&&lensPhase>.212&&shot.pass<(phone?.805:.697);
     root.classList.toggle('in-optics',!reduced&&atLens&&scroll<optics.top+optics.len+.32*h);
     root.classList.toggle('under-sea',waterline);
-    root.classList.toggle('on-surf',!reduced&&atLens&&lensPhase>.119&&shot.pass<.703);
+    root.classList.toggle('on-surf',!reduced&&atLens&&lensPhase>(phone?.074:.083)&&shot.pass<.703);
     if(!reduced&&!blocked&&scroll>archive.top+archive.len*.41&&scroll<optics.top+optics.len*1.04){
       sea.warm(w/h);
     }else sea.hide(reduced);
