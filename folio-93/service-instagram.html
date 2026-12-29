@@ -92,7 +92,10 @@ html:not(.motion) .work-copy h2{font-size:clamp(30px,8.7vw,56px)}
 @media(max-aspect-ratio:57/100){.still .studio,.still .spec{transform:translate(-4.492%,5.64%) rotate(-.49rad) scale(1.385)}}
 html[data-render="baked"].motion.scrolling #room::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 18% 15% at 6% 5%,#fff 20%,#ffffffdb 47%,transparent 90%),radial-gradient(ellipse 16% 14% at 96% 5%,#fff 14%,#ffffffdb 47%,transparent 89%),radial-gradient(ellipse 26% 16% at 94% 95%,#fff 27%,#ffffffb3 47%,transparent 86%)}
 @media(max-height:440px) and (orientation:landscape){html:not(.motion) #work{height:auto;min-height:100svh}.work-copy p{font-size:14px}.actions{font-size:14px}}
-@media(min-aspect-ratio:2/1){.work-copy h2{font-size:min(4.22vw,8.2svh)}.work-copy p{font-size:clamp(16px,2.68svh,28px)}}</style>
+@media(min-aspect-ratio:2/1){.work-copy h2{font-size:min(4.22vw,8.2svh)}.work-copy p{font-size:clamp(16px,2.68svh,28px)}}@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
 </head>
 <body>
 <main>
