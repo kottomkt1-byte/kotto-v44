@@ -1,12 +1,142 @@
-// One paused decoder. Coalesce scroll input while the previous seek finishes.
-// A local Blob makes seeking independent of HTTP range support on a private site.
+// Both current-*.mp4 files are single-track, 24 fps AVC, without reordered
+// frames. Read only the index of these two exports. If a replacement has a
+// different layout, leave demuxing and seeking to the browser's video element.
+function readFilm(buffer) {
+  const data = new DataView(buffer);
+  const header = new TextDecoder('latin1').decode(new Uint8Array(buffer, 0, 4096));
+  function box(type) {
+    const at = header.indexOf(type);
+    if (at < 4) throw Error('Missing film index');
+    return at + 4;
+  }
+  const avc = box('avcC'), sizes = box('stsz'), keys = box('stss');
+  const count = data.getUint32(sizes + 8);
+  const config = new Uint8Array(buffer, avc, data.getUint32(avc - 8) - 8);
+  const codec = 'avc1.' + Array.from(config.subarray(1, 4), n => n.toString(16).padStart(2, '0')).join('');
+  if (count !== 328 || data.getUint32(sizes + 4) || data.getUint32(keys + 4) !== Math.ceil(count / 9))
+    throw Error('Unexpected film layout');
+  let offset = box('mdat');
+  const samples = Array.from({length:count}, (_, i) => {
+    if (i % 9 === 0 && data.getUint32(keys + 8 + 4 * (i / 9)) !== i + 1)
+      throw Error('Unexpected film keyframe');
+    const size = data.getUint32(sizes + 12 + i * 4);
+    const bytes = new Uint8Array(buffer, offset, size);
+    offset += size;
+    return bytes;
+  });
+  if (offset !== buffer.byteLength) throw Error('Non-contiguous film');
+  return {samples, config:{codec, description:config, optimizeForLatency:true}};
+}
+
+// Keep the source compressed. Decode directly into a small moving window
+// instead of waiting for a new video seek and a paint for every wheel tick.
+function frameWindow(buffer, notify, fallback) {
+  const {samples, config} = readFilm(buffer);
+  const cache = new Map(), pending = new Set();
+  const last = samples.length - 1;
+  let wanted = -1, direction = 1, cursor = -1, shown = -1, interpolate = false;
+  let low = 0, high = 0, timer = 0, closed = false;
+  const decoder = new VideoDecoder({output, error:fail});
+  function close() {
+    closed = true;
+    clearTimeout(timer);
+    if (decoder.state !== 'closed') decoder.close();
+    for (const frame of cache.values()) frame.close();
+    cache.clear();
+  }
+  function fail() {
+    if (closed) return;
+    close();
+    fallback();
+  }
+  function output(frame) {
+    if (closed) { frame.close(); return; }
+    const i = Math.round(frame.timestamp * 24 / 1e6);
+    pending.delete(i);
+    clearTimeout(timer);
+    timer = 0;
+    // A fast swipe can outrun the queue. Present the most recent step
+    // towards the target instead of discarding every frame until it stops.
+    const catchingUp = shown >= 0 && (i-shown)*direction > 0 && (wanted-i)*direction >= 0;
+    if (catchingUp || (i >= low && i <= high)) {
+      cache.get(i)?.close();
+      cache.set(i,frame);
+      if (Math.abs(i-wanted) <= 1 || !cache.has(wanted)) notify();
+    } else frame.close();
+    feed();
+  }
+  function feed() {
+    if (closed) return;
+    try {
+      // Seek only across keyframes. Fill a new group in decode order even
+      // when the reader is scrolling backwards. Limit work already in flight.
+      const limit = shown >= 0 && Math.abs(wanted-shown)>5 ? 2 : 5;
+      const end = direction > 0 ? high : low;
+      for (let i=wanted; (end-i)*direction>=0 && pending.size<limit; i+=direction) {
+        if (cache.has(i) || pending.has(i)) continue;
+        const key = i - i%9;
+        if (cursor < key || cursor > i) cursor = key;
+        // Never omit a reference frame when restarting a group mid-seek.
+        while (cursor <= i && pending.size<limit && !pending.has(cursor)) {
+          const n = cursor++;
+          pending.add(n);
+          decoder.decode(new EncodedVideoChunk({
+            type:n%9 ? 'delta' : 'key', timestamp:Math.round(n*1e6/24), data:samples[n]
+          }));
+        }
+      }
+      // Some hardware decoders with small surface pools can stall. Switch
+      // to native seeking if a requested frame never becomes available.
+      if (pending.size && !timer) timer = setTimeout(fail, 1200);
+    } catch { fail(); }
+  }
+  function sample(position) {
+    const n = Math.round(position);
+    if (n !== wanted) {
+      interpolate = Math.abs(n-wanted) === 1 || wanted < 0;
+      direction = wanted < 0 ? (n > last-8 ? -1 : 1) : Math.sign(n-wanted);
+      if (Math.abs(n-wanted) > 45) {
+        // A direct anchor jump should not replay the old scene.
+        shown = -1;
+        for (const frame of cache.values()) frame.close();
+        cache.clear();
+      }
+      wanted = n;
+      // While reversing keep the beginning of the previous group, so we
+      // don't have to decode its keyframe again for each step back.
+      low = direction > 0 ? Math.max(0,n-2) : Math.max(0,Math.floor((n-3)/9)*9);
+      high = Math.min(last, n + (direction > 0 ? 7 : 1));
+      feed();
+    }
+    if (closed || !cache.size) return null;
+    const a = Math.floor(position), b = a+1;
+    let best = shown;
+    for (const i of cache.keys()) {
+      if ((i-n)*direction > 0) continue;
+      if (best < 0 || Math.abs(i-position) < Math.abs(best-position)) best = i;
+    }
+    shown = best;
+    for (const [i,frame] of cache) {
+      if ((i < low || i > high) && i !== best) { frame.close(); cache.delete(i); }
+    }
+    if (interpolate && position > a && cache.has(a) && cache.has(b)) {
+      return {image:cache.get(a), frame:a, other:cache.get(b), blend:position-a, fresh:true};
+    }
+    return best < 0 ? null : {image:cache.get(best), frame:best, fresh:true};
+  }
+  try { decoder.configure(config); } catch (error) { close(); throw error; }
+  return {sample,close};
+}
+
+// Use the native player for browsers without WebCodecs or WebGL.
 export function seaFrames(video, notify) {
   const poster = new Map();
   const constrained = navigator.connection?.saveData ||
     /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
-  let controller, url, variant, failed = false;
+  let controller, url, variant, frames, failed = false;
+  let native = !globalThis.VideoDecoder || !globalThis.EncodedVideoChunk;
   let decoded = -1, seeking = false, target = 0, visible = false;
-  let pending = 0;
+  let pending = 0, usingVideo = false;
   const stops = [0,84,192,256,300,327];
 
   function still(i) {
@@ -22,7 +152,7 @@ export function seaFrames(video, notify) {
   }
 
   function ready() {
-    if (!url || video.seeking || video.readyState < 2) return;
+    if (frames || !url || video.seeking || video.readyState < 2) return;
     decoded = Math.round(video.currentTime * 24);
     seeking = false;
     if (visible) notify();
@@ -35,6 +165,8 @@ export function seaFrames(video, notify) {
 
   function release() {
     clearTimeout(pending);
+    frames?.close();
+    frames = null;
     controller?.abort();
     controller = null;
     if (url) {
@@ -43,6 +175,7 @@ export function seaFrames(video, notify) {
       URL.revokeObjectURL(url);
       url = null;
     }
+    usingVideo = false;
     variant = null;
     seeking = false;
     decoded = -1;
@@ -74,6 +207,17 @@ export function seaFrames(video, notify) {
     return new Blob(blocks,{type:'video/mp4'});
   }
 
+  function useVideo() {
+    native = true;
+    frames = null;
+    if (!url || video.hasAttribute('src')) return;
+    video.muted = true;
+    video.src = url;
+    video.preload = 'auto';
+    video.load();
+    if (visible) notify();
+  }
+
   async function load(name) {
     const request = new AbortController();
     controller = request;
@@ -82,10 +226,15 @@ export function seaFrames(video, notify) {
       const blob=await filmBlob(new URL('current-' + name + '.mp4', import.meta.url),request.signal);
       if (request.signal.aborted) return;
       url = URL.createObjectURL(blob);
-      video.muted = true;
-      video.src = url;
-      video.preload = 'auto';
-      video.load();
+      if (!native) {
+        try {
+          const bytes = await blob.arrayBuffer();
+          if (request.signal.aborted) return;
+          if (!native) frames = frameWindow(bytes, notify, useVideo);
+        } catch { if (request.signal.aborted) return; }
+      }
+      if (!frames) useVideo();
+      else if (visible) notify();
     } catch (error) {
       if (request.signal.aborted) return;
       failed = true;
@@ -110,7 +259,11 @@ export function seaFrames(video, notify) {
   }
 
   // A seek is issued only after the renderer has consumed the last decoded frame.
-  function seek() {
+  function seek(rendered) {
+    if (frames) {
+      if (!rendered) { frames.close(); useVideo(); }
+      return;
+    }
     if (!visible || !url || seeking || decoded < 0 || target === decoded) return;
     seeking = true;
     video.currentTime = Math.min(target / 24 + .001, video.duration - .002);
@@ -120,10 +273,14 @@ export function seaFrames(video, notify) {
     const moving = visible && Math.abs(target-frame) < 35;
     visible = true;
     target = Math.round(frame);
-    // Keep the previous decoded frame during a continuous mobile pan. A
-    // temporary decoder backlog must not insert an unrelated poster frame.
-    const coast = moving && document.documentElement.classList.contains('touch-film');
-    if (decoded >= 0 && (coast || Math.abs(decoded - target) <= (moving ? 45 : 18))) {
+    if (frames) {
+      const sample = frames.sample(frame);
+      if (sample) return sample;
+    }
+    // On native seeking, keep the last frame through continuous movement.
+    // Do not alternate between the six posters and the movie as it catches up.
+    usingVideo = decoded >= 0 && ((moving && usingVideo) || Math.abs(decoded-target) <= 18);
+    if (usingVideo) {
       return {image:video, frame:decoded, fresh:!seeking && video.readyState >= 2};
     }
     // Never blend two silhouettes while catching up with a large wheel jump.

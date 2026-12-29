@@ -1,8 +1,8 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js';
-import {glassView} from './sea-glass.js';
+import {glassView} from './sea-glass.js?v=44.4';
 import {graphite} from './graphite.js?v=39.2';
 import {station,camera,captions,ripples} from './reflection.js?v=44.3';
-import {seaFrames} from './swell.js?v=39.2';
+import {seaFrames} from './swell.js?v=44.4';
 const $=s=>document.querySelector(s);
 const sat=x=>Math.max(0,Math.min(1,x));
 const lerp=(a,b,p)=>a+(b-a)*p;
@@ -423,7 +423,7 @@ export function exhibit(queue,handheld=false){
     const source=cross<1?sea.sample(frame):null;
     const ray=leave<.76&&glass(w,h,[cx,cy,radius],gateBox,
       [light,vertical,strength],[pass,leave,phone?1:0,progress-.088*(1-exit)+Math.max(0,phase-.7)],source,[Math.min(1,frame/192),cross],[lights[0],lights[1],exit,0]);
-    if(source)sea.seek();
+    if(source)sea.seek(ray || !source.image?.displayWidth);
     current.draw({phase,pass},gateBox,w,h,phone,leave);
     const noGlass=!ray&&source&&exit>0;
     if(noGlass){

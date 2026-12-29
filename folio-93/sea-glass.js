@@ -96,6 +96,7 @@ vec4 clearing(vec2 p){
   float arc=x-.22*(uv.y-.245)-.021;
   float glint=bell(39.*(arc+.065-.096*activeSide));
   rgb+=steel*activeSide*(.084+.31*glint)*vec3(.91,.966,1.);
+  if(leave<=.043) return vec4(rgb,1.);
   // Re-light the very same photographic silhouettes as shallow plaster.
   // The open sky falls away first, retaining a fine shadow on the contours.
   float ridge=steel*S(.04,.68,1.-abs(arc)*8.);
@@ -120,7 +121,7 @@ void main(){
   color.rgb*=1.-.48*head*dark-.23*foot;
 }`;
 export function glassView(canvas,img,notify,windowImage){
-  let portalMap,portalSrc;
+  let portalMap,portalSrc,filmRatio=16/9;
   let gl,program,map,sea,plateB,lastB,params,src,lastImage,lastFrame=-1,previous='',spray,dots;
   function link(vs,fs){
     const obj=gl.createProgram();
@@ -177,6 +178,34 @@ export function glassView(canvas,img,notify,windowImage){
   img.addEventListener('load',notify);
   windowImage.addEventListener('load',notify);
   let failed=false;
+  // Limit the moving raster only if the device falls behind. Once scrolling
+  // stops, render the same pose at full resolution, including on high-DPI phones.
+  let lastPose=-1,probe=0,slow=0,restore=0;
+  function pixelBudget(position){
+    if(position!==lastPose){
+      lastPose=position;
+      clearTimeout(restore);
+      if(position<0){
+        cancelAnimationFrame(probe);
+        probe=slow=0;
+      }else{
+        // Measure a paint interval, not the time between two wheel events.
+        if(!probe && slow<2){
+          const start=performance.now();
+          probe=requestAnimationFrame(()=>{
+            probe=0;
+            slow=performance.now()-start>34?slow+1:0;
+          });
+        }
+        restore=setTimeout(()=>{
+          const redraw=slow>=2;
+          slow=0;
+          if(redraw)notify();
+        },380);
+      }
+    }
+    return slow>=2?540000:1990000;
+  }
   function portalTexture(){
     if(!windowImage.complete||!windowImage.naturalWidth)return false;
     if(portalSrc!==windowImage.currentSrc){
@@ -196,15 +225,27 @@ export function glassView(canvas,img,notify,windowImage){
       if(cross<1){
         const {image,frame,fresh}=source;
         if(!image)return false;
-        const width=image.videoWidth||image.naturalWidth;
-        const height=image.videoHeight||image.naturalHeight;
+        const width=image.displayWidth||image.videoWidth||image.naturalWidth;
+        const height=image.displayHeight||image.videoHeight||image.naturalHeight;
         if(!width||!height)return false;
-        // Never read back pixels or re-upload for a hover or an idle frame.
+        // Adjacent samples share a frame. Swap its texture into place on
+        // either scroll direction instead of sending those pixels twice.
+        if (image===lastB || (source.other && source.other===lastImage)) {
+          [sea,plateB]=[plateB,sea];
+          [lastImage,lastB]=[lastB,lastImage];
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D,sea);
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D,plateB);
+          lastFrame=image===lastImage?frame:-1;
+          previous='';
+        }
         const dirty=image!==lastImage||frame!==lastFrame;
         if(dirty && fresh){
           gl.activeTexture(gl.TEXTURE1);
           gl.bindTexture(gl.TEXTURE_2D,sea);
           gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+          filmRatio=width/height;
           lastImage=image;lastFrame=frame;previous='';
         }
         if(source.other && source.other!==lastB){
@@ -222,7 +263,7 @@ export function glassView(canvas,img,notify,windowImage){
         src=img.currentSrc;previous='';
       }
       if(cross>0&&!src)return false;
-      const ratio=(lastImage?.videoWidth||lastImage?.naturalWidth||16)/(lastImage?.videoHeight||lastImage?.naturalHeight||9);
+      const ratio=filmRatio;
       // The crop is identical for a sampled droplet and its final video pixel.
       // Fit the same focal height in both the video and its poster, even
       // on nearly square portrait displays or when rotating back.
@@ -230,12 +271,14 @@ export function glassView(canvas,img,notify,windowImage){
       const fw=Math.max(w,minHeight*ratio),fh=fw/ratio;
       // Crop extra width symmetrically, never the feet in a wide browser.
       const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
-      const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(1990000/(w*h)));
+      const budget=pixelBudget(road[3]>=.469 && !cross ? road[0] : -1);
+      const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(budget/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
       // During the full-screen film, redraw for a decoded frame or a change in
       // reflection. A 120 Hz display does not need five copies of a 24 Hz frame.
       const onlyFilm=road[3]>=.469&&cross===0;
-      const frameTime=onlyFilm&&lastFrame>=0?Math.min(1,lastFrame/192):progress;
+      const delivered=lastFrame+(source?.blend||0);
+      const frameTime=onlyFilm&&lastFrame>=0?Math.min(1,delivered/192):progress;
       const key=onlyFilm?[width,height,...film,lastFrame,lastFrame<0?road[0]:0,road[3]>1.067?road[3]:0,source?.blend,
         frameTime>.58?angle[0]:0,frameTime>.58?angle[1]:0].join('/'):
         [width,height,...circle,...box,...angle,...road,...film,...accent,lastFrame,cross,source?.blend].join('/');
@@ -252,7 +295,7 @@ export function glassView(canvas,img,notify,windowImage){
       gl.uniform4fv(params[2],box);
       gl.uniform3fv(params[3],angle);
       // Keep the camera in step with the frame actually delivered by the decoder.
-      const stage = onlyFilm && lastFrame>=0 ? Math.min(1,Math.max(0,(lastFrame-184)/143)) : road[0];
+      const stage = onlyFilm && lastFrame>=0 ? Math.min(1,Math.max(0,(delivered-184)/143)) : road[0];
       gl.uniform4f(params[4],stage,road[1],road[2],road[3]);
       gl.uniform4fv(params[5],film);
       gl.uniform2f(params[6],frameTime,cross);
@@ -262,6 +305,8 @@ export function glassView(canvas,img,notify,windowImage){
       spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat);
       return true;
     }catch(error){
+      // Older WebGL implementations may only support a video element.
+      if(source?.image?.displayWidth)return false;
       failed=true;console.warn('Using the static lens mask.',error);return false;
     }
   }
