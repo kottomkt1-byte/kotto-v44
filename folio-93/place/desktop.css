@@ -156,7 +156,7 @@ button:is(.line,.back,.secondary):hover{color:#90201a}
 
 @font-face{font-family:Batang;src:url("assets/book.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
 /* Keep every stop through the ground floor at its original scroll position. */
-#reel{height:1412.06vh}
+#reel{height:1508.06vh}
 #prior{transform-origin:65% 40%}
 #nocturne{position:absolute;inset:0;isolation:isolate;z-index:22;color:#ffefda;pointer-events:none;visibility:hidden;--cream:#ffe6b8;--glint:#ffbc74;--ink:#152032;--edge:7.05vw;--p:min(1vw,1.8vh);--q:min(1vw,1.65vh);--story:Batang,"AppleMyungjo",serif}
 #nocturne:not([inert]) button{pointer-events:auto}
@@ -330,3 +330,32 @@ button:is(.line,.back,.secondary):hover{color:#90201a}
  #nocturne .proofShade{background:linear-gradient(#04081700 29%,#03071fd9 55%,#03071ff7)}
 }
 @keyframes tick{from{opacity:.66}to{opacity:1}}
+
+/* 05 · The origin of the folded sheet is the exact end of its red route. */
+@font-face{font-family:MapSerif;src:url("assets/map-serif.woff") format("woff");font-weight:400;font-display:swap}
+#nocturne #unfold{position:absolute;left:50%;bottom:max(0px,calc(3vh - 22px));width:52px;height:44px;transform:translateX(-50%);color:#782f22}
+#unfold svg{display:block;margin:auto;transition:transform .24s ease}
+#nocturne #unfold:is(:hover,:focus-visible) svg{transform:translateY(3px)}
+#nocturne #unfold:focus-visible,#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:1px}
+#placeMap{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#231f1b}
+#lensPencil{z-index:1}
+#mapPaper{position:absolute;left:-716px;top:-805px;transform-origin:716px 805px;width:1120px;height:1380px;background:#ebe7df;
+ box-shadow:2px 0 1px #fdf8f4,4px 4px 4px #2c251845,9px 19px 38px #45311644}
+#mapPaper::after{content:"";position:absolute;inset:0;box-shadow:inset -1px 0 3px #fff;mix-blend-mode:multiply;background:
+ linear-gradient(90deg,transparent 29%,#86766a32 33.2%,transparent 33.46%,transparent 66%,#aea59819 66.7%,transparent 73%),
+ linear-gradient(0deg,#42332108,transparent 47%,#8273662a 49.89%,transparent 50.1%)}
+#pinShade,#photoPin{position:absolute;left:0;top:0}
+#pinShade{margin:-10px -60px;width:120px;height:20px;background:radial-gradient(ellipse closest-side,#36140962,transparent)}
+#photoPin{width:0;height:0}
+#photoPin svg{position:absolute;left:-137px;top:-138px;filter:drop-shadow(4px 13px 7px #5f2a184a)}
+#pinPrint{position:absolute;left:-114px;top:-114px;width:228px;height:228px;border-radius:50%;overflow:hidden;border:7px solid #fff7e7;box-shadow:0 1px 4px #461b186b;isolation:isolate}
+#pinPhoto{position:absolute;max-width:none;top:0;left:0;transform-origin:0 0}
+#mapNote{position:absolute;left:59.75%;top:34%;white-space:nowrap}
+#mapMessage{font:400 min(4.0625vw,8.1vh)/1.4 MapSerif,var(--story);letter-spacing:-.081em}
+#mapNote a{display:flex;align-items:center;gap:.91em;width:max-content;min-height:max(44px,2em);margin-top:min(4vw,7.2vh);
+ color:#81271b;text-decoration:none;letter-spacing:-.052em;font:580 clamp(17px,min(1.82vw,3.58vh),42px)/1.2 Wanted,sans-serif;border-bottom:1.55px solid currentColor}
+#nocturne:not([inert]) #placeMap:not([inert]) #mapNote a{pointer-events:auto}
+#mapNote a svg{width:.92em;height:.92em;transition:transform .2s ease}
+#mapNote a:hover{color:#b42311}
+#mapNote a:is(:hover,:focus-visible) svg{transform:translate(.13em,-.13em)}
+@media (max-aspect-ratio:7/5){#mapNote{left:60.5%;top:37%}}

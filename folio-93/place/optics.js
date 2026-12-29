@@ -91,7 +91,7 @@ function makeOptics({photos,ring,mix,ramp,show}){
    }
    fitPhoto();
  }
- function paint(t,cam){
+ function paint(t,cam,route=0){
    if(t===0&&previous===0)return;
    previous=t;
    plane.hidden=t===0;
@@ -151,7 +151,8 @@ function makeOptics({photos,ring,mix,ramp,show}){
    const mask='radial-gradient(circle at '+cx+'px '+cy+'px,#000 '+Math.max(0,edge-.07*w)+'px,transparent '+(edge+.07*w)+'px)';
    paper.style.maskImage=paper.style.webkitMaskImage=unfold===1?'none':mask;
    show(paper,unfold>0?1:0);
-   show(heading,copy);
+   const leave=ramp(route,.012,.295);
+   show(heading,copy*(1-leave));
    const centerY=(portrait?mix(top+usable*.704,finalY,ramp(t,.569,.924)):
       finalY+.066*usable*Math.sin(Math.PI*ramp(t,.597,.917)))+(1-copy)*usable*.022;
    const scale=mix(initialScale,1,settle);
@@ -161,13 +162,15 @@ function makeOptics({photos,ring,mix,ramp,show}){
      const centerX=portrait?w/2-(n?0:kern*scale/2):
         mix(left+(widths[n]/2-(n?0:kern))*initialScale,w/2,compose);
      const shiftY=(n?1:-1)*lineHeight*.5*(scale-1);
-     row.style.transform=pos(centerX-w*.5,centerY-h*.5+shiftY)+' scale('+scale+')';
+     row.style.transform=pos(centerX-w*.5+w*.035*leave,centerY-h*.5+shiftY-h*.012*leave)+' scale('+(scale-.055*leave)+')';
      const localX=(cx-centerX)/scale+widths[n]/2;
      const localY=(cy-centerY)/scale+(1-n)*lineHeight;
      row.style.setProperty('--center',localX+'px '+localY+'px');
      row.style.setProperty('--cut',edge/scale+'px');
    });
-   placeFinish(ramp(t,.843,.983));
+   placeFinish(ramp(t,.843,.983)*(1-ramp(route,.016,.22)));
+   // The next scene continues this physical stroke from the measured word.
+   return layout;
  }
  return {paint,select,measure};
 }

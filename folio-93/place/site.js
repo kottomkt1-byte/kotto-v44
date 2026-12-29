@@ -35,7 +35,7 @@ function placeFinish(t){
    const css=load(name+'.css',true);
    const model=load(touch?'district.js':'theatre.js');
    const main=id(name).content;
-   main.querySelector('#vellum').before(id('outro').content);
+   main.querySelector('#unfold, #vellum').before(id('outro').content);
    id('outro').remove();
    document.body.insertBefore(main,nav);
    id('desktop').remove();id('mobile').remove();
@@ -44,7 +44,7 @@ function placeFinish(t){
    nav.addEventListener('click',e=>{
      if(e.target===nav||e.target.closest('[data-go],a'))nav.close();
    });
-   await Promise.all([css,model]);
+   await Promise.all([css,model,touch?null:load('atlas.js')]);
    await load(name+'.js');
    footer.hidden=true;
    document.documentElement.classList.remove('loading');

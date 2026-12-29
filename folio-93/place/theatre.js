@@ -15,11 +15,12 @@ function makeDistrict({photos,stops,go,reduce,ring}){
  const start=$('prior'),town=$('nocturne'),house=$('theatre'),floorList=$('directory'),mainText=$('titles');
  const print=$('lightbox'),img=$('placard'),patina=print.querySelector('.patina'),street=$('hills').firstElementChild;
  const optics=makeOptics({photos,ring,ramp,mix,show});
+ const atlas=makePlaceMap({ramp,mix,show});
  for(const slot of ['aerials','leaves']){
   const img=$('tenement').cloneNode();img.removeAttribute('id');$(slot).append(img);
  }
  const names=['naver','kakao','google','shop'];
- const chapters=['town',...names,'end'];
+ const chapters=['town',...names,'end','map'];
  const labels=['네이버 플레이스','카카오맵','구글 지도','빨간문안경원'];
  const quotes=[
    ['누진렌즈 처음인데,','뭘 가져가야 하지?'],
@@ -90,6 +91,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    const v=variants[pic],p=photos[pic];
    img.src=p.img.src;img.width=p.size[0];img.height=p.size[1];
    optics.select(pic);
+   atlas.select(p);
    quotes[2]=v.ask;answers[2]=v.body;
    floors.forEach((f,i)=>{
      f.title.forEach((el,j)=>el.textContent=quotes[i][j]);
@@ -154,7 +156,10 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     if(!first){town.style.display='block';town.style.visibility='visible';first=true}
     lastSmall=small;
     content(pic);
-    now=progress;
+    // Native scroll offsets are rounded to pixels. Keep the exact scene
+    // boundary when returning to the shop or to the circled word.
+    now=Math.abs(progress-stops.shop)<.001?stops.shop:
+        Math.abs(progress-stops.end)<.001?stops.end:progress;
     if(reduce.matches){
       const options=['news',...chapters].map(id=>stops[id]);
       now=options.reduce((a,n)=>Math.abs(progress-a)<Math.abs(progress-n)?a:n);
@@ -216,9 +221,11 @@ function makeDistrict({photos,stops,go,reduce,ring}){
        f.reply.style.opacity=ramp(d,-.39,-.04);
     });
     if(now>=stops.town-.003||reduce.matches)mount(store);
-    optics.paint(ending,cam);
+    const route=clamp((now-stops.end)/(stops.map-stops.end));
+    const outline=optics.paint(ending,cam,route);
+    atlas.paint(route,outline,w,h,ending);
     $('vellum').style.opacity=.044*enter;
-    town.dataset.floor=chapters[Math.round(unit)+(ending>.16?1:0)];
+    town.dataset.floor=route>.2?'map':chapters[Math.round(unit)+(ending>.16?1:0)];
     return now>stops.town-.003;
  }
  // Open an actual sample from the phone in a lit room. The owner choice is
@@ -304,6 +311,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
  });
 
  function target(key){
+   if(key==='map')return $('mapNote').querySelector('a');
    if(key==='end')return $('ending');
    if(key==='town')return mainText.querySelector('button');
    const f=floors[names.indexOf(key)];return f?.example||f?.foot;
