@@ -1,0 +1,76 @@
+/* The camera and the contour file use the same 2200 × 1320 gate. */
+#eyewear{touch-action:pan-y pinch-zoom;background:#0b0e13}
+.optics{position:absolute;aspect-ratio:5/3;width:min(77vw,156svh);left:73.5%;top:48.5%;transform:translate(-59%,-50%);pointer-events:none;user-select:none;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 93%,transparent 100%)}
+.optics>img,.entry img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.reflections{position:absolute;mix-blend-mode:screen;filter:contrast(1.13) brightness(.92)}
+#eyewear .reflections canvas{visibility:inherit;mix-blend-mode:plus-lighter}
+.reflections canvas,.entry img{opacity:0}
+.optics .chosen,.entry .chosen{opacity:1}
+.optics>img{mask-image:linear-gradient(transparent 2%,#0006 11%,#000 25%,#000 72%,#0005 90%,transparent 98%)}
+#eyewear:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b0e13 14%,#0b0e13f5 21%,#0b0e1368 32%,transparent 51%)}
+.selector{position:absolute;left:7.1%;top:49%;transform:translateY(-50%);z-index:2}
+#choose{font-size:min(3.63vw,7.2svh)}
+.turret{display:flex;align-items:stretch;gap:min(1.15vw,2svh);margin:5svh 0 3.78svh;height:clamp(138px,min(22.6svh,14.8vw),310px)}
+.calibration{height:100%;width:auto;stroke:#e9dac58c;stroke-width:.82;overflow:visible}
+.indicator{stroke:var(--gold);stroke-width:1.5;filter:drop-shadow(3px 0 4px #fcaf4c);transition:transform .42s cubic-bezier(.23,.72,.13,1)}
+.tabs{display:flex;flex-direction:column;justify-content:space-between;align-items:start}
+.tabs button{position:relative;flex:1;color:var(--dim);font:400 max(15px,min(1.49vw,2.65svh))/1.42 Sans;letter-spacing:var(--copytrack);padding-right:1.4em;white-space:nowrap;transition:color .18s}
+.tabs button span{display:block}
+.tabs button:hover{color:#fff}
+.tabs button[aria-pressed=true]{color:var(--gold);font-weight:550}
+.compare-link{margin-left:min(6.6svh,4.47vw)}
+.frame #light{pointer-events:none;visibility:visible;z-index:2;mix-blend-mode:screen}
+
+/* The print belongs to the wall. The silhouette is part of the original plate. */
+#wall{position:absolute;z-index:0;left:20%;top:28%;width:11.4%;height:12.1%;clip-path:polygon(0 0,100% 4%,100% 100%,0 100%);visibility:visible;pointer-events:none}
+.entry img{transition:opacity .48s}
+@media(min-aspect-ratio:19/10){
+ .optics{width:min(77vw,154svh);left:clamp(70%,calc(55% + 36svh),73.5%)}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:13/10){
+ .optics{width:74vw;left:74%}
+ .turret{height:18vw}
+}
+@media(max-height:580px) and (aspect-ratio > 1/1){
+ .selector{top:47.25%}
+ #choose{font-size:min(3.78vw,7.1svh)}
+ .tabs button,.compare-link{font-size:clamp(11px,3.56svh,18px)}
+ .turret{margin:3.6svh 0 2.8svh;height:26.8svh}
+ .compare-link{min-height:30px;margin-left:8.5svh}
+}
+@media(max-aspect-ratio:1/1){
+ .optics{left:49%;top:56.8%;width:min(128vw,78svh);transform:translate(-45.5%,-50%)}
+ #eyewear:before{display:none}
+ .selector{left:var(--cap);top:13.2%;width:88%;transform:none}
+ #choose{font-size:min(8.26vw,4.8svh)}
+ .turret{height:auto;margin:4.5svh 0 0}
+ .calibration{display:none}
+ .tabs{flex-direction:row;width:100%;align-items:baseline;gap:0}
+ .tabs button{height:44px;padding:0;font-size:max(13px,min(3.98vw,2.3svh));display:grid;align-items:center}
+ .tabs button:after{content:"";position:absolute;bottom:1px;inset-inline:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .42s}
+ .tabs button[aria-pressed=true]:after{transform:scaleX(1)}
+ .compare-link{position:absolute;top:68svh;left:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap}
+ .compare-link:after{opacity:.63}
+}
+@media(max-aspect-ratio:1/1) and (max-height:730px){
+ .selector{top:12%}
+ .turret{margin:1.7svh 0 0}
+ .compare-link{top:69.5svh}
+ .optics{width:min(127vw,75svh);top:58.3%}
+}
+@media(min-aspect-ratio:2/3) and (max-aspect-ratio:1/1){
+ .optics{width:min(126vw,94svh);left:48.7%;top:58.4%}
+ .selector{top:11.5%}
+ .compare-link{top:72svh}
+ .turret{margin:2svh 0 0}
+}
+
+@media(max-height:550px) and (max-aspect-ratio:1/1){
+ .selector{top:14%}
+ .optics{width:75svh;top:56.5%}
+ .compare-link{top:65svh}
+}
+@media(max-height:460px) and (max-aspect-ratio:1/1){
+ .optics{width:67svh}
+ .compare-link{min-height:34px;font-size:13px}
+}
