@@ -5,13 +5,12 @@ float S(float a,float b,float t){return smoothstep(a,b,t);}
 float sq(float x){return x*x;}
 float bell(float x){return exp(-x*x);}
 float luma(vec3 c){return dot(c,vec3(.213,.715,.072));}
-// Optical coordinates are expressed in lens radii. Follow the upper edge
-// of the titanium arm from the screw to the right, in both passes.
-float shoulder(float x){return -.063-.39*max(0.,x);}
+// Register the first spray with the window reflected in the demo lens.
+// Coordinates are relative to the centre of the optic, in lens radii.
+const vec2 windowLight=vec2(.37,-.36);
 float releaseGlass(vec2 q,float t){
-  float height=q.y-shoulder(q.x);
-  float delay=.023*abs(height)+.009*q.x+.004*sin(q.x*10.+height*6.);
-  return S(.104,.195,t-delay);
+  float delay=.025*length(q-windowLight)+.003*sin(7.*q.x+4.*q.y);
+  return S(.085,.184,t-delay);
 }
 vec2 filmUV(vec2 p){
   vec2 ray=(p-lens.xy)/lens.z;
@@ -74,6 +73,8 @@ vec4 negative(vec2 p){
   float t=road.w;
   vec2 q=(p-lens.xy)/lens.z;
   float r=length(q),width=max(1./lens.z,.001);
+  // Sample near screen resolution to keep the fine lashes and pen tip stable.
+  float detail=max(0.,log2(fwidth(q.x)*.42*float(textureSize(windowPlate,0).x)));
   float show=S(0.,.027,t-.014*S(.99,1.86,r+.085*q.y));
   // A feathered contact shadow on the paper. At rest, no photograph or
   // particles are visible beyond the polished rim.
@@ -83,14 +84,12 @@ vec4 negative(vec2 p){
     shadow=.155*bell(edge*8.5)+.14*bell((r-1.02)*52.);
     if(t<=0. && r>1.045)return vec4(vec3(.103,.126,.164)*shadow,shadow);
   }
-  const vec2 centre=vec2(.458,.496);
-  const vec2 axes=vec2(.248,.248*1200./630.);
   vec3 ink=air(pos,t);
-  if(t>0. && t<.145 && r>.98){
-    // The defocused reflection continues the sharp diagonal through the rim.
-    vec2 at=centre+q*axes*.94;
-    vec3 soft=daylight(textureLod(windowPlate,at,5.45).rgb);
-    soft=mix(soft,vec3(.72,.75,.77),.09+.35*(1.-S(-.94,.43,q.y+.39*q.x)));
+  if(t>0. && t<.145 && (r>.98 || t>.085)){
+    // Carry the light into the first swell without duplicating the eye.
+    vec3 soft=textureLod(windowPlate,.5+q*.35,6.7).rgb;
+    float shade=S(-1.27,1.17,q.y+.38*q.x);
+    soft=mix(vec3(.84,.84,.825),vec3(.17,.25,.31),shade)+.24*(luma(soft)-.53);
     ink=mix(soft,ink,S(.035,.145,t));
   }
   float d=breaker(pos,t);
@@ -101,20 +100,15 @@ vec4 negative(vec2 p){
     vec3 normal=vec3(n,sqrt(max(0.,1.-dot(n,n))));
     vec3 bent=refract(vec3(0.,0.,-1.),normal,1./1.51);
     float focus=max(0.,1.-r*r);
-    vec2 ray=q+focus*(bent.xy*.448+control.xy*.028)*control.z;
-    float lean=S(.026,.19,t);
-    ray=mix(ray,ray*.866+vec2(.088,-.026),lean);
-    vec2 at=centre+ray*axes;
-    vec3 view=daylight(textureLod(windowPlate,at,0.).rgb);
-    float spot=1.-S(.04,.47,length(q-control.xy*.72));
-    view+=spot*.035*(view-.41)+spot*.012;
-    view=mix(view,vec3(.61,.76,.8),.052);
-    view=mix(view,(view-.53)*1.092+.53,S(-.033,.042,t));
-    view+=.017*vec3(1.,.886,.762)*bell((q.y+.38+q.x*.48)*3.4);
-    float polish=S(.16,.72,luma(view));
-    float streak=ray.x+.24*ray.y-.33*control.x+.12*control.y;
-    float sweep=mix(-.33,.97,S(.025,.158,t));
-    view+=vec3(.76,.88,1.)*polish*(.25*bell((streak-sweep)*12.)+.056*bell((streak-sweep)*4.));
+    // Anchor the pupil, mark and pen together. Only the reflected window
+    // and rim respond to the pointer, keeping the sight line undistorted.
+    vec2 ray=q+focus*bent.xy*.105;
+    vec2 at=.5+ray*mix(.499,.457,S(.03,.18,t));
+    vec3 view=daylight(textureLod(windowPlate,at,detail).rgb);
+    vec2 gleam=q-windowLight-control.xy*.063;
+    float spread=mix(.18,.68,S(.06,.16,t));
+    float reflection=bell(length(gleam)/spread);
+    view=mix(view,vec3(.928,.963,1.),reflection*(.16+.46*S(.064,.153,t)));
     // Twin polished bevels and a glancing, slightly chromatic reflection.
     float angle=atan(q.y,q.x);
     float s=angle-.48*control.x+.36*control.y-.33*sin(t*22.);
@@ -236,18 +230,17 @@ void main(){
   float visibility=1.,glint=0.;
   if(t<.24){
     vec2 q=(p*viewport-lens.xy)/lens.z;
-    visibility=mix(S(1.02,1.033,length(q)),1.,releaseGlass(q,t));
+    visibility=mix(S(1.02,1.033,length(q)),1.,S(.34,1.,releaseGlass(q,t)));
   }
-  // Let a ribbon of existing droplets lift from the lit metal. Both ends
-  // use the same particle IDs so reversing the scroll retraces each arc.
-  if(a<.29 && t<.24){
-    float along=clamp(target.x*1.27-.42+.077*grain.x,-.435,.894);
-    float start=.083+.036*(along+.435)+.023*b;
-    float rise=S(start,start+.084,t);
-    vec2 hinge=vec2(along,shoulder(along)+.184*f*f-.035*e);
-    vec2 origin=(lens.xy+hinge*lens.z)/viewport;
+  // A small share of the wave starts in the highlight above the pen.
+  // Keep the eye clear until the reflection has washed over the lens.
+  if(a<.105 && t<.24){
+    float start=.099+.036*b;
+    float rise=S(start,start+.101,t);
+    vec2 light=windowLight+.063*control.xy+.16*grain;
+    vec2 origin=(lens.xy+light*lens.z)/viewport;
     float loft=sin(3.14159265*rise);
-    p=mix(origin,p,rise)+loft*vec2(.025*(.7+grain.x),-.017-.075*plume+.046*grain.y);
+    p=mix(origin,p,rise)+loft*vec2(.025*grain.x,-.055-.092*plume+.04*grain.y);
     glint=S(start,start+.024,t)*(1.-S(.48,1.,rise));
     visibility*=rise;
   }
@@ -295,7 +288,7 @@ void main(){
     blur=close;
   }else{blur=0.;}
   ink=mix(ink,vec3(.926,.966,1.),glint);
-  visibility=max(visibility,glint*.77);
+  visibility=max(visibility,glint*.46);
   float header=1.-S(.035,.144,p.y);
   opacity*=1.-header*mix(.966,.48,S(.177,.239,t));
   opacity*=visibility*S(.005,.071,t);

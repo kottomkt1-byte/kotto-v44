@@ -1,5 +1,5 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js';
-import {glassView} from './sea-glass.js?v=44.6';
+import {glassView} from './sea-glass.js?v=44.7';
 import {graphite} from './graphite.js?v=39.2';
 import {station,camera,captions,ripples} from './reflection.js?v=44.5';
 import {seaFrames} from './swell.js?v=44.5';
@@ -181,7 +181,7 @@ export function exhibit(queue,handheld=false){
     const r=art.getBoundingClientRect(),frame=print.getBoundingClientRect();
     numberBox=[(r.left-frame.left)/w,(r.top-frame.top)/h,r.width/w,r.height/h];
     for(const el of [coast,ivy,passage,portal,gate]){
-      const aspect=el===passage?w/h:phone&&el===ivy?941/1672:el===portal?1200/630:el===gate?16/9:wide;
+      const aspect=el===passage?w/h:phone&&el===ivy?941/1672:el===portal?1:el===gate?16/9:wide;
       el.sw=Math.max(w,h*aspect);el.sh=el.sw/aspect;
       el.style.width=el.sw+'px';el.style.height=el.sh+'px';el.style.transformOrigin='0 0';
     }
@@ -420,10 +420,13 @@ export function exhibit(queue,handheld=false){
     if(source)sea.seek(ray || !source.image?.displayWidth);
     current.draw({phase,pass},gateBox,w,h,phone,leave);
     const noGlass=!ray&&source&&exit>0;
+    optics.frame.classList.toggle('still-optics',!!noGlass);
     if(noGlass){
-      // CSS path if the lens context is temporarily lost.
-      const cover=Math.max(w*rect[2]/portal.sw,h*rect[3]/portal.sh);
-      pose(portal,rect,.458,.496,Math.max(1,radius/(.248*portal.sw*cover)));
+      // Keep the entire spectacle rim visible in the CSS fallback as well.
+      if(progress<.32){
+        const r=radius*1.019;
+        pose(portal,[(cx-r)/w,(cy-r)/h,2*r/w,2*r/h]);
+      }
       const mask=strength?'circle('+radius+'px at '+cx+'px '+cy+'px)':'none';
       put(backup,'clipPath',mask);
       const url=source.image?.currentSrc;

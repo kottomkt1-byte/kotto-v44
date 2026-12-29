@@ -1,10 +1,13 @@
 /* Keep the still and moving plates in the same silver daylight. */
 .path .portal img,.path .sail img{filter:saturate(.81) contrast(1.025)}
+html:not(.paused) .pin .path.still-optics{
+  background:linear-gradient(159deg,#e3e0da 8%,#aab7c3 41%,#304757 89%)
+}
+.still-optics .portal{border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #e2dccc,2px 9px 24px #18212e30}
 .paused #optics .path{
   width:min(72vw,54svh);aspect-ratio:1;border-radius:50%;
   border:2px solid #d6cbb5;box-shadow:2px 12px 24px #18212e24
 }
-.paused .path .portal img{object-position:41% 50%}
 .paused .still-sea img{filter:saturate(.84) brightness(1.03)}
 .paused .plain,.paused .glass,.aperture .glass img{filter:saturate(.89)}
 html:not(.paused) #optics{height:640vh;height:640svh}

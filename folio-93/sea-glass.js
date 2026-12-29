@@ -1,4 +1,4 @@
-import {shared,exposure,linkSpray,makeSpray} from './tide.js?v=44.6';
+import {shared,exposure,linkSpray,makeSpray} from './tide.js?v=44.7';
 // The registered photograph, moving reflection, and opening to the field
 // share a single canvas and camera, in CSS pixel coordinates.
 const vertex=`#version 300 es
