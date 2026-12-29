@@ -8,11 +8,17 @@
 <meta name="theme-color" content="#c9e0f3">
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" href="place/assets/WantedSansVariable.woff2" crossorigin>
-<link rel="stylesheet" href="place/site.css?v=pin-2">
+<link rel="stylesheet" href="place/layout.css?v=pin-3">
+<script>
+// The requested scene takes precedence over the last scroll position on reload.
+if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
+  history.scrollRestoration='manual';
+}
+</script>
 <script src="place/assets/gsap.min.js" defer></script>
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
-<script src="place/optics.js?v=pin-2" defer></script>
-<script src="place/site.js?v=pin-2" defer></script>
+<script src="place/optics.js?v=pin-3" defer></script>
+<script src="place/site.js?v=pin-3" defer></script>
 </head>
 <body data-edition="services" data-key="place">
 <template id="desktop">
@@ -603,6 +609,7 @@
     <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
   </nav>
   <button id="unfold" type="button" data-go="map" aria-label="대표 사진이 담긴 지도 보기" hidden>
+    <span>지도 보기</span>
     <svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true"><path d="M16 3V27M6 17L16 27L26 17" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>
   </button>
   <section id="placeMap" aria-labelledby="mapMessage" hidden inert>

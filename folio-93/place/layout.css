@@ -1,0 +1,103 @@
+html{background:#d3e4f3}
+html.loading #reel,html.loading #fallback{visibility:hidden}
+#fallback{font:500 17px/1.65 sans-serif;color:#142535;padding:10vw 6vw;letter-spacing:-.04em}
+#fallback h1{font-size:clamp(26px,5vw,84px);margin:0 0 5vh}
+#fallback a{color:inherit}
+html:has(#placeNav[open]){overflow:hidden}
+#stage .navKey,#stage .kotto{position:absolute;z-index:36;align-items:center;justify-content:center;top:calc(env(safe-area-inset-top,0px) + 3vh);display:none;min-height:46px;color:#14202b;text-decoration:none}
+#stage:is(.atStart,.atFinish) :is(.navKey,.kotto){display:flex}
+#stage .kotto{left:6.15%;font:810 clamp(18px,1.65vw,27px)/1 Wanted,sans-serif;letter-spacing:-.066em}
+#stage .navKey{right:5.6%;width:48px;cursor:pointer}
+#stage .navKey svg{width:30px;height:19px;filter:drop-shadow(0 0 2px #fff9)}
+.mobile #stage .kotto{font-size:17px}
+.mobile #stage.atStart .kotto{display:none}
+.mobile #stage .navKey{right:4%;top:calc(var(--safeT) + 1.1 * var(--h))}
+.mobile #stage .kotto{top:calc(var(--safeT) + 1.1 * var(--h))}
+.mobile #stage .navKey svg{width:24px}
+.mobile #stage.atStart .navKey{top:calc(var(--copy) - 15px)}
+.mobile #stage.wide.atStart .navKey{top:var(--safeT)}
+#placeNav{width:min(430px,94vw);max-height:90dvh;border:0;padding:clamp(26px,5vh,48px) 32px 26px;color:#19262c;background:#fcf7ed;letter-spacing:-.035em}
+#placeNav::backdrop{background:rgba(5,14,26,.68)}
+#placeNav #closeNav{display:block;margin:-15px -11px 8px auto;font:350 32px/1 Wanted,sans-serif;min-width:44px;min-height:44px}
+#placeNav nav{display:grid}
+#placeNav nav>*{text-align:left;font-size:clamp(17px,2.7vh,22px);min-height:47px;font-weight:580;display:flex;align-items:center;color:inherit;text-decoration:none}
+#placeNav nav :hover,.lastLinks :hover{color:#aa301d}
+#placeNav nav+nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:25px;padding-top:12px;border-top:1px solid #c9bbaa}
+#placeNav nav+nav a{font-size:15px}
+#placeNav nav+nav a:last-child{margin-left:auto;color:#8e2719}
+#stage .lastLinks{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:2em;color:#62291e;visibility:hidden;opacity:0;font:550 clamp(15px,1.15vw,21px)/1.35 Wanted,sans-serif}
+#stage .lastLinks button,#stage .lastLinks a{color:inherit;min-height:44px;display:flex;align-items:center;gap:.62em;border-bottom:1px solid #88493777;text-decoration:none;letter-spacing:-.035em;pointer-events:auto}
+#stage .lastLinks[inert]>*{pointer-events:none}
+#stage .lastLinks :focus-visible,#stage .kotto:focus-visible{outline:2px solid #a42816;outline-offset:3px}
+
+/* 04. Both the outline and the glass have an origin at the centre of the lamp. */
+#optics,#focusField,#focusField::after{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#optics,#ending{visibility:hidden}
+#focusField{background:#061723}
+#focusField img,#lensPhoto{position:absolute;inset:0;transform-origin:0 0;max-width:none}
+#focusField img{filter:blur(clamp(8px,1.15vw,26px)) saturate(.75)}
+#focusField::after{content:"";background:
+ linear-gradient(90deg,#001421e6 4%,#001825c7 33%,#0122304a 80%,#05243345),
+ linear-gradient(0deg,#061423ad,transparent 70%,#180e0454);box-shadow:inset 15px 25px 95px #00111c66}
+#dawn{background:linear-gradient(98deg,#fffaeab0,#fff8e983 55%,#f5e9d736),url("assets/desk.webp") 53% 0/max(174%,300vh) auto no-repeat,#f8f2dc}
+#shopLens,#lensPencil,#rimLight{position:absolute;top:0;left:0;transform-origin:center}
+#shopLens{width:520px;height:520px;margin:-260px;border-radius:50%;isolation:isolate;overflow:hidden;
+ background:#ffebc1;box-shadow:0 26px 42px -8px #00070f80,0 7px 10px #03122177,0 -2px 4px #d9f2ff85}
+#lensGlow,.glassFilm,#lensRim{position:absolute;inset:0;border-radius:50%}
+#lensGlow{background:radial-gradient(ellipse,#fff9da 15%,#ffdfa4d9 50%,#acbfc65c 70%)}
+.glassFilm{box-shadow:inset 0 0 19px 5px #00314f9c,inset -21px -24px 55px #0b283752,inset 14px 20px 35px #78c4f759;
+ background:radial-gradient(ellipse 68% 55% at 25% -6%,#ecfcffd9,#c5f6ff22 57%,transparent 61%),radial-gradient(ellipse 54% 45% at 96% 109%,#2939748c,transparent 68%)}
+#lensShine{position:absolute;inset:-32% -49%;background:linear-gradient(117deg,transparent 34%,#feffe621 45%,#d0ffff2b 49%,#f8f9e11c 53%,transparent 60%);mix-blend-mode:screen}
+#lensRim{background:conic-gradient(from -37deg,#c5e0f0,#e6ffff 2%,#89d4da 5.1%,#c6f6ff 7%,#1d4758 13%,#6196a7 15%,#cbf8ff 17%,#1a4354 25%,#0a3245 34%,#84c4cf 37%,#ffd7a2 43%,#e0fafd 49%,#538498 52%,#11394c 59%,#0d374a 74%,#326271 76%,#99dfea 82%,#efffff 85%,#81715a 88%,#a5d5e2 93%,#c5e0f0);
+ --bevel:radial-gradient(circle closest-side,transparent 96.2%,#0008 96.5%,#000 97%,#0005 97.4%,#fff 98%,#000 99%,#fffc 99.7%);
+ -webkit-mask:var(--bevel);mask:var(--bevel);border:1px solid #c9edff}
+#lensPencil{width:600px;height:600px;margin:-300px;overflow:visible}
+#rimLight{margin:-36px;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 3%,#fffadd 7%,#ffd999af 16%,#ffa55054 34%,transparent 69%);mix-blend-mode:screen}
+#stage #nocturne #ending{position:absolute;outline:none;top:50%;left:50%;width:max-content;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#stage #nocturne #ending h2{font:400 min(7.65vw,13.12vh)/1.47 var(--story);letter-spacing:-.077em;text-indent:0;color:#231f1b;white-space:nowrap;margin:0}
+.inkLine{position:relative;display:inline-block}
+#opticalWord{position:relative;display:inline-block;margin-right:.158em}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ .inkLine{color:transparent;background:radial-gradient(circle at var(--center,50% 50%),#231f1b var(--cut,0px),#fff5e4 var(--cut,0px));background-clip:text;-webkit-background-clip:text}
+}
+@media (forced-colors:active){.inkLine{color:CanvasText}}
+
+/* 05 · The origin of the folded sheet is the exact end of its red route. */
+@font-face{font-family:MapSerif;src:url("assets/map-serif.woff") format("woff");font-weight:400;font-display:swap}
+#nocturne #unfold{position:absolute;left:50%;bottom:max(0px,calc(3vh - 22px));width:52px;height:44px;transform:translateX(-50%);color:#782f22}
+#unfold span{display:none}
+.mobile #stage:not(.wide) #nocturne #unfold:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:122px;font-size:14px;letter-spacing:-.045em}
+.mobile #stage:not(.wide) #unfold span{display:inline}
+.mobile #stage:not(.wide) #nocturne #unfold svg{margin:0;width:19px;height:19px}
+#unfold svg{display:block;margin:auto;transition:transform .24s ease}
+#nocturne #unfold:is(:hover,:focus-visible) svg{transform:translateY(3px)}
+#nocturne #unfold:focus-visible,#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:1px}
+#placeMap{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#231f1b}
+#lensPencil{z-index:1}
+#mapPaper{position:absolute;left:-716px;top:-805px;transform-origin:716px 805px;width:1120px;height:1380px;background:#ebe7df;
+ box-shadow:2px 0 1px #fdf8f4,4px 4px 4px #2c251845,9px 19px 38px #45311644}
+#mapPaper::after{content:"";position:absolute;inset:0;box-shadow:inset -1px 0 3px #fff;mix-blend-mode:multiply;background:
+ linear-gradient(90deg,transparent 29%,#86766a32 33.2%,transparent 33.46%,transparent 66%,#aea59819 66.7%,transparent 73%),
+ linear-gradient(0deg,#42332108,transparent 47%,#8273662a 49.89%,transparent 50.1%)}
+#pinShade,#photoPin{position:absolute;left:0;top:0}
+#pinShade{margin:-10px -60px;width:120px;height:20px;background:radial-gradient(ellipse closest-side,#36140962,transparent)}
+#photoPin{width:0;height:0}
+#photoPin svg{position:absolute;left:-137px;top:-138px;filter:drop-shadow(4px 13px 7px #5f2a184a)}
+#pinPrint{position:absolute;left:-114px;top:-114px;width:228px;height:228px;border-radius:50%;overflow:hidden;border:7px solid #fff7e7;box-shadow:0 1px 4px #461b186b;isolation:isolate}
+#pinPhoto{position:absolute;max-width:none;top:0;left:0;transform-origin:0 0}
+#mapNote{position:absolute;left:59.75%;top:34%;white-space:nowrap}
+#mapMessage{font:400 min(4.0625vw,8.1vh)/1.4 MapSerif,var(--story);letter-spacing:-.081em}
+#mapNote a{display:flex;align-items:center;gap:.91em;width:max-content;min-height:max(44px,2em);margin-top:min(4vw,7.2vh);
+ color:#81271b;text-decoration:none;letter-spacing:-.052em;font:580 clamp(17px,min(1.82vw,3.58vh),42px)/1.2 Wanted,sans-serif;border-bottom:1.55px solid currentColor}
+#nocturne:not([inert]) #placeMap:not([inert]) #mapNote a{pointer-events:auto}
+#mapNote a svg{width:.92em;height:.92em;transition:transform .2s ease}
+#mapNote a:hover{color:#b42311}
+#mapNote a:is(:hover,:focus-visible) svg{transform:translate(.13em,-.13em)}
+@media (max-aspect-ratio:7/5){#mapNote{left:60.5%;top:37%}}
+
+/* Only the review link offers replay. Keep the regular contact page unchanged. */
+#nocturne #placeMap #mapReplay{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safeB,0px) + 1.1 * var(--h,1vh));height:44px;
+ min-width:108px;color:#62291e;font:520 14px/1.3 Wanted,sans-serif;letter-spacing:-.035em;pointer-events:auto;text-decoration:underline;text-underline-offset:4px}
+#nocturne #placeMap[inert] #mapReplay{visibility:hidden}
+#stage.wide #nocturne #placeMap #mapReplay{left:var(--pad);transform:none;bottom:var(--safeB)}
+#stage #mapReplay:focus-visible{outline:2px solid #ae331d}

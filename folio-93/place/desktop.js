@@ -477,6 +477,7 @@ function init(){
  resizing=false;
  const startAt=entryPoint();
  if(Number.isFinite(startAt))jump(startAt);else paint();
+ startMapPreview({go,jump,stops,reduce});
 }
 addEventListener('hashchange',()=>{
  const page=entryPoint();

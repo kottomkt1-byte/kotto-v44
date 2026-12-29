@@ -8,7 +8,35 @@ function placeFinish(t){
  bar.style.opacity=amount;
  bar.style.visibility=amount?'visible':'hidden';
 }
+// The review link uses the same scroll positions and motion as the arrow.
+// Leave ordinary visits, manual deep links and reduced-motion navigation alone.
+function startMapPreview({go,jump,stops,reduce}){
+ if(document.body.dataset.start!=='end'||reduce.matches)return;
+ const replay=document.createElement('button');
+ replay.type='button';replay.id='mapReplay';replay.textContent='다시 보기';
+ document.getElementById('placeMap').append(replay);
+ function cue(){
+   const events=new AbortController();
+   let timer;
+   function cancel(){clearTimeout(timer);events.abort()}
+   function ready(){
+     clearTimeout(timer);
+     if(!document.hidden)timer=setTimeout(()=>{
+       cancel();
+       if(!reduce.matches)go('map');
+     },680);
+   }
+   const opts={signal:events.signal,passive:true};
+   for(const name of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide'])addEventListener(name,cancel,opts);
+   document.addEventListener('visibilitychange',ready,opts);
+   ready();
+ }
+ replay.addEventListener('click',()=>{jump(stops.end);cue()});
+ reduce.addEventListener('change',()=>{replay.hidden=reduce.matches});
+ cue();
+}
 (()=>{
+ if(!location.hash && new URLSearchParams(location.search).get('play')==='map')document.body.dataset.start='end';
  const touch=matchMedia('(max-width:760px), (max-aspect-ratio:11/10), (pointer:coarse) and (max-height:560px)').matches;
  const name=touch?'mobile':'desktop';
  // The templates, styles and animation share the same release.

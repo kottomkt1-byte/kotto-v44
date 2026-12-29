@@ -610,6 +610,7 @@ async function boot(){
  await document.fonts.ready;
  if(booted)return;
  booted=true;refresh(startPage());stage.classList.add('ready');
+ startMapPreview({go,jump,stops,reduce});
 }
 function resized(){
  if(!booted)return;
