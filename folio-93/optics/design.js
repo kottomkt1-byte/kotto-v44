@@ -6,7 +6,7 @@
  const cap = matchMedia('(prefers-reduced-motion: reduce)');
  const phone = matchMedia('(max-width:850px)');
  const pausedKey = 'kotto.V43.pause';
- let reduce=false, animation, currentWork=0;
+ let reduce=false, currentWork=0;
  let preference=false;
  try{preference=sessionStorage.getItem(pausedKey)==='1'}catch{}
  function toggleMotion(){
@@ -67,8 +67,7 @@
  document.fonts.ready.then(adapt);
  adapt();
 
- const visit=$('#visitFilm'), detail=$('#detailFilm');
- detail.addEventListener('ended',()=>detail.classList.remove('ready'));
+ const visit=$('#visitFilm');
  const players=all('video[data-source]'), controls=all('[data-play]');
  const steps=all('[data-time]'), captions=all('[data-frame]');
  const times=steps.map(s=>Number(s.dataset.time)).concat([13]);
@@ -162,7 +161,7 @@
  }
  players.forEach(v=>{
   v.muted=true;
-  if(v!==detail)v.addEventListener('loadeddata',()=>v.classList.add('ready'));
+  v.addEventListener('loadeddata',()=>v.classList.add('ready'));
   v.addEventListener('playing',()=>v.classList.add('ready'));
   for(const state of ['pause','play','ended'])v.addEventListener(state,()=>updateControl(v));
   v.addEventListener('error',()=>{v.classList.remove('ready');updateControl(v)});
@@ -189,7 +188,7 @@
  const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
   const v=e.target;
   if(e.intersectionRatio>=.32){
-   if((v===detail||v===visit)&&!entered.has(v)&&!reduce&&!menu.open&&!document.hidden){
+   if(v===visit&&!entered.has(v)&&!reduce&&!menu.open&&!document.hidden){
     entered.add(v);play(v,0);
    }
   }else if(e.intersectionRatio<.10){if(v===visit)intent++;v.pause()}
@@ -228,14 +227,6 @@
   pressed(motion,reduce);motion.setAttribute('aria-disabled',String(cap.matches));
   motion.title=cap.matches?'기기에서 동작 줄이기 사용 중':reduce?'움직임 켜기':'움직임 줄이기';
   if(reduce)stopAll();
-  if(animation){animation.revert();animation=null}
-  if(reduce||!window.gsap||!window.ScrollTrigger)return;
-  gsap.registerPlugin(ScrollTrigger);
-  animation=gsap.context(()=>{
-   const scene=$('.macro');
-   gsap.fromTo($('.bleed'),{clipPath:'inset(0% 9% 0% 9%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',scrollTrigger:{trigger:scene,start:'top 95%',end:'top 38%',scrub:true}});
-   gsap.from('.knowledge',{y:25,duration:.65,ease:'power2.out',scrollTrigger:{trigger:'.knowledge',start:'top 91%',once:true},clearProps:'transform'});
-  })
  }
  sync();
  motion.onclick=toggleMotion;

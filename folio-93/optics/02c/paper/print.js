@@ -88,12 +88,12 @@
  const focalFalloff=one('.pad-day').cloneNode(true);
  focalFalloff.className='pad-field pad-focus';
  negative.before(focalFalloff);
- let atPad=false,atRim=false,userPaused=false,inFrame=true;
+ let atPad=false,atRim=false,atHinge=false,userPaused=false,inFrame=true;
  const held=()=>quiet||userPaused||!inFrame||document.hidden||menu.open;
  function playState(name,button=switcher){
   if(button.dataset.state===name)return;
   button.dataset.state=name;
-  button.setAttribute('aria-label',(button===switcher?'코받침 ':'림 ')+replayText[name]);
+  button.setAttribute('aria-label',(button===switcher?'코받침 ':button===rimButton?'림 ':'경첩 ')+replayText[name]);
  }
  function meter(){
   const t=shot.time(),dark=t>=1.02;
@@ -147,7 +147,8 @@
  fitControls.inert=true;
  function resume(){
   if(!atPad)return;
-  if(atRim){resumeRim();return}
+  if(atHinge){hingePlayer.resume();return}
+  if(atRim){rimPlayer.resume();return}
   if(held()||shot.progress()===1||(!ready()&&shot.time()===0))shot.pause();
   else{playState('play');shot.timeScale(1).play()}
  }
@@ -191,7 +192,7 @@
  const rimImages=[...rim.querySelectorAll('img')];
  const [key,,flash]=rimImages;
  const axis=(landscape,tall)=>()=>portrait.matches?tall:landscape;
- const rimShot=gsap.timeline({paused:true,id:'02c-rim',defaults:{ease:'sine.inOut'},onUpdate:rimMeter});
+ const rimShot=gsap.timeline({paused:true,id:'02c-rim',defaults:{ease:'sine.inOut'}});
  rimShot
   .addLabel('seat',0)
   .fromTo(one('#fit-title'),{opacity:1},{opacity:0,duration:.48},.2)
@@ -214,66 +215,136 @@
     {opacity:1,filter:'blur(0px)',duration:1.02},'words+=.41')
   .addLabel('hold',4.58)
   .to({p:0},{p:1,duration:1.67,ease:'none'},'hold');
- function rimMeter(){
-  rimButton.style.setProperty('--remaining',1-rimShot.progress());
-  if(rimShot.progress()===1)playState('end',rimButton);
+ // The camera follows the rim to the joint. Only the region around the
+ // moving leaf changes during the 36-frame, 24fps Blender exposure.
+ const hinge=one('.hinge-scene'),hingeControls=one('.hinge-foot'),hingeButton=one('.hinge-play');
+ const satin=one('.hinge-satin img'),strip=one('.hinge-window img'),mark=one('.hinge-mark');
+ const exposures=[...hinge.querySelectorAll('[data-exposure]')];
+ const paperURL=new URL('.',satin.src);
+ let lastFrame=-1;
+ function prepareHinge(){
+  if(quiet)return;
+  for(const img of exposures){
+   const name='hinge-'+(portrait.matches?'m-':'')+img.dataset.exposure+'.webp';
+   const url=new URL(name,paperURL).href;
+   if(img.src!==url)img.src=url;
+  }
  }
- let rimLimit;
- const rimReady=()=>rimImages.every(img=>img.complete);
- function rimImageState(){
-  const failed=img=>img.complete&&!img.naturalWidth;
+ function advanceLeaf(time){
+  const i=Math.min(35,Math.max(0,Math.floor((time-1.1)*24+1e-6)));
+  if(lastFrame===i)return;
+  lastFrame=i;
+  strip.style.transform='translate3d('+(-100*(i%6)/6)+'%,'+(-100*Math.floor(i/6)/6)+'%,0)';
+ }
+ const hingeShot=gsap.timeline({paused:true,id:'02c-hinge',defaults:{ease:'sine.inOut'}});
+ hingeShot
+  .addLabel('rim',0)
+  .fromTo(one('#rim-title'),{opacity:1},{opacity:0,duration:.51},.16)
+  .fromTo(one('.rim-film'),{scale:1},{scale:1.26,duration:1.36},.12)
+  .fromTo(one('.hinge-film'),{opacity:0},{opacity:1,duration:.87},.49)
+  .addLabel('pivot',1.1)
+  .fromTo(one('.hinge-open'),{opacity:1},{opacity:0,duration:.98},'pivot+=1.49')
+  .addLabel('edge',2.59)
+  .fromTo(mark,{opacity:0},{opacity:1,duration:.64},'edge')
+  .fromTo(mark,{maskPosition:'100% 50%'},{maskPosition:'0% 50%',duration:2.12},'edge')
+  .to(mark,{opacity:0,duration:.41},4.27)
+  .addLabel('words',3.64)
+  .fromTo(one('#hinge-title span'),{opacity:0,filter:'blur(5px)'},{opacity:1,filter:'blur(0px)',duration:.69},'words')
+  .fromTo(one('#hinge-title strong'),{opacity:0,filter:'blur(9px)'},{opacity:1,filter:'blur(0px)',duration:.91},'words+=.38')
+  .fromTo(hinge.querySelectorAll('li'),{opacity:0,y:7},{opacity:1,y:0,stagger:.18,duration:.69},4.84)
+  .addLabel('hold',5.71)
+  .to({p:0},{p:1,duration:1.79,ease:'none'},'hold');
+
+ // Both detail scenes hold the preceding view while loading. A missing or
+ // stalled exposure must never hide the copy or block the next chapter.
+ function detailPlayer(tl,button,images,current,paint){
+  let timeout;
+  const failed=img=>img.hasAttribute('src')&&img.complete&&!img.naturalWidth;
+  const ready=()=>images.every(img=>img.hasAttribute('src')&&img.complete);
+  function meter(){
+   button.style.setProperty('--remaining',1-tl.progress());
+   if(tl===hingeShot)advanceLeaf(tl.time());
+   if(tl.progress()===1)playState('end',button);
+  }
+  function settle(end){
+   clearTimeout(timeout);
+   tl.pause().progress(end?1:0);
+   meter();
+  }
+  function resume(){
+   if(held()||tl.progress()===1||!ready())tl.pause();
+   else{playState('play',button);tl.timeScale(1).play()}
+  }
+  function loaded(){
+   paint(failed);
+   button.hidden=images.some(failed);
+   if(ready()||button.hidden)clearTimeout(timeout);
+   if(!current())return;
+   if(button.hidden)settle(true);
+   else if(ready())resume();
+  }
+  function start(){
+   settle(false);
+   playState('play',button);
+   if(!ready()){
+    for(const img of images)img.fetchPriority='high';
+    timeout=setTimeout(()=>{if(current()&&!ready())settle(true)},3200);
+   }
+   resume();
+  }
+  function enter(jump){
+   if(jump||quiet||button.hidden)settle(true);
+   else start();
+  }
+  function leave(jump){
+   clearTimeout(timeout);
+   if(jump||quiet||button.hidden)settle(false);
+   else tl.timeScale(4.5).reverse();
+  }
+  for(const img of images){
+   img.addEventListener('load',loaded);
+   img.addEventListener('error',loaded);
+  }
+  tl.eventCallback('onUpdate',meter);
+  loaded();
+  return {start,resume,enter,leave,settle};
+ }
+ const rimPlayer=detailPlayer(rimShot,rimButton,rimImages,()=>atRim&&!atHinge,failed=>{
   rim.classList.toggle('no-key',failed(key));
   rim.classList.toggle('no-flash',failed(flash));
-  rimButton.hidden=rimImages.some(failed);
-  if(rimReady()||rimButton.hidden)clearTimeout(rimLimit);
-  if(atRim&&rimButton.hidden)rimShot.pause().progress(1);
-  else if(atRim&&rimReady())resumeRim();
- }
- for(const img of rimImages){
-  img.addEventListener('load',rimImageState);
-  img.addEventListener('error',rimImageState);
- }
- rimImageState();
- rimControls.inert=true;
- function resumeRim(){
-  if(held()||rimShot.progress()===1||!rimReady())rimShot.pause();
-  else{playState('play',rimButton);rimShot.timeScale(1).play()}
- }
- function startRim(){
-  playState('play',rimButton);
-  if(!rimReady()){
-   for(const img of rimImages)img.fetchPriority='high';
-   rimLimit=setTimeout(()=>{
-    if(atRim&&!rimReady())rimShot.pause().progress(1);
-   },3200);
-  }
-  rimShot.pause(0);
-  rimMeter();
-  resumeRim();
- }
- function selectRim(next,jump){
-  clearTimeout(rimLimit);
-  const moveFocus=(next?fitControls:rimControls).contains(document.activeElement);
-  atRim=next;
+ });
+ const hingePlayer=detailPlayer(hingeShot,hingeButton,[satin,...exposures],()=>atHinge,failed=>{
+  hinge.classList.toggle('no-satin',failed(satin));
+  hinge.classList.toggle('no-mark',failed(mark));
+  for(const img of exposures)img.classList.toggle('lost',failed(img));
+  if(failed(satin)&&!mark.hasAttribute('src'))mark.src=new URL('hinge-'+(portrait.matches?'m-':'')+'mark.webp',paperURL);
+ });
+ rimControls.inert=hingeControls.inert=true;
+ function selectDetail(name,next,jump){
+  const last=name==='hinge';
+  const [prev,foot,button,player]=last
+   ?[rimControls,hingeControls,hingeButton,hingePlayer]
+   :[fitControls,rimControls,rimButton,rimPlayer];
+  const moveFocus=(next?prev:foot).contains(document.activeElement);
+  if(last)atHinge=next;else atRim=next;
   userPaused=false;
-  deck.classList.toggle('is-rim',next);
-  rimControls.inert=!next;
-  fitControls.inert=next||!atPad;
+  deck.classList.toggle('is-'+name,next);
+  foot.inert=!next;
+  prev.inert=next||!(last?atRim:atPad);
   if(moveFocus&&reading){
-   const target=next?((quiet||rimButton.hidden)?one('.rim-foot a'):rimButton):one('.pad-foot a');
+   const target=next?((quiet||button.hidden)?foot.querySelector('a'):button):prev.querySelector('a');
    target.focus({preventScroll:true});
   }
   if(next){
-   clearTimeout(loadLimit);
-   shot.pause().progress(1);meter();
-   if(jump||quiet||rimButton.hidden)rimShot.pause().progress(1);
-   else startRim();
-  }else if(jump||quiet||rimButton.hidden)rimShot.pause().progress(0);
-  else rimShot.timeScale(4.5).reverse();
+   if(last)rimPlayer.settle(true);
+   else{clearTimeout(loadLimit);shot.pause().progress(1);meter()}
+   prepareHinge();
+   player.enter(jump);
+  }else player.leave(jump);
  }
- for(const [button,tl,restart] of [[switcher,shot,startShot],[rimButton,rimShot,startRim]]){
+ for(const [button,tl,restart] of [[switcher,shot,startShot],[rimButton,rimShot,rimPlayer.start],[hingeButton,hingeShot,hingePlayer.start]]){
   button.addEventListener('click',()=>{
-   if(!atPad||quiet||atRim!==(button===rimButton))return;
+   if(!atPad||quiet||button!==(atHinge?hingeButton:atRim?rimButton:switcher))return;
    if(tl.progress()===1){userPaused=false;restart()}
    else if(userPaused){userPaused=false;resume()}
    else{userPaused=true;tl.pause();playState('held',button)}
@@ -291,20 +362,25 @@
   const enter=y>(reading?threshold*.52:threshold);
   // Use the actual travel available to a sticky deck. Browser chrome changes
   // the visible height on touch devices without changing the scroll anchors.
-  const travel=stage.offsetHeight-h;
-  const near=y>h+travel*(atPad ? .004 : .03);
-  const bevel=y>h+travel*(atRim ? .286 : .321);
+  const unit=(stage.offsetHeight-h)/4.6;
+  const near=y>h+unit*(atPad ? .014 : .105);
+  const bevel=y>h+unit*(atRim ? 1 : 1.124);
+  const joint=y>h+unit*(atHinge ? 2.05 : 2.195);
   const inPassage=y<=stage.offsetHeight-h*.85;
   const restoring=y>h*1.33||(enter&&location.hash==='#knowledge'&&y>h*.6);
   if(enter!==reading)switchTo(enter,restoring||near||atPad);
   if(!enter&&shot.time()>0&&!atPad){shot.pause().progress(0);meter()}
-  if(atRim&&!bevel)selectRim(false,!near);
+  if(atHinge&&!joint)selectDetail('hinge',false,!bevel);
+  if(!bevel&&hingeShot.time()>0)hingePlayer.settle(false);
+  if(atRim&&!bevel)selectDetail('rim',false,!near);
   if(!near&&rimShot.time()>0)rimShot.pause().progress(0);
   if(near!==atPad)selectPad(near,!inPassage||!enter||bevel);
-  if(bevel&&!atRim)selectRim(true,!inPassage||y>h+travel*.96);
+  if(bevel&&!atRim)selectDetail('rim',true,!inPassage||joint);
+  if(joint&&!atHinge)selectDetail('hinge',true,!inPassage||y>h+unit*3.42);
   if(inFrame!==inPassage){
    inFrame=inPassage;
-   if(!inFrame&&atRim)rimShot.pause().progress(1);
+   if(!inFrame&&atHinge)hingePlayer.settle(true);
+   else if(!inFrame&&atRim)rimPlayer.settle(true);
    else if(!inFrame&&atPad)shot.pause().progress(1);
    else resume();
   }
@@ -323,14 +399,15 @@
   if(quiet){
    sequence.pause().progress(reading?1:0);
    shot.pause().progress(atPad?1:0);
-   rimShot.pause().progress(atRim?1:0);
+   rimPlayer.settle(atRim);
+   hingePlayer.settle(atHinge);
    meter();
-  }
+  }else if(atRim)prepareHinge();
  });
  portrait.addEventListener('change',()=>{
   const t=rimShot.time();
   rimShot.invalidate().time(t,true);
-  if(atRim)resumeRim();
+  if(atRim){prepareHinge();resume()}
  });
  // Keep the match point registered when the browser chrome changes height.
  const reframe=new ResizeObserver(()=>{
@@ -339,7 +416,7 @@
   const turned=width!==lastWidth&&(width>height)!==(lastWidth>lastHeight);
   lastWidth=width;lastHeight=height;
   if(turned&&inFrame&&reading){
-   const target=one(atRim?'#rim':atPad?'#fitting':'#knowledge');
+   const target=one(atHinge?'#hinge':atRim?'#rim':atPad?'#fitting':'#knowledge');
    target.scrollIntoView({behavior:'instant',block:'start'});
   }
   const time=sequence.progress(),wasPlaying=sequence.isActive();
@@ -359,7 +436,7 @@
    if(!target)return;
    e.preventDefault();
    target.scrollIntoView({behavior:quiet?'instant':'smooth',block:'start'});
-   if(target.id==='craft')target.querySelector('button').focus({preventScroll:true});
+   if(target.id==='marketing')target.querySelector('h2').focus({preventScroll:true});
   });
  }
  window.addEventListener('pageshow',update);

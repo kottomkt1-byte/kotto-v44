@@ -3,12 +3,12 @@
 @font-face{font-family:PaperInk;src:url(ink-118.woff2);font-weight:325;font-display:swap;unicode-range:U+ACBD,U+B294,U+B2C8,U+B4E4,U+B9CC,U+C544,U+C548,U+C744}
 @font-face{font-family:PaperInk;src:url(ink-119.woff2);font-weight:325;font-display:swap;unicode-range:U+002E,U+B2E4,U+C0AC,U+C774}
 
-/* The opening and its three details share a viewport. Without animation
+/* The opening and its four details share a viewport. Without animation
    each section stays in the normal document flow. */
 .lens-passage{position:relative;--screen:max(340px,100dvh)}
 .lens-deck{position:relative;background:#e6e5e3}
 #knowledge{position:absolute;top:var(--screen);width:1px;height:1px}
-.has-print .lens-passage{height:calc(var(--screen) + 350svh)}
+.has-print .lens-passage{height:calc(var(--screen) + 460svh)}
 .has-print .lens-deck{position:sticky;top:0;height:var(--screen);isolation:isolate;overflow:hidden}
 .end-paper,.has-print .print-scene{position:absolute;inset:0}
 .end-paper{pointer-events:none;opacity:0;background:#e6e5e3;container-type:size;overflow:hidden}
@@ -62,9 +62,6 @@
 .on-paper>.mast #motion{display:none}
 .on-paper>.mast #menu{margin-left:clamp(20px,2.15vw,44px)}
 .on-paper>.mast :is(a,button):hover{color:inherit;opacity:.72}
-#craft .lines{grid-column:-2/-1}
-#craft .macroBody{padding-top:max(3vw,calc(var(--cap) + 1.1rem))}
-#craft .rail{align-items:center}
 /* A square window has more paper above and below the horizontal composition. */
 @container (9/10 < aspect-ratio < 7/5){
  .print-field{background:#ece6dc url(ivory.jpg) 0 0/540% auto no-repeat}
@@ -150,20 +147,20 @@
 }
 #fit-title span{display:block}
 #fit-title span+span{color:#e6ddd0}
-:is(.pad-foot,.rim-foot){position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));display:flex;align-items:center}
-:is(.pad-play,.rim-play){width:44px;height:44px;display:grid;place-items:center}
-:is(.pad-play,.rim-play) svg{width:100%;overflow:visible}
-:is(.pad-play,.rim-play) path{display:none}
-:is(.pad-play,.rim-play)[data-state="play"] .pause-pad,:is(.pad-play,.rim-play)[data-state="held"] .start-pad,:is(.pad-play,.rim-play)[data-state="end"] .repeat-pad{display:block}
-:is(.pad-play,.rim-play)[data-state="end"] .elapsed,.quiet :is(.pad-play,.rim-play),.no-pad-image .pad-play{display:none}
+:is(.pad-foot,.rim-foot,.hinge-foot){position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));display:flex;align-items:center}
+:is(.pad-play,.rim-play,.hinge-play){width:44px;height:44px;display:grid;place-items:center}
+:is(.pad-play,.rim-play,.hinge-play) svg{width:100%;overflow:visible}
+:is(.pad-play,.rim-play,.hinge-play) path{display:none}
+:is(.pad-play,.rim-play,.hinge-play)[data-state="play"] .pause-pad,:is(.pad-play,.rim-play,.hinge-play)[data-state="held"] .start-pad,:is(.pad-play,.rim-play,.hinge-play)[data-state="end"] .repeat-pad{display:block}
+:is(.pad-play,.rim-play,.hinge-play)[data-state="end"] .elapsed,.quiet :is(.pad-play,.rim-play,.hinge-play),.no-pad-image .pad-play{display:none}
 .no-pad-image .pad-visual,.pad-scene.missing-day :is(.pad-day,.pad-focus){display:none}
 .pad-scene.missing-night .pad-dusk{display:none}
 .pad-scene.missing-night .pad-visual:after{background:linear-gradient(110deg,#0b0a09ed 18%,#0b0a0970 92%)}
 @container (aspect-ratio <= 9/10){
  .pad-scene.missing-night .pad-visual:after{background:linear-gradient(0deg,#0b0a09f0 23%,#0b0a0922 75%)}
 }
-:is(.pad-play,.rim-play):hover circle:first-child{opacity:.9}
-:is(.pad-foot,.rim-foot) :focus-visible{outline-color:currentColor}
+:is(.pad-play,.rim-play,.hinge-play):hover circle:first-child{opacity:.9}
+:is(.pad-foot,.rim-foot,.hinge-foot) :focus-visible{outline-color:currentColor}
 .on-paper.on-fitting>.mast{color:#fffaf4;text-shadow:0 1px 7px #130f0b77}
 .on-paper.on-fitting>.mast :focus-visible{outline-color:currentColor}
 @container (aspect-ratio > 93/50){
@@ -186,13 +183,13 @@
  }
  .pad-visual:after{background:linear-gradient(#141110d9,transparent 23%,transparent 51%,#09070650 72%,#08070666)}
  #fit-title{left:8.5%;top:75.45%;font-size:min(7.74cqw,4.65cqh);letter-spacing:-.047em}
- :is(.pad-foot,.rim-foot){bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)))}
- :is(.pad-play,.rim-play){margin-left:-4px}
- :is(.pad-play,.rim-play) svg{width:38px}
+ :is(.pad-foot,.rim-foot,.hinge-foot){bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)))}
+ :is(.pad-play,.rim-play,.hinge-play){margin-left:-4px}
+ :is(.pad-play,.rim-play,.hinge-play) svg{width:38px}
 }
 @container (max-height:520px) and (orientation:landscape){
- :is(.pad-foot,.rim-foot){bottom:env(safe-area-inset-bottom)}
- :is(.pad-play,.rim-play) svg{width:30px}
+ :is(.pad-foot,.rim-foot,.hinge-foot){bottom:env(safe-area-inset-bottom)}
+ :is(.pad-play,.rim-play,.hinge-play) svg{width:30px}
 }
 /* During the first exposure, keep the lower bevel clear while the socket
    falls outside the narrow focal plane. Both layers use the same image. */
@@ -274,4 +271,100 @@
 @container (3/5 < aspect-ratio <= 9/10){
  .rim-track img{top:30%}
  .rim-film:after{background:linear-gradient(#090806da,transparent 21%,transparent 38%,#090705cf 63%,#090706fb 91%)}
+}
+
+/* A final turn of the temple. The fixed screw, rotating leaf and the two
+   studio lights occupy a single sensor plane, including on tall displays. */
+@font-face{font-family:HingeInk;src:url(hinge-ink.woff2) format("woff2");font-weight:355;font-display:swap}
+#hinge,#craft{position:absolute;top:calc(var(--screen)*4);width:1px;height:1px}
+.has-print :is(#hinge,#craft){top:calc(var(--screen) + 296svh)}
+.hinge-scene{
+ position:relative;height:var(--screen);container-type:size;
+ color:#faf4ec;isolation:isolate;overflow:hidden;
+}
+.has-print .hinge-scene{position:absolute;inset:0;pointer-events:none}
+.has-print .is-hinge .hinge-scene{pointer-events:auto}
+.has-print .is-hinge .rim-scene{pointer-events:none}
+.has-print .is-hinge .rim-foot,.has-print .lens-deck:not(.is-hinge) .hinge-foot{visibility:hidden}
+.has-print :is(.hinge-film,#hinge-title>*,.hinge-copy li){opacity:0}
+.hinge-film,.hinge-film:after,.hinge-satin,.hinge-open,.hinge-plate img{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none
+}
+.hinge-film{background:#090909;overflow:hidden}
+.hinge-plate{
+ position:absolute;left:86.5%;top:50%;width:clamp(100.1cqw,178cqh,146cqw);
+ aspect-ratio:16/9;transform:translate(-86.5%,-50%);
+}
+.hinge-film:after{
+ content:"";background:linear-gradient(180deg,#0b0909ce,transparent 21%,transparent 78%,#09080699),
+ linear-gradient(77deg,#0b09080d 35%,transparent 55%);
+}
+.hinge-open,.hinge-mark{opacity:0}
+.hinge-window{
+ /* Blender render border on a 1600 x 900 sensor. The top edge bleeds. */
+ position:absolute;overflow:hidden;top:0;left:23.5%;width:42%;height:45.333333%;
+ mask-image:linear-gradient(to right,transparent,#000 4%,#000 94%,transparent),
+            linear-gradient(to top,transparent,#000 9%);
+ mask-composite:intersect;
+}
+.hinge-window img{width:600%;height:600%;max-width:none}
+.hinge-mark{
+ mask-image:linear-gradient(114deg,transparent 39%,#000 48%,#000 52%,transparent 61%);
+ mask-size:320% 100%;mask-position:100% 50%;mask-repeat:no-repeat;
+}
+.hinge-scene.no-satin .hinge-satin,.hinge-scene img:not([src]),.hinge-scene .lost{display:none}
+.hinge-scene.no-satin .hinge-mark{opacity:1!important;mask-image:none}
+.hinge-scene.no-satin.no-mark .hinge-open{opacity:1!important}
+.hinge-scene.no-satin.no-mark .hinge-window{display:none}
+.hinge-copy{
+ position:absolute;top:54%;left:9.6%;transform:translateY(-50%);width:46%;
+}
+#hinge-title{
+ font:355 min(3.02cqw,5.49cqh)/1.34 HingeInk,var(--book);
+ letter-spacing:-.051em;font-synthesis:none;white-space:nowrap;
+}
+#hinge-title span,#hinge-title strong{display:block;width:max-content}
+#hinge-title span{color:#e7dcd1}
+#hinge-title strong{
+ font-weight:inherit;line-height:1.21;font-size:2.05em;letter-spacing:-.065em;
+ margin:.13em 0 0 -.048em;
+}
+.hinge-copy ul{
+ margin-top:min(3.2cqw,5.5cqh);font:390 clamp(15px,min(1.31cqw,2.42cqh),26px)/1.7 Optics,sans-serif;
+ letter-spacing:-.032em;color:#d9cfc4;text-wrap:pretty;
+}
+@container (aspect-ratio > 93/50){
+ .hinge-plate{left:100%;width:clamp(185cqh,97cqw,213cqh);transform:translate(-100%,-50%);mask-image:linear-gradient(to right,transparent,#000 11%)}
+ .hinge-copy{left:max(9.6%,calc(51% - 72cqh))}
+}
+@container (9/10 < aspect-ratio < 7/5){
+ .hinge-plate{left:88%;width:115%;top:0;transform:translateX(-86.5%);mask-image:linear-gradient(#000 77%,transparent)}
+ .hinge-copy{top:65%;width:76%}
+ #hinge-title{font-size:3.7cqw}
+ .hinge-copy ul{font-size:max(15px,1.72cqw)}
+}
+@container (aspect-ratio <= 9/10){
+ .hinge-plate{width:max(100.05cqw,46.22cqh);aspect-ratio:6/13;left:50%;top:30%;transform:translate(-50%,-30%)}
+ .hinge-window{
+  /* Same moving parts, from the portrait camera's 864 x 1872 sensor. */
+  left:0;width:41.666667%;height:27.564103%;
+  mask-image:linear-gradient(to left,transparent,#000 7%),linear-gradient(to top,transparent,#000 6%);
+ }
+ .hinge-film:after{
+  background:linear-gradient(180deg,#0b0909de,transparent 20%,transparent 42%,#09070690 59%,#090807de 80%,#090807e8);
+ }
+ .hinge-copy{left:8.5%;top:68%;width:85%}
+ #hinge-title{font-size:min(6.46cqw,3.9cqh)}
+ #hinge-title strong{font-size:2.08em}
+ .hinge-copy ul{margin-top:min(6.65cqw,3.6cqh);font-size:clamp(13px,min(3.88cqw,2.22cqh),22px);line-height:1.75}
+}
+@container (3/5 < aspect-ratio <= 9/10){
+ /* Anchor the pivot below the mast, even on a near-square tablet. */
+ .hinge-plate{top:13%;transform:translate(-50%,-15.9%)}
+ .hinge-film:after{background:linear-gradient(#090806d9,transparent 16%,transparent 47%,#090706d4 63%,#090806 88%)}
+ .hinge-copy{top:69%}
+}
+@container (max-height:520px) and (orientation:landscape){
+ .hinge-copy{top:54%;width:62%}
+ .hinge-copy ul{margin-top:3.8cqh;font-size:clamp(12px,3.5cqh,15px)}
 }

@@ -14,7 +14,11 @@
  let wantsPlay=!reduced, visible=true;
  let token=0, frameId, loadingTimer, lastTime=0;
  let onPaper=false;
- const onScreen=()=>visible && !onPaper && !document.hidden && !menu.open;
+ // Fragment navigation happens after the first intersection callback.
+ // Do not start a full opening download behind an optical detail.
+ let landing=!!document.querySelector('.lens-passage') &&
+  ['#knowledge','#fitting','#rim','#hinge','#craft'].includes(location.hash);
+ const onScreen=()=>visible && !landing && !onPaper && !document.hidden && !menu.open;
  const state=key=>{
   if(hero.dataset.playback!==key)hero.dataset.playback=key;
   toggle.setAttribute('aria-label',labels[key]);
@@ -119,7 +123,7 @@
   const time=lastTime;
   if(['still','ended'].includes(hero.dataset.playback)){still();return}
   if(wantsPlay && onScreen()){start(time);return}
-  if(!film.hasAttribute('src'))return;
+  if(onPaper||!film.hasAttribute('src'))return;
   film.src=track();film.preload='auto';film.currentTime=time;
  });
  document.addEventListener('kotto:motion',e=>{
@@ -131,13 +135,17 @@
  new MutationObserver(refresh).observe(menu,{attributes:true,attributeFilter:['open']});
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('pagehide',()=>{if(wantsPlay)pause()});
- window.addEventListener('pageshow',refresh);
+ window.addEventListener('pageshow',()=>{
+  if(!landing){refresh();return}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{landing=false;refresh()}));
+ });
  // Hand playback to the next section before its own video can start.
  new IntersectionObserver(([entry])=>{
   visible=entry.intersectionRatio>=.7;
   refresh();
  },{threshold:.7}).observe(hero);
  document.addEventListener('kotto:paper',e=>{
+  landing=false;
   onPaper=e.detail.active;
   headerMode();refresh();
  });
