@@ -1,0 +1,147 @@
+@font-face{font-family:KText;src:url(../../type.woff2);font-weight:100 900;font-display:swap}
+:root{--ink:#231f1d;--paper:#f9f8f5;--line:clamp(20px,4.17vw,86px);--cap:clamp(68px,6.6vw,112px);--foot:clamp(62px,6.5vw,112px);--text:KText,sans-serif}
+*{box-sizing:border-box}
+body,h1,button{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:500 16px/1.35 var(--text);overflow:hidden;letter-spacing:-.032em;-webkit-font-smoothing:antialiased}
+h1{font-synthesis:none;white-space:nowrap}
+a,button{color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;text-decoration:none;min-height:44px;display:flex;align-items:center;touch-action:manipulation;transition:opacity .24s;border:0;background:transparent}
+a:hover,button:hover{opacity:.67}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+svg,img{display:block}
+::selection{color:var(--paper);background:var(--ink)}
+.loading :is(.printing,.refracted){visibility:hidden}
+.filters{position:absolute}
+body,main{height:100vh;height:100dvh}
+main{position:relative;isolation:isolate;overflow:hidden;container-type:size}
+header,footer{position:fixed;left:var(--line);right:var(--line);z-index:4}
+header{top:env(safe-area-inset-top)}
+nav,footer{display:flex;align-items:center;justify-content:space-between}
+nav{height:var(--cap);font-size:clamp(16px,1.18vw,21px);font-weight:560;line-height:1.2}
+.brand{gap:.405em;font:400 clamp(22px,1.67vw,29px)/1 "Times New Roman",serif;letter-spacing:.05em}
+.brand svg{width:1.16em;height:1.27em}
+.work{margin-left:3.1vw}
+.ask{margin-left:auto;min-width:44px;justify-content:center}
+.show{gap:.6em;margin-left:clamp(20px,2.15vw,44px)}
+.show svg{width:1.15em;height:1.15em}
+footer{bottom:env(safe-area-inset-bottom);height:var(--foot)}
+.replay svg{width:clamp(36px,3.1vw,49px);stroke-width:1.28}
+dialog{margin:auto 0 auto auto;width:min(95vw,490px);padding:22px max(20px,3vw) 45px;background:var(--paper);color:var(--ink);border:0;height:100dvh;max-height:100dvh;letter-spacing:-.035em}
+dialog::backdrop{background:#100e0b63}
+dialog>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:13vh}
+.plate,.shade,.printing,.glint,.refracted{position:absolute;inset:0}
+.plate{overflow:hidden;pointer-events:none}
+picture,picture img{display:block;width:100%;height:100%}
+picture img{object-fit:cover}
+.verse,.run{display:block;position:relative;width:max-content}
+.glint{display:none}
+.refracted{pointer-events:none;user-select:none}
+h1{position:absolute}
+@media(max-aspect-ratio:9/10){
+ :root{--line:6.12vw;--cap:clamp(58px,8dvh,90px);--foot:clamp(64px,9.6dvh,94px)}
+ .brand{font-size:clamp(18px,4.6vw,25px)}
+ .show{margin-left:18px}
+ .work{display:none}
+ nav{font-size:clamp(14px,3.6vw,18px)}
+
+}
+@media(max-height:550px) and (min-aspect-ratio:9/10){
+ :root{--cap:14dvh;--foot:14dvh}
+ nav{font-size:14px}
+ .brand{font-size:18px}
+ .replay svg{width:32px}
+}
+
+/* Light crosses the actual projected opening of the lens. */
+[data-frame=B]{--paper:#0c0b0a;--ink:#fffcf6}
+[data-frame=B] .plate{inset:max(var(--cap),calc((100cqh - 43cqw) / 2)) 0}
+[data-frame=B] picture{position:absolute}
+[data-frame=B] picture img{filter:url(#silver)}
+[data-frame=B] .shade{background:radial-gradient(ellipse 59% 126% at 48% 44%,#131b210c 48%,#03040564 81%,#030506e8 100%)}
+[data-frame=B] .polar{position:absolute;inset:0;clip-path:url(#aperture);background:linear-gradient(137deg,#0c121adf 13%,#111b23ca 42%,#111d25aa 60%,#141c28d1 82%,#141b23dc)}
+[data-frame=B] .glint{display:block;mix-blend-mode:screen;clip-path:url(#aperture)}
+[data-frame=B] .glint b{position:absolute;inset:0;background:linear-gradient(155deg,transparent 32%,#eccaa555 44%,#fff7e7c4 47%,transparent 54%);opacity:0}
+[data-frame=B] h1{top:50%;left:56.5%;transform:translate(-50%,-51%);font:325 min(2.93cqw,4.95cqh)/1.55 var(--text);letter-spacing:.16em;text-indent:.16em;text-align:center}
+[data-frame=B] :is(.verse,.run){display:inline}
+[data-frame=B] .one{word-spacing:.16em}
+[data-frame=B] .two{margin:0 .12em}
+@media(max-aspect-ratio:9/10){
+ [data-frame=B] .plate{inset:max(var(--cap),11cqh) 0}
+ [data-frame=B] h1{top:44%;left:50%;font-size:min(6.83cqw,4.1cqh);letter-spacing:.1em;line-height:1.78}
+ [data-frame=B] .three{display:block;margin:auto}
+ [data-frame=B] .glint b{background:linear-gradient(105deg,transparent 26%,#eed9bd77 43%,#fff1d9bb 48%,transparent 56%)}
+}
+
+/* In the third setting the ink is printed on a plane behind the rim. */
+[data-frame=C]{--paper:#c7c7c7;--ink:#211718}
+[data-frame=C] .plate img{object-position:44% 50%}
+[data-frame=C] .printing{clip-path:url(#surround)}
+[data-frame=C] .refracted{clip-path:url(#aperture);color:#6e1128}
+[data-frame=C] h1{top:50%;left:var(--line);transform:translateY(-51%);font:750 min(10.8cqw,18cqh)/1.09 var(--text);letter-spacing:-.042em;word-spacing:0}
+[data-frame=C] .run{transform-origin:left center}
+@container (aspect-ratio > 9/10){
+ [data-frame=C] picture{mask-image:linear-gradient(90deg,transparent,#000 10%)}
+ [data-frame=C] .plate{mask-image:linear-gradient(180deg,#0006,#000 13%,#000 83%,transparent 98%)}
+ @container (aspect-ratio < 1.32){
+  [data-frame=C] picture{mask-image:linear-gradient(90deg,transparent,#000 10%),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+  [data-frame=C] h1{font-size:9.1cqw}
+ }
+ [data-frame=C] .endword{margin-left:max(6cqw,.59em)}
+ [data-frame=C] h1{font-size:min(9.65cqw,18cqh);line-height:1.105;letter-spacing:-.042em}
+
+}
+[data-frame=C] .two{margin-left:calc(54.75cqw - var(--line) - 1.687em)}
+[data-frame=C] .three{margin-left:56.55cqw}
+[data-frame=C] .refracted h1{transform:translateY(-51%) scale(1.053);transform-origin:57% 50%}
+[data-frame=C] .dot{margin-left:-.018em}
+@media(max-aspect-ratio:9/10){
+ [data-frame=C] .plate img{object-position:50% 27%}
+ [data-frame=C] .plate{mask-image:linear-gradient(transparent 0%,#000 14%,#000 89%,transparent)}
+ [data-frame=C] header{background:linear-gradient(#d5d5d5d8,transparent);left:0;right:0;padding-inline:var(--line)}
+ [data-frame=C] h1{top:49.7%;font-size:min(17.9cqw,10.5cqh);line-height:1.108}
+ [data-frame=C] .one .understand{display:block;width:fit-content;margin-left:1.09em}
+ [data-frame=C] .one{margin-left:10.4cqw;margin-bottom:18.5cqh}
+ [data-frame=C] .two{margin-left:5.85cqw}
+ [data-frame=C] .three{margin-left:0}
+ [data-frame=C] .refracted h1{transform:translateY(-51%) scale(1.09);transform-origin:33% 20%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-aspect-ratio:21/10){[data-frame=C] header{padding-inline:var(--line);left:0;right:0;background:linear-gradient(#d3d3d3bd,transparent)}}
+@media(max-aspect-ratio:9/10) and (min-aspect-ratio:3/5){
+ [data-frame=C] .one{margin-left:17cqw}
+ [data-frame=C] .two{margin-left:10.7cqw}
+ [data-frame=C] .three{margin-left:3cqw}
+}
+
+
+/* Compare the two typesettings. Keep the same horizon across both shots. */
+[hidden]{display:none!important}
+footer{display:grid;grid-template-columns:1fr auto 1fr;font-size:clamp(14px,1.12vw,18px)}
+.variants{display:flex;align-items:center;gap:clamp(8px,1.4vw,28px)}
+.variants button{min-width:44px;position:relative;justify-content:center;padding:0 .5em}
+.variants button[aria-pressed=false]{opacity:.74}
+.variants button[aria-pressed=true]{font-weight:670}
+.variants button:after{content:"";position:absolute;inset:auto 19% 4px;height:1px;background:currentColor;transform:scaleX(0);transition:transform .28s ease-out}
+.variants button[aria-pressed=true]:after{transform:scaleX(1)}
+.replay{width:48px;justify-self:start}
+.watch{gap:.52em;justify-self:end;font-size:.97em}
+.watch svg{width:.85em}
+dialog>div{margin-bottom:8vh}
+dialog>a{font-size:clamp(19px,2vw,26px);padding:1em 0;border-top:1px solid currentColor}
+.opening{position:fixed;inset:0;z-index:5;min-height:0}
+.opening #intro{margin:0}
+.film-foot{left:var(--line);right:var(--line)}
+header{z-index:6}
+.playing header{background:transparent;color:var(--film-fg)}
+.playing footer{visibility:hidden}
+#navigation button{min-width:44px}
+html[data-frame=C] .playing header{background:none}
+@media (max-width:450px){
+ .variants{gap:0}
+ .watch{gap:.3em;font-size:13px}
+ .replay{width:44px}
+}
+@media (max-width:355px){
+ .variants{transform:translateX(-8px)}
+ .watch{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.variants button:after{transition:none}}
