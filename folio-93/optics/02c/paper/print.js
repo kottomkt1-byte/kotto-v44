@@ -78,13 +78,136 @@
   else if(next)sequence.timeScale(1).play();
   else sequence.timeScale(2.1).reverse();
  }
+ // The lens, the clear edge and the joint are consecutive exposures. Leave the
+ // source photo registered from "seat" onward. Only the light and text change.
+ const fitting=one('.pad-scene'),visual=one('.pad-visual');
+ const negative=one('.pad-dusk'),switcher=one('.pad-play'),fitControls=one('.pad-foot');
+ const captions=one('#fit-title').querySelectorAll('span');
+ const menu=document.getElementById('navigation');
+ const replayText={play:'코받침 연출 일시정지',held:'코받침 연출 이어 보기',end:'코받침 연출 다시 보기'};
+ const focalFalloff=one('.pad-day').cloneNode(true);
+ focalFalloff.className='pad-field pad-focus';
+ negative.before(focalFalloff);
+ let atPad=false,userPaused=false,inFrame=true;
+ const held=()=>quiet||userPaused||!inFrame||document.hidden||menu.open;
+ function playState(name){
+  if(switcher.dataset.state===name)return;
+  switcher.dataset.state=name;
+  switcher.setAttribute('aria-label',replayText[name]);
+ }
+ function meter(){
+  const t=shot.time(),dark=t>=1.02;
+  if(document.body.classList.contains('on-fitting')!==dark){
+   document.body.classList.toggle('on-fitting',dark);
+   if(reading)theme.content=dark?'#161310':'#ebe4da';
+  }
+  switcher.style.setProperty('--remaining',1-shot.progress());
+  if(shot.progress()===1)playState('end');
+ }
+ const shot=gsap.timeline({paused:true,id:'02c-fitting',defaults:{ease:'sine.inOut'},onUpdate:meter});
+ shot
+  .addLabel('paper',0)
+  .fromTo(one('#print-title'),{opacity:1},{opacity:0,duration:.38},.48)
+  .fromTo(controls,{visibility:'visible'},{visibility:'hidden',duration:.01},.44)
+  .fromTo(lens,{filter:'blur(0px)'},{filter:'blur(12px)',duration:.36},.67)
+  .addLabel('edge',.91)
+  .fromTo(fitting,{opacity:0},{opacity:1,duration:.45,ease:'power2.out'},'edge')
+  .fromTo(visual,{filter:'blur(11px)'},{filter:'blur(0px)',ease:'power2.out',duration:.57},'edge')
+  .fromTo(visual,{scale:1.23},{scale:1,duration:2.31,ease:'power2.out'},'edge')
+  .fromTo(focalFalloff,{opacity:1},{opacity:0,duration:.49},2.16)
+  .fromTo(fitControls,{opacity:0},{opacity:1,duration:.38},1.14)
+  .addLabel('seat',2.39)
+  .addLabel('flag',3.22)
+  .fromTo(negative,{'--sweep':'-45%'},{'--sweep':'146%',duration:1.72},'flag')
+  .addLabel('words',4.20)
+  .fromTo(captions[0],{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.65},'words')
+  .fromTo(captions[1],{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.68},'words+=0.36')
+  .addLabel('read',5.24)
+  .to({p:0},{p:1,duration:1.51,ease:'none'},'read');
+ // A failed download still leaves a single usable plate and live copy.
+ const sun=one('.pad-day img'),night=one('.pad-dusk img');
+ let loadLimit;
+ const ready=()=>sun.complete&&night.complete;
+ function imageState(){
+  const lost=img=>img.complete&&!img.naturalWidth;
+  const missing=lost(sun)||lost(night);
+  fitting.classList.toggle('missing-day',lost(sun));
+  fitting.classList.toggle('missing-night',lost(night));
+  fitting.classList.toggle('no-pad-image',lost(sun)&&lost(night));
+  switcher.hidden=missing;
+  if(ready()||missing)clearTimeout(loadLimit);
+  if(atPad&&missing)shot.pause().progress(1);
+  else if(atPad&&ready()&&shot.time()===0)resume();
+ }
+ for(const img of [sun,night]){
+  img.addEventListener('load',imageState);
+  img.addEventListener('error',imageState);
+ }
+ imageState();
+ fitControls.inert=true;
+ function resume(){
+  if(!atPad)return;
+  if(held()||shot.progress()===1||(!ready()&&shot.time()===0))shot.pause();
+  else{playState('play');shot.timeScale(1).play()}
+ }
+ function startShot(){
+  // On a cold link, hold on the lens until both exposures are available.
+  // A stalled request must not leave the fitting copy out of view.
+  if(!ready()){
+   sun.fetchPriority=night.fetchPriority='high';
+   loadLimit=setTimeout(()=>{
+    if(atPad&&!ready())shot.pause().progress(1);
+   },3200);
+  }
+  shot.pause(0);meter();resume();
+ }
+ function selectPad(next,jump){
+  clearTimeout(loadLimit);
+  const active=document.activeElement;
+  const moveFocus=(next?controls:fitControls).contains(active);
+  atPad=next;
+  userPaused=false;
+  deck.classList.toggle('is-fitting',next);
+  fitControls.inert=!next;
+  controls.inert=next||!reading;
+  if(moveFocus && reading){
+   const target=next?((quiet||switcher.hidden)?one('.pad-foot a'):switcher):one('.print-foot a');
+   if(!next)controls.style.visibility='visible';
+   target.focus({preventScroll:true});
+  }
+  if(next){
+   sequence.pause().progress(1);
+   if(jump||quiet||switcher.hidden){shot.pause().progress(1);meter()}
+   else startShot();
+  }else{
+   if(jump||quiet||!reading){shot.pause().progress(0);meter()}
+   else shot.timeScale(4.5).reverse();
+  }
+ }
+ switcher.addEventListener('click',()=>{
+  if(!atPad||quiet)return;
+  if(shot.progress()===1){userPaused=false;startShot()}
+  else if(userPaused){userPaused=false;resume()}
+  else{userPaused=true;shot.pause();playState('held')}
+ });
+ document.addEventListener('visibilitychange',resume);
+ new MutationObserver(resume).observe(menu,{attributes:true,attributeFilter:['open']});
  function update(){
-  const threshold=Math.min(48,deck.clientHeight*.055);
-  const y=-stage.getBoundingClientRect().top;
+  const h=deck.clientHeight,y=-stage.getBoundingClientRect().top;
+  const threshold=Math.min(48,h*.055);
   const enter=y>(reading?threshold*.52:threshold);
-  const restoring=y>deck.clientHeight*1.33 || (enter&&location.hash==='#knowledge'&&y>deck.clientHeight*.6);
-  if(enter!==reading)switchTo(enter,restoring);
-  document.body.classList.toggle('on-paper',reading && y<stage.offsetHeight-mast.offsetHeight);
+  const near=y>h*(atPad?1.015:1.105);
+  const inPassage=y<=stage.offsetHeight-h*.85;
+  const restoring=y>h*1.33||(enter&&location.hash==='#knowledge'&&y>h*.6);
+  if(enter!==reading)switchTo(enter,restoring||near||atPad);
+  if(!enter&&shot.time()>0&&!atPad){shot.pause().progress(0);meter()}
+  if(near!==atPad)selectPad(near,!inPassage||!enter||y>h*2.18);
+  if(inFrame!==inPassage){
+   inFrame=inPassage;
+   if(!inFrame&&atPad)shot.pause().progress(1);
+   else resume();
+  }
+  document.body.classList.toggle('on-paper',reading&&y<stage.offsetHeight-mast.offsetHeight);
  }
  sequence=build();
  control=ScrollTrigger.create({
@@ -92,11 +215,15 @@
   onLeave:update,onEnterBack:update,onLeaveBack:update
  });
  again.addEventListener('click',()=>{
-  if(reading&&!quiet)sequence.timeScale(1).play('paper');
+  if(reading&&!atPad&&!quiet)sequence.timeScale(1).play('paper');
  });
  document.addEventListener('kotto:motion',event=>{
   quiet=event.detail.reduce;
-  if(quiet)sequence.pause().progress(reading?1:0);
+  if(quiet){
+   sequence.pause().progress(reading?1:0);
+   shot.pause().progress(atPad?1:0);
+   meter();
+  }
  });
  // Keep the match point registered when the browser chrome changes height.
  let lastWidth=deck.clientWidth,lastHeight=deck.clientHeight;
@@ -121,6 +248,11 @@
   one('#knowledge').scrollIntoView({behavior:quiet?'instant':'smooth',block:'start'});
  });
  one('.print-foot a').addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  one('#fitting').scrollIntoView({behavior:quiet?'instant':'smooth',block:'start'});
+ });
+ one('.pad-foot a').addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
   const craft=document.getElementById('craft');

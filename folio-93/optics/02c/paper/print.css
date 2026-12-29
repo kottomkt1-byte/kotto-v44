@@ -8,7 +8,7 @@
 .lens-passage{position:relative;--screen:max(340px,100dvh)}
 .lens-deck{position:relative;background:#e6e5e3}
 #knowledge{position:absolute;top:var(--screen);width:1px;height:1px}
-.has-print .lens-passage{height:calc(var(--screen) + 117svh)}
+.has-print .lens-passage{height:calc(var(--screen) + 232svh)}
 .has-print .lens-deck{position:sticky;top:0;height:var(--screen);isolation:isolate;overflow:hidden}
 .end-paper,.has-print .print-scene{position:absolute;inset:0}
 .end-paper{pointer-events:none;opacity:0;background:#e6e5e3;container-type:size;overflow:hidden}
@@ -116,3 +116,87 @@
  .refocus svg{width:30px}
 }
 @media(max-width:380px){.on-paper>.mast #menu{margin-left:12px}}
+
+/* One continuous aperture. The anchors are separate from the pinned images
+   so direct links, keyboard controls and the back button use normal scroll. */
+#fitting{position:absolute;top:calc(var(--screen) * 2);width:1px;height:1px}
+.has-print #fitting{top:calc(var(--screen) + 84svh)}
+.has-print .pad-scene{position:absolute;inset:0;opacity:0;pointer-events:none}
+.has-print .is-fitting .pad-scene{pointer-events:auto}
+.has-print .is-fitting .print-scene,.has-print .is-fitting .print-scene *{pointer-events:none}
+.pad-scene{
+ position:relative;height:var(--screen);isolation:isolate;overflow:hidden;
+ container-type:size;background:#0c0a09;color:#faf4ed;
+}
+.pad-visual,.pad-field,.pad-visual:after{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;
+}
+.pad-visual{transform-origin:67.35% 51.43%;overflow:hidden}
+.pad-field{overflow:hidden;background:linear-gradient(120deg,#625a54 8%,#baaFA6 48%,#e7e5e3 76%)}
+.pad-field img{
+ position:absolute;top:51.43%;width:clamp(182cqh,106cqw,202cqh);left:max(67.35%,calc(100% - 62cqh));
+ height:auto;transform:translate(-68.93%,-52.2%);
+}
+.pad-dusk{
+ --sweep:146%;background:radial-gradient(ellipse at 83% 18%,#302b29 1%,#120f0e 41%,#090807 72%);
+ mask-image:linear-gradient(107deg,#000 calc(var(--sweep) - 39%),transparent calc(var(--sweep) + 39%));
+}
+.pad-visual:after{
+ content:"";background:linear-gradient(180deg,rgba(11,9,8,.65),rgba(15,11,10,.5) 8%,transparent 20%,transparent 77%,rgba(8,7,6,.36) 95%,rgba(8,7,6,.53));
+}
+#fit-title{
+ position:absolute;left:9.6%;top:50%;transform:translateY(-50%);margin:0;
+ font:360 min(4.2cqw,7.66cqh)/1.42 var(--book);font-synthesis:none;letter-spacing:-.058em;white-space:nowrap;
+}
+#fit-title span{display:block}
+#fit-title span+span{color:#e6ddd0}
+.pad-foot{position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));display:flex;align-items:center}
+.pad-play{width:44px;height:44px;display:grid;place-items:center}
+.pad-play svg{width:100%;overflow:visible}
+.pad-play path{display:none}
+.pad-play[data-state="play"] .pause-pad,.pad-play[data-state="held"] .start-pad,.pad-play[data-state="end"] .repeat-pad{display:block}
+.pad-play[data-state="end"] .elapsed,.quiet .pad-play,.no-pad-image .pad-play{display:none}
+.no-pad-image .pad-visual,.pad-scene.missing-day :is(.pad-day,.pad-focus){display:none}
+.pad-scene.missing-night .pad-dusk{display:none}
+.pad-scene.missing-night .pad-visual:after{background:linear-gradient(110deg,#0b0a09ed 18%,#0b0a0970 92%)}
+@container (aspect-ratio <= 9/10){
+ .pad-scene.missing-night .pad-visual:after{background:linear-gradient(0deg,#0b0a09f0 23%,#0b0a0922 75%)}
+}
+.pad-play:hover circle:first-child{opacity:.9}
+.pad-foot :focus-visible{outline-color:currentColor}
+.on-paper.on-fitting>.mast{color:#fffaf4;text-shadow:0 1px 7px #130f0b77}
+.on-paper.on-fitting>.mast :focus-visible{outline-color:currentColor}
+@container (aspect-ratio > 93/50){
+ .pad-field img{mask-image:linear-gradient(90deg,transparent,#000 11%)}
+ .pad-day{background:linear-gradient(108deg,#5b534d,#a69991 49%,#e3deda 78%)}
+ #fit-title{left:max(9.6%,calc(51% - 72cqh))}
+}
+@container (aspect-ratio <= 9/10){
+ .pad-visual{transform-origin:39.15% 35.45%}
+ .pad-field{background:radial-gradient(ellipse 99% 56% at 51% 31%,#ece7e2 20%,#b2a79e 69%,#71665d)}
+ .pad-dusk{
+  mask-image:linear-gradient(20deg,#000 calc(var(--sweep) - 40%),transparent calc(var(--sweep) + 40%));
+  background:radial-gradient(ellipse 112% 46% at 75% 30%,#393532 0%,#211e1c 46%,#0b0908 83%);
+ }
+ /* Portrait plates have matching bleed. Anchor both at the same seat,
+    keeping the type off the rim on tablets, even on rotation. */
+ .pad-field img{
+  left:39.15%;top:35.45%;width:max(100cqw,min(77.42cqh,132.26cqw),52.8cqh);
+  transform:translate(-39.15%,-35.45%);
+ }
+ .pad-visual:after{background:linear-gradient(#141110d9,transparent 23%,transparent 51%,#09070650 72%,#08070666)}
+ #fit-title{left:8.5%;top:75.45%;font-size:min(7.74cqw,4.65cqh);letter-spacing:-.047em}
+ .pad-foot{bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)))}
+ .pad-play{margin-left:-4px}
+ .pad-play svg{width:38px}
+}
+@container (max-height:520px) and (orientation:landscape){
+ .pad-foot{bottom:env(safe-area-inset-bottom)}
+ .pad-play svg{width:30px}
+}
+/* During the first exposure, keep the lower bevel clear while the socket
+   falls outside the narrow focal plane. Both layers use the same image. */
+.pad-focus{filter:blur(clamp(2px,.43cqw,9px));mask-image:linear-gradient(159deg,#000 52%,transparent 75%)}
+@container (aspect-ratio <= 9/10){
+ .pad-focus{mask-image:linear-gradient(169deg,#000 27%,transparent 45%);filter:blur(1.1cqw)}
+}
