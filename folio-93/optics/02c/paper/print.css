@@ -3,12 +3,12 @@
 @font-face{font-family:PaperInk;src:url(ink-118.woff2);font-weight:325;font-display:swap;unicode-range:U+ACBD,U+B294,U+B2C8,U+B4E4,U+B9CC,U+C544,U+C548,U+C744}
 @font-face{font-family:PaperInk;src:url(ink-119.woff2);font-weight:325;font-display:swap;unicode-range:U+002E,U+B2E4,U+C0AC,U+C774}
 
-/* The film and the photograph occupy a single viewport. With no animation
-   engine they remain two ordinary, independently readable sections. */
+/* The opening and its three details share a viewport. Without animation
+   each section stays in the normal document flow. */
 .lens-passage{position:relative;--screen:max(340px,100dvh)}
 .lens-deck{position:relative;background:#e6e5e3}
 #knowledge{position:absolute;top:var(--screen);width:1px;height:1px}
-.has-print .lens-passage{height:calc(var(--screen) + 232svh)}
+.has-print .lens-passage{height:calc(var(--screen) + 350svh)}
 .has-print .lens-deck{position:sticky;top:0;height:var(--screen);isolation:isolate;overflow:hidden}
 .end-paper,.has-print .print-scene{position:absolute;inset:0}
 .end-paper{pointer-events:none;opacity:0;background:#e6e5e3;container-type:size;overflow:hidden}
@@ -150,20 +150,20 @@
 }
 #fit-title span{display:block}
 #fit-title span+span{color:#e6ddd0}
-.pad-foot{position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));display:flex;align-items:center}
-.pad-play{width:44px;height:44px;display:grid;place-items:center}
-.pad-play svg{width:100%;overflow:visible}
-.pad-play path{display:none}
-.pad-play[data-state="play"] .pause-pad,.pad-play[data-state="held"] .start-pad,.pad-play[data-state="end"] .repeat-pad{display:block}
-.pad-play[data-state="end"] .elapsed,.quiet .pad-play,.no-pad-image .pad-play{display:none}
+:is(.pad-foot,.rim-foot){position:absolute;inset:auto 0 max(3.6cqh,calc(12px + env(safe-area-inset-bottom)));display:flex;align-items:center}
+:is(.pad-play,.rim-play){width:44px;height:44px;display:grid;place-items:center}
+:is(.pad-play,.rim-play) svg{width:100%;overflow:visible}
+:is(.pad-play,.rim-play) path{display:none}
+:is(.pad-play,.rim-play)[data-state="play"] .pause-pad,:is(.pad-play,.rim-play)[data-state="held"] .start-pad,:is(.pad-play,.rim-play)[data-state="end"] .repeat-pad{display:block}
+:is(.pad-play,.rim-play)[data-state="end"] .elapsed,.quiet :is(.pad-play,.rim-play),.no-pad-image .pad-play{display:none}
 .no-pad-image .pad-visual,.pad-scene.missing-day :is(.pad-day,.pad-focus){display:none}
 .pad-scene.missing-night .pad-dusk{display:none}
 .pad-scene.missing-night .pad-visual:after{background:linear-gradient(110deg,#0b0a09ed 18%,#0b0a0970 92%)}
 @container (aspect-ratio <= 9/10){
  .pad-scene.missing-night .pad-visual:after{background:linear-gradient(0deg,#0b0a09f0 23%,#0b0a0922 75%)}
 }
-.pad-play:hover circle:first-child{opacity:.9}
-.pad-foot :focus-visible{outline-color:currentColor}
+:is(.pad-play,.rim-play):hover circle:first-child{opacity:.9}
+:is(.pad-foot,.rim-foot) :focus-visible{outline-color:currentColor}
 .on-paper.on-fitting>.mast{color:#fffaf4;text-shadow:0 1px 7px #130f0b77}
 .on-paper.on-fitting>.mast :focus-visible{outline-color:currentColor}
 @container (aspect-ratio > 93/50){
@@ -186,17 +186,92 @@
  }
  .pad-visual:after{background:linear-gradient(#141110d9,transparent 23%,transparent 51%,#09070650 72%,#08070666)}
  #fit-title{left:8.5%;top:75.45%;font-size:min(7.74cqw,4.65cqh);letter-spacing:-.047em}
- .pad-foot{bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)))}
- .pad-play{margin-left:-4px}
- .pad-play svg{width:38px}
+ :is(.pad-foot,.rim-foot){bottom:max(2.5cqh,calc(5px + env(safe-area-inset-bottom)))}
+ :is(.pad-play,.rim-play){margin-left:-4px}
+ :is(.pad-play,.rim-play) svg{width:38px}
 }
 @container (max-height:520px) and (orientation:landscape){
- .pad-foot{bottom:env(safe-area-inset-bottom)}
- .pad-play svg{width:30px}
+ :is(.pad-foot,.rim-foot){bottom:env(safe-area-inset-bottom)}
+ :is(.pad-play,.rim-play) svg{width:30px}
 }
 /* During the first exposure, keep the lower bevel clear while the socket
    falls outside the narrow focal plane. Both layers use the same image. */
 .pad-focus{filter:blur(clamp(2px,.43cqw,9px));mask-image:linear-gradient(159deg,#000 52%,transparent 75%)}
 @container (aspect-ratio <= 9/10){
  .pad-focus{mask-image:linear-gradient(169deg,#000 27%,transparent 45%);filter:blur(1.1cqw)}
+}
+
+@font-face{font-family:RimInk;src:url(rim-ink.woff2) format("woff2");font-weight:355;font-display:swap}
+/* From the seat to the bevel. The three exposures share a camera on each
+   device, so that their edges stay registered as the light crosses the rim. */
+.pad-track{position:absolute;inset:0;transform-origin:87% 51%}
+#rim{position:absolute;top:calc(var(--screen) * 3);width:1px;height:1px}
+.has-print #rim{top:calc(var(--screen) + 186svh)}
+.rim-scene{
+ position:relative;height:var(--screen);container-type:size;
+ isolation:isolate;overflow:hidden;color:#fbf5ec;
+}
+.has-print .rim-scene{position:absolute;inset:0;pointer-events:none}
+.has-print .is-rim .rim-scene{pointer-events:auto}
+.has-print .is-rim .pad-scene{pointer-events:none}
+.has-print .is-rim .pad-foot,.has-print .lens-deck:not(.is-rim) .rim-foot{visibility:hidden}
+.has-print .rim-film,.has-print #rim-title>*{opacity:0}
+.rim-film,.rim-track,.rim-track picture,.rim-film:after{
+ position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;
+}
+.rim-film{background:#090807}
+.rim-track{transform-origin:62% 50%}
+.rim-track img{
+ position:absolute;top:50%;width:clamp(178cqh,101cqw,220cqh);aspect-ratio:16/9;height:auto;
+ left:max(66.4%,calc(100% - 76cqh));transform:translate(-64%,-50%);
+}
+.rim-dark,.rim-flash{opacity:0}
+.rim-flash{
+ mask-image:linear-gradient(11deg,transparent 29%,#000 47%,#000 53%,transparent 71%);
+ mask-size:100% 328%;mask-position:50% 100%;mask-repeat:no-repeat;
+}
+.rim-film:after{
+ content:"";
+ background:linear-gradient(180deg,#0b0909bd,transparent 20%,transparent 77%,#0b0909a8),
+            linear-gradient(90deg,#0b0908c7,transparent 59%);
+}
+.rim-scene.no-key .rim-flash{opacity:1!important;mask-image:none}
+.rim-scene.no-key.no-flash .rim-dark{opacity:1!important}
+#rim-title{
+ position:absolute;top:50%;left:9.6%;transform:translateY(-50%);
+ font:355 min(3.06cqw,5.56cqh)/1.34 RimInk,var(--book);font-synthesis:none;
+ letter-spacing:-.051em;white-space:nowrap;
+}
+#rim-title span,#rim-title strong{display:block;width:max-content}
+#rim-title span{color:#e7dcd1}
+#rim-title strong{
+ line-height:1.22;font-size:2.24em;font-weight:inherit;letter-spacing:-.065em;
+ margin:.12em 0 0 -.044em;
+}
+@container (aspect-ratio < 6/5){
+ .rim-track img{left:71%}
+}
+@container (aspect-ratio > 93/50){
+ .rim-track img{mask-image:linear-gradient(to right,transparent,#000 9%)}
+ #rim-title{left:max(9.6%,calc(51% - 72cqh))}
+}
+@container (aspect-ratio <= 9/10){
+ .pad-track{transform-origin:52% 52%}
+ .rim-track{transform-origin:50% 34%}
+ .rim-track img{
+  width:max(100cqw,46.25cqh);aspect-ratio:6/13;left:50%;top:34%;transform:translate(-50%,-34%);
+ }
+ .rim-flash{
+  mask-image:linear-gradient(83deg,transparent 29%,#000 47%,#000 53%,transparent 71%);
+  mask-size:328% 100%;mask-position:0% 50%;
+ }
+ .rim-film:after{
+  background:linear-gradient(180deg,#0c0a09dd,transparent 18%,transparent 43%,#09070594 64%,#0b0806d1 96%);
+ }
+ #rim-title{top:74%;left:8.5%;font-size:min(6.39cqw,3.92cqh)}
+ #rim-title strong{font-size:2.18em;margin-top:.14em}
+}
+@container (3/5 < aspect-ratio <= 9/10){
+ .rim-track img{top:30%}
+ .rim-film:after{background:linear-gradient(#090806da,transparent 21%,transparent 38%,#090705cf 63%,#090706fb 91%)}
 }
