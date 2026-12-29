@@ -49,126 +49,116 @@ h1{font-size:clamp(19px,6.11vw,36px);line-height:1.26;letter-spacing:-.035em}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 <style>@font-face{font-family:P;src:url(acetate/Instagram-101b98ce15.woff2) format("woff2");font-weight:100 900;font-display:swap}
-
 .first{overflow:hidden}
-.scene{position:relative;width:100%;background:#fff;isolation:isolate;overflow:hidden;min-height:100svh;font-family:P,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;--side:4.3vw}
-.scene h2{font-size:min(4.4vw,8.1svh);line-height:1.095;font-weight:730;letter-spacing:-.063em}
-.scene p{font-weight:490;font-size:clamp(16px,min(1.435vw,2.58svh),31px);line-height:1.61;letter-spacing:-.023em}
+.scene{position:relative;color:#0b0a0b;font-family:P,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;word-break:keep-all;overflow:hidden;outline:none}
+.scene h2{line-height:1.103;letter-spacing:-.048em;font-weight:715}
+.scene h2 span{display:block}
+.scene p{font-weight:470;line-height:1.57;letter-spacing:-.019em}
 .scene img{display:block;pointer-events:none;user-select:none}
-.work{display:flex;background:#18091c;color:#fff;align-items:flex-end;outline:none}
-.shop{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2;object-position:57% 41%}
-.intro{padding:12vh 0 8.8svh var(--side);z-index:2}
-.intro h2{font-size:min(4.81vw,8.5svh)}
-.intro p{margin-top:4.2svh;width:30.6vw;max-width:63vh;color:#fff7fa}
-.work:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b061559,transparent 46%),linear-gradient(28deg,#0b0716b7 10%,transparent 45%);z-index:-1}
-@media(min-width:1024px) and (orientation:landscape) and (min-height:560px) {
-.journey .opening{height:240svh}
-.journey .track{height:100svh;position:sticky;top:0}
-.journey .first{z-index:1}
-.journey .work{position:absolute;inset:0;z-index:0;min-height:0}
-.journey .intro{z-index:5}
+.scene.desks{background:#090909;color:#fff}
+.scene.care{background:#050711;color:#fff}
+.care p{color:#faf9fb}
+.story-art,.modes,.examples{display:none}
+.modes{align-items:center;justify-content:space-between}
+.modes button{position:relative;font-size:inherit;min-height:45px;min-width:46px;font-weight:545;letter-spacing:-.034em;color:#5d5b5e}
+.modes button[aria-selected=true]{font-weight:725;color:#080708}
+.modes button::after{content:"";position:absolute;left:0;right:0;height:2px;bottom:1px;background:currentColor;transform:scaleX(0);transform-origin:left}
+.modes button[aria-selected=true]::after{transform:scaleX(1)}
+.captions{display:flex;align-items:center;justify-content:center;text-align:center}
+.captions p{font-weight:549;text-wrap:balance}
+.close a{display:flex;align-items:center;justify-content:space-between;min-height:50px;letter-spacing:-.035em;font-weight:720}
+.close a svg{stroke-width:2.4;overflow:visible}
+@media (prefers-reduced-motion:no-preference){
+ .modes button::after,.close a svg{transition:transform .3s cubic-bezier(.19,.75,.19,1)}
+ .modes button{transition:color .25s}
+ @media (hover:hover){.modes button:hover{color:#050505}.close a:hover svg{transform:translateX(.34em)}}
 }
-.desks{display:flex;flex-direction:column;justify-content:space-between}
-.comparison{display:grid;grid-template-columns:56% 1fr;align-items:end;padding:7.4svh var(--side) 6.9svh;gap:3.1vw}
-.comparison h2{font-size:min(4.02vw,7svh);line-height:1.095}
-.comparison p{padding-bottom:.16em;max-width:28em}
-.spread{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;min-height:29.1vw}
-.spread>div{position:relative;overflow:hidden;background:#301441}
-.spread img{width:100%;height:100%;object-fit:cover;position:absolute;object-position:center 45%}
-.care{background:#0d0c13;color:#fff;display:flex;align-items:center;justify-content:flex-end}
-.glass{position:absolute;top:50%;left:0;transform:translateY(-50%);height:max(100%,62.5vw);aspect-ratio:1.6;z-index:-1;pointer-events:none;container-type:inline-size;overflow:hidden}
-.glass>img{position:absolute;inset:0;width:100%;height:100%}
-.glass .dirty{clip-path:polygon(0 0,100% 0,100% calc(var(--wash,136%) - 26.795cqw),0 var(--wash,136%))}
-.region{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,#000 41%,transparent 58%);mask-image:linear-gradient(90deg,#000 41%,transparent 58%);overflow:hidden}
-.cloth{position:absolute;top:0;left:-7cqw;width:87cqw;height:20cqw;transform:translateY(calc(var(--wash,136%) * 3.125 + 1.55cqw)) rotate(-15deg);transform-origin:0 0;filter:drop-shadow(0 -7px 9px #16061673)}
-.aftercopy{width:41.5%;padding:5.3vw var(--side) 5.3vw 0}
-.aftercopy h2{font-size:min(4.01vw,7.6svh)}
-.aftercopy p{margin-top:4.2svh;width:93%;max-width:25em;color:#e1dfeb}
-.formats{display:grid;grid-template-columns:52% 48%;grid-template-rows:auto 1fr;row-gap:4vh;align-items:start;padding:7.9svh var(--side) 5.9svh}
-.formats h2{font-size:min(3.32vw,6.1svh);font-weight:655;line-height:1.13}
-.index{grid-column:1;align-self:end;display:flex;flex-flow:column;align-items:flex-start}
-.index button{line-height:1.12;font-weight:735;letter-spacing:-.087em;font-size:min(7.48vw,12.8svh);display:flex;align-items:center;gap:.25em;transition:color .26s;color:#757075;position:relative}
-.index button[aria-selected=true],.index button:hover,.index button:focus-visible{color:#0a090a}
-.index button svg{width:.88em;stroke-width:4.4;opacity:0;transition:opacity .2s,transform .25s;transform:translateX(-.1em)}
-.index button[aria-selected=true] svg{opacity:1;transform:translateX(0)}
-.visual{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:center;min-height:100%;justify-content:center}
-.holder{height:min(72svh,44vw);width:100%;display:flex;justify-content:center;align-items:center}
-.aperture{position:relative;width:min(100%,57.6svh,35.2vw);height:100%;overflow:hidden;isolation:isolate}
-.aperture :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-.aperture img.selected,.aperture video.playing{opacity:1}
-.captions{width:min(100%,57.6svh,35.2vw);min-height:3.3em;margin-top:2.4svh;font-size:clamp(16px,1.42vw,30px)}
-.captions p{font-weight:510;line-height:1.46}
-.close{display:flex;flex-direction:column;justify-content:space-between;padding:21svh var(--side) 8svh}
-.shine{position:absolute;inset:0;z-index:-1}
-.close .cast{position:absolute;width:117%;top:42%;left:46%;opacity:.9;transform:translate(-50%,-50%) rotate(-4deg);height:auto;mix-blend-mode:multiply}
-.close h2{font-size:8.84vw;letter-spacing:-.08em;line-height:1.075;position:relative}
-.ending{display:flex;justify-content:space-between;align-items:flex-end;gap:3rem;margin-top:11vh}
-.ending p{width:38%;max-width:24em}
-.ending a{font-size:min(2.34vw,4.6svh);font-weight:728;letter-spacing:-.049em;display:flex;align-items:center;gap:1em;min-height:48px}
-.ending a svg{width:4.73em;transition:transform .3s}
-.ending a:hover svg{transform:translateX(.35em)}
-@media (min-aspect-ratio:19/10){.scene.work .shop{object-position:57% 38%}.intro{padding-bottom:6vh}.desks .spread{min-height:29vw}.aftercopy p{max-width:31vw}}
-@media(min-width:800px) and (max-aspect-ratio:7/5) and (orientation:landscape){.glass{width:100%;height:auto;min-height:100%;left:-8vw}.glass>img{object-fit:cover;object-position:46% 45%}.intro p{width:38vw}.spread{flex:0 0 auto;min-height:39vw}.desks{min-height:auto}.formats{min-height:70svh}}
-@media(max-width:799px),(orientation:portrait){
-.scene{--side:5.15vw;min-height:0}
-.scene h2{font-size:clamp(28px,7.85vw,58px);letter-spacing:-.056em;line-height:1.13}
-.scene p{font-size:clamp(16px,4.14vw,23px);line-height:1.54}
-.scene .pc{display:none}
-.work{min-height:100svh}
-.intro{padding:109vw var(--side) 8.2svh}
-.shop{height:80%;object-position:55.6% 38%;-webkit-mask-image:linear-gradient(#000 55%,transparent 99%);mask-image:linear-gradient(#000 55%,transparent 99%)}
-.work:after{background:linear-gradient(0deg,#140818 0%,#17091ad6 20%,transparent 52%)}
-.intro p,.aftercopy p{width:100%;margin-top:2.63svh;max-width:30em}
-.desks{padding:10svh 0 0}
-.comparison{display:block;padding:0 var(--side) 5.3svh}
-.comparison h2{font-size:clamp(28px,7.6vw,52px);max-width:13em}
-.comparison p{margin-top:3svh}
-.spread{display:block}
-.spread>div{height:60vw}
-.spread>div+div{margin-top:3px}
-.care{flex-direction:column;justify-content:flex-start;align-items:flex-start}
-.glass{position:relative;transform:none;inset:auto;left:-8vw;aspect-ratio:1.6;width:176vw;height:auto;-webkit-mask-image:linear-gradient(black 77%,transparent);mask-image:linear-gradient(black 77%,transparent)}
-.aftercopy{width:100%;padding:0 var(--side) 11svh;margin-top:1vh}
-.formats{display:flex;align-items:stretch;gap:0;flex-direction:column;padding:10svh var(--side) 4svh}
-.formats h2{font-size:clamp(25px,6.86vw,48px)}
-.index{width:100%;flex-flow:row;justify-content:space-between;margin:3.5svh 0 2svh}
-.index button{font-size:clamp(18px,5.45vw,32px);letter-spacing:-.045em;min-height:44px;min-width:44px;justify-content:center;color:#706971}
-.index button svg{display:none}
-.index button[aria-selected=true]{text-decoration:underline;text-decoration-thickness:.075em;text-underline-offset:.26em}
-.visual{min-height:auto}
-.holder{height:min(100vw,55svh)}
-.aperture{width:min(80vw,44svh)}
-.captions{width:100%;min-height:4.7em;text-align:center;display:grid;justify-content:center}
-.captions p{max-width:22em}
-.close{min-height:100svh;padding:22svh var(--side) 8svh}
-.close h2{font-size:12.3vw;max-width:8.08em}
-.close .cast{width:193%;top:41%;left:43%}
-.ending{display:block;margin-top:8svh}
-.ending p{width:96%;max-width:28em}
-.ending a{font-size:clamp(20px,5.43vw,31px);gap:.68em;justify-content:space-between;margin-top:4.5svh}
-.ending a svg{width:3.25em}
+/* Native document scrolling. The extra track length equals the scene timings in story.js. */
+.journey .opening{height:calc(100vh + var(--distance));height:calc(100dvh + var(--distance))}
+.journey .track{height:100vh;height:100dvh;position:sticky;top:0;isolation:isolate;overflow:hidden;background:white}
+.journey .first{position:absolute;top:0;z-index:2}
+.journey .story-art{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.journey .scene{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:1;background:transparent;font-size:max(15px,calc(21 * var(--u)))}
+.journey .scene.active{pointer-events:auto}
+.journey .photos,.journey .format-art{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.journey .photos img{width:1px;height:1px}
+.js .modes{display:flex}
+.js .examples{display:block}
+.js .plain-formats,.journey .format-art canvas{display:none}
+.journey h2,.journey .writing p,.journey .modes,.journey .captions,.journey .close p,.journey .close a{position:absolute}
+.journey h2{font-size:calc(59 * var(--u))}
+.journey .work h2{left:5.278%;top:calc(50% - 189 * var(--u));font-size:calc(83 * var(--u));line-height:1.088;font-weight:738}
+.journey .work p{left:5.486%;top:calc(50% + 149 * var(--u));width:max(30.21%,calc(435 * var(--u)));max-width:34%}
+.journey .desks h2{left:4.5833%;bottom:calc(58 * var(--u));line-height:1.14}
+.journey .desks p{width:34.1%;right:4.236%;bottom:calc(60 * var(--u))}
+.journey .care h2{left:58.75%;top:calc(50% - 117 * var(--u))}
+.journey .care p{left:58.9583%;width:31.18%;top:calc(50% + 68 * var(--u))}
+.journey .formats h2{left:4.236%;top:7.111%;font-size:calc(47 * var(--u));line-height:1.145;font-weight:685}
+.journey .modes{top:8.778%;right:5%;gap:calc(35 * var(--u));font-size:calc(29 * var(--u))}
+.journey .modes button{min-height:max(45px,calc(52 * var(--u)))}
+.journey .captions{bottom:3.778%;height:7.222%;left:5%;width:90%}
+.journey .close h2{top:6%;left:4.236%;font-size:calc(var(--end-title) * var(--u));line-height:1.05;letter-spacing:-.053em;font-weight:722}
+.journey .close p{bottom:6.89%;left:4.722%;width:35.56%}
+.journey .close a{right:5.0694%;bottom:6.56%;font-size:calc(32 * var(--u));gap:calc(28 * var(--u));min-height:max(44px,calc(52 * var(--u)))}
+.journey .close svg{width:calc(148 * var(--u))}
+/* Portrait screens keep the image, headline and text in separate vertical bands. */
+.portrait .scene{font-size:max(14px,calc(16.5 * var(--u)))}
+.portrait .scene h2{left:5.3846%;letter-spacing:-.042em}
+.portrait .scene p{line-height:1.55;letter-spacing:-.013em}
+.portrait .writing{position:absolute;top:var(--text-start);left:5.3846%;right:5.3846%}
+.portrait .writing h2,.portrait .writing p{position:static}
+.portrait .writing p{max-width:none;width:99.14%;margin:calc(var(--gap) * var(--u)) 0 0 .28%}
+.portrait .work h2{font-size:calc(40 * var(--u));line-height:1.08}
+.portrait .desks h2{font-size:calc(29 * var(--u));line-height:1.13}
+.portrait .care h2{font-size:calc(36 * var(--u));line-height:1.13}
+.portrait .formats h2{top:5.806%;font-size:calc(26.2 * var(--u));line-height:1.16}
+.portrait .modes{left:5.3846%;right:5.3846%;top:16.232%;gap:0;font-size:max(16px,calc(20 * var(--u)))}
+.portrait .modes button{min-height:max(45px,calc(45 * var(--u)))}
+.portrait .captions{bottom:5.687%;height:9.48%}
+.portrait .captions p{width:95.73%}
+.portrait .close h2{top:8.057%;font-size:calc(49 * var(--u));line-height:1.105;max-width:calc(348 * var(--u))}
+.portrait .close p{left:5.64%;width:83.08%;bottom:22.376%}
+.portrait .close a{left:5.64%;right:5.64%;bottom:max(7.228%,env(safe-area-inset-bottom));font-size:calc(21 * var(--u));min-height:max(46px,calc(50 * var(--u)));gap:6px}
+.portrait .close svg{width:calc(90 * var(--u))}
+/* Unpinned, readable content for reduced motion, small landscape windows and no-JS. */
+html:not(.journey) .scene{padding:clamp(36px,6vw,100px) max(5.4vw,(100vw - 1160px)/2);display:flex;flex-direction:column;justify-content:center;gap:4vh;min-height:84svh;font-size:clamp(16px,1.52vw,25px)}
+html:not(.journey) .scene h2{font-size:clamp(25px,min(6.9vw,7.6svh),68px)}
+html:not(.journey) .writing p{margin-top:1.35em;max-width:33em}
+html:not(.journey) .photos{display:flex;align-items:center;justify-content:center;gap:1vw;height:min(57svh,83vw);overflow:hidden}
+html:not(.journey) .photos img{height:100%;min-width:0;max-width:100%;object-fit:contain}
+html:not(.journey) .care .detail{object-fit:cover;object-position:28% 50%}
+html:not(.journey) .close .photos{position:relative;height:min(48svh,60vw)}
+html:not(.journey) .close img{height:auto;width:122%;max-width:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-40%)}
+html:not(.journey) .close p{max-width:32em}
+html:not(.journey) .close a{font-size:1.25em;gap:.7em;max-width:22em}
+html:not(.journey) .close svg{width:24%}
+html:not(.journey) .modes{font-size:clamp(16px,2.2vw,28px);width:min(100%,640px);align-self:center}
+html:not(.journey) .format-art{height:min(59svh,109vw);width:100%}
+html:not(.journey) .format-art canvas{display:block;width:100%;height:100%}
+html:not(.journey) .captions{min-height:5em}
+.plain-formats dd{margin:0 0 1.5em}
+.plain-formats dt{font-weight:bold}
+@media (min-width:900px) and (orientation:landscape){
+ html:not(.journey) .scene:has(.writing){display:grid;grid-template-columns:1.16fr 1fr;align-items:center}
+ html:not(.journey) .scene:has(.writing) h2{font-size:min(3.36vw,48px)}
+ html:not(.journey) .desks .photos{flex-direction:column;height:auto}
+ html:not(.journey) .desks .photos img{height:min(38svh,360px)}
 }
-@media(min-width:1024px) and (min-height:560px) and (orientation:landscape){
-.crop{position:absolute;z-index:0;height:min(84svh,53vw);width:min(67.2svh,42.4vw);left:calc(57.5% - min(33.6svh,21.2vw));top:calc(50% - min(42svh,26.5vw));box-shadow:0 0 0 115vw rgba(12,6,24,.51);pointer-events:none}
+@media (max-width:899px){
+ html:not(.journey) .desks .photos{height:57vw}
+ html:not(.journey) .desks .photos img{width:49.5%;object-fit:cover;object-position:58% 50%}
 }
-
-.aperture video{pointer-events:none}
-.visual:focus-visible{outline:2px solid #7a1985;outline-offset:4px}
-.formats:not(.enabled) .index,.formats:not(.enabled) .visual{display:none}
-.plain-formats{grid-column:1/-1;max-width:38em}
-.plain-formats dt{font-size:1.1em;font-weight:700;margin-top:1.25em}
-.plain-formats dd{margin:6px 0 0}
-.formats.enabled .plain-formats{display:none}
-@supports not (width:1cqw){.cloth{display:none}}
-@media(max-height:510px) and (orientation:landscape){
- .intro{padding-top:12vh}
- .intro h2,.aftercopy h2{font-size:clamp(23px,4.2vw,34px)}
- .intro p,.aftercopy p{width:100%;max-width:41vw;font-size:15px}
- .formats{padding-top:9vh}
- .index button{min-height:44px}
- .work{min-height:100svh}
+.journey .first.departed,.journey .first.departed *{pointer-events:none}
+.formats{touch-action:pan-y pinch-zoom}
+@media (orientation:landscape) and (max-height:520px){
+ .journey .scene{font-size:13px}
+ .journey .modes button{min-width:40px;min-height:38px}
+ .journey .work p{top:62%}
+ .journey .desks p{width:42%}
+ .journey .close p{bottom:4%;width:45%}
+ .journey .close a{bottom:4%}
+ .journey .captions{bottom:4.8%}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -188,77 +178,39 @@ h1{font-size:clamp(19px,6.11vw,36px);line-height:1.26;letter-spacing:-.035em}
 <a class="example" href="contact.html?service=instagram">인스타그램 운영 상담<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></a>
 </div>
 </section>
-<section id="work" class="scene work" tabindex="-1" aria-labelledby="intro-title">
-  <img src="acetate/01-room-b4c4e2263b.webp" class="shop" alt="안경사가 손님에게 렌즈를 들어 보여주는 장면" decoding="async" draggable="false" fetchpriority="auto">
-  <div class="crop" aria-hidden="true"></div>
-  <div class="intro"><h2 id="intro-title">무엇을 올릴지<br class="pc"> 정하는 일부터<br>고또가 맡습니다.</h2>
-    <p>매장에서 자주 받는 질문과 새로 들어온 제품, 안경을 맞추는 과정을 게시물로 만듭니다. 사진과 영상을 편집하고 글을 써서 매장 계정에 올립니다.</p>
-  </div>
-</section>
-</div></div>
 
-<section class="scene desks" id="before" aria-labelledby="before-title">
-  <div class="comparison"><h2 id="before-title">매장에 오기 전에<br>어떤 상담을 받을 수 있는지<br class="pc"> 보여줍니다.</h2>
-    <p>같은 사무직이라도 서류와 모니터를 번갈아 보는 분이 있고, 화면 두 대를 나란히 놓고 일하는 분이 있습니다. 사무용 안경을 맞출 때 안경사가 이런 차이를 어떻게 살피는지 짧은 영상으로 소개합니다.</p>
-  </div>
-  <div class="spread">
-    <div><img src="acetate/02a-paper-0134ef3ffc.webp" class="" alt="서류를 손에 들고 모니터를 보는 직장인" decoding="async" draggable="false" loading="lazy"></div>
-    <div><img src="acetate/02b-double-8259692a47.webp" class="" alt="나란히 놓인 두 화면을 보는 직장인" decoding="async" draggable="false" loading="lazy"></div>
-  </div>
-</section>
-
-<section class="scene care" id="after" aria-labelledby="after-title">
-  <div class="glass" role="img" aria-label="손자국이 남은 렌즈를 닦자 두 모니터의 반사가 선명해집니다">
-    <img src="acetate/03b-clean-a5c53e3d20.webp" class="clean" alt="" decoding="async" draggable="false" loading="lazy">
-    <img src="acetate/03a-print-89edd9e1bb.webp" class="dirty" alt="" decoding="async" draggable="false" loading="lazy">
-    <div class="region"><img src="acetate/03c-cloth-feefee956a.webp" class="cloth" alt="" decoding="async" draggable="false" loading="lazy"></div>
-  </div>
-  <div class="aftercopy"><h2 id="after-title">안경을 맞춘 뒤에도<br>궁금한 건 생깁니다.</h2>
-    <p>안경이 자꾸 흘러내릴 때 점검할 부분부터 렌즈에 얼룩이 남지 않게 닦는 방법까지, 매장에서 자주 설명하는 내용을 손님이 다시 찾아볼 수 있도록 정리합니다.</p>
-  </div>
-</section>
-
-<section class="scene formats" id="formats" aria-labelledby="formats-title">
-  <h2 id="formats-title">안경원에서 어떤 일이 있는지<br>사진과 영상으로 전합니다.</h2>
-  <div class="index" role="tablist" aria-label="인스타그램 운영 형식">
-    <button type="button" id="format-0" role="tab" aria-selected="true" aria-controls="format-view" tabindex="0">피드<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></button>
-    <button type="button" id="format-1" role="tab" aria-selected="false" aria-controls="format-view" tabindex="-1">릴스<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></button>
-    <button type="button" id="format-2" role="tab" aria-selected="false" aria-controls="format-view" tabindex="-1">스토리<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></button>
-    <button type="button" id="format-3" role="tab" aria-selected="false" aria-controls="format-view" tabindex="-1">하이라이트<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></button>
-  </div>
-  <div class="visual" role="tabpanel" tabindex="0" aria-labelledby="format-0" id="format-view">
-    <div class="holder"><div class="aperture">
-    <img src="acetate/04a-feed-dc4457d507.webp" class="selected" alt="색이 다른 렌즈 샘플을 부채처럼 펼친 모습" decoding="async" draggable="false" loading="lazy" aria-hidden="false">
-    <img src="acetate/04b-reels-4d18659363.webp" class="" alt="안경다리에 손을 대고 안경의 위치를 살피는 모습" decoding="async" draggable="false" loading="lazy" aria-hidden="true">
-    <img src="acetate/04c-story-5aaf932eff.webp" class="" alt="안경이 다시 채워진 진열함" decoding="async" draggable="false" loading="lazy" aria-hidden="true">
-    <img src="acetate/04d-highlight-8c78eb690b.webp" class="" alt="길에서 바라본 안경원 입구" decoding="async" draggable="false" loading="lazy" aria-hidden="true">
-    <video muted playsinline preload="none" aria-hidden="true" data-clip="acetate/fitting-27191eefc5.mp4"></video>
-    </div></div>
-    <div class="captions" aria-live="polite" aria-atomic="true">
-    <p>새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p>
-    <p hidden>안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p>
-    <p hidden>재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p>
-    <p hidden>찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p>
-    </div>
-  </div>
-  <dl class="plain-formats">
-    <dt>피드</dt><dd>새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</dd>
-    <dt>릴스</dt><dd>안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</dd>
-    <dt>스토리</dt><dd>재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</dd>
-    <dt>하이라이트</dt><dd>찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</dd>
-  </dl>
-</section>
-
-<section class="scene close" id="contact" aria-labelledby="contact-title">
-  <div class="shine"><img class="cast" alt="" src="acetate/light-9375f02f2a.webp" loading="lazy"></div>
-  <h2 id="contact-title">우리 안경원은<br>무엇부터 올리면 좋을까요?</h2>
-  <div class="ending">
-    <p>매장에서 주로 만나는 손님과 알리고 싶은 업무에 맞춰 게시물 주제와 운영 방법을 제안합니다.</p>
-    <a href="contact.html?service=instagram">인스타그램 운영 문의하기<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></a>
-  </div>
-</section>
+  <canvas class="story-art" aria-hidden="true"></canvas>
+  <section id="work" class="scene work" tabindex="-1" aria-labelledby="intro-title">
+   <div class="photos"><img src="lookbook/frames/tf5922-020-women-02.webp" data-art="fit" alt="반투명 회색 안경테를 쓴 모델" decoding="async" draggable="false" class="shop"></div>
+   <div class="writing"><h2 id="intro-title"><span>무엇을 올릴지</span> <span>정하는 일부터</span> <span>고또가 맡습니다.</span></h2><p>매장에서 자주 받는 질문과 새로 들어온 제품, 안경을 맞추는 과정을 게시물로 만듭니다. 사진과 영상을 편집하고 글을 써서 매장 계정에 올립니다.</p></div>
+  </section>
+  <section id="before" class="scene desks" tabindex="-1" aria-labelledby="before-title">
+   <div class="photos"><img src="acetate/paper-fd764e2a8e.webp" data-art="paper" alt="서류와 모니터를 번갈아 보는 작업 환경" decoding="async" draggable="false" ><img src="acetate/monitors-cadd91f540.webp" data-art="two" alt="두 대의 모니터를 나란히 놓은 책상" decoding="async" draggable="false" ></div>
+   <div class="writing"><h2 id="before-title"><span>매장에 오기 전에</span> <span>어떤 상담을 받을 수 있는지</span> <span>보여줍니다.</span></h2><p>같은 사무직이라도 서류와 모니터를 번갈아 보는 분이 있고, 화면 두 대를 나란히 놓고 일하는 분이 있습니다. 사무용 안경을 맞출 때 안경사가 이런 차이를 어떻게 살피는지 짧은 영상으로 소개합니다.</p></div>
+  </section>
+  <section id="after" class="scene care" tabindex="-1" aria-labelledby="after-title">
+   <div class="photos"><img src="acetate/lens-250c080825.webp" data-art="clean" alt="짙은 천 위의 렌즈와 빛의 반사" decoding="async" draggable="false" ><img src="acetate/ray-649f289b55.webp" alt="주황색 안경테의 경첩과 리벳" class="detail" decoding="async"></div>
+   <div class="writing"><h2 id="after-title"><span>안경을 맞춘 뒤에도</span> <span>궁금한 건 생깁니다.</span></h2><p>안경이 자꾸 흘러내릴 때 점검할 부분부터 렌즈에 얼룩이 남지 않게 닦는 방법까지, 매장에서 자주 설명하는 내용을 손님이 다시 찾아볼 수 있도록 정리합니다.</p></div>
+  </section>
+  <section id="formats" class="scene formats" tabindex="-1" aria-labelledby="formats-title">
+   <h2 id="formats-title"><span>안경원에서 어떤 일이 있는지</span> <span>사진과 영상으로 전합니다.</span></h2>
+   <div class="modes" role="tablist" aria-label="인스타그램 운영 형식"><button type="button" role="tab" id="format-0" aria-controls="format-view" aria-selected="true" tabindex="0">피드</button><button type="button" role="tab" id="format-1" aria-controls="format-view" aria-selected="false" tabindex="-1">릴스</button><button type="button" role="tab" id="format-2" aria-controls="format-view" aria-selected="false" tabindex="-1">스토리</button><button type="button" role="tab" id="format-3" aria-controls="format-view" aria-selected="false" tabindex="-1">하이라이트</button></div>
+   <div class="examples" id="format-view" role="tabpanel" aria-labelledby="format-0">
+    <div class="format-art" role="img" aria-label="주황색, 붉은색, 보라색 렌즈의 겹치는 색"><canvas aria-hidden="true"></canvas></div>
+    <div class="captions" aria-live="polite" aria-atomic="true"><p data-alt="주황색, 붉은색, 보라색 렌즈의 겹치는 색">새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p><p hidden data-alt="회색 안경테의 옆 장식에서 착용 모습으로 이어지는 사진">안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p><p hidden data-alt="흰 바닥 위에 놓인 투명 안경테">재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p><p hidden data-alt="주황색 출입문으로 찾아가는 길">찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p></div>
+   </div>
+   <dl class="plain-formats"><dt>피드</dt><dd>새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</dd><dt>릴스</dt><dd>안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</dd><dt>스토리</dt><dd>재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</dd><dt>하이라이트</dt><dd>찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</dd></dl>
+  </section>
+  <section id="contact" class="scene close" tabindex="-1" aria-labelledby="contact-title">
+   <h2 id="contact-title"><span>우리 안경원은</span> <span>무엇부터 올리면 좋을까요?</span></h2>
+   <div class="photos"><img src="acetate/light-9375f02f2a.webp" alt="" decoding="async"><img src="acetate/ray-649f289b55.webp" alt="주황에서 자주색까지 이어지는 투명 안경테" decoding="async"></div>
+   <p>매장에서 주로 만나는 손님과 알리고 싶은 업무에 맞춰 게시물 주제와 운영 방법을 제안합니다.</p>
+   <a href="contact.html?service=instagram">인스타그램 운영 문의하기<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></a>
+  </section>
+  <div hidden aria-hidden="true"><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/paper-soft-6dca83ff49.webp" data-art="paperSoft" alt="" decoding="async" draggable="false" ><img src="acetate/monitors-soft-e37746f12f.webp" data-art="twoSoft" alt="" decoding="async" draggable="false" ><img src="acetate/round-rim-e40172f2e4.webp" data-art="roundrim" alt="" decoding="async" draggable="false" ><img src="acetate/round-light-6847a0372a.webp" data-art="roundlight" alt="" decoding="async" draggable="false" ><img src="acetate/frame-rim-d381d6dec6.webp" data-art="framerim" alt="" decoding="async" draggable="false" ><img src="acetate/frame-light-b400b7a3f0.webp" data-art="framelight" alt="" decoding="async" draggable="false" ><img src="acetate/vert-rim-b97b81f87b.webp" data-art="vertrim" alt="" decoding="async" draggable="false" ><img src="acetate/vert-light-7068e07854.webp" data-art="vertlight" alt="" decoding="async" draggable="false" ></div>
+ </div></div>
 </main>
-<script type="module" src="acetate/main-YUZXM54R.js"></script>
+<script type="module" src="acetate/main-3K6LIDVS.js"></script>
 </body>
 </html>
 
