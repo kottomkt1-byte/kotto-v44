@@ -12,10 +12,13 @@ function placeFinish(t){
 (()=>{
  const touch=matchMedia('(max-width:760px), (max-aspect-ratio:11/10), (pointer:coarse) and (max-height:560px)').matches;
  const name=touch?'mobile':'desktop';
+ // The PC template, styles and animation share the same release.
+ const revision=touch?'':new URL(document.currentScript.src).search;
  const load=(path,style=false)=>new Promise((ok,fail)=>{
    const node=document.createElement(style?'link':'script');
-   if(style){node.rel='stylesheet';node.href='place/'+path}
-   else{node.src='place/'+path;node.async=false}
+   const url='place/'+path+revision;
+   if(style){node.rel='stylesheet';node.href=url}
+   else{node.src=url;node.async=false}
    node.onload=ok;node.onerror=()=>fail(new Error('Could not load '+path));document.head.append(node);
  });
  const id=n=>document.getElementById(n);

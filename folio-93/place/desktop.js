@@ -38,7 +38,7 @@ const visible=(el,ok)=>{el.style.visibility=ok?'visible':'hidden'};
 const phoneSlot=[[882,402],[1148,400],[1148,679],[882,680]];
 const origin=[836,470.5],pivot=[1015,541],whole=[[0,0],[1672,0],[1672,941],[0,941]];
 const flightEnd=2.88,finish=3.20,clock={page:0,action:0},over=[0,0,0];
-const stops={top:0,desk:.972,leave:1.107,day:1.38,night:1.804,news:2.30,town:2.76,naver:3.23,kakao:3.65,google:4.07,shop:4.51,end:5.01};
+const stops={top:0,desk:.972,leave:1.107,day:1.38,night:1.804,news:2.30,town:2.76,naver:3.23,kakao:3.65,google:4.07,shop:4.51,lens:4.86,end:5.51};
 const thumbs=all('#album button'),tabs=all('#tabs button'),lines=all('#statement span');
 thumbs.forEach((el,i)=>el.firstElementChild.src=photos[i].img.src);
 id('story').querySelector('img').src=photos[2].img.src;
@@ -61,25 +61,35 @@ function size(){
  for(const [key,value] of Object.entries({pw,ph,rim,cap,image:side,margin,head:H*.153})){
     stage.style.setProperty('--'+key,value+'px');
  }
+ district.measure(W,H);
 }
 // Draw the pencil mark once with multiple slightly offset, irregular fibers.
 // Paper, stroke and tip stay in a common coordinate system through resizes.
 const track=id('track'),grain=id('grain'),len=track.getTotalLength();
 const sample=t=>track.getPointAtLength(clamp(t)*len);
 const pts=Array.from({length:640},(_,i)=>sample(i/639));
+// Keep the same start point, pressure and overlap, but lay the stroke on the rim.
+const ring=pts.map(p=>{
+ const r=Math.hypot(p.x,p.y),k=(260+.13*(r-260))/r;
+ return {x:p.x*k,y:p.y*k};
+});
 let seed=39412;
 const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
 for(let j=0;j<17;j++){
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
- let d='';
+ let d='',rimPath='';
  pts.forEach((p,i)=>{
    const from=pts[Math.max(0,i-1)],to=pts[Math.min(639,i+1)],angle=Math.atan2(to.y-from.y,to.x-from.x);
    const delta=(j-8)*.66*(.9+.13*Math.cos(i*.052)+.09*Math.sin(i*.13))+(random()-.5)*(j%3===0?3.1:1.7);
-   d+=(i?'L':'M')+(p.x-Math.sin(angle)*delta).toFixed(2)+' '+(p.y+Math.cos(angle)*delta).toFixed(2);
+   const point=v=>(i?'L':'M')+(v.x-Math.sin(angle)*delta).toFixed(2)+' '+(v.y+Math.cos(angle)*delta).toFixed(2);
+   d+=point(p);rimPath+=point(ring[i]);
  });
  path.setAttribute('d',d);path.setAttribute('stroke-width',.75+random()*.9);
  path.setAttribute('pathLength',len);path.setAttribute('stroke',['#e32816','#fb311a','#c8170c'][j%3]);
- path.setAttribute('opacity',j>2&&j<14?.88:.48);grain.appendChild(path)
+ path.setAttribute('opacity',j>2&&j<14?.88:.48);grain.appendChild(path);
+ const rimStroke=path.cloneNode();
+ rimStroke.setAttribute('d',rimPath);rimStroke.setAttribute('pathLength',1);
+ id('lensGrain').appendChild(rimStroke);
 }
 grain.setAttribute('stroke-dasharray',len+' '+len);
 // The same pencil texture returns under the owner's sentence.
@@ -237,7 +247,7 @@ function coverOnPhone(i,palm,crop,open){
  const mat=pose(x,y,k,Math.atan2(palm.b,palm.a)/deg,photos[i].anchor);
  show(i,mat,frame,4,1);
 }
-const district=makeDistrict({photos,stops,go,reduce});
+const district=makeDistrict({photos,stops,go,reduce,ring});
 function paint(){
  stage.classList.toggle('atStart',clock.page<.095);
  stage.classList.toggle('atFinish',clock.page>stops.end-.065);
@@ -412,8 +422,10 @@ function go(to){
    }
  }
  if(reduce.matches||Math.abs(y-scroll.y)<2){done();return}
- const duration=Math.max(.74,Math.min(3.1,Math.abs(y-scroll.y)/H*1.03));
- travel=gsap.to(scroll,{y,duration,ease:'power1.inOut',onUpdate:()=>scrollTo(0,scroll.y),onComplete:done});
+ const throughLens=Math.min(page,clock.page)>=stops.shop-.09;
+ const duration=throughLens?Math.max(.7,4.65*Math.abs(page-clock.page)):
+   Math.max(.74,Math.min(3.1,Math.abs(y-scroll.y)/H*1.03));
+ travel=gsap.to(scroll,{y,duration,ease:throughLens?'none':'power1.inOut',onUpdate:()=>scrollTo(0,scroll.y),onComplete:done});
 }
 function rewind(){
  if(locked())return;
@@ -471,7 +483,8 @@ const timeline=gsap.timeline({paused:true,onUpdate:paint});
 timeline.addLabel('street',0).addLabel('entrance',.52).addLabel('selection',stops.desk)
  .addLabel('listing',stops.day).addLabel('night',stops.night).addLabel('news',stops.news)
  .addLabel('town',stops.town).addLabel('naver',stops.naver).addLabel('kakao',stops.kakao)
- .addLabel('google',stops.google).addLabel('shop',stops.shop).addLabel('copy',stops.end)
+ .addLabel('google',stops.google).addLabel('shop',stops.shop).addLabel('lens',stops.lens)
+ .addLabel('pencil',4.9).addLabel('paper',5.08).addLabel('copy',stops.end)
  .to(clock,{page:stops.end,duration:stops.end,ease:'none'},0);
 ScrollTrigger.config({autoRefreshEvents:'DOMContentLoaded,load',ignoreMobileResize:true});
 controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',animation:timeline,scrub:reduce.matches?true:.18});
