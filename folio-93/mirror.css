@@ -1,11 +1,17 @@
-html:not(.paused) #optics{height:925vh;height:925svh}
-html:not(.paused) #sea{top:32%}
+/* Seven screens of camera travel, then one frame to dissolve into contact.
+   On touch screens the frame also covers the space behind the URL bar. */
+html:not(.paused) #optics{
+  --travel:calc(7 * var(--page-height,100svh));
+  height:800vh;height:calc(var(--travel) + var(--frame-height,100dvh))
+}
+/* Keep earlier scene links at their positions on the original film. */
+html:not(.paused) #sea{top:296svh}
 #reflection,#mirrors{position:absolute;left:0;width:1px;height:1px;pointer-events:none}
-#reflection{top:55%}
-#mirrors{top:84%}
+#reflection{top:508.75svh}
+#mirrors{top:var(--travel)}
 @media(max-aspect-ratio:1/1){
-  html:not(.paused) #optics{height:890vh;height:890svh}
-  html:not(.paused) #sea{top:31%}
+  html:not(.paused) #sea{top:275.9svh}
+  #reflection{top:489.5svh}
 }
 /* Keep the CPU out of the resting water. This matte follows only the inner
    silver faces. No playback is needed when the pair is off screen. */
@@ -22,7 +28,7 @@ html.over-gate.in-optics:not(.under-sea) :is(header,#menu){color:var(--ink)}
   max-width:none;padding:0;overflow:visible;z-index:3;
 }
 html:not(.paused) #services{height:0;pointer-events:none}
-html:not(.paused) :is(#services,#store,#brand){scroll-margin-top:141svh}
+html:not(.paused) :is(#services,#store,#brand){scroll-margin-top:var(--frame-height,100dvh)}
 #store,#brand{position:absolute;left:0;top:0;height:1px;width:1px}
 #services .ad-pair{
   height:100dvh;visibility:hidden;width:100%;position:absolute;inset:0 auto auto 0;overflow:clip;

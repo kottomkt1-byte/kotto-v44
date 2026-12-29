@@ -4,7 +4,6 @@ html.touch-film:not(.paused) main{overflow-anchor:none}
 html.touch-film:not(.paused) #intro{min-height:var(--page-height)}
 html.touch-film:not(.paused) #studio{height:calc(var(--page-height)*4.10)}
 html.touch-film:not(.paused) #archive{height:calc(var(--page-height)*5.33)}
-html.touch-film:not(.paused) #optics{height:calc(var(--page-height)*var(--lens-pages))}
 html.touch-film:not(.paused) :is(#writing,#contact){min-height:var(--frame-height)}
 html.touch-film:not(.paused) :is(.pin,.graphite,#wall){height:var(--frame-height)}
 html.touch-film:not(.paused) :is(#archive,#optics) .pin{

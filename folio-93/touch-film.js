@@ -26,7 +26,6 @@ export function touchFilm(root,queue){
    width=w;base=h;previous=null;
    root.style.setProperty('--page-height',page+'px');
    root.style.setProperty('--frame-height',height+'px');
-   root.style.setProperty('--lens-pages',w<=page?'8.90':'9.25');
    root.classList.add('touch-film');
    return true
  }

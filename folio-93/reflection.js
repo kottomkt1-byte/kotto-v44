@@ -3,12 +3,15 @@ function ease(a,b,x){const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
 const mix=(a,b,t)=>a+(b-a)*t;
 const put=(node,k,v)=>{if(node.style[k]!==v)node.style[k]=v};
 
-// Integrate three rates with soft knees. The time spent reading comes out of
-// the pullback, without changing anchor positions or intercepting any input.
-function pace(x,mobile){
+// Keep the original travel up to the final frame of the sea (.845).
+// Finish the captions within the seven screens before the contact dissolve.
+function pace(track,mobile){
   const knee=(d,r)=>d<=-r?0:d>=r?d:(d+r)*(d+r)/(4*r);
   const k=mobile?.88:.866, b=.911/(k-.08);
-  return sat(.30*x+(b-.30)*knee(x-.08,.029)+(.065/(1-k)-b)*knee(x-k,.034));
+  const span=7/(mobile?7.9:8.25);
+  const pullback=x=>.30*x+(b-.30)*knee(x-.08,.029);
+  const phase=pullback(track*span),end=pullback(span);
+  return sat(phase+(1-end)*ease(.845,end,phase));
 }
 export function station(track,mobile){
   const phase=pace(track,mobile);
@@ -161,6 +164,7 @@ export function captions(section,queue){
       put(line,'opacity',String(ease(.796,.863,lead-i*.01)*(1-ease(.018,.19,leave))));
       put(line.firstElementChild,'strokeDashoffset',String(1-ease(.802,.878,lead-i*.01)));
     });
+    const settle=Math.min(12,h*.016)*(1-ease(.865,1,phase));
     nodes.forEach((node,j)=>{
       const k=j/3;
       const on=ease(.812+k*.044,.858+k*.048,lead);
@@ -168,7 +172,7 @@ export function captions(section,queue){
       const alpha=on*(1-off);
       put(node,'opacity',alpha.toFixed(4));
       if(node===action)action.inert=alpha<.62;
-      put(node,'transform','translateY('+((1-on)*13-off*h*.053).toFixed(2)+'px)');
+      put(node,'transform','translateY('+((1-on)*13+settle-off*h*.053).toFixed(2)+'px)');
     });
     return leave;
   }

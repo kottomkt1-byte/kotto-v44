@@ -1,7 +1,7 @@
 import {mountDirectory,bindControls} from './directory.js';
 import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.1';
-import {touchFilm} from './touch-film.js';
+import {exhibit} from './horizon.js?v=44.2';
+import {touchFilm} from './touch-film.js?v=44.2';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
 // Opening a scene link should not play the whole scroll from the top.
