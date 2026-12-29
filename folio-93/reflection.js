@@ -76,12 +76,12 @@ export function ripples(video){
   return {draw,stop};
 }
 
-// The two pieces of the sculpture share a single introduction and action.
+// Both audiences enter together, with a single action for all services.
 export function captions(section,queue){
   const stage=section.querySelector('.ad-pair'),threads=stage.querySelector('.threads');
   const blocks=Array.from(stage.querySelectorAll('.offer'));
   const action=stage.querySelector('[data-work]');
-  const nodes=blocks.flatMap(b=>Array.from(b.children));
+  const nodes=[...blocks.flatMap(b=>Array.from(b.children)),action];
   const leaders=Array.from(threads.children);
   let bounds=[],dims,prior='',ready=false,time=0,expire=0,lastTouch=-1;
   const power=[0,0];
@@ -165,8 +165,8 @@ export function captions(section,queue){
       put(line.firstElementChild,'strokeDashoffset',String(1-ease(.802,.878,lead-i*.01)));
     });
     const settle=Math.min(12,h*.016)*(1-ease(.865,1,phase));
-    nodes.forEach((node,j)=>{
-      const k=j/3;
+    nodes.forEach(node=>{
+      const k=node===action?1:node.tagName==='H3'?0:.5;
       const on=ease(.812+k*.044,.858+k*.048,lead);
       const off=ease(.016+.034*k,.226+.07*k,leave);
       const alpha=on*(1-off);
