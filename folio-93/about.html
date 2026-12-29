@@ -1,78 +1,276 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>고또마케팅 소개 · 고또마케팅</title>
-
-<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
-<link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
-@view-transition{navigation:auto}
-@keyframes kotto-out{to{opacity:0}}
-@keyframes kotto-in{from{opacity:0}}
-@keyframes kotto-cut{0%,16%{opacity:0}100%{opacity:1}}
-::view-transition{background:#111619;pointer-events:none}
-::view-transition-old(root){animation:kotto-out .42s ease-in both}
-::view-transition-new(root){animation:kotto-in .38s ease-out both}
-::view-transition-group(exposure){animation-duration:.57s;animation-timing-function:cubic-bezier(.49,.05,.18,1)}
-::view-transition-image-pair(exposure){overflow:hidden;isolation:isolate}
-::view-transition-old(exposure),::view-transition-new(exposure){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
-::view-transition-old(exposure){animation:kotto-out .54s ease-in both}
-::view-transition-new(exposure){animation:kotto-cut .56s ease-out both}
-@media(prefers-reduced-motion:reduce){
- ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
-}
-</style><script>
-(()=>{
- const root=document.documentElement;
- function expose(e,out){
-   const vt=e.viewTransition;
-   if(!vt)return;
-   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
-   try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
-   if(paused||location.protocol==='file:'){vt.skipTransition();return}
-   if(!out){const stop=()=>vt.skipTransition(),release=()=>{removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true)};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);vt.finished.then(release,release)}
-   const step=out?e.activation:window.navigation?.activation;
-   if(step?.navigationType==='traverse')return;
-   const url=out?step?.entry?.url:step?.from?.url;
-   if(!url||document.querySelector('dialog[open]'))return;
-   const dest=new URL(url).pathname.split('/').pop();
-   const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
-   let shot;
-   if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
-   if(/^service-[a-z-]+\.html$/.test(dest)){
-     const row=document.querySelector('.item[href="'+dest+'"]');
-     const peek=row && document.getElementById(row.dataset.preview);
-     if(seen(peek))shot=peek;
-     else if(row&&seen(row)&&document.querySelector('.index-cover img')?.getAttribute('src')===row.dataset.image)shot=document.querySelector('.index-cover .print');
-     else if(!row){
-       const c=document.querySelector('.also a[href="'+dest+'"]');
-       if(seen(c))shot=c;
-       else if(seen(document.querySelector('.stage')))shot=document.querySelector('.stage')
-     }
-   }
-   if(!shot)return;
-   shot.style.viewTransitionName='exposure';
-   const clear=()=>{shot.style.viewTransitionName=''};
-   (out?vt.finished:vt.ready).then(clear,clear);
-   if(!out){root.classList.add('arriving');vt.finished.then(()=>root.classList.remove('arriving'),clear)}
- }
- addEventListener('pageswap',e=>expose(e,true));
- addEventListener('pagereveal',e=>expose(e,false));
-})();
-</script>
-
-<script defer src="v44.js"></script></head><body data-edition="about" data-key="about" class="">
-<svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
-      <g fill="none" stroke="currentColor">
-        <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
-        <path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/>
-        <path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/>
-      </g>
-      <path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/>
-    </symbol></svg>
-<a class="skip" href="#content">본문으로</a>
-<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><span class="identity">고또마케팅 소개</span>
-<div class="actions"><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
-<main tabindex="-1" id="content"><div id="about"><section class="chapter"><div class="paper"></div><article>
-<h1>안경사가 직접<br>블로그 글을 씁니다.</h1><p>손님이 안경을 쓸 때 어떤 점이 불편했는지, 안경원에서는 왜 그 렌즈를 권했는지 씁니다.</p><a href="service-blog.html">브랜드 블로그 대행 <span>→</span></a></article><a class="turn" href="#check">착용 이미지　↓</a></section>
-<section class="chapter photo" id="check"><div class="skin"></div>
-<button class="lens" aria-expanded="false" aria-label="경첩 확대"><span>+</span></button>
-<article><h2>착용 이미지도<br>안경사가 확인합니다.</h2><p>안경테의 두께와 안경다리의 각도가 제품 사진과 같은지 살펴봅니다.</p><a href="service-model-images.html">모델 이미지 제작 <span>→</span></a></article></section></div></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
-</body></html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <link rel="icon" href="data:," />
+    <title>고또마케팅 소개 | 안경업계 전문 마케팅 회사</title>
+    <meta
+      name="description"
+      content="안경 관련 기업과 안경원을 위한 고또마케팅의 광고 기획, 콘텐츠 제작, 채널 운영과 상담 방법을 소개합니다."
+    />
+    <link rel="preload" as="font" type="font/woff2" href="about/serif.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="about/sans.woff2" crossorigin />
+    <link rel="preload" as="image" href="about/optical.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="directory.css" />
+    <link rel="stylesheet" href="about/page.css" />
+    <script defer src="v44.js"></script>
+    <script defer src="about/page.js"></script>
+  </head>
+  <body id="top" data-edition="about" data-key="company">
+    <svg
+      aria-hidden="true"
+      style="position: absolute; width: 0; height: 0; overflow: hidden"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19M4.5 13.5 12 21l7.5-7.5" /></symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="M12 22V3M4.5 10.5 12 3l7.5 7.5" /></symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M4.2 19.8 19.8 4.2M5.5 4.2h14.3v14.3" /></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4" /></symbol>
+    </svg>
+    <a class="skip" href="#content">본문으로</a>
+    <header class="mast box">
+      <a class="logo" href="index.html" aria-label="고또마케팅 홈">KOTTO</a>
+      <span class="identity">고또마케팅 소개</span>
+      <div class="action">
+        <a href="#contact"
+          >광고 문의 <svg aria-hidden="true"><use href="#down"></use></svg
+        ></a>
+        <div class="settings">
+          <button hidden id="sound" type="button" aria-pressed="false" aria-label="배경음">
+            <i></i><i></i><i></i><i></i><i></i>
+          </button>
+          <button id="motion" type="button" aria-label="움직임 줄이기" aria-pressed="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3h3v14H5zM12 3h3v14h-3z" />
+              <path d="M5 2L17 10L5 18Z" />
+            </svg>
+          </button>
+        </div>
+        <button aria-haspopup="dialog" aria-controls="navigation" id="menu" aria-label="메뉴">
+          <span class="menu-label">메뉴</span><span class="menu-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+    <main tabindex="-1" id="content">
+      <section class="hero box" id="about" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">
+            <span>안경업계 전문</span> <span>마케팅 회사,</span> <span>고또마케팅입니다.</span>
+          </h1>
+          <p>
+            안경 관련 기업과 안경원을 위해 광고를 기획합니다.<br />
+            안경사와 마케팅 전문가가 함께 글과 이미지, 영상,<br />
+            홈페이지를 만들어 제품과 브랜드의 가치를 전합니다.
+          </p>
+          <div class="shortcuts">
+            <a class="inline down" href="#enterprise"
+              >안경 관련 기업 <svg aria-hidden="true"><use href="#down"></use></svg></a
+            ><a class="inline down" href="#practice"
+              >안경원 <svg aria-hidden="true"><use href="#down"></use></svg
+            ></a>
+          </div>
+        </div>
+        <figure
+          class="photo"
+          role="img"
+          aria-label="안경을 착용한 모델의 흑백 인쇄물과 안경테를 배치한 광고 연출 이미지"
+        ></figure>
+      </section>
+      <section class="clients box section" id="clients" aria-labelledby="whotitle">
+        <h2 class="reveal" id="whotitle">함께하는 고객사</h2>
+        <div class="audiences">
+          <article tabindex="-1" id="enterprise" class="reveal">
+            <figure
+              class="photo"
+              role="img"
+              aria-label="금속 안경테의 경첩을 가까이서 본 제품 연출 이미지"
+            ></figure>
+            <h3>안경 관련 기업</h3>
+            <p class="desc">
+              제품의 기술과 장점을 파악하고, 안경사에게 필요한 정보와 소비자가 궁금해하는 내용을 구분해 콘텐츠를
+              기획합니다.
+            </p>
+            <p class="types">안경렌즈 제조·유통사, 안경테·선글라스 브랜드, 콘택트렌즈 및 장비·용품 기업</p>
+            <a
+              href="contact.html"
+              aria-controls="inquiry"
+              class="inline out"
+              data-inquiry="company"
+              aria-haspopup="dialog"
+              >기업 광고 문의 <svg aria-hidden="true"><use href="#out"></use></svg
+            ></a>
+          </article>
+          <article tabindex="-1" id="practice" class="reveal">
+            <figure
+              class="photo"
+              role="img"
+              aria-label="안경테 진열장과 상담 테이블이 있는 안경원 연출 이미지"
+            ></figure>
+            <h3>안경원</h3>
+            <p class="desc">
+              검안부터 안경 제작까지 매장마다 다른 강점을 찾습니다. 상담 과정과 제작 사례를 통해 고객에게 이
+              안경원을 선택할 이유를 전합니다.
+            </p>
+            <p class="types">개인·프랜차이즈 안경원, 전문 안경원, 개원이나 리브랜딩을 준비하는 안경원</p>
+            <a
+              href="contact.html"
+              aria-controls="inquiry"
+              class="inline out"
+              data-inquiry="store"
+              aria-haspopup="dialog"
+              >안경원 광고 문의 <svg aria-hidden="true"><use href="#out"></use></svg
+            ></a>
+          </article>
+        </div>
+      </section>
+      <section class="expertise box section" id="expertise" aria-labelledby="howtitle">
+        <h2 class="reveal" id="howtitle">고또마케팅의 강점</h2>
+        <ol>
+          <li class="reveal">
+            <i aria-hidden="true">01</i>
+            <div>
+              <h3>안경에 대한 전문성</h3>
+              <p>
+                안경렌즈와 안경테의 특성, 검안·가공·피팅 과정과 장비에 대한 이해를 바탕으로 제품과 기술을
+                정확하게 설명합니다.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <i aria-hidden="true">02</i>
+            <div>
+              <h3>안경 콘텐츠 제작 경험</h3>
+              <p>
+                다양한 안경 제작 사례와 제품 소개 글을 써 왔습니다. 에실로 공식 블로그 원고를 작성한 경험도
+                있습니다.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <i aria-hidden="true">03</i>
+            <div>
+              <h3>자체 콘텐츠 제작 기술</h3>
+              <p>
+                자체 개발한 프로그램으로 안경테를 착용한 모델 이미지를 만듭니다. 제품 화보와 영상, 홈페이지도
+                제작합니다.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <i aria-hidden="true">04</i>
+            <div>
+              <h3>다양한 마케팅 채널 운영</h3>
+              <p>
+                블로그, 인스타그램, 당근, 플레이스, 홈페이지를 운영합니다. 신제품 홍보와 지역 광고 등 목적에
+                맞춰 채널을 고릅니다.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <i aria-hidden="true">05</i>
+            <div>
+              <h3>달라지는 검색 환경에 대한 대응</h3>
+              <p>
+                네이버와 구글, AI 검색을 고려해 고객이 자주 묻는 질문을 중심으로 제품 사양과 매장 정보를
+                정리합니다.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section class="principles section" id="principles" aria-labelledby="whytitle">
+        <div class="box">
+          <h2 class="reveal" id="whytitle">고또마케팅이 추구하는 방향</h2>
+          <div class="values reveal">
+            <article>
+              <h3>
+                안경사의 전문성이<br />
+                인정받는 시장
+              </h3>
+              <p>안경사의 기술과 경험이 소비자가 안경원을 선택하는 기준이 될 수 있도록 돕습니다.</p>
+            </article>
+            <article>
+              <h3>
+                좋은 제품의 가치가<br />
+                전달되는 시장
+              </h3>
+              <p>기업이 오랫동안 연구한 기술이 안경을 쓰는 사람의 일상에 어떤 차이를 만드는지 설명합니다.</p>
+            </article>
+            <article>
+              <h3>
+                안경업계와 함께<br />
+                성장하는 회사
+              </h3>
+              <p>함께 일하는 기업과 안경원이 꾸준히 성장할 수 있도록 장기적인 관점에서 광고를 기획합니다.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="contact box section" id="contact" aria-label="회사 정보 및 광고 문의">
+        <div class="reveal">
+          <h2>회사 정보</h2>
+          <dl>
+            <dt>브랜드</dt>
+            <dd>고또마케팅</dd>
+            <dt>상호</dt>
+            <dd>세모기획</dd>
+            <dt>대표자</dt>
+            <dd>고강일</dd>
+            <dt>사업 분야</dt>
+            <dd>안경업계 전문 광고·마케팅 대행</dd>
+            <dt>이메일</dt>
+            <dd><a href="mailto:communication@kotto.kr">communication@kotto.kr</a></dd>
+            <dt>소재지</dt>
+            <dd class="address">
+              <span>경기도 남양주시 순화궁로 249</span> <span>파라곤스퀘어 M동 1528호</span><br />
+              <a
+                class="map"
+                href="https://map.naver.com/p/search/경기도%20남양주시%20순화궁로%20249"
+                target="_blank"
+                rel="noopener noreferrer"
+                >오시는 길 <svg aria-hidden="true"><use href="#out"></use></svg
+              ></a>
+            </dd>
+          </dl>
+        </div>
+        <div class="enquiry reveal">
+          <h2>광고 문의</h2>
+          <a href="contact.html" aria-controls="inquiry" data-inquiry="company" aria-haspopup="dialog"
+            >기업 광고 문의 <svg aria-hidden="true"><use href="#out"></use></svg
+          ></a>
+          <a href="contact.html" aria-controls="inquiry" data-inquiry="store" aria-haspopup="dialog"
+            >안경원 광고 문의 <svg aria-hidden="true"><use href="#out"></use></svg
+          ></a>
+          <p>카카오톡과 이메일로 상담하실 수 있습니다.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="foot box">
+      <a class="logo" href="index.html" aria-label="고또마케팅 홈">KOTTO</a
+      ><a class="back" href="#top"
+        >맨 위로 <svg aria-hidden="true"><use href="#up"></use></svg
+      ></a>
+    </footer>
+    <dialog id="navigation" aria-label="전체 메뉴"></dialog>
+    <dialog id="inquiry" aria-labelledby="inquirytitle" aria-describedby="instructions">
+      <div class="dtop">
+        <span>고또마케팅</span
+        ><button class="close">
+          닫기 <svg aria-hidden="true"><use href="#cross"></use></svg>
+        </button>
+      </div>
+      <h2 id="inquirytitle"></h2>
+      <p id="instructions"></p>
+      <nav aria-label="상담 채널">
+        <a href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener noreferrer" class="out"
+          >카카오톡 상담 <svg aria-hidden="true"><use href="#out"></use></svg></a
+        ><a id="email" href="mailto:communication@kotto.kr" class="out"
+          >이메일로 문의 <svg aria-hidden="true"><use href="#out"></use></svg
+        ></a>
+      </nav>
+      <small>communication@kotto.kr</small>
+    </dialog>
+  </body>
+</html>
