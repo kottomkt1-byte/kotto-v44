@@ -197,8 +197,9 @@ export function createFilm(section,tall){
  }
  function update(t){
   if(!live)return;
-  // Fragment navigation can land inside the pin before the initial observer callback.
-  if(t>0&&t<140&&!visible){visible=true;sync()}
+  // A fragment can land before the first observer callback. During a
+  // refresh this playhead can also be transiently active off screen.
+  if(t>0&&t<140&&!visible)measureVisibility();
   if(t>55&&t<screen&&visible&&!video.hasAttribute('src')&&!navigator.connection?.saveData)load(0);
   if(t<screen){
    if(playingZone){
@@ -297,11 +298,13 @@ export function createFilm(section,tall){
   wide.classList.toggle('p-exit',on);
   wide.setAttribute('aria-label',on?'전체 화면 종료':'전체 화면');
  });
- new IntersectionObserver(entries=>{
-  const rect=entries[entries.length-1].intersectionRect;
-  visible=rect.height>=Math.min(innerHeight,shell.offsetHeight)*.49;
+ function measureVisibility(){
+  const rect=shell.getBoundingClientRect();
+  const height=Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0);
+  visible=height>0&&height>=Math.min(innerHeight,shell.offsetHeight)*.49;
   sync();
- },{threshold:[0,.5]}).observe(shell);
+ }
+ new IntersectionObserver(measureVisibility,{threshold:[0,.5]}).observe(shell);
  new MutationObserver(sync).observe(menu,{attributes:true,attributeFilter:['open']});
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('pagehide',pause);
@@ -327,5 +330,5 @@ export function createFilm(section,tall){
   showTime(saved.time);
   sync();
  }
- return {configure,update,snapshot,restore};
+ return {configure,update,snapshot,restore,measureVisibility};
 }

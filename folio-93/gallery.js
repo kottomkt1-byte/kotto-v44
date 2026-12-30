@@ -1,6 +1,6 @@
-import {mountDirectory,bindControls} from './directory.js?v=routes-1';
+import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
 import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.12';
+import {exhibit} from './horizon.js?v=scroll-1';
 import {touchFilm} from './touch-film.js?v=44.2';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -31,7 +31,11 @@ function measure(){
   state.metrics.services=el('#services').offsetTop;
   state.metrics.span=Math.max(1,root.scrollHeight-state.h);
   show.measure();
-  opticalRange={w:state.w,records:state.metrics.archive,top:el('#optics').offsetTop,bottom:state.metrics.services};
+  const {studio,bio,archive,services,end,span}=state.metrics;
+  // In motion the offers occupy the last viewport of the optics track.
+  // In reading mode they have their own height before the contact section.
+  sceneRange={width:state.w,stops:[0,studio,bio,archive,el('#optics').offsetTop,
+    state.active?services-state.h:services,end,span]};
   lastY=-1;queue();
 }
 function pointer(x,y,touch=false){
@@ -289,22 +293,20 @@ addEventListener('touchend',e=>{
   queue();
 },{passive:true});
 for(const event of ['touchcancel','pagehide','blur','orientationchange'])addEventListener(event,cancelLens,{passive:true});
-// Retain the optical passage when a phone is rotated or a window is resized.
+// Keep the same scene and relative progress when the layout changes width.
 // Browser toolbar height changes alone should never interrupt a native swipe.
-let opticalRange;
+let sceneRange;
 function resize(){
   if(film&&!film.fit()&&state.active){queue();return}
   stopWheel();
-  const prev=opticalRange;
-  const move=prev && state.active && prev.w!==innerWidth && lastY>=prev.records && lastY<=prev.bottom;
-  const from=lastY;
+  const prev=sceneRange,from=lastY;
   measure();
-  if(move){
-    const paper=from<prev.top;
-    const [lo,hi]=paper?['records','top']:['top','bottom'];
-    const fraction=limit((from-prev[lo])/(prev[hi]-prev[lo]),0,1);
-    scrollTo({top:opticalRange[lo]+fraction*(opticalRange[hi]-opticalRange[lo]),behavior:'instant'});
-  }
+  if(!prev||prev.width===innerWidth||from<0)return;
+  const hi=prev.stops.findIndex(y=>y>=from && y>0);
+  if(hi<1)return;
+  const lo=hi-1,stops=sceneRange.stops;
+  const fraction=limit((from-prev.stops[lo])/(prev.stops[hi]-prev.stops[lo]),0,1);
+  scrollTo({top:stops[lo]+fraction*(stops[hi]-stops[lo]),behavior:'instant'});
 }
 addEventListener('resize',resize);
 let bodyWidth=0,bodyHeight=0;

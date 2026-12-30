@@ -36,6 +36,9 @@ cafeComparison.watch((index,choice,animate)=>{
 items.forEach((btn,n)=>btn.onclick=()=>cafeComparison.choose(n));
 let waiting,holding=false,lastY=scrollY,wheel=false;
 let origin=Math.round(indexAt(scrollY)),furthest=0;
+// Count native travel only. Returning to a snap point must not erase a
+// deliberate series of short swipes, or count the tween as another swipe.
+let travel=0;
 let followFrame=0,lastFrame=0,goal=0;
 
 function indexAt(y){
@@ -134,6 +137,7 @@ function visit(n,quick=false,settling=false){
  const moving=!!followFrame;
  stop();
  const to=clamp(n,0,last);
+ if(!settling||to!==origin)travel=0;
  if(menu.open)menu.close();
  const end=to*height;
  const distance=Math.abs(position-to);
@@ -178,8 +182,12 @@ function settle(){
   // Commit on distance, independent of the speed of the last input event.
   // A deliberate reversal or overshoot settles at the closest stop.
   const threshold=Math.min(.28,(wheel?96:260)/height);
-  const advance=distance>=threshold&&distance<.5&&furthest-distance<.065;
+  const repeated=travel*delta>0&&Math.abs(travel)>=threshold*height;
+  const advance=(distance>=threshold||repeated)&&distance<.5&&furthest-distance<.065;
   const target=advance?origin+Math.sign(delta):Math.round(raw);
+  // Without animation keep even small native offsets. Never rewind a
+  // reduced-motion user's scroll just because they lifted their finger.
+  if(low&&target===origin){furthest=distance;return}
   if(raw===target&&!followFrame&&position===target){
    origin=target;furthest=0;wheel=false;return
   }
@@ -189,6 +197,9 @@ function settle(){
 function track(){
  const y=scrollY;
  if(move||y===lastY||$('dialog[open]'))return;
+ const delta=y-lastY;
+ if(travel*delta<0)travel=0;
+ travel+=delta;
  furthest=Math.max(furthest,Math.abs(indexAt(y)-origin));
  goal=frameAt(y);
  lastY=y;
@@ -205,6 +216,7 @@ function align(){
  lightPath.resize();
  if(before!==height){
   stop();
+  travel=0;
   shift(Math.max(0,part)*height)
  }else if(!move&&!followFrame)paint(frameAt(scrollY))
 }
@@ -225,6 +237,7 @@ let suspended=[];
 function syncDialogs(){
  if($('dialog[open]')){
   stop();
+  travel=0;
   const tweens=[enter,qx.tween,qy.tween,...gsap.getTweensOf([...reflections,...answers,...$$('.cafe strong,.datum')])];
   for(const anim of [...tweens,...stage.getAnimations({subtree:true})]){
    if(anim.playState==='running'||anim.isActive?.()){
@@ -245,6 +258,7 @@ function syncDialogs(){
 const dialogWatch=new MutationObserver(syncDialogs);
 for(const dialog of $$('dialog'))dialogWatch.observe(dialog,{attributes:true,attributeFilter:['open']});
 addEventListener('hashchange',fromHash);
+addEventListener('pagehide',()=>{travel=0});
 addEventListener('resize',align);
 addEventListener('wheel',event=>{
  if(event.ctrlKey||!event.deltaY||$('dialog[open]'))return;

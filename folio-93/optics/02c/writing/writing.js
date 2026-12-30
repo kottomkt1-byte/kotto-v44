@@ -1,4 +1,4 @@
-import {createFilm,compose} from '../paris/paris.js?v=2';
+import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
 (() => {
  'use strict';
  const root=document.documentElement,body=document.body;
@@ -135,8 +135,29 @@ import {createFilm,compose} from '../paris/paris.js?v=2';
  // The marketing and search chapters change height together. Remember the
  // reader's page before they switch to or from their in-flow versions.
  let resizeFrame=0,windowWidth=innerWidth,playhead=null;
+ // Cache the reading position before a shorter landscape layout clamps
+ // scrollY. The chapters after the film are ordinary flow, without triggers.
+ const chapters=[...document.querySelectorAll('main > :is(#studio,#channels,#archive)')];
+ let chapter=null;
+ function rememberChapter(){
+  if(resizeFrame||windowWidth!==innerWidth)return;
+  chapter=null;
+  // The writing header stays active into the first part of the portfolio.
+  // Resolve this overlap by the centre of the viewport, not the header.
+  if(trigger&&scrollY<trigger.end-1)return;
+  const middle=innerHeight/2;
+  for(const node of chapters){
+   const r=node.getBoundingClientRect();
+   if(r.top<=middle&&r.bottom>middle){
+    chapter={node,fraction:(middle-r.top)/r.height,end:scrollY+innerHeight>=root.scrollHeight-1};
+    break;
+   }
+  }
+ }
+ window.addEventListener('scroll',rememberChapter,{passive:true});
+ window.addEventListener('pageshow',rememberChapter);
  function remember(){
-  if(resizeFrame||bookmark!==null)return;
+  if(resizeFrame||chapter||bookmark!==null)return;
   if(trigger){
    if(inside){bookmark=trigger.progress;playhead=film.snapshot()}
    return;
@@ -179,10 +200,21 @@ import {createFilm,compose} from '../paris/paris.js?v=2';
   if(innerWidth===windowWidth)return;
   windowWidth=innerWidth;
   if(resizeFrame)return;
+  const anchor=chapter;
   remember();
   resizeFrame=requestAnimationFrame(()=>{
    configure();
+   if(anchor){
+    const r=anchor.node.getBoundingClientRect();
+    const top=anchor.end?root.scrollHeight:scrollY+r.top+r.height*anchor.fraction-innerHeight/2;
+    window.scrollTo({top,behavior:'instant'});
+    ScrollTrigger.update();
+    // A refresh can cross the film and leave it outside the viewport in
+    // the same frame, without a new intersection callback.
+    film.measureVisibility();
+   }
    resizeFrame=0;
+   rememberChapter();
   });
  },{capture:true,passive:true});
  function sync(){queueMicrotask(()=>{if(!resizeFrame)configure()})}

@@ -3,8 +3,19 @@ gsap.registerPlugin(ScrollTrigger);
 gsap.ticker.lagSmoothing(1100,145);
 const stage=$('.frame'),can=$('#glass'), images=$$('.plate'), motion=$('.motion'),menu=$('#navigation');
 const state={p:0,enter:0,ambient:0,dx:0,dy:0};
-function readPause(){try{return sessionStorage.getItem('kotto.V44.prism.pause')==='1'}catch{return false}}
-let gl,program,locations={},ar=0,step=-1,low=matchMedia('(prefers-reduced-motion:reduce)').matches||readPause(),ready=false,wide,raf=0;
+const motionSystem=matchMedia('(prefers-reduced-motion:reduce)');
+const pauseKey='kotto.V43.pause';
+function readPause(){
+ try{
+  // Import the old cafe-only preference once, without overriding the shared switch.
+  const value=sessionStorage.getItem(pauseKey);
+  if(value!==null)return value==='1';
+  const old=sessionStorage.getItem('kotto.V44.prism.pause');
+  if(old!==null)sessionStorage.setItem(pauseKey,old);
+  return old==='1'
+ }catch{return false}
+}
+let gl,program,locations={},ar=0,step=-1,low=motionSystem.matches||readPause(),ready=false,wide,raf=0;
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
 const ramp=(x,s,e)=>smooth((x-s)/(e-s)),mix=(a,b,v)=>a+(b-a)*v;
@@ -189,9 +200,10 @@ function reduce(enabled){
  document.documentElement.classList.toggle('paused',low);
  for(const t of [motion,$('.preference')]){
   t.setAttribute('aria-pressed',String(low));
-  t.setAttribute('aria-label',low?'움직임 켜기':'움직임 줄이기');
+  t.setAttribute('aria-disabled',String(motionSystem.matches));
+  t.setAttribute('aria-label',motionSystem.matches?'기기 설정에 따라 동작 줄임':low?'움직임 켜기':'움직임 줄이기');
  }
- $('.preference').textContent=low?'움직임 켜기':'움직임 줄이기';
+ $('.preference').textContent=motion.getAttribute('aria-label');
  if(low){
   interrupt();qx.tween.pause();qy.tween.pause();
   state.dx=state.dy=0;enter.progress(1);progress(clamp(scrollY/maxScroll()));
@@ -200,10 +212,16 @@ function reduce(enabled){
  document.dispatchEvent(new Event('motionchange'));
 }
 motion.onclick=$('.preference').onclick=()=>{
+ if(motionSystem.matches)return;
  reduce(!low);
- try{sessionStorage.setItem('kotto.V44.prism.pause',low?'1':'0')}catch{}
+ try{sessionStorage.setItem(pauseKey,low?'1':'0')}catch{}
 };
-matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',e=>reduce(e.matches||readPause()));
+motionSystem.addEventListener('change',()=>reduce(motionSystem.matches||readPause()));
+addEventListener('pageshow',e=>{
+ if(!e.persisted)return;
+ const paused=motionSystem.matches||readPause();
+ if(low!==paused)reduce(paused);
+});
 const qx=gsap.quickTo(state,'dx',{duration:.86,ease:'power2.out',onUpdate:invalidate});
 const qy=gsap.quickTo(state,'dy',{duration:.86,ease:'power2.out',onUpdate:invalidate});
 window.addEventListener('pointermove',ev=>{

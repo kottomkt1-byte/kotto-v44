@@ -50,6 +50,7 @@ function paint(){
  intro.classList.toggle('closeup',closeup);
  selectStep(nextStep);
  selectSlide(nextSlide);
+ rememberPanel();
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}
 function go(el,panels,i){
@@ -60,11 +61,47 @@ function go(el,panels,i){
  scrollTo({top:scrollY+offset+range*i/(panels.length-1),behavior:pinned?'instant':'smooth'});
  schedule();
 }
-choices.forEach((btn,i)=>btn.onclick=()=>still()?selectStep(i):go(about,steps,i));
+choices.forEach((btn,i)=>btn.onclick=()=>{
+ if(still()){selectStep(i);rememberPanel()}
+ else go(about,steps,i);
+});
 function move(i){go(works,slides,Math.max(0,Math.min(slides.length-1,i)))}
 $('#prev').onclick=()=>move(slide-1);$('#next').onclick=()=>move(slide+1);
 window.addEventListener('scroll',schedule,{passive:true});
-function layout(){stacked=narrow();schedule()}
+// Cache the panel while the old layout still exists. By the resize event
+// the browser can already have clamped scrollY to the new document end.
+let width=innerWidth,paused=still(),panel=null;
+function rememberPanel(){
+ if(width!==innerWidth||paused!==still())return;
+ const center=innerHeight/2;
+ const contains=el=>{
+  const r=el.getBoundingClientRect();
+  return r.top<=center&&r.bottom>center;
+ };
+ if(contains(about)){panel={section:about,index:step};return}
+ if(!contains(works)){panel=null;return}
+ const index=stacked?slides.findIndex(contains):slide;
+ panel={section:works,index:Math.max(0,index)};
+}
+function layout(){
+ const changed=width!==innerWidth||paused!==still();
+ width=innerWidth;paused=still();stacked=narrow();
+ if(changed&&panel){
+  const {section,index}=panel;
+  let top=scrollY+section.getBoundingClientRect().top;
+  if(section===works&&stacked){
+   const r=slides[index].getBoundingClientRect();
+   top=scrollY+r.top+(r.height-innerHeight)/2;
+  }else if(section===about&&paused){
+   selectStep(index);
+  }else{
+   const count=section===about?steps.length:slides.length;
+   top+=span(section)*index/(count-1);
+  }
+  scrollTo({top,behavior:'instant'});
+ }
+ schedule();
+}
 window.addEventListener('resize',layout);
 window.addEventListener('pageshow',layout);
 new MutationObserver(layout).observe(root,{attributes:true,attributeFilter:['class']});
