@@ -145,7 +145,7 @@ function frameWindow(buffer, notify, fallback, handheld) {
 }
 
 // Use the native player for browsers without WebCodecs or WebGL.
-export function seaFrames(video, notify, handheld) {
+export function seaFrames(video, notify, handheld, rewind) {
   const poster = new Map();
   const constrained = navigator.connection?.saveData ||
     /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
@@ -153,6 +153,12 @@ export function seaFrames(video, notify, handheld) {
   let native = !globalThis.VideoDecoder || !globalThis.EncodedVideoChunk;
   let decoded = -1, seeking = false, target = 0, visible = false;
   let pending = 0, usingVideo = false;
+  let preview = null, resting = 0;
+  function stopRush() {
+    clearTimeout(resting);
+    resting = 0;
+    preview = null;
+  }
   const stops = [0,84,192,256,300,327];
 
   function still(i) {
@@ -180,6 +186,8 @@ export function seaFrames(video, notify, handheld) {
   });
 
   function release() {
+    stopRush();
+    rewind?.clear();
     clearTimeout(pending);
     frames?.close();
     frames = null;
@@ -265,6 +273,7 @@ export function seaFrames(video, notify, handheld) {
     if (constrained || failed || variant === name) return;
     if (variant) release();
     load(name);
+    rewind?.warm(name);
   }
 
   function hide(immediate = false) {
@@ -275,7 +284,8 @@ export function seaFrames(video, notify, handheld) {
   }
 
   // A seek is issued only after the renderer has consumed the last decoded frame.
-  function seek(rendered) {
+  function seek(rendered, hold) {
+    if (hold) return;
     if (frames) {
       if (!rendered) { frames.close(); useVideo(); }
       return;
@@ -288,6 +298,7 @@ export function seaFrames(video, notify, handheld) {
   // The tower still covers the final group. Prime it before the first
   // reverse exposure, including after a deep link or decoder eviction.
   function prepareReturn() {
+    if (preview) stopRush();
     visible = true;
     if (!url) return;
     target = stops[stops.length-1];
@@ -296,6 +307,45 @@ export function seaFrames(video, notify, handheld) {
   }
 
   function sample(frame) {
+    const n = Math.round(frame);
+    const pose = rewind?.get(n);
+    const step = target-n;
+    if (pose && step >= 3) {
+      // A fast upward fling can pass several reference groups per paint.
+      // Select the exact source index immediately, without queuing old seeks.
+      clearTimeout(resting);
+      resting = setTimeout(() => { resting = 0; notify(); }, 75);
+    }
+    if (!resting && !preview) return movie(frame);
+    if (!pose) {
+      const source = movie(frame);
+      // A slow connection can leave a hole between sheets. Do not flash
+      // an old poster or a frame from before the fling while seeking.
+      if (preview && rewind.get(preview.frame) && n <= preview.frame &&
+          preview.frame-n < 30 && (!source.fresh || source.frame < 0 || source.frame > preview.frame)) {
+        return preview;
+      }
+      stopRush();
+      return source;
+    }
+    preview = pose;
+
+    // Resume full detail before leaving the cached range or changing direction.
+    // Keep showing the requested pose until the movie reaches it.
+    if (step < 0 || !resting || !rewind.get(n-24)) {
+      const source = movie(frame);
+      if (source.fresh && Math.round(source.frame+(source.blend||0)) === n) {
+        stopRush();
+        return source;
+      }
+      return pose;
+    }
+    target = n;
+    visible = true;
+    return {...pose, hold:true};
+  }
+
+  function movie(frame) {
     const moving = visible && Math.abs(target-frame) < 35;
     visible = true;
     target = Math.round(frame);

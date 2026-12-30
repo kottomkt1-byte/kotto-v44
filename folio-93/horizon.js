@@ -1,8 +1,8 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js';
-import {glassView} from './sea-glass.js?v=44.12';
+import {glassView} from './sea-glass.js?v=44.13';
 import {graphite} from './graphite.js?v=39.2';
 import {station,camera,captions,ripples} from './reflection.js?v=44.10';
-import {seaFrames} from './swell.js?v=44.12';
+import {seaFrames} from './swell.js?v=44.13';
 const $=s=>document.querySelector(s);
 const sat=x=>Math.max(0,Math.min(1,x));
 const lerp=(a,b,p)=>a+(b-a)*p;
@@ -44,7 +44,7 @@ export function exhibit(queue,handheld=false){
   const grains=$('.graphite'),dust=graphite(grains,queue);
   let origin=[0,0,1,1],type=[0,0],flowing=false,primed='';
   const stop=$('.lens-stop'),refraction=$('.refraction'),glass=glassView(refraction,gate.querySelector('img'),queue,portal.querySelector('img'),handheld);
-  const backup=$('.swell'),sea=seaFrames(backup,queue,handheld);
+  const backup=$('.swell'),sea=seaFrames(backup,queue,handheld,glass.rewind);
   const print=$('.print'),art=$('.relief'),copy=$('.renewal-copy');
   const cloud=$('.folio'),penumbra=$('.penumbra');
   // A small colour plate is enough for this very soft, low frequency light.
@@ -420,7 +420,7 @@ export function exhibit(queue,handheld=false){
     const travel=Math.min(1.174,progress-.088*(1-exit)+Math.max(0,phase-.7));
     const ray=leave<.76&&glass(w,h,[cx,cy,radius],gateBox,
       [light,vertical,strength],[pass,leave,phone?1:0,travel],source,[Math.min(1,frame/192),cross],[lights[0],lights[1],exit,0]);
-    if(source)sea.seek(ray || !source.image?.displayWidth);
+    if(source)sea.seek(ray || !source.image?.displayWidth,source.hold);
     current.draw({phase,pass},gateBox,w,h,phone,leave);
     const noGlass=!ray&&source&&exit>0;
     optics.frame.classList.toggle('still-optics',!!noGlass);
