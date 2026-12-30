@@ -1,4 +1,4 @@
-import {createFilm,compose} from '../paris/paris.js?v=v44-studio-1';
+import {createFilm,compose} from '../paris/paris.js?v=v44-studio-2';
 import {createStudio} from '../studio/studio.js?v=v44-1';
 (() => {
  'use strict';

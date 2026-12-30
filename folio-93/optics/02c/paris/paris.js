@@ -61,7 +61,6 @@ export function compose(tl,stage,phone){
  }
  tl.to('.p-lens',{x:0,y:0,duration:8.4,ease:'power1.inOut'},'release')
   .to('.p-pledge',{opacity:0,y:()=>-(phone? .25:.2)*stage.clientHeight,duration:7.08},'release')
-  .set('.p-mask',{clipPath:'none'},'cinema')
   .set('.w-colophon',{visibility:'hidden'},'cinema')
   .set('.w-join',{autoAlpha:1},140);
  const measure=()=>{geo=aperture(stage,phone)};
