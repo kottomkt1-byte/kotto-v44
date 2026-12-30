@@ -64,7 +64,7 @@ time{color:#b4aba0;font-size:12px;font-variant-numeric:tabular-nums;letter-spaci
 <header>
 <div class="brand"><div class="word">
 <svg aria-hidden="true" viewBox="0 0 45 50"><g fill="none" stroke="currentColor"><ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/><path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/><path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/></g><path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/></svg>KOTTO</div><h1 lang="fr">Paris</h1></div>
-<nav aria-label="영상 비율"><a href="?v=pc" id="pc">PC <small>16∶9</small></a><a href="?v=mobile" id="mobile">모바일 <small>9∶16</small></a></nav>
+<nav aria-label="영상 비율"><a href="?v=pc&amp;cut=2" id="pc">PC <small>16∶9</small></a><a href="?v=mobile&amp;cut=2" id="mobile">모바일 <small>9∶16</small></a></nav>
 </header>
 <div class="screen"><video id="film" playsinline autoplay preload="auto" muted disablepictureinpicture aria-label="셀린느 트리옹프 01 렌즈부터 파리의 안경원까지"></video></div>
 <footer>
@@ -76,10 +76,10 @@ time{color:#b4aba0;font-size:12px;font-variant-numeric:tabular-nums;letter-spaci
 <input type="range" id="timeline" min="0" max="12.5" step=".001" value="0" aria-label="영상 재생 위치">
 <time><span id="clock">0.0</span> / 12.5</time>
 <div class="tools"><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button>
-<a id="save" href="Paris-PC.mp4" download>MP4<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2V13M5 8L10 13 15 8M3 15V18H17V15"/></svg></a></div>
+<a id="save" href="Paris-PC.mp4?cut=2" download>MP4<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2V13M5 8L10 13 15 8M3 15V18H17V15"/></svg></a></div>
 </footer>
-<p id="notice" role="status" hidden>재생이 멈췄다면 <a id="direct" href="Paris-PC.mp4">MP4를 직접 열어 주세요.</a></p>
-<noscript><a href="Paris-PC.mp4">PC 영상</a>　<a href="Paris-Mobile.mp4">모바일 영상</a></noscript>
+<p id="notice" role="status" hidden>재생이 멈췄다면 <a id="direct" href="Paris-PC.mp4?cut=2">MP4를 직접 열어 주세요.</a></p>
+<noscript><a href="Paris-PC.mp4?cut=2">PC 영상</a>　<a href="Paris-Mobile.mp4?cut=2">모바일 영상</a></noscript>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -87,12 +87,13 @@ const video=el('film'),bar=el('timeline'),play=el('play');
 const requested=new URLSearchParams(location.search).get('v');
 const portrait=requested==='mobile'||(requested!=='pc'&&matchMedia('(orientation:portrait)').matches);
 const mode=portrait?'Mobile':'PC';
-const file='Paris-'+mode+'.mp4';
+const filename='Paris-'+mode+'.mp4';
+const file=filename+'?cut=2';
 document.title='Paris · '+(portrait?'모바일':'PC')+' | 고또마케팅';
 el('stage').classList.toggle('portrait',portrait);
 el(mode.toLowerCase()).setAttribute('aria-current','page');
 el('save').href=el('direct').href=file;
-el('save').download='KOTTO-'+file;
+el('save').download='KOTTO-'+filename;
 let raf=0,painted=-1;
 function render(){
   const t=video.ended?12.5:video.currentTime;
