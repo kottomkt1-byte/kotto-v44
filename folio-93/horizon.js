@@ -340,7 +340,7 @@ export function exhibit(queue,handheld=false){
   }
   // Reveal the ivory relief from the real lens, rather than washing the
   // entire black stage to grey. Sample that same exposure for the fixed UI.
-  const icons=[$('.home'),$('#menu'),$('.enquiry'),$('#motion'),$('.journey')];
+  const icons=[$('.home'),$('#menu'),$('.main-links'),$('#motion'),$('.journey')];
   let graded=false;
   function ungrade(){
     if(!graded)return;
@@ -352,8 +352,7 @@ export function exhibit(queue,handheld=false){
     const width=Math.max(w,h)*.665;
     const begin=lerp(-width,reach,ease(.26,.883,exit));
     exposure(x,y,begin,width);
-    const far=phone||w<=760?.06:.94;
-    const sites=[[.046,.055],[.953,.055],[.075,far],[phone?.798:.952,far],[.5,.958]];
+    const sites=[[.046,.055],[.953,.055],[phone||w<=760?.46:.77,.055],[.95,.95],[.5,.958]];
     for(let i=0;i<icons.length;i++){
       const [u,v]=sites[i];
       const dim=sat((Math.hypot(((x-w*u)*.796-(y-h*v)*.605)/1.54,((y-h*v)*.796+(x-w*u)*.605)/.89)-begin)/width)*(1-ease(.627,.885,exit));

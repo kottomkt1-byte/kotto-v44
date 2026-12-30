@@ -26,8 +26,67 @@ html.paused *{animation:none!important;transition:none!important;scroll-behavior
 #channels #subject{font-family:KMyeong,serif;word-break:keep-all;font-size:clamp(25px,4.2vw,60px);letter-spacing:-.056em;line-height:1.48}
 @media(max-width:480px){#channels #subject{font-size:clamp(20px,5.8vw,26px)}}
 
-/* A direct path to the work index, without skipping the opening animation. */
-header .work-quick {margin-left:auto; margin-right:clamp(14px,2vw,40px); min-width:44px}
-@media(max-width:760px) {
-  html.reading header .work-quick {visibility:hidden}
+/* Home navigation sits on the same paper or film as the original controls. */
+.home-header{--gap:clamp(28px,2.8vw,56px);z-index:5}
+.home-header .main-links{margin-left:auto;gap:var(--gap);white-space:nowrap}
+.home-header .main-links :any-link{opacity:1}
+.home-header .enquiry{display:flex;align-items:center;visibility:visible}
+.home-header #menu{min-width:44px;align-items:center;justify-content:flex-end;margin:0 0 0 calc(var(--gap) - 18px);padding:0;background:none}
+.work-group,.work-toggle{display:flex;align-items:center}
+.work-group{position:relative}
+.work-toggle{min-height:44px;min-width:26px;justify-content:center;margin-right:-7px;gap:6px}
+.work-toggle span{display:none}
+.work-toggle svg{transition:transform .23s}
+.work-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.work-group:has([aria-expanded=true]) .work-quick:after{transform:scaleX(1);transform-origin:left}
+
+/* The sheet touches its trigger so the pointer can travel straight down. */
+#work-links{
+  position:absolute;top:100%;left:-1.55em;width:16em;padding:.75em 1.55em .45em;
+  max-height:calc(100svh - var(--frame) - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;overscroll-behavior:contain;
+  background:#f7f4ed;color:#24211d;text-shadow:none;
+  border-top:1px solid;box-shadow:0 10px 34px #261d1117,0 1px 4px #261d110a;
+  animation:open-work .21s ease-out both
+}
+@keyframes open-work{from{opacity:0;transform:translateY(-5px)}}
+#work-links a{display:flex;align-items:center;justify-content:space-between;min-height:max(42px,2.65em);transition:color .18s}
+#work-links a:after{content:"";width:.86em;height:.86em;background:currentColor;
+  clip-path:polygon(4% 89%,78% 15%,17% 15%,17% 6%,94% 6%,94% 83%,85% 83%,85% 22%,11% 96%);
+  opacity:0;transform:translate(-3px,3px);transition:opacity .18s,transform .2s}
+#work-links .work-index{border-top:1px solid #29211a30;margin-top:.58em;min-height:3.35em;font-size:.92em}
+#work-links a:is(:hover,:focus-visible){color:#953c1e}
+#work-links a:is(:hover,:focus-visible):after,#work-links .work-index:after{opacity:1;transform:none}
+#work-links a:focus-visible{outline-offset:1px}
+@media (hover:none){
+  .home-header .work-quick{display:none}
+  .work-toggle span{display:inline}
+  .work-toggle{margin:0;min-width:44px}
+  #work-links a{min-height:44px}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1),(max-height:510px){
+  /* Leave one row for navigation, including while reading. */
+  html.reading .home-header+.perimeter{
+    top:auto;bottom:calc(4px + env(safe-area-inset-bottom));right:var(--edge)!important
+  }
+}
+@media(max-width:760px){
+  .home-header{--gap:3vw;left:max(4.5vw,env(safe-area-inset-left));right:max(4.5vw,env(safe-area-inset-right));font-size:clamp(13px,3.67vw,16px)}
+  .home-header .home,.home-header .enquiry svg{display:none}
+  .home-header #menu{margin:0;min-width:40px}
+  .home-header #menu svg{width:21px}
+  .home-header .main-links{width:100%;max-width:460px;justify-content:space-between;gap:0}
+  .home-header .work-toggle{gap:4px}
+  .home-header .work-toggle svg{width:9px}
+  .work-group{position:static}
+  #work-links{left:0;right:0;width:auto;font-size:16px;padding-inline:1.4em}
+}
+@media(max-width:360px){
+  .home-header{left:3.5vw;right:3.5vw}
+  .home-header #menu{min-width:34px}
+  .home-header #menu svg{width:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #work-links{animation:none}
+  .work-toggle svg,#work-links a,#work-links a:after{transition:none}
 }

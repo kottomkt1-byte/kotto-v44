@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=routes-1';
 import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.10';
+import {exhibit} from './horizon.js?v=44.11';
 import {touchFilm} from './touch-film.js?v=44.2';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -105,7 +105,7 @@ function easeWheel(e){
   const mode=e.deltaMode;
   if(film||!state.active||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||
      e.defaultPrevented||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||
-     document.querySelector('dialog[open]'))return stopWheel();
+     e.target.closest?.('#work-links')||document.querySelector('dialog[open]'))return stopWheel();
   const pixels=e.deltaY*(mode===1?34:mode===2?state.h:1);
   const y=scrollY,span=state.metrics.span;
   if((pixels<0&&y<=0)||(pixels>0&&y>=span))return stopWheel();
@@ -192,8 +192,50 @@ const directory=mountDirectory(menu,()=>openDialog(menu));
 contact.onclick=()=>directory.showContact();
 for(const button of document.querySelectorAll('[data-work]'))button.onclick=()=>directory.showWork(!!button.closest('#services'));
 addEventListener('pagehide',()=>{show.hide();stopWheel()});
-if(location.protocol==='file:')el('.work-quick').href='dist/folio-93/services.html';
-const quick=el('.enquiry');if(quick)quick.href=location.protocol==='file:'?'dist/folio-93/contact.html':'contact.html';
+if(location.protocol==='file:'){
+  for(const a of document.querySelectorAll('.main-links a'))a.href='dist/folio-93/'+a.getAttribute('href');
+}
+
+function bindWorkLinks(){
+  const group=el('.work-group'),toggle=el('.work-toggle'),panel=el('#work-links');
+  let leaving;
+  function setOpen(open){
+    clearTimeout(leaving);
+    if(panel.hidden===!open)return;
+    panel.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    if(open){stopWheel();panel.scrollTop=0}
+  }
+  group.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse')setOpen(true);
+  });
+  group.addEventListener('pointerleave',e=>{
+    if(e.pointerType!=='mouse')return;
+    leaving=setTimeout(()=>{
+      if(!panel.querySelector(':focus-visible'))setOpen(false);
+    },160);
+  });
+  toggle.addEventListener('click',()=>setOpen(panel.hidden));
+  // On hybrid laptops a finger can tap the desktop link beside the chevron.
+  el('.work-quick').addEventListener('click',e=>{
+    if(e.pointerType==='touch'){e.preventDefault();setOpen(panel.hidden)}
+  });
+  group.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'&&!panel.contains(e.target)){
+      e.preventDefault();setOpen(true);panel.firstElementChild.focus();
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||panel.hidden)return;
+    if(panel.contains(document.activeElement))toggle.focus({preventScroll:true});
+    setOpen(false);
+  });
+  const outside=e=>{if(!panel.hidden&&!group.contains(e.target))setOpen(false)};
+  document.addEventListener('pointerdown',outside,{passive:true});
+  document.addEventListener('focusin',outside);
+  addEventListener('pagehide',()=>setOpen(false));
+}
+bindWorkLinks();
 
 addEventListener('scroll',queue,{passive:true});
 addEventListener('wheel',easeWheel,{passive:false});
