@@ -147,7 +147,6 @@
   const live=room.matches&&!motion.matches&&!root.classList.contains('quiet');
   const changed=live!==!!ctx||(live&&portrait!==tall.matches);
   if(!changed&&bookmark===null)return;
-  if(!resizeFrame)remember();
   if(changed){
    if(ctx)stop();
    if(live)start();
@@ -180,6 +179,7 @@
  },{capture:true,passive:true});
  function sync(){queueMicrotask(()=>{if(!resizeFrame)configure()})}
  document.addEventListener('kotto:before-visit-layout',remember);
+ document.addEventListener('kotto:motion',remember,true);
  document.addEventListener('kotto:motion',sync);
  for(const query of [tall,motion,room])query.addEventListener('change',sync);
  configure();
