@@ -1,5 +1,6 @@
 import {createFilm,compose} from '../paris/paris.js?v=v44-studio-2';
-import {createStudio} from '../studio/studio.js?v=v44-1';
+import {createStudio as createEditions} from '../studio/studio.js?v=v44-1';
+import {createStudio} from '../scene16/director.js?v=16-4';
 (() => {
  'use strict';
  const root=document.documentElement,body=document.body;
@@ -7,7 +8,13 @@ import {createStudio} from '../studio/studio.js?v=v44-1';
  const reader=section.querySelector('.w-reader'),pages=[...reader.querySelectorAll('.w-leaf')];
  const buttons=[...reader.querySelectorAll('.w-steps button')];
  const tall=matchMedia('(max-aspect-ratio:9/10)');
- const studio=createStudio(reader,tall);
+ // Keep existing ?studio=A/B/C review links without requesting their photos by default.
+ const editions=reader.querySelector('#studio-editions');
+ if(editions&&/^[abc]$/i.test(new URLSearchParams(location.search).get('studio'))){
+  reader.querySelector('.folio16').replaceWith(editions.content);
+ }
+ editions?.remove();
+ const studio=reader.querySelector('.folio16')?createStudio(reader,tall):createEditions(reader,tall);
  const film=createFilm(section,tall);
  const markers=[...reader.querySelectorAll('.p-stop')];
  const theme=document.querySelector('meta[name=theme-color]');
@@ -156,6 +163,7 @@ import {createStudio} from '../studio/studio.js?v=v44-1';
   pages[3].before(markers[0]);
   pages[4].before(...markers.slice(1,3));
   reader.querySelector('.s-studio').before(markers[3]);
+  if(markers[4])reader.querySelector('.f-macro').before(markers[4]);
   pages.forEach(el=>el.classList.remove('w-current'));
   step=-1;
   if(inside){inside=false;ink()}

@@ -1,4 +1,5 @@
-/* V44 — ⑤ after the film. This stylesheet is only loaded in the review edition. */
+/* The two reader stops measure the same span as the ⑤ timeline. */
+.writing-live #refraction{top:calc(658svh + var(--run) * .82)}
 .folio16{
  --ink:#492418;--paper:#f3ede1;--bone:#fff9ed;--wine:#391611;
  --spine:8.33vw;--edge:42vw;
@@ -17,7 +18,7 @@
 .f-title :is(.f-small,.f-large){display:block}
 .f-large{font-size:var(--font);line-height:1.14;letter-spacing:-.084em}
 .f-layout{background:var(--paper) url(../writing/grain.svg) 0 0/160px;background-blend-mode:soft-light}
-.f-print,.f-print picture,.f-print:after,.f-filter,.f-type,.f-out,.f-inside,.f-invert{position:absolute;inset:0}
+.f-print,.f-print picture,.f-print:after,.f-filter,.f-type,.f-out,.f-invert{position:absolute;inset:0}
 .f-print,.f-invert{
  --aperture:1;--outside:clamp(18.75vw,7.3vw + 131px,28vw);
  clip-path:inset(0 calc(var(--aperture) * var(--outside)) 0 calc(var(--aperture) * var(--edge)))
@@ -41,7 +42,7 @@
 .f-portrait{position:absolute;left:var(--spine);bottom:8.1%}
 .f-portrait .f-small{font-size:min(2.2vw,3.46svh);margin-bottom:2.1svh}
 .f-portrait .f-large{font-size:min(10vw,16.4svh);margin-left:-.055em;letter-spacing:-.082em}
-.f-play{position:absolute;right:11.5vw;bottom:10.4%;display:flex;gap:.82em;align-items:center;min-height:44px;width:max-content;color:#fff0d8}
+.f-play{position:absolute;right:max(11.5vw,3.5vw + 102px);bottom:10.4%;display:flex;gap:.82em;align-items:center;min-height:44px;width:max-content;color:#fff0d8}
 .f-play svg{height:1.76em;width:1.76em;transition:transform .28s ease-out}
 .f-play:hover svg{transform:scale(1.11)}
 .f-play:focus-visible{outline-color:currentColor}
@@ -50,10 +51,22 @@
 /* The letter layer and the photographic surface use the same measured coordinates. */
 .f-macro{color:var(--bone);background:#1d100c}
 .f-plate{inset:0}
+/* Continue the measured brown/black falloff beyond the source crop as
+   the lens slides in. The mask ends before the clear aperture. */
+.folio16 .f-projected .f-plate{overflow:visible;mask-image:none}
+.f-projected .f-plate:before{
+ content:"";position:absolute;inset:0 82% 0 -100%;
+ background:linear-gradient(90deg,#1d100c 51%,transparent 87%),
+ linear-gradient(#241711,#38231a 17%,#26170e 22%,#0c0807 27%,#050404 49%,#3d271e 58%,#432b21 72%,#35231a)
+}
+.f-projected .f-plate img{mask-image:linear-gradient(90deg,transparent,#000 14%)}
 .f-filter{pointer-events:none;background:linear-gradient(90deg,#130b0891,transparent 62%),linear-gradient(#11070182,transparent 23%,#10070238 54%,transparent 78%,#0d0503a6)}
-.f-macro .f-small{position:absolute;left:var(--spine);bottom:calc(49% + min(6.45vw,10.32svh))}
-.f-word{position:absolute;display:block;left:var(--spine);top:calc(51% - .7em);white-space:nowrap;font:400 min(10.28vw,16.45svh)/1.4 var(--bookface);letter-spacing:-.075em}
-.f-inside{pointer-events:none;display:none;color:#fff1d3}
+.f-macro .f-small{position:absolute;left:var(--spine);bottom:calc(49% + min(7.08vw,11.3svh))}
+.f-word{position:absolute;display:block;left:var(--spine);top:calc(51% - .7em);white-space:nowrap;font:400 min(11.2vw,17.9svh)/1.4 var(--bookface);letter-spacing:-.033em}
+.f-vector{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.f-projected .f-vector{display:block}
+.folio16[data-frame="2"] :is(.f-plate,.f-vector){will-change:transform}
+.f-projected .f-word{opacity:0}
 .f-index{position:absolute;bottom:10.5%;left:var(--spine);display:grid;gap:.43em}
 .f-index:before{content:"";display:block;background:currentColor;width:2.44em;height:1px;margin-bottom:.55em}
 .f-door{position:relative;flex:1;height:100%;overflow:hidden}
@@ -90,6 +103,11 @@ body.on-writing.p-ink .w-steps{transition:color .2s ease}
  .f-portrait .f-large span{display:block;margin-left:.19em}
  .f-play{left:var(--spine);right:auto;bottom:max(4.6%,env(safe-area-inset-bottom) + 4px)}
  .f-plate{left:14%;mask-image:linear-gradient(90deg,transparent,#000 6%)}
+ .f-projected .f-plate:before{
+  background:linear-gradient(90deg,#1d100c 48%,transparent 87%),
+  linear-gradient(#231610,#2e1c15 13%,#301f17 29%,#221611 33%,#070505 39%,#050404 53%,#25160f 60%,#422a20 65%,#301f17 80%,#1e130f)
+ }
+ .f-projected .f-plate img{mask-image:linear-gradient(90deg,transparent,#000 6%)}
  .f-filter{background:linear-gradient(#110704ad,transparent 22%,#0f080245 54%,transparent 78%,#0b040487)}
  .f-macro .f-small{bottom:calc(49% + 9.7vw)}
  .f-word{font-size:14.35vw}
@@ -131,6 +149,11 @@ body.on-writing.p-ink .w-steps{transition:color .2s ease}
 @media(min-aspect-ratio:901/1000) and (max-width:660px){
  .folio16{--note:clamp(12px,2.45vw,15px)}
  .f-direction{width:31vw;white-space:normal}
- .f-play{right:16%;bottom:8%}
+ .f-play{right:max(16%,120px);bottom:8%}
+}
+@media(min-aspect-ratio:901/1000) and (max-width:540px){
+ .f-play{right:4vw;bottom:max(15%,70px);gap:.4em}
+ .f-direction{width:33vw}
+ .f-index{bottom:5%}
 }
 @media(prefers-reduced-motion:reduce){.f-play svg{transition:none}}
