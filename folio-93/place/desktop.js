@@ -37,7 +37,9 @@ const polygon=pts=>'polygon('+pts.map(p=>p.map(v=>v.toFixed(2)+'px').join(' ')).
 const visible=(el,ok)=>{el.style.visibility=ok?'visible':'hidden'};
 const phoneSlot=[[882,402],[1148,400],[1148,679],[882,680]];
 const origin=[836,470.5],pivot=[1015,541],whole=[[0,0],[1672,0],[1672,941],[0,941]];
-const flightEnd=2.88,finish=3.20,clock={page:0,action:0},over=[0,0,0];
+const flightEnd=2.88,finish=3.20,clock={page:0,action:0};
+const touches=prints.map(()=>({lift:0,tilt:0,press:0}));
+const chooseAt=.49,spreadEnd=.55,spread={amount:0};
 // Keep the published #end anchor at the end of the lens scene. The map
 // adds 96vh at the same scroll rate as the preceding 1312.06vh.
 const stops={top:0,desk:.972,leave:1.107,day:1.38,night:1.804,news:2.30,town:2.76,naver:3.23,kakao:3.65,google:4.07,shop:4.51,lens:4.86,end:5.51};
@@ -227,12 +229,22 @@ function paint(){
  stage.classList.toggle('atStart',clock.page<.095);
  stage.classList.toggle('atFinish',clock.page>stops.end-.065);
  if(!W||resizing)return;
+ const wasChoosing=mode==='choose';
  const progress=clock.page;
  if(progress>=stops.news && locked())goToResult();
  if(district.update(progress,Math.max(0,choice),W,H,compact)) {
+   if(wasChoosing)resetTouches();
    mode='town';stage.dataset.state=mode;return;
  }
- const t=reduce.matches?(progress<.32?0:progress<.66?.355:.62):Math.min(.62,progress*.677);
+ const raw=reduce.matches?(progress<.32?0:progress<.66?.355:.62):Math.min(.62,progress*.677);
+ // Complete the last few degrees of the fan even if the wheel stops.
+ // Only the prints settle. Native scroll position remains under user control.
+ if(raw<chooseAt-.05||raw>=spreadEnd){
+   if(spread.amount){gsap.killTweensOf(spread);spread.amount=0}
+ }else if(raw>=chooseAt&&mode!=='choose'&&!reduce.matches){
+   gsap.to(spread,{amount:1,duration:.26,ease:'power2.out',overwrite:true,onUpdate:paint});
+ }
+ const t=mix(raw,spreadEnd,spread.amount*s(raw,chooseAt-.05,chooseAt));
  const p=reduce.matches?(progress<stops.leave?1:progress<1.5?stops.day:progress<2.03?stops.night:stops.news):progress;
  const riding=p>stops.leave;
  if(locked()&&Math.abs(progress-stops.day)>.025){
@@ -245,14 +257,15 @@ function paint(){
  const selected=choice<0?0:choice;
  if(p<1.525)preview=-1;
  const active=preview>=0?preview:selected;
- const push=s(t,.018,.222),ap=s(t,.124,.321),back=s(t,.406,.60),open=s(t,.413,.528);
+ const push=s(t,.018,.222),ap=s(t,.124,.321),back=s(t,.406,spreadEnd),open=s(t,.413,chooseAt);
  const fly=s(q,1.86,flightEnd),drop=s(q,1.89,2.76),arrive=s(q,1.82,2.64);
  const deskVisible=t>=.306&&drop<1;
  const night=s(p,1.414,1.753),reading=s(p,1.91,2.235);
  const profile=s(p,1.531,1.755);
- if(!locked())mode=p>2.07?'news':p>=1.55?'night':riding?'result':t>=.60?'choose':'intro';
+ if(!locked())mode=p>2.07?'news':p>=1.55?'night':riding?'result':t>=chooseAt?'choose':'intro';
  stage.dataset.state=mode;
  const ready=mode==='choose';
+ if(wasChoosing&&!ready)resetTouches();
  const base=pose(W/2,H/2,scale,0,origin);
  const initial=compact?[W*.53,H*.726]:map(base,pivot);
  const endScale=compact?Math.min(H*.000934,W*.00200):Math.min(W*.001148,H*.00139);
@@ -282,7 +295,7 @@ function paint(){
  visible(id('streetView'),t<.307||closing);
  const lead=s(t,.01,.108)*(1-s(p,1.438,1.622));
  id('route').setAttribute('stroke-dashoffset',1-lead);id('origin').style.opacity=lead;
- const fade0=s(t,.014,.111),in1=s(t,.284,.331),out1=s(t,.392,.445),in2=s(t,.536,.594),in3=s(q,2.70,3.12)*(1-s(p,1.405,1.492));
+ const fade0=s(t,.014,.111),in1=s(t,.284,.331),out1=s(t,.392,.445),in2=s(t,chooseAt,.531),in3=s(q,2.70,3.12)*(1-s(p,1.405,1.492));
  textBlock('opening',1-fade0,-fade0*H*.1);
  textBlock('arrival',in1*(1-out1),H*.043*(1-in1)-out1*H*.085);
  listingFor(selected);
@@ -308,18 +321,19 @@ function paint(){
  const firstK=mix(compact?scale*1.06:fullScale,side/photos[0].crop,back);
  const cards=[];
  for(let i=0;i<3;i++){
-   const reveal=i===0?1:s(t,i===1?.475:.489,i===1?.579:.595);
+   const reveal=i===0?1:s(t,i===1?.448:.458,i===1?.535:spreadEnd);
    let c=i===0?p0.slice():[centers[i][0]+(1-reveal)*W*(.28+.1*i),centers[i][1]+(1-reveal)*H*.096];
-   const k=i===0?firstK*photos[0].crop/side:1;
-   const hover=ready?over[i]:choice>=0?over[i]*(1-s(q,0,.20)):0;
-   c[1]-=pw*.027*hover;
-   let angle=(i===0?angles[0]*back:angles[i]+9*(1-reveal))*(1-hover*.39);
+   const touch=touches[i],weight=ready?1:choice>=0?1-s(q,0,.26):0;
+   const hover=touch.lift*weight,press=touch.press*weight;
+   const k=(i===0?firstK*photos[0].crop/side:1)*(1+.014*hover-.028*press);
+   c[1]-=Math.min(13,pw*.031)*hover-pw*.018*press;
+   let angle=(i===0?angles[0]*back:angles[i]+9*(1-reveal))*(1-hover*.60)+.95*touch.tilt*hover;
    if(drop){c=map(slide,c);angle+=6*drop}
    const card={c,scale:k,angle};cards.push(card);
    const mat=pose(...c,k,angle,[pw/2,rim+side/2]);
    place(prints[i],mat);
    const dim=choice>=0&&i!==choice?1-.24*s(q,0,.32):1;
-   prints[i].style.opacity=(i===0?s(t,.49,.527):reveal)*(i===selected?1-s(q,1.86,2.08):1);
+   prints[i].style.opacity=(i===0?s(t,.46,.50):reveal)*(i===selected?1-s(q,1.86,2.08):1);
    if(closing&&i===active&&fin){
     coverOnPhone(i,palm,crop,profile);
    }else if(i===selected&&q>1.86&&!fin){
@@ -349,9 +363,13 @@ function paint(){
  }
 }
 
+function resetTouches(){
+ gsap.killTweensOf(touches);
+ touches.forEach(t=>{t.lift=t.tilt=t.press=0});
+}
 function clearChoice(){
  action?.kill();action=null;choice=-1;returning=false;clock.action=0;
- gsap.killTweensOf(over);over.fill(0);
+ resetTouches();
  prints.forEach(el=>el.setAttribute('aria-pressed','false'));
  stage.removeAttribute('data-selected');id('status').textContent='';
 }
@@ -372,7 +390,7 @@ function select(i){
  stopTravel();
  returning=false;mode='drawing';clock.action=0;
  adopt(i);
- gsap.killTweensOf(over);
+ gsap.killTweensOf(touches);
  jump(stops.day);
  const done=()=>{
    mode='result';clock.action=finish;paint();
@@ -380,7 +398,12 @@ function select(i){
    if(usingKeys)id('listing').querySelector('button').focus({preventScroll:true});
  };
  if(reduce.matches){done();return}
- action=gsap.to(clock,{action:finish,duration:finish,ease:'none',onUpdate:paint,onComplete:done});
+ action=gsap.timeline({defaults:{ease:'none'},onUpdate:paint,onComplete:done})
+  .addLabel('approach').to(clock,{action:.33,duration:.23})
+  .addLabel('circle').to(clock,{action:1.54,duration:.88})
+  .addLabel('release').to(clock,{action:1.86,duration:.23})
+  .addLabel('transfer').to(clock,{action:flightEnd,duration:.76})
+  .addLabel('land').to(clock,{action:finish,duration:.20});
 }
 function go(to){
  if(locked())return;
@@ -428,14 +451,24 @@ function setSaved(saved){
 }
 id('save').addEventListener('click',e=>setSaved(e.currentTarget.getAttribute('aria-pressed')!=='true'));
 prints.forEach((btn,i)=>{
- const hover=v=>{if(mode!=='choose'&&v)return;
-    gsap.to(over,{[i]:v,duration:reduce.matches?0:.24,ease:'power2.out',overwrite:'auto',onUpdate:paint});
+ const react=(props,duration)=>{
+   if(mode!=='choose'||reduce.matches)return;
+   gsap.to(touches[i],{...props,duration,ease:'power2.out',overwrite:'auto',onUpdate:paint});
+ };
+ const lean=e=>{
+   if(e.pointerType==='touch'||mode!=='choose'||reduce.matches)return;
+   const tilt=clamp((e.clientX-centers[i][0])/pw+.5)*2-1;
+   btn.style.setProperty('--cast',(-.36-tilt*.32)+'em');
+   react({tilt},.16);
  };
  btn.addEventListener('click',()=>select(i));
- btn.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hover(1)});
- btn.addEventListener('pointerleave',()=>hover(0));
- btn.addEventListener('focus',()=>{if(usingKeys)hover(1)});
- btn.addEventListener('blur',()=>hover(0));
+ btn.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){lean(e);react({lift:1},.22)}});
+ btn.addEventListener('pointermove',lean);
+ btn.addEventListener('pointerdown',e=>{if(e.button===0)react({press:1},.075)});
+ btn.addEventListener('pointerup',()=>react({press:0},.14));
+ const lower=()=>react({lift:0,tilt:0,press:0},.20);
+ for(const name of ['pointerleave','pointercancel','blur'])btn.addEventListener(name,lower);
+ btn.addEventListener('focus',()=>{if(usingKeys)react({lift:1},.18)});
  btn.addEventListener('keydown',e=>{
  if(document.getElementById('placeNav').open)return;
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;

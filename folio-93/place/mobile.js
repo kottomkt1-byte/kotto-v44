@@ -44,10 +44,10 @@ stops.map=stops.end*(1+108/1031.46);
 const waypoints=Object.keys(stops);
 const nearest=(page,ids=waypoints)=>ids.reduce((a,b)=>Math.abs(page-stops[a])<Math.abs(page-stops[b])?a:b);
 let preview=-1,booted=false,settling=0;
-const inAction=()=>mode==='drawing'||mode==='returning'||mode==='promote';
+const inAction=()=>mode==='drawing'||mode==='returning';
 const lift=1.49,land=2.35,end=2.59;
 let W,H,topPad,bottomPad,pw,layout,wide,hero,finalPhone,nightPhone,arrivalPrint;
-let mode='intro',choice=-1,reverse=false,drag=null,turnTween,actor,travel,pressed=-1;
+let mode='intro',choice=-1,automatic=false,reverse=false,drag=null,turnTween,actor,travel,pressed=-1;
 let controller,navKeys=false,refreshing=false,ignoreClick=0;
 const state=v=>{mode=v;stage.dataset.state=v};
 const setText=(key,msg)=>{id(key).textContent=msg};
@@ -66,7 +66,7 @@ function size(){
  const top=wide?topPad+46:head+editor.offsetHeight+Math.max(12,h*.023);
  const space=H-bottomPad-top-Math.max(wide?10:16,h*.041);
  const center=wide?.708*W:.50*W;
- pw=Math.min(wide?.32*W:Math.min(.709*W,W-101),space/2.05);
+ pw=Math.min(wide?.32*W:Math.min(.709*W,W-112),space/2.05);
  const small=Math.min(pw*.605,wide?.189*W:W*.399);
  const gap=Math.min(h*.037,Math.max(7,(space-1.16*(pw+small))*.46));
  const extra=space-1.16*(pw+small)-gap;
@@ -79,7 +79,7 @@ function size(){
   {x:center-off,y:my-small*.02,w:small,d:-5.2}
  ];
  const arrowX=pw*.5+Math.min(38,(W-pw)*.235);
- const vars={main:pw,arrow:py,box:center-arrowX,rightBox:W-center-arrowX,
+ const vars={main:pw,arrow:py,box:Math.max(24,center-arrowX),rightBox:Math.max(24,W-center-arrowX),
    copy:topPad+Math.max(54,h*(wide?.185:.08)),header:head,bottom:Math.max(bottomPad+3,12,h*.025)};
  Object.entries(vars).forEach(([k,v])=>stage.style.setProperty('--'+k,v+'px'));
  // Measure once per resize. The 01 and 02 actions must clear the tilted
@@ -189,10 +189,13 @@ id('save').onclick=()=>{
  id('save').querySelector('span').textContent=saved?'저장됨':'저장';
  setText('status',saved?'안경원을 저장했습니다.':'저장을 취소했습니다.');
 };
-function adopt(i){
- choice=i;clock.turn=i;
+function adopt(i,asDefault=false){
+ turnTween?.kill();turnTween=null;
+ choice=i;automatic=asDefault;
+ if(!automatic)clock.turn=i;
  stage.dataset.selected=photos[i].key;setText('choiceName',photos[i].label);id('reason').innerHTML=photos[i].detail;
- prints.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
+ setText('coverLabel',automatic?'플레이스 기본 사진':'플레이스 대표 사진');
+ prints.forEach((el,n)=>el.setAttribute('aria-pressed',String(!automatic&&n===i)));
 }
 let eveningOn=false;
 function nightOff(){
@@ -264,11 +267,11 @@ function paint(){
  const p=clock.page;
  let t=Math.min(p,1),q=clock.q;
  if(reduce.matches) t=p<.48?0:1;
- const selectedIndex=choice<0?primary():choice;
- if(p>stops.news&&district.paint(p,selectedIndex)){state('town');return}
+ // Browsing enlarges a print. Only a tap chooses the cover.
+ if(p>stops.news&&district.paint(p,Math.max(0,choice))){state('town');return}
  if(p<=stops.news)district.exit();
  if(p>=stops.day&&!inAction()){
-    if(choice<0)adopt(selectedIndex);
+    if(choice<0)adopt(0,true);
     q=end;
     if(p>stops.day+.001) {state(p>2.24?'news':p>1.65?'night':'result');night(p);return}
     state('result');
@@ -277,13 +280,15 @@ function paint(){
  if(!inAction()){
    if(p<=1.075&&choice>=0){reset();q=clock.q}
    if(p>1.075&&p<stops.day){
-     if(choice<0)adopt(selectedIndex);
-     state('transfer');reverse=false;q=reduce.matches?(p>1.22?end:0):mix(lift,end,s(p,1.075,stops.day));
+     if(choice<0)adopt(0,true);
+     state('transfer');reverse=false;
+     const start=automatic&&Math.abs(clock.turn-3*Math.round(clock.turn/3))>.01?1.19:1.075;
+     q=reduce.matches?(p>1.22?end:0):p<start?0:mix(lift,end,s(p,start,stops.day));
    }
  }
- if(p<=1.075&&choice<0&&mode!=='promote'&&mode!=='intro'&&mode!=='choose')state('choose');
- if(choice<0&&mode!=='promote'){
-   const ready=t>=.88;
+ if(p<=1.075&&choice<0&&mode!=='intro'&&mode!=='choose')state('choose');
+ if(choice<0){
+   const ready=t>=.796;
    if(!ready&&mode==='choose'){
      cancelGesture();turnTween?.kill();clock.turn=Math.round(clock.turn);
    }
@@ -293,7 +298,7 @@ function paint(){
  const ready=mode==='choose';
  // One photograph is shared by the screen and the print. During the
  // change of scene the world moves under the photo, never through it.
- const spread=s(t,.595,.884),rise=s(t,.038,.335);
+ const spread=s(t,.595,.811),rise=s(t,.038,.335);
  const fromSlot=s(t,.269,.426);
  const leave=s(q,lift,1.97),go=s(q,lift,land),finish=s(q,2.17,end);
  const isEnd=q>=lift;
@@ -337,12 +342,13 @@ function paint(){
  const faded=s(t,.012,.17);
  block(id('opening'),1-faded,-H*.075*faded);
  block(id('arrival'),s(t,.363,.469)*(1-s(t,.558,.652)),H*(.042*(1-rise)-.065*spread));
- const title=s(t,.654,.842)*(1-s(q,1.37,1.72));
+ const title=s(t,.668,.803)*(1-s(q,1.37,1.72));
  block(editor,title,H*(.05*(1-spread)-.036*leave));
  block(picker.querySelector('.back'),title*(1-s(q,0,.21)),0,ready);
- const phase=(clock.turn-3*Math.round(clock.turn/3))*s(t,.7,.88);
+ const restore=automatic?(reduce.matches?1:s(p,1.075,1.19)):0;
+ const phase=(clock.turn-3*Math.round(clock.turn/3))*s(t,.68,.794)*(1-restore);
  const exchanging=Math.abs(Math.sin(Math.PI*phase));
- block(browse,s(t,.769,.88)*(1-s(q,0,.21))*(1-s(exchanging,0,.44)),0,ready);
+ block(browse,s(t,.753,.825)*(1-s(q,0,.21))*(1-s(exchanging,0,.44)),0,ready);
  block(id('listing'),finish,0,mode==='result');
  const resultText=id('listing').querySelector('.copy');
  resultText.style.transform='translateY('+(H*.024*(1-finish))+'px)';
@@ -353,7 +359,7 @@ function paint(){
  let selected;
  for(let i=0;i<3;i++){
    const chosen=choice===i;
-   const reveal=!i?1:s(t,i===1?.64:.611,i===1?.86:.833);
+   const reveal=!i?1:s(t,i===1?.64:.611,i===1?.807:.789);
    const remaining=1-s(q,1.65,1.87);
    const active=reveal>0&&(remaining>0||chosen);
    visible(mounts[i],active);if(!active)continue;
@@ -374,18 +380,20 @@ function paint(){
      }
    }
    mounts[i].style.zIndex=chosen?4:i===front?3:rotIndex(i-Math.floor(phase))===2?1:2;
-   const alpha=reveal*(choice>=0&&!chosen?1-.17*s(q,0,.22):1);
+   const alpha=reveal*(choice>=0&&!chosen&&!automatic?1-.17*s(q,0,.22):1);
    const matte=chosen?1-s(q,1.49,1.703):(i===0?s(t,.284,.422):reveal)*remaining;
    place(prints[i],pose(c.x,c.y,c.w/pw,c.d,[pw*.5,pw*.5]));
    prints[i].style.opacity=matte;
-   caps[i].style.fontSize=Math.max(pw*.074,Math.min(16,Math.max(13.5,pw*.056))*pw/c.w).toFixed(1)+'px';
+   if(i===0)prints[i].classList.toggle('narrow',c.w<110);
+   const labelSize=Math.min(c.w*.166,16,Math.max(13.5,pw*.056));
+   caps[i].style.fontSize=Math.max(pw*.074,labelSize*pw/c.w).toFixed(1)+'px';
    if(chosen)selected=c;
    const shadow=travelling?(isEnd?hover:.55*Math.sin(fromSlot*Math.PI)):0;
    mounts[i].style.filter=shadow>.005?'drop-shadow(0 '+(shadow*H*.011)+'px '+(shadow*H*.012)+'px rgba(39,15,0,'+shadow*.28+'))':'';
    if(travelling)photo(i,flyX,flyY,flySize,flyAngle,attach);
    else photo(i,c.x,c.y,c.w*.92,c.d,0,alpha*remaining);
  }
- const marking=choice>=0&&q>0&&q<1.696;
+ const marking=choice>=0&&!automatic&&q>0&&q<1.696;
  visible(artist,marking);
  artist.style.opacity=1-s(q,lift,1.696);
  if(marking)circle(q,selected);else visible(hand,false);
@@ -409,13 +417,14 @@ function browseBy(dir,keys=false){
    if(keys)prints[primary()].focus({preventScroll:true})});
 }
 function reset(){
- actor?.kill();turnTween?.kill();actor=null;turnTween=null;choice=-1;reverse=false;
+ actor?.kill();turnTween?.kill();actor=null;turnTween=null;choice=-1;reverse=false;automatic=false;
  clock.q=0;clock.turn=Math.round(clock.turn);clock.press=0;
  prints.forEach(btn=>btn.setAttribute('aria-pressed','false'));
  setText('status','');stage.removeAttribute('data-selected');state('choose');
 }
 function rewind(top=false){
  if(mode!=='result')return;
+ if(automatic)clock.turn=0;
  const done=()=>{
    reset();jump(stops.desk);
    if(top)go("top");
@@ -427,28 +436,41 @@ function rewind(top=false){
 }
 function pick(i){
  if(mode!=='choose'||drag)return;
- stopTravel();state('promote');choice=i;jump(stops.day);
- stage.dataset.selected=photos[i].key;pressed=-1;
- prints[i].setAttribute('aria-pressed','true');
- setText('choiceName',photos[i].label);id('reason').innerHTML=photos[i].detail;
+ stopTravel();
+ gsap.killTweensOf(clock,'press');
+ const from=clock.turn,aim=i+3*Math.round((from-i)/3);
+ const promote=Math.abs(aim-from)>.01;
+ adopt(i);clock.turn=from;clock.q=0;pressed=i;
+ state('drawing');jump(stops.day);
  const selected=()=>{
-   state('result');clock.q=end;paint();
+   finishMotion();paint();
    setText('status',photos[i].label+' 사진이 휴대폰에 표시되었습니다.');
    if(navKeys)id('listing').querySelector('.evening').focus({preventScroll:true});
  };
- const draw=()=>{
-   state('drawing');paint();
-   if(reduce.matches){selected();return}
-   actor=gsap.to(clock,{q:end,duration:end,ease:'none',onUpdate:paint,onComplete:selected});
- };
- const aim=i+3*Math.round((clock.turn-i)/3);
- paint();settle(aim,.385,draw);
+ if(reduce.matches){selected();return}
+ // The pencil enters as the smaller print comes forward. Its tip touches
+ // down only after that print is centred and has stopped rotating.
+ actor=gsap.timeline({defaults:{ease:'none'},onUpdate:paint,onComplete:selected})
+  .addLabel('press',0)
+  .to(clock,{press:0,duration:.15,ease:'power2.out'},'press')
+  .to(clock,{turn:aim,duration:promote?.30:0,ease:'power2.inOut'},'press')
+  .addLabel('approach',promote?.10:0).to(clock,{q:.25,duration:.205},'approach')
+  .addLabel('circle').to(clock,{q:1.19,duration:.70})
+  .addLabel('release').to(clock,{q:lift,duration:.205})
+  .addLabel('transfer').to(clock,{q:land,duration:.635})
+  .addLabel('land').to(clock,{q:end,duration:.155});
+}
+function finishMotion(){
+ actor?.kill();turnTween?.kill();actor=turnTween=null;
+ reverse=false;pressed=-1;clock.press=0;clock.q=end;clock.turn=Math.max(0,choice);
+ state('result');
 }
 // Vertical movement belongs to the browser. We capture only horizontal drags.
 // Keep programmatic and keyboard activation available on the actual buttons.
 function releasePress(){
+ prints[pressed]?.classList.remove('pressing');
  gsap.killTweensOf(clock,'press');
- if(!clock.press)return;
+ if(!clock.press){pressed=-1;return}
  gsap.to(clock,{press:0,duration:reduce.matches?0:.11,onUpdate:paint});
 }
 function cancelGesture(){
@@ -462,6 +484,7 @@ cards.addEventListener('pointerdown',e=>{
  if(!e.isPrimary){cancelGesture();return}
  const button=e.target.closest('.print');
  pressed=prints.indexOf(button);
+ button?.classList.add('pressing');
  drag={x:e.clientX,y:e.clientY,id:e.pointerId,origin:clock.turn,axis:null,time:e.timeStamp};
  if(pressed!==-1&&!reduce.matches)
   gsap.to(clock,{press:1,duration:.09,ease:'power1.out',overwrite:'auto',onUpdate:paint});
@@ -608,9 +631,7 @@ addEventListener('wheel',()=>{panStart=null},{passive:true});
 let resizeFrame,resizeFrom=null;
 const timeline=gsap.timeline({paused:true,onUpdate:()=>{
  if(refreshing||!booted||travel||district.busy()||resizeFrom!==null)return;
- if(inAction()&&Math.abs(clock.page-stops.day)>.045){
-   actor?.kill();turnTween?.kill();reverse=false;clock.q=end;state('result');
- }
+ if(inAction()&&Math.abs(clock.page-stops.day)>.045)finishMotion();
  paint();
 }});
 Object.entries(stops).forEach(([key,v])=>timeline.addLabel(key,v));
@@ -656,10 +677,10 @@ addEventListener('orientationchange',resized);
 addEventListener('pageshow',e=>{if(e.persisted)resized()});
 reduce.addEventListener('change',()=>{
  stopTravel();cancelGesture();district.cancel();
- if(inAction()){actor?.kill();turnTween?.kill();clock.q=end;state('result')}
+ if(inAction())finishMotion();
  controller.scrubDuration(reduce.matches?0:.105);
  refresh(stops[nearest(clock.page)]);
 });
-addEventListener('hashchange',()=>{stopTravel();district.cancel();jump(startPage())});
+addEventListener('hashchange',()=>{stopTravel();cancelGesture();if(inAction())finishMotion();district.cancel();jump(startPage())});
 if(document.readyState==='complete')boot();else addEventListener('load',boot,{once:true});
 })();

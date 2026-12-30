@@ -1,5 +1,5 @@
 'use strict';
-// Use the same pencil pressure and overlap on the print and the optical rim.
+// The print and the optical rim share a trajectory and a short overlap.
 // The phone has fewer fibres and a slightly heavier mark at text size.
 function createPlacePencil(mobile){
  const id=s=>document.getElementById(s);
@@ -21,7 +21,11 @@ function createPlacePencil(mobile){
      const spread=mobile?(j-6)*.9:(j-8)*.66;
      const delta=spread*(.9+.13*Math.cos(i*.052)+.09*Math.sin(i*.13))+(random()-.5)*(j%3===0?3.1:1.7);
      const point=(v,k)=>(i?'L':'M')+(v.x-Math.sin(angle)*delta*k).toFixed(2)+' '+(v.y+Math.cos(angle)*delta*k).toFixed(2);
-     d+=point(p,1);rimPath+=point(ring[i],mobile?1.21:1);
+     // Let the fibres spread under pressure, tapering as the pencil lifts.
+     // The larger optical rim retains its own uniform width.
+     const arc=i/(count-1);
+     const pressure=(.63+.37*Math.min(1,arc*11,(1-arc)*9))*(1+.22*Math.sin(arc*16-.6));
+     d+=point(p,pressure);rimPath+=point(ring[i],mobile?1.21:1);
    });
    const lineWidth=.75+random()*.9;
    path.setAttribute('d',d);path.setAttribute('stroke-width',lineWidth);

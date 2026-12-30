@@ -7,9 +7,9 @@
 <meta name="description" content="고또마케팅은 안경을 이해하고 플레이스를 관리합니다. 네이버 플레이스와 카카오맵, 구글 지도에 등록된 안경원 정보를 관리합니다.">
 <meta name="theme-color" content="#c9e0f3">
 <link rel="icon" href="data:,">
-<link rel="preload" as="font" type="font/woff2" href="place/assets/wanted-place.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="place/assets/wanted-place.woff2?v=pick-1" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="place/assets/book.woff" crossorigin>
-<link rel="stylesheet" href="place/layout.css?v=lens-1">
+<link rel="stylesheet" href="place/layout.css?v=pick-1">
 <script>
 // The requested scene takes precedence over the last scroll position on reload.
 if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
@@ -18,8 +18,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 </script>
 <script src="place/assets/gsap.min.js" defer></script>
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
-<script src="place/optics.js?v=lens-1" defer></script>
-<script src="place/site.js?v=lens-1" defer></script>
+<script src="place/optics.js?v=pick-1" defer></script>
+<script src="place/site.js?v=pick-1" defer></script>
 <link rel="stylesheet" href="service-nav.css">
 <script type="module" src="service-nav.js"></script>
 </head>
@@ -161,7 +161,7 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   </div>
   <section class="copy" id="opening">
     <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
-    <h1><span class="lead">안경원을 선택하기 전,</span> 고객은 어떤 정보를<br>확인할까요?</h1>
+    <h1><span class="lead">우리 안경원,</span> 어떤 사진을 먼저<br>보여줄까요?</h1>
     <button class="line" data-go="desk">대표 사진 고르기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
   </section>
   <section class="copy" id="arrival" inert>
@@ -171,7 +171,7 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   <section id="picker" class="screen" aria-labelledby="question" inert>
    <div id="editor">
     <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
-    <h2 id="question">대표 사진을 한 장 골라보세요.</h2>
+    <h2 id="question">대표 사진을 한 장 골라 보세요.</h2>
    </div>
    <div id="prints" role="group" aria-labelledby="question">
     <button class="print" data-photo="entrance" aria-label="매장 외관" aria-pressed="false">
@@ -187,7 +187,7 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
      <span class="caption"><span>검안실</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
     </button>
    </div>
-   <button class="line skip" data-go="night">고객 화면 보기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button class="line skip" data-go="night">외관 사진으로 계속<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
    <button class="back" data-go="top"><svg aria-hidden="true"><use href="#undo"/></svg>처음부터 보기</button>
   </section>
   <div id="photos" class="screen" aria-hidden="true">
@@ -426,7 +426,7 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   </div>
   <section id="opening" class="copy">
    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
-   <h1><span class="lead">안경원을 선택하기 전,</span> 고객은 어떤 정보를<br>확인할까요?</h1>
+   <h1><span class="lead">우리 안경원,</span> 어떤 사진을 먼저<br>보여줄까요?</h1>
    <button class="start" data-go="desk">대표 사진 고르기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
   </section>
   <section id="arrival" class="copy" inert>
@@ -436,14 +436,15 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   <section id="picker" aria-labelledby="question" inert>
    <div id="editor" class="copy">
     <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
-    <h2 id="question">대표 사진을 골라보세요.</h2>
-    <p class="hint">좌우로 넘겨 보고 원하는 사진을 누르세요.</p>
+    <h2 id="question">대표 사진을 골라 보세요.</h2>
+    <p class="hint">한 장을 누르면 대표 사진이 바뀝니다.</p>
    </div>
-   <div id="cards" role="group" aria-label="대표 사진 후보">
+   <p id="cardHelp" class="sr">좌우로 넘기면 사진이 커집니다. 사진을 선택하지 않으면 매장 외관이 표시됩니다.</p>
+   <div id="cards" role="group" aria-label="대표 사진 후보" aria-describedby="cardHelp">
     <div class="mount" data-image="entrance">
      <button type="button" class="print" aria-label="매장 외관" aria-pressed="false" data-photo="entrance">
       <span class="paper"></span>
-      <span class="caption"><span>매장 외관</span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
+      <span class="caption"><span><span class="shopWord">매장 </span>외관<small class="defaultPhoto" aria-hidden="true">기본</small></span><span class="mark"><svg aria-hidden="true"><use href="#check"/></svg></span></span>
      </button>
      <div class="shot" aria-hidden="true"><img draggable="false" src="place/assets/entrance.webp" alt=""></div>
     </div>
@@ -477,7 +478,7 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   </div>
   <section id="listing" aria-labelledby="choiceName" inert>
    <div class="copy">
-    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 대표 사진</p>
+    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg><span id="coverLabel">플레이스 대표 사진</span></p>
     <h2 id="choiceName"></h2>
     <p id="reason"></p>
    </div>

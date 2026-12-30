@@ -1,5 +1,5 @@
 /* Page type. The local variable subset includes all three photo variants. */
-@font-face{font-family:Wanted;src:url("assets/wanted-place.woff2") format("woff2");font-weight:400 1000;font-display:swap}
+@font-face{font-family:Wanted;src:url("assets/wanted-place.woff2?v=pick-1") format("woff2");font-weight:400 1000;font-display:swap}
 @font-face{font-family:Batang;src:url("assets/book.woff") format("woff");font-weight:400;font-display:swap}
 :root{
  --sans:Wanted,"Apple SD Gothic Neo",sans-serif;
