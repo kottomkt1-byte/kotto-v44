@@ -7,6 +7,45 @@
 #desk .status:not(:empty),#desk [readonly] {margin-top:1em}
 #desk .status {color:#85391b}
 #desk #note {font-size:max(16px,1em)}
+/* The place service opens with the link field, even with the draft closed. */
+#place-field {margin-top:clamp(22px,3.5svh,44px)}
+#place-field label {display:flex; align-items:center; gap:.52em; width:max-content;
+  font-size:clamp(15px,1.12vw,20px); font-weight:680; color:#782e1c}
+#place-field label svg {color:#be3520}
+@media (prefers-reduced-motion:no-preference) {
+  .from-place #place-field label svg {view-transition-name:place-pin}
+  .from-place::view-transition {background:#f6efe3}
+  .from-place::view-transition-old(root) {animation:kotto-out .19s ease-out both}
+  .from-place::view-transition-new(root) {animation:kotto-in .31s .16s ease-out both}
+  .from-place::view-transition-group(place-pin) {
+    animation-duration:.61s; animation-timing-function:cubic-bezier(.4,0,.15,1)}
+  .from-place::view-transition-old(place-pin) {animation:kotto-out .52s ease-in both}
+  .from-place::view-transition-new(place-pin) {animation:kotto-in .19s .42s ease-out both}
+}
+#place-url {display:block; width:100%; min-height:52px; padding: .72em 0 .78em; margin-top:.25em;
+  appearance:none; background:transparent; color:#25362f; font:inherit; font-size:clamp(18px,1.44vw,25px);
+  letter-spacing:-.02em; line-height:1.55; border:0; border-radius:0; border-bottom:1px solid #8d8378;
+  scroll-margin-top:calc(var(--cap) + 2em); caret-color:#a22e1b}
+#place-url::placeholder {color:#70665b; opacity:1}
+#place-url:focus,#place-url[aria-invalid] {outline:none; border-color:#9d301c; box-shadow:0 1px #9d301c}
+#place-error:empty {display:none}
+#place-error {font-size:15px; color:#932c17; margin-top:8px}
+#place-field:not([hidden]) ~ #prepare {margin:.85em 0 1.45em; max-width:28em; text-wrap:pretty;
+  font-size:clamp(14px,1.04vw,18px); line-height:1.6; color:#51473c}
+#place-field:not([hidden]) ~ #draft summary {font-size:clamp(15px,1.12vw,20px); min-height:50px}
+#place-field:not([hidden]) ~ .send {font-size:clamp(16px,1.17vw,21px); font-weight:560}
+#place-field:not([hidden]) ~ .send #email {color:#25362f}
+#place-field:not([hidden]) ~ .send a:hover {color:#a4311d}
+@media(max-width:450px){
+  #place-field:not([hidden]) ~ .send {font-size:15px; gap:0 .85em}
+  #place-field:not([hidden]) ~ .send a {gap:6px}
+}
+@media(max-height:700px) and (max-width:760px){
+  #desk:has(#place-field:not([hidden])) {padding-top:calc(var(--cap) + 12px)}
+  #desk:has(#place-field:not([hidden])) .imprint {margin-bottom:14px}
+  #place-field {margin-top:16px}
+  #place-field:not([hidden]) ~ #prepare {margin:.6em 0 1em}
+}
 #desk .select-subject {margin-bottom:.65em; font-size:.94em; color:#624733}
 #desk [aria-pressed=true]::before {content:"✓ "; color:#922d27}
 .mast .back-list {margin-right:1em; white-space:nowrap}

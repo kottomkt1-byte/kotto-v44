@@ -370,10 +370,9 @@ function jump(page){
 function select(i){
  if(mode!=='choose'||choice!==-1)return;
  stopTravel();
- choice=i;returning=false;mode='drawing';clock.action=0;
- stage.dataset.selected=photos[i].key;
+ returning=false;mode='drawing';clock.action=0;
+ adopt(i);
  gsap.killTweensOf(over);
- prints.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
  jump(stops.day);
  const done=()=>{
    mode='result';clock.action=finish;paint();
@@ -471,11 +470,18 @@ function entryPoint(){
  const key=location.hash.slice(1)||document.body.dataset.start;
  return ({choose:stops.desk,night:stops.night,...stops,top:0})[key];
 }
+function adopt(i){
+ choice=i;
+ stage.dataset.selected=photos[i].key;
+ prints.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
+}
 function init(){
  resizing=true;
  controller.refresh();size();
  resizing=false;
  const startAt=entryPoint();
+ const restored=returnPhoto(photos);
+ if(restored>=0)adopt(restored);
  if(Number.isFinite(startAt))jump(startAt);else paint();
  startMapPreview({go,jump,stops,reduce});
 }

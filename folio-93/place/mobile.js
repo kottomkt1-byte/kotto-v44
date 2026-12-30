@@ -609,6 +609,8 @@ function refresh(page){
 async function boot(){
  await document.fonts.ready;
  if(booted)return;
+ const restored=returnPhoto(photos);
+ if(restored>=0)adopt(restored);
  booted=true;refresh(startPage());stage.classList.add('ready');
  startMapPreview({go,jump,stops,reduce});
 }

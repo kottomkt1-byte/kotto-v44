@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#c9e0f3">
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" href="place/assets/WantedSansVariable.woff2" crossorigin>
-<link rel="stylesheet" href="place/layout.css?v=pin-3">
+<link rel="stylesheet" href="place/layout.css?v=pin-4">
 <script>
 // The requested scene takes precedence over the last scroll position on reload.
 if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
@@ -17,8 +17,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 </script>
 <script src="place/assets/gsap.min.js" defer></script>
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
-<script src="place/optics.js?v=pin-3" defer></script>
-<script src="place/site.js?v=pin-3" defer></script>
+<script src="place/optics.js?v=pin-4" defer></script>
+<script src="place/site.js?v=pin-4" defer></script>
 <link rel="stylesheet" href="service-nav.css">
 <script type="module" src="service-nav.js"></script>
 </head>
@@ -608,12 +608,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   <div id="ending" tabindex="-1" aria-label="고또마케팅">
     <h2><span class="inkLine"><span id="opticalWord">안경</span>을 이해하고</span><br><span class="inkLine">플레이스를 관리합니다.</span></h2>
   </div>
-  <nav class="lastLinks" aria-label="플레이스 관리 메뉴" inert>
-    <button data-go="desk">다른 사진 고르기</button>
-    <a href="contact.html?service=place">플레이스 관리 문의 <span aria-hidden="true">↗</span></a>
-  </nav>
-  <button id="unfold" type="button" data-go="map" aria-label="대표 사진이 담긴 지도 보기" hidden>
-    <span>지도 보기</span>
+  <button id="unfold" type="button" data-go="map" aria-controls="placeMap" hidden>
+    <span>지도 펼치기</span>
     <svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true"><path d="M16 3V27M6 17L16 27L26 17" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>
   </button>
   <section id="placeMap" aria-labelledby="mapMessage" hidden inert>
@@ -622,12 +618,18 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
     </div>
     <div id="pinShade" aria-hidden="true"></div>
     <div id="photoPin" aria-hidden="true">
-      <svg viewBox="-137 -138 274 340" width="274" height="340"><path id="pinOutline" fill="#cc3622"/></svg>
+      <svg viewBox="-137 -138 274 340" width="274" height="340">
+        <path id="pinOutline" fill="#c3301b"/>
+        <g id="pinRim" fill="none" stroke="#b62718" stroke-linecap="round">
+          <path d="M-65 -112C-16 -145 61 -130 99 -83S145 41 91 93M-125 27C-145 -40 -95 -122 -26 -128" stroke-width="2.1"/>
+          <path d="M108 71C148 10 133 -70 76 -105S-41 -141 -86 -97M-117 -56C-140 -9 -128 51 -93 88" stroke-width="1.1"/>
+        </g>
+      </svg>
       <div id="pinPrint"><img id="pinPhoto" alt=""></div>
     </div>
     <div id="mapNote">
       <h2 id="mapMessage">안경원 지도 링크를<br>보내 주세요.</h2>
-      <a href="contact.html?service=place">플레이스 관리 문의
+      <a href="contact.html?service=place">지도 링크로 문의하기
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28 27 5M5 5H27V27" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
       </a>
     </div>

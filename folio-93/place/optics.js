@@ -97,7 +97,7 @@ function makeOptics({photos,ring,mix,ramp,show}){
    plane.hidden=t===0;
    if(tap)tap.hidden=t<.27||t>.565;
    if(t===0){
-     show(heading,0);placeFinish(0);return;
+     show(heading,0);return;
    }
    if(!layout)measure(w,h,insets);
    const {cx,cy,radius,widths,left,initialScale,endX,endY,rx,ry,lineHeight,top,usable,finalY,portrait}=layout;
@@ -151,7 +151,7 @@ function makeOptics({photos,ring,mix,ramp,show}){
    const mask='radial-gradient(circle at '+cx+'px '+cy+'px,#000 '+Math.max(0,edge-.07*w)+'px,transparent '+(edge+.07*w)+'px)';
    paper.style.maskImage=paper.style.webkitMaskImage=unfold===1?'none':mask;
    show(paper,unfold>0?1:0);
-   const leave=ramp(route,.012,.295);
+   const leave=ramp(route,.012,portrait?.27:.25);
    show(heading,copy*(1-leave));
    const centerY=(portrait?mix(top+usable*.704,finalY,ramp(t,.569,.924)):
       finalY+.066*usable*Math.sin(Math.PI*ramp(t,.597,.917)))+(1-copy)*usable*.022;
@@ -170,7 +170,6 @@ function makeOptics({photos,ring,mix,ramp,show}){
      row.style.setProperty('--center',localX+'px '+localY+'px');
      row.style.setProperty('--cut',edge/scale+'px');
    });
-   placeFinish(ramp(t,.843,.983)*(1-ramp(route,.016,.22)));
    // The next scene continues this physical stroke from the measured word.
    return layout;
  }

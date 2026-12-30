@@ -356,9 +356,7 @@ html,body{background:#030919}
 
 /* 04: in portrait the lens occupies the upper half. The two lines rise
    to the centre of the available space as the pencil outline descends. */
-.mobile #stage #nocturne #ending h2{font-size:min(9.16cqw,calc(5.38 * var(--h)));line-height:1.5}
-.mobile #stage .lastLinks{bottom:calc(var(--safeB) + max(52px,6.5 * var(--h)));gap:1.65em;font-size:clamp(13px,3.94cqw,18px)}
-.mobile #stage .lastLinks>*{min-height:48px}
+.mobile #stage #nocturne #ending h2{font-size:min(8.5cqw,calc(5.25 * var(--h)));line-height:1.58}
 .mobile #focusField img{filter:blur(clamp(8px,2.6cqw,15px)) saturate(.81)}
 .mobile #stage:not(.wide) #focusField::after{background:
  radial-gradient(ellipse 84% 53% at 50% 33%,#05273826 16%,#041a2b55 67%,transparent),
@@ -370,21 +368,20 @@ html,body{background:#030919}
 .mobile #lensTap{position:absolute;border-radius:50%;transform:translate(-50%,-50%);touch-action:pan-y pinch-zoom}
 .mobile #stage #nocturne #lensTap:focus-visible{outline:2px solid #ffdea7;outline-offset:7px}
 .mobile #stage.wide #nocturne #ending h2{font-size:min(7.29cqw,calc(11.62 * var(--h)))}
-.mobile #stage.wide .lastLinks{bottom:calc(var(--safeB) + 4 * var(--h));gap:1.4em;font-size:clamp(13px,1.83cqw,16px)}
-.mobile #stage.wide .lastLinks>*{min-height:44px}
 
 /* 05 · The photograph rises into the map. The contact stays on the paper
    below it and clear of browser controls and the home indicator. */
-.mobile #nocturne #unfold{width:56px;height:48px;bottom:calc(var(--safeB) + max(1px,3.25 * var(--h) - 24px));touch-action:pan-y pinch-zoom}
-.mobile #nocturne #unfold svg{width:24px;height:24px}
+.mobile #nocturne #unfold{bottom:calc(var(--safeB) + 11.5 * var(--h));font-size:clamp(17px,4.6cqw,23px);min-height:max(50px,2.6em)}
 .mobile #mapPaper{overflow:hidden;box-shadow:0 1px 0 #fffff4,0 3px 4px #2c251837,0 14px 32px #45311635}
 .mobile #mapRoads{width:1120px;height:1380px;max-width:none}
+.mobile #mapPaper::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(to bottom,#fff9ef80,transparent 14%)}
 .mobile #mapNote{display:flex;flex-direction:column;justify-content:space-between;align-items:center;
  left:0;right:0;top:calc(var(--safeT) + 61.5 * var(--h));bottom:calc(var(--safeB) + 10.5 * var(--h));text-align:center}
-.mobile #mapMessage{font-size:min(9.7cqw,calc(var(--h) * 5.45));line-height:1.36;letter-spacing:-.076em}
-.mobile #mapNote a{margin:0;min-height:max(52px,3em);font-size:clamp(17px,4.94cqw,25px);gap:1.15em;touch-action:pan-y pinch-zoom}
+.mobile #mapMessage{font-size:min(9.7cqw,calc(var(--h) * 5.45));line-height:1.36}
+.mobile #mapNote a{margin:0;min-height:max(52px,3em);font-size:clamp(17px,4.62cqw,25px);gap:1.05em;touch-action:pan-y pinch-zoom}
 .mobile #mapNote a:active{color:#b42311;border-color:#b42311}
-.mobile #stage.wide #unfold{left:auto;right:var(--pad);bottom:calc(var(--safeB) + 3 * var(--h));transform:none}
+.mobile #stage.wide #unfold{bottom:calc(var(--safeB) + 3 * var(--h));font-size:clamp(16px,2.37cqw,21px);min-height:46px}
 .mobile #stage.wide #mapNote{left:var(--pad);right:55%;top:calc(var(--safeT) + 12 * var(--h));bottom:calc(var(--safeB) + 7 * var(--h));
  justify-content:center;align-items:flex-start;text-align:left;gap:calc(var(--h) * 7)}
 .mobile #stage.wide #mapMessage{font-size:min(4.55cqw,calc(9.25 * var(--h)))}

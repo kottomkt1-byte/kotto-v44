@@ -1,13 +1,32 @@
 'use strict';
-// Only instantiate one layout. The other template loads no images and
-// never registers handlers that could compete with the active scroll.
-function placeFinish(t){
- const bar=document.querySelector('.lastLinks');
- const amount=Math.min(1,Math.max(0,(t-.74)/.24));
- bar.inert=amount<.9;
- bar.style.opacity=amount;
- bar.style.visibility=amount?'visible':'hidden';
+// Only the outgoing map has an element shared with the inquiry page.
+function connectMapInquiry(){
+ const link=document.querySelector('#mapNote a'),pin=document.getElementById('photoPin');
+ link.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   // A browser can rebuild the page on Back instead of restoring the DOM.
+   try{history.replaceState({...history.state,placePhoto:pin.dataset.photo},'','#map')}catch{}
+ });
+ addEventListener('pageswap',event=>{
+   const transition=event.viewTransition;
+   if(!transition)return;
+   // Skipping or superseding an in-flight transition rejects ready.
+   transition.ready.catch(()=>{});
+   if(event.activation?.entry?.url!==link.href||document.getElementById('placeMap').inert||
+      matchMedia('(prefers-reduced-motion:reduce)').matches){
+     transition.skipTransition();return;
+   }
+   pin.style.viewTransitionName='place-pin';
+   const clear=()=>pin.style.viewTransitionName='';
+   transition.finished.then(clear,clear);
+ });
 }
+
+function returnPhoto(photos){
+ if(location.hash!=='#map')return -1;
+ return photos.findIndex(p=>p.key===history.state?.placePhoto);
+}
+
 // The review link uses the same scroll positions and motion as the arrow.
 // Leave ordinary visits, manual deep links and reduced-motion navigation alone.
 function startMapPreview({go,jump,stops,reduce}){
@@ -35,6 +54,7 @@ function startMapPreview({go,jump,stops,reduce}){
  reduce.addEventListener('change',()=>{replay.hidden=reduce.matches});
  cue();
 }
+// The other layout stays in a template and never registers scroll handlers.
 (()=>{
  if(!location.hash && new URLSearchParams(location.search).get('play')==='map')document.body.dataset.start='end';
  const touch=matchMedia('(max-width:760px), (max-aspect-ratio:11/10), (pointer:coarse) and (max-height:560px)').matches;
@@ -67,6 +87,7 @@ function startMapPreview({go,jump,stops,reduce}){
    id('outro').remove();
    document.body.insertBefore(main,nav);
    id('desktop').remove();id('mobile').remove();
+   connectMapInquiry();
    document.querySelector('.navKey').onclick=()=>nav.showModal();
    id('closeNav').onclick=()=>nav.close();
    nav.addEventListener('click',e=>{

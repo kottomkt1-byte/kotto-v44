@@ -6,7 +6,6 @@ if (topic?.value === 'model-images') {
   const photo = byId.get(params.get('photo'));
   const draft = document.querySelector('#draft');
   const summary = draft.querySelector('summary');
-  const original = summary.textContent;
   const note = document.querySelector('#note');
   let preview;
   if (photo) {
@@ -25,7 +24,8 @@ if (topic?.value === 'model-images') {
   function display() {
     const active = topic.value === 'model-images';
     if (preview) preview.hidden = !active;
-    summary.textContent = active ? '상담 신청서' : original;
+    // contact.js supplies the summary for the other services.
+    if (active) summary.textContent = '상담 신청서';
     if (!active || initialized) return;
     initialized = true;
     if (!note.value) note.value = draftFor(photo);

@@ -24,6 +24,8 @@
  function expose(e,out){
    const vt=e.viewTransition;
    if(!vt)return;
+   // A tap or Back may cancel the animation before both snapshots are ready.
+   vt.ready.catch(()=>{});
    let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
    try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
    if(paused||location.protocol==='file:'){vt.skipTransition();return}
@@ -33,6 +35,12 @@
    const url=out?step?.entry?.url:step?.from?.url;
    if(!url||document.querySelector('dialog[open]'))return;
    const dest=new URL(url).pathname.split('/').pop();
+   if(!out&&dest==='service-place.html'&&new URLSearchParams(location.search).get('service')==='place'){
+     root.classList.add('from-place');
+     const reset=()=>root.classList.remove('from-place');
+     vt.finished.then(reset,reset);
+     return;
+   }
    const seen=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
    let shot;
    if(dest==='services.html'&&seen(document.querySelector('.stage')))shot=document.querySelector('.stage');
@@ -58,11 +66,11 @@
 })();
 </script>
 
-<script defer src="v44.js?v=routes-1"></script><link href="contact.css" rel="stylesheet">
-<script defer src="contact.js"></script>
+<script defer src="v44.js?v=routes-1"></script><link href="contact.css?v=place-1" rel="stylesheet">
+<script defer blocking="render" src="contact.js?v=place-1"></script>
 <script defer src="afterhours/inquiry.js?v=routes-1"></script>
 <script defer src="acetate/inquiry.js?v=routes-1"></script>
-<script type="module" src="lookbook/inquiry.js?v=routes-1"></script></head><body data-edition="contact" data-key="contact" class="">
+<script type="module" src="lookbook/inquiry.js?v=routes-2"></script></head><body data-edition="contact" data-key="contact" class="">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -76,6 +84,15 @@
 <div class="actions"><a class="back-list" href="services.html">← 하는 일</a><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
 <main tabindex="-1" id="content"><section id="desk"><div class="imprint"><h1>광고 문의</h1><div class="sign"><svg viewBox="0 0 45 50" aria-hidden="true"><use href="#seal"/></svg></div></div>
 <div class="letter"><label for="topic" class="sr">문의할 업무</label><div class="choose"><select id="topic" autocomplete="off"><option value="">어떤 일을 맡기시나요?</option><option value="blog">브랜드 블로그 대행</option><option value="hpblog">홈페이지형 블로그</option><option value="website">홈페이지 제작</option><option value="model-images">모델 이미지 제작</option><option value="instagram">인스타그램 마케팅</option><option value="cafe">카페 바이럴 마케팅</option><option value="place">플레이스 관리</option><option value="daangn">당근 마케팅</option><option value="visit">방문 상담 예약</option></select></div>
+<div id="place-field" hidden>
+  <label for="place-url">
+    <svg viewBox="-14 -14 28 36" width="15" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 20C-3 15-13 8-13 0a13 13 0 1 1 26 0c0 8-10 15-13 20ZM0-7a7 7 0 1 0 .01 14A7 7 0 0 0 0-7Z"/></svg>
+    안경원 지도 링크
+  </label>
+  <input id="place-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+    spellcheck="false" placeholder="링크를 붙여 넣어 주세요" aria-describedby="prepare place-error">
+  <p id="place-error" role="alert"></p>
+</div>
 <p id="prepare" aria-live="polite"></p>
 <details id="draft">
   <summary>문의 내용 미리 쓰기</summary>
@@ -84,7 +101,7 @@
 </details>
 <div class="send">
   <a id="chat" href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener" aria-describedby="chat-help"><span>카카오톡 상담</span><span aria-hidden="true">↗</span></a>
-  <a id="email" href="mailto:communication@kotto.kr">메일 앱에서 작성 <span aria-hidden="true">↗</span></a>
+  <a id="email" href="mailto:communication@kotto.kr"><span>메일 앱에서 작성</span><span aria-hidden="true">↗</span></a>
 </div>
 <p id="chat-help">카카오톡 대화창이나 메일 앱에서 직접 보내 주세요.</p>
 <p class="status" role="status"></p>

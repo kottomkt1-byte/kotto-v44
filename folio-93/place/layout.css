@@ -21,14 +21,11 @@ html:has(#placeNav[open]){overflow:hidden}
 #placeNav #closeNav{display:block;margin:-15px -11px 8px auto;font:350 32px/1 Wanted,sans-serif;min-width:44px;min-height:44px}
 #placeNav nav{display:grid}
 #placeNav nav>*{text-align:left;font-size:clamp(17px,2.7vh,22px);min-height:47px;font-weight:580;display:flex;align-items:center;color:inherit;text-decoration:none}
-#placeNav nav :hover,.lastLinks :hover{color:#aa301d}
+#placeNav nav :hover{color:#aa301d}
 #placeNav nav+nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:25px;padding-top:12px;border-top:1px solid #c9bbaa}
 #placeNav nav+nav a{font-size:15px}
 #placeNav nav+nav a:last-child{margin-left:auto;color:#8e2719}
-#stage .lastLinks{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:2em;color:#62291e;visibility:hidden;opacity:0;font:550 clamp(15px,1.15vw,21px)/1.35 Wanted,sans-serif}
-#stage .lastLinks button,#stage .lastLinks a{color:inherit;min-height:44px;display:flex;align-items:center;gap:.62em;border-bottom:1px solid #88493777;text-decoration:none;letter-spacing:-.035em;pointer-events:auto}
-#stage .lastLinks[inert]>*{pointer-events:none}
-#stage .lastLinks :focus-visible,#stage .kotto:focus-visible{outline:2px solid #a42816;outline-offset:3px}
+#stage .kotto:focus-visible{outline:2px solid #a42816;outline-offset:3px}
 
 /* 04. Both the outline and the glass have an origin at the centre of the lamp. */
 #optics,#focusField,#focusField::after{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -54,7 +51,7 @@ html:has(#placeNav[open]){overflow:hidden}
 #lensPencil{width:600px;height:600px;margin:-300px;overflow:visible}
 #rimLight{margin:-36px;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 3%,#fffadd 7%,#ffd999af 16%,#ffa55054 34%,transparent 69%);mix-blend-mode:screen}
 #stage #nocturne #ending{position:absolute;outline:none;top:50%;left:50%;width:max-content;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
-#stage #nocturne #ending h2{font:400 min(7.65vw,13.12vh)/1.47 var(--story);letter-spacing:-.077em;text-indent:0;color:#231f1b;white-space:nowrap;margin:0}
+#stage #nocturne #ending h2{font:400 min(7.1vw,12.1vh)/1.51 var(--story);letter-spacing:-.044em;text-indent:0;color:#231f1b;white-space:nowrap;margin:0}
 .inkLine{position:relative;display:inline-block}
 #opticalWord{position:relative;display:inline-block;margin-right:.158em}
 @supports (background-clip:text) or (-webkit-background-clip:text){
@@ -64,13 +61,11 @@ html:has(#placeNav[open]){overflow:hidden}
 
 /* 05 · The origin of the folded sheet is the exact end of its red route. */
 @font-face{font-family:MapSerif;src:url("assets/map-serif.woff") format("woff");font-weight:400;font-display:swap}
-#nocturne #unfold{position:absolute;left:50%;bottom:max(0px,calc(3vh - 22px));width:52px;height:44px;transform:translateX(-50%);color:#782f22}
-#unfold span{display:none}
-.mobile #stage:not(.wide) #nocturne #unfold:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:122px;font-size:14px;letter-spacing:-.045em}
-.mobile #stage:not(.wide) #unfold span{display:inline}
-.mobile #stage:not(.wide) #nocturne #unfold svg{margin:0;width:19px;height:19px}
-#unfold svg{display:block;margin:auto;transition:transform .24s ease}
-#nocturne #unfold:is(:hover,:focus-visible) svg{transform:translateY(3px)}
+#nocturne #unfold{position:absolute;left:50%;bottom:9.6%;transform:translateX(-50%);color:#872a1e;
+ min-height:max(48px,2.35em);width:max-content;font:590 clamp(18px,min(1.67vw,3.2vh),32px)/1.3 Wanted,sans-serif;
+ letter-spacing:-.03em;border-bottom:1.5px solid currentColor;touch-action:pan-y pinch-zoom}
+#nocturne #unfold:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.6em}
+#unfold svg{width:1.05em;height:1.05em}
 #nocturne #unfold:focus-visible,#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:1px}
 #placeMap{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#231f1b}
 #lensPencil{z-index:1}
@@ -81,18 +76,27 @@ html:has(#placeNav[open]){overflow:hidden}
  linear-gradient(0deg,#42332108,transparent 47%,#8273662a 49.89%,transparent 50.1%)}
 #pinShade,#photoPin{position:absolute;left:0;top:0}
 #pinShade{margin:-10px -60px;width:120px;height:20px;background:radial-gradient(ellipse closest-side,#36140962,transparent)}
-#photoPin{width:0;height:0}
-#photoPin svg{position:absolute;left:-137px;top:-138px;filter:drop-shadow(4px 13px 7px #5f2a184a)}
-#pinPrint{position:absolute;left:-114px;top:-114px;width:228px;height:228px;border-radius:50%;overflow:hidden;border:7px solid #fff7e7;box-shadow:0 1px 4px #461b186b;isolation:isolate}
+/* A real border box lets the browser carry the pin into the contact form.
+   Its transform origin stays at the centre of the circular photograph. */
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+}
+#photoPin{left:-137px;top:-138px;width:274px;height:340px;transform-origin:137px 138px}
+#photoPin svg{position:absolute;inset:0;filter:drop-shadow(4px 13px 7px #5f2a184a)}
+#pinPrint{position:absolute;left:23px;top:24px;width:228px;height:228px;border-radius:50%;overflow:hidden;border:7px solid #fff7e7;box-shadow:0 1px 4px #461b186b;isolation:isolate}
 #pinPhoto{position:absolute;max-width:none;top:0;left:0;transform-origin:0 0}
 #mapNote{position:absolute;left:59.75%;top:34%;white-space:nowrap}
-#mapMessage{font:400 min(4.0625vw,8.1vh)/1.4 MapSerif,var(--story);letter-spacing:-.081em}
+#mapMessage{font:400 min(4.0625vw,8.1vh)/1.4 MapSerif,var(--story);letter-spacing:-.049em}
 #mapNote a{display:flex;align-items:center;gap:.91em;width:max-content;min-height:max(44px,2em);margin-top:min(4vw,7.2vh);
- color:#81271b;text-decoration:none;letter-spacing:-.052em;font:580 clamp(17px,min(1.82vw,3.58vh),42px)/1.2 Wanted,sans-serif;border-bottom:1.55px solid currentColor}
+ color:#81271b;text-decoration:none;letter-spacing:-.034em;font:580 clamp(17px,min(1.82vw,3.58vh),42px)/1.2 Wanted,sans-serif;border-bottom:1.55px solid currentColor}
 #nocturne:not([inert]) #placeMap:not([inert]) #mapNote a{pointer-events:auto}
-#mapNote a svg{width:.92em;height:.92em;transition:transform .2s ease}
-#mapNote a:hover{color:#b42311}
-#mapNote a:is(:hover,:focus-visible) svg{transform:translate(.13em,-.13em)}
+#mapNote a svg{width:.92em;height:.92em}
+#mapNote a:hover,#nocturne #unfold:hover{color:#b42311}
+@media(prefers-reduced-motion:no-preference){
+ #unfold svg,#mapNote a svg{transition:transform .22s ease}
+ #nocturne #unfold:is(:hover,:focus-visible) svg{transform:translateY(3px)}
+ #mapNote a:is(:hover,:focus-visible) svg{transform:translate(.13em,-.13em)}
+}
 @media (max-aspect-ratio:7/5){#mapNote{left:60.5%;top:37%}}
 
 /* Only the review link offers replay. Keep the regular contact page unchanged. */
