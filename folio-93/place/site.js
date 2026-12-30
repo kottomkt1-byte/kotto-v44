@@ -1,4 +1,22 @@
 'use strict';
+// Each pair is [scene time, distance in viewport heights]. Reading and seeking
+// use opposite directions of the same curve, including after a resize.
+function createPlaceScroll(clock,onUpdate,points,labels){
+ const [end,distance]=points[points.length-1];
+ function interpolate(value,axis){
+   let n=1;
+   while(n<points.length-1&&value>points[n][axis])n++;
+   const a=points[n-1],b=points[n];
+   const fraction=(value-a[axis])/(b[axis]-a[axis]);
+   return a[1-axis]+(b[1-axis]-a[1-axis])*fraction;
+ }
+ const position=scene=>interpolate(scene,0);
+ const timeline=gsap.timeline({paused:true,onUpdate});
+ for(const [label,scene] of Object.entries(labels))timeline.addLabel(label,position(scene));
+ timeline.to(clock,{page:end,duration:distance,ease:t=>interpolate(t*distance,1)/end});
+ return {timeline,progressFor:scene=>position(scene)/distance};
+}
+
 // Both templates show the same clock as the listing and the next scene.
 function setPlaceTime(minutes){
  const label=document.getElementById('timeLabel');

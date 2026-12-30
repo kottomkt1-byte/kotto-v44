@@ -38,12 +38,10 @@ const {grain,len,sample,random,ring}=createPlacePencil(true);
 const cards=id('cards'),desk=id('desk'),artist=id('artist'),browse=id('browse'),editor=id('editor');
 const rotIndex=i=>(i%3+3)%3,primary=()=>rotIndex(Math.round(clock.turn));
 const clock={page:0,turn:0,q:0,press:0};
-const stops={top:0,desk:1,day:1.4,night:1.99,news:2.52,town:3.14,naver:3.82,kakao:4.44,google:5.06,shop:5.68,lens:6.08,end:6.88};
-// Extend the original 1031.46svh by 108svh, keeping the existing stops in place.
-stops.map=stops.end*(1+108/1031.46);
+const stops={top:0,desk:1,day:1.4,night:1.99,news:2.52,town:3.14,naver:3.82,kakao:4.44,google:5.06,shop:5.68,lens:6.08,end:6.88,map:7.60};
 const waypoints=Object.keys(stops);
 const nearest=(page,ids=waypoints)=>ids.reduce((a,b)=>Math.abs(page-stops[a])<Math.abs(page-stops[b])?a:b);
-let preview=-1,booted=false,settling=0;
+let preview=-1,booted=false;
 const inAction=()=>mode==='drawing'||mode==='returning';
 const lift=1.49,land=2.35,end=2.59;
 let W,H,topPad,bottomPad,pw,layout,wide,hero,finalPhone,nightPhone,arrivalPrint;
@@ -197,6 +195,7 @@ function adopt(i,asDefault=false){
  setText('coverLabel',automatic?'플레이스 기본 사진':'플레이스 대표 사진');
  prints.forEach((el,n)=>el.setAttribute('aria-pressed',String(!automatic&&n===i)));
 }
+const signal=id('signal').querySelector('b');
 let eveningOn=false;
 function nightOff(){
  if(!eveningOn)return;
@@ -247,7 +246,7 @@ function night(raw){
  tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Math.round(slide))));
  thumbs.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));
  const time=reading>.49?'16':'14';
- id('signal').querySelector('b').textContent='22:'+time;
+ if(signal.textContent!=='22:'+time)signal.textContent='22:'+time;
  setPlaceTime(time);
  for(let i=0;i<3;i++){
     visible(mounts[i],n===i);prints[i].style.opacity=0;
@@ -349,6 +348,9 @@ function paint(){
  const phase=(clock.turn-3*Math.round(clock.turn/3))*s(t,.68,.794)*(1-restore);
  const exchanging=Math.abs(Math.sin(Math.PI*phase));
  block(browse,s(t,.753,.825)*(1-s(q,0,.21))*(1-s(exchanging,0,.44)),0,ready);
+ // A manual scroll can pause just short of the day marker. Keep the visible
+ // actions usable as soon as the photograph and caption have landed.
+ if(mode==='transfer'&&finish>=.8)state('result');
  block(id('listing'),finish,0,mode==='result');
  const resultText=id('listing').querySelector('.copy');
  resultText.style.transform='translateY('+(H*.024*(1-finish))+'px)';
@@ -399,7 +401,7 @@ function paint(){
  if(marking)circle(q,selected);else visible(hand,false);
 }
 
-function stopTravel(){travel?.kill();travel=null;district.free();clearTimeout(settling)}
+function stopTravel(){travel?.kill();travel=null;district.free()}
 function settle(value,seconds,onDone){
  turnTween?.kill();
  const complete=()=>{
@@ -431,7 +433,7 @@ function rewind(top=false){
    else if(navKeys)prints[primary()].focus({preventScroll:true});
  };
  if(reduce.matches){done();return}
- reverse=true;state('returning');
+ clock.q=end;reverse=true;state('returning');
  actor=gsap.to(clock,{q:lift,duration:.69,ease:'none',onUpdate:paint,onComplete:done});
 }
 function pick(i){
@@ -531,9 +533,10 @@ id('again').addEventListener('click',()=>rewind());
 // sample paper run on separate clocks and never intercept a vertical pan.
 function jump(page){
  refreshing=true;
- scrollTo(0,Math.round(controller.end*page/stops.map));
- ScrollTrigger.update();controller.getTween()?.progress?.(1);
- timeline.progress(page/stops.map);clock.page=page;refreshing=false;paint();
+ const progress=progressFor(page);
+ scrollTo(0,Math.round(controller.end*progress));
+ ScrollTrigger.update();
+ timeline.progress(progress);clock.page=page;refreshing=false;paint();
 }
 function go(name,instant=false){
  if(!booted||inAction()||!Object.hasOwn(stops,name))return;
@@ -564,9 +567,9 @@ function go(name,instant=false){
  const throughLens=Math.min(previous,target)>=stops.shop-.07;
  const distance=Math.abs(target-previous);
  const throughMap=Math.min(previous,target)>=stops.end-.025;
- const duration=throughMap?Math.max(.28,3.65*distance/(stops.map-stops.end)):
-   throughLens?Math.max(.28,4.35*distance/(stops.end-stops.shop)):
-   Math.min(limit,Math.max(.44,Math.sqrt(distance)*1.055));
+ const duration=throughMap?Math.max(.28,2.1*distance/(stops.map-stops.end)):
+   throughLens?Math.max(.28,2.5*distance/(stops.end-stops.shop)):
+   Math.min(limit,Math.max(.44,Math.sqrt(distance)*.82));
  travel=gsap.to(pc,{page:target,duration,ease:throughLens?'none':'power2.inOut',onUpdate:()=>jump(pc.page),onComplete:done});
 }
 all('[data-go]').forEach(el=>el.addEventListener('click',()=>{
@@ -592,54 +595,23 @@ addEventListener('keydown',e=>{
 });
 addEventListener('pointerdown',()=>{stopTravel();navKeys=false;ignoreClick=0},{passive:true,capture:true});
 addEventListener('wheel',stopTravel,{passive:true});
-let touches=0,panStart=null;
-addEventListener('touchstart',e=>{
- touches=e.touches.length;clearTimeout(settling);
- panStart=touches===1&&!district.busy()&&clock.page>stops.night-.09?clock.page:null;
-},{passive:true});
-function gentleSettle(){
- clearTimeout(settling);
- if(!booted||inAction()||travel||reduce.matches||touches||refreshing||district.busy())return;
- // Settle only when a release leaves the reader between two scenes.
- settling=setTimeout(()=>{
-    if(travel||inAction()||touches||refreshing||district.busy()||reduce.matches)return;
-    const p=clock.page;
-    if(p<stops.desk-.113)return;
-    // Let the reader pause in the lens or reverse a partial pencil stroke.
-    // Only settle the short, static tail so the final actions are available.
-    if(p>stops.shop){
-       panStart=null;
-       if(p>stops.end-.102&&p<stops.end-.015)go('end');
-       return;
-    }
-    let name=nearest(p);
-    // Native momentum can cover several floors. Give only the first
-    // quarter of a deliberate, slow swipe a shorter activation threshold.
-    if(panStart!==null){
-       const home=nearest(panStart),motion=p-panStart;
-       const step=waypoints[waypoints.indexOf(home)+Math.sign(motion)];
-       if(name===home&&step&&Math.abs(motion)>=.225*Math.abs(stops[step]-stops[home]))name=step;
-       panStart=null;
-    }
-    const delta=Math.abs(stops[name]-p);
-    if(delta>(p>stops.news-.09?.053:.104)||(p>1.07&&p<1.34))go(name);
- },167);
-}
-for(const e of ['touchend','touchcancel'])addEventListener(e,ev=>{touches=ev.touches.length;gentleSettle()},{passive:true});
-addEventListener('scroll',gentleSettle,{passive:true});
-addEventListener('wheel',()=>{panStart=null},{passive:true});
+// Let the browser finish each vertical pan. Only explicit controls call go().
+addEventListener('touchstart',stopTravel,{passive:true});
 let resizeFrame,resizeFrom=null;
-const timeline=gsap.timeline({paused:true,onUpdate:()=>{
+function onScroll(){
  if(refreshing||!booted||travel||district.busy()||resizeFrom!==null)return;
  if(inAction()&&Math.abs(clock.page-stops.day)>.045)finishMotion();
  paint();
-}});
-Object.entries(stops).forEach(([key,v])=>timeline.addLabel(key,v));
-timeline.to(clock,{page:stops.map,duration:stops.map,ease:'none'},0);
+}
+const {timeline,progressFor}=createPlaceScroll(clock,onScroll,[
+ [stops.top,0],[stops.desk,1.20],[stops.day,1.56],[stops.night,2.28],
+ [stops.news,2.96],[stops.town,3.70],[stops.naver,4.45],[stops.kakao,5.12],
+ [stops.google,5.79],[stops.shop,6.46],[stops.end,7.86],[stops.map,8.75]
+],stops);
 ScrollTrigger.config({autoRefreshEvents:'none',ignoreMobileResize:true});
 size();
 controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',
- animation:timeline,scrub:reduce.matches?true:.105,invalidateOnRefresh:false});
+ animation:timeline,scrub:true,invalidateOnRefresh:false});
 function startPage(){
  const key=location.hash.slice(1)||document.body.dataset.start||'top';
  return key==='choose'?1:typeof stops[key]==='number'?stops[key]:0;
@@ -678,7 +650,6 @@ addEventListener('pageshow',e=>{if(e.persisted)resized()});
 reduce.addEventListener('change',()=>{
  stopTravel();cancelGesture();district.cancel();
  if(inAction())finishMotion();
- controller.scrubDuration(reduce.matches?0:.105);
  refresh(stops[nearest(clock.page)]);
 });
 addEventListener('hashchange',()=>{stopTravel();cancelGesture();if(inAction())finishMotion();district.cancel();jump(startPage())});

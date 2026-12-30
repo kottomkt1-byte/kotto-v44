@@ -81,7 +81,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  const floorDots=['서재','거실','주방','매장'];
  const floorAction=i=>{
     if(open)return;
-    if(Math.abs(level-(i+1))<.27){
+    if(Math.round(level)===i+1){
        if(i===3)go('end');
        else reveal(i);
     }else go(names[i]);
@@ -249,16 +249,22 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
       const on=ramp(pos,2.635+i*.056,2.832+i*.056);
       const cold=(1-on)*.95+focus*ramp(dist,.1,.82)*(i===3?.67:.91);
       shades[i].style.opacity=clamp(cold);
-      shades[i].nextElementSibling.inert=(level>.14&&dist>.23)||last>.035;
+      shades[i].nextElementSibling.inert=(level>.14&&active!==i+1)||last>.035;
       if(i<3)bulbs[i].style.opacity=clamp(1-cold);
       roomButtons[i].style.opacity=ramp(pos,2.723+i*.048,2.962+i*.047);
-      const intro=ramp(d,-.59,-.15),done=i===3?ramp(last,.018,.15):ramp(d,.13,.49);
+      // Match the caption to the selected floor on the rail. A slow pan can
+      // stop anywhere, so never fade both neighbouring captions out together.
+      const intro=i===0?ramp(d,-.59,-.15):d<-.5?0:.70+.30*ramp(d,-.5,-.32);
+      const done=i===3?ramp(last,.018,.15):d>=.5?1:.30*ramp(d,.32,.50);
       const weight=intro*(1-done);
       fade(a,weight,true);
       if(weight>0){
         a.style.transform='translateY(calc(-50% + '+px((1-intro-done)*h*.045)+'))';
-        question.forEach((b,k)=>{b.style.transform='translateY('+(86*(1-ramp(d,-.59+k*.07,-.14+k*.039))-done*25)+'%)'});
-        body.style.opacity=ramp(d,-.48,-.13);
+        question.forEach((b,k)=>{
+          const enter=i===0?86*(1-ramp(d,-.59+k*.07,-.14+k*.039)):16*(1-ramp(d,-.50,-.32));
+          b.style.transform='translateY('+(enter-done*20)+'%)';
+        });
+        body.style.opacity=i===0?ramp(d,-.48,-.13):1;
       }
    });
    optics.paint(last,{x,y,z},route);
@@ -356,8 +362,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
      for(const el of Array.from(town.children))if(el!==drawer)el.inert=false;
      if(skip)return;
      const stay=page===home;
-     const dest=stops[names[stay?home:page]];
-     if(stay){jump(dest);lastFocus?.focus({preventScroll:true})}
+     if(stay){jump(sceneTime);lastFocus?.focus({preventScroll:true})}
      else go(names[page]);
    };
    if(skip){gsap.killTweensOf(state);cleanup();return}

@@ -40,10 +40,8 @@ const origin=[836,470.5],pivot=[1015,541],whole=[[0,0],[1672,0],[1672,941],[0,94
 const flightEnd=2.88,finish=3.20,clock={page:0,action:0};
 const touches=prints.map(()=>({lift:0,tilt:0,press:0}));
 const chooseAt=.49,spreadEnd=.55,spread={amount:0};
-// Keep the published #end anchor at the end of the lens scene. The map
-// adds 96vh at the same scroll rate as the preceding 1312.06vh.
-const stops={top:0,desk:.972,leave:1.107,day:1.38,night:1.804,news:2.30,town:2.76,naver:3.23,kakao:3.65,google:4.07,shop:4.51,lens:4.86,end:5.51};
-stops.map=stops.end*(1+96/1312.06);
+const stops={top:0,desk:.972,leave:1.107,day:1.38,night:1.804,news:2.30,town:2.76,naver:3.23,kakao:3.65,google:4.07,shop:4.51,lens:4.86,end:5.51,map:5.913};
+const follow=.085;
 const thumbs=all('#album button'),tabs=all('#tabs button'),lines=all('#statement span');
 thumbs.forEach((el,i)=>el.firstElementChild.src=photos[i].img.src);
 id('story').querySelector('img').src=photos[2].img.src;
@@ -376,11 +374,11 @@ function clearChoice(){
 function stopTravel(){travel?.kill();travel=null}
 function jump(page){
  resizing=true;
- const y=Math.round(page/stops.map*controller.end);
+ const progress=progressFor(page),y=Math.round(progress*controller.end);
  scrollTo(0,y);
  ScrollTrigger.update();
  controller.getTween()?.progress?.(1);
- timeline.progress(page/stops.map);
+ timeline.progress(progress);
  clock.page=page;
  resizing=false;
  paint();
@@ -409,7 +407,7 @@ function go(to){
  if(locked())return;
  stopTravel();
  const page=stops[to],prev=choice;
- const y=Math.round(page/stops.map*controller.end),scroll={y:scrollY};
+ const y=Math.round(progressFor(page)*controller.end),scroll={y:scrollY};
  function done(){
    travel=null;jump(page);
    if(usingKeys||document.activeElement?.closest('[inert]')){
@@ -421,9 +419,10 @@ function go(to){
  if(reduce.matches||Math.abs(y-scroll.y)<2){done();return}
  const throughLens=Math.min(page,clock.page)>=stops.shop-.09;
  const throughMap=Math.min(page,clock.page)>=stops.end-.025;
- const duration=throughMap?Math.max(.38,3.9*Math.abs(page-clock.page)/(stops.map-stops.end)):
-   throughLens?Math.max(.7,4.65*Math.abs(page-clock.page)):
-   Math.max(.74,Math.min(3.1,Math.abs(y-scroll.y)/H*1.03));
+ const distance=Math.abs(page-clock.page);
+ const duration=throughMap?Math.max(.38,2.3*distance/(stops.map-stops.end)):
+   throughLens?Math.max(.7,2.85*distance/(stops.end-stops.shop)):
+   Math.max(.52,Math.min(1.85,Math.abs(y-scroll.y)/H*.78));
  travel=gsap.to(scroll,{y,duration,ease:throughLens?'none':'power1.inOut',onUpdate:()=>scrollTo(0,scroll.y),onComplete:done});
 }
 function rewind(){
@@ -489,16 +488,14 @@ addEventListener('keydown',e=>{
 addEventListener('pointerdown',()=>{usingKeys=false;stopTravel()},{passive:true});
 for(const evt of ['wheel','touchstart'])addEventListener(evt,stopTravel,{passive:true});
 size();
-const timeline=gsap.timeline({paused:true,onUpdate:paint});
-timeline.addLabel('street',0).addLabel('entrance',.52).addLabel('selection',stops.desk)
- .addLabel('listing',stops.day).addLabel('night',stops.night).addLabel('news',stops.news)
- .addLabel('town',stops.town).addLabel('naver',stops.naver).addLabel('kakao',stops.kakao)
- .addLabel('google',stops.google).addLabel('shop',stops.shop).addLabel('lens',stops.lens)
- .addLabel('pencil',4.9).addLabel('paper',5.08).addLabel('copy',stops.end)
- .addLabel('map',stops.map)
- .to(clock,{page:stops.map,duration:stops.map,ease:'none'},0);
+const {timeline,progressFor}=createPlaceScroll(clock,paint,[
+ [stops.top,0],[.52,1.10],[.84,1.78],[stops.desk,2],[stops.leave,2.025],
+ [stops.day,2.69],[stops.night,3.54],[stops.news,4.34],[stops.town,5.20],
+ [stops.naver,6.10],[stops.kakao,6.91],[stops.google,7.72],[stops.shop,8.55],
+ [stops.end,10.12],[stops.map,11]
+],{...stops,street:0,entrance:.52,selection:stops.desk,listing:stops.day,pencil:4.9,paper:5.08,copy:stops.end});
 ScrollTrigger.config({autoRefreshEvents:'DOMContentLoaded,load',ignoreMobileResize:true});
-controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',animation:timeline,scrub:reduce.matches?true:.18});
+controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',animation:timeline,scrub:reduce.matches?true:follow});
 function entryPoint(){
  const key=location.hash.slice(1)||document.body.dataset.start;
  return ({choose:stops.desk,night:stops.night,...stops,top:0})[key];
@@ -534,7 +531,7 @@ reduce.addEventListener('change',()=>{
    travel?.progress(1);
    if(locked())action?.progress(1);
  }
- controller.scrubDuration(reduce.matches?0:.18);
+ controller.scrubDuration(reduce.matches?0:follow);
  paint();
 });
 function goToResult(){action?.kill();clock.action=finish;mode='result';returning=false}

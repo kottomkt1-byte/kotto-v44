@@ -177,7 +177,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     const inhouse=ramp(now,2.38,2.635);
     cam=moveView(w,h,small);
     if(openRoom>=0){
-       if(Math.abs(unit-openRoom-1)>.23)hideProof(true);else positionProof();
+       if(Math.round(unit)!==openRoom+1)hideProof(true);else positionProof();
     }
     const {x,y,z}=cam;
     const baseY=y+z*1695;
@@ -206,17 +206,19 @@ function makeDistrict({photos,stops,go,reduce,ring}){
        f.button.style.translate=px((1-showMe)*22)+' 0';
        f.lit.inert=(i===3&&cover<.54&&Math.abs(i+1-unit)<.4)||ending>.05;
        const d=unit-1-i;
-       const arrive=ramp(d,-.57,-.075);
-       const leave=i===3?ramp(ending,.005,.13):ramp(d,.095,.48);
+       // Keep one readable caption at a time, even halfway between floors.
+       // The opening shot and the shop-to-lens transition keep their full fades.
+       const arrive=i===0?ramp(d,-.57,-.075):d<-.5?0:.70+.30*ramp(d,-.50,-.29);
+       const leave=i===3?ramp(ending,.005,.13):d>=.5?1:.30*ramp(d,.29,.50);
        const k=arrive*(1-leave);
        show(f.text,k);
        if(k<.0001)return;
        f.text.style.transform=small?'translateY('+px((1-arrive-leave)*17)+')':'translateY(calc(-50% + '+px((1-arrive-leave)*36)+'))';
        f.title.forEach((line,n)=>{
-        const a=ramp(d,-.57+.062*n,-.072+.05*n);
+        const a=i===0?ramp(d,-.57+.062*n,-.072+.05*n):.86+.14*ramp(d,-.5,-.29);
         line.style.transform='translateY('+((1-a)*93-leave*24)+'%)';
        });
-       f.reply.style.opacity=ramp(d,-.39,-.04);
+       f.reply.style.opacity=i===0?ramp(d,-.39,-.04):1;
     });
     if(now>=stops.town-.003||reduce.matches)mount(store);
     const route=clamp((now-stops.end)/(stops.map-stops.end));
@@ -302,7 +304,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     f.example=btn;row.prepend(btn);
     f.lit.removeAttribute('data-go');
     f.lit.addEventListener('click',()=>{
-       if(Math.abs(period-1-i)<.23)read(i);
+       if(Math.round(period)===i+1)read(i);
        else go(names[i]);
     });
  });

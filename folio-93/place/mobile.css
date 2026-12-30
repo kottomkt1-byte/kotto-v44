@@ -10,7 +10,8 @@ svg{display:block}button svg{width:18px;height:18px}
 img{display:block;user-select:none;-webkit-user-select:none;pointer-events:none;-webkit-user-drag:none}
 .static{background:#cedfea;padding:48px 22px;min-height:100vh}.static p{margin:12px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#reel{height:255vh;height:calc(100dvh + 155svh);overflow-anchor:none}
+/* One visible stage plus a fixed distance as the address bar retracts. */
+#reel{height:975vh;height:calc(100dvh + 875svh);overflow-anchor:none}
 #stage{width:min(100%,560px);height:100vh;height:100dvh;position:sticky;top:0;overflow:hidden;isolation:isolate;margin:auto;background:#c8e0f2;container-type:inline-size;--pad:6.5%;--header:8%;--copy:8%;--bottom:4%;--main:270px;--arrow:0;--box:0px;--tag:clamp(13px,3.74cqw,18px)}
 #safe{position:absolute;top:var(--safeT);bottom:var(--safeB);pointer-events:none}
 .screen,.mount,.shot,#cards,#browse{position:absolute;inset:0;pointer-events:none}
@@ -201,9 +202,7 @@ h1{font-size:min(10.3cqw,4.92dvh);margin-top:min(4.3cqw,2.06dvh)}
 #leaves{top:1346px;left:844px;width:32px;height:100px}
 #leaves img{position:absolute;left:-844px;top:-1346px}
 
-/* A stable runway keeps the scroll distance independent of browser chrome. */
 html,body{background:#030919}
-#reel{height:1239.46vh;height:calc(100dvh + 1139.46svh)}
 #stage{width:min(100%,max(375px,64dvh),560px);background:#040b18;--font:min(var(--w),var(--h)*.493);--step:min(var(--w),var(--h)*.53);--paper:#fbf7ec}
 #stage:not(.ready){visibility:hidden}
 #prior{background:#c8e0f2}

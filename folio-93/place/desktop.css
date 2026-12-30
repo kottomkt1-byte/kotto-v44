@@ -6,7 +6,7 @@ button:focus-visible{outline:3px solid #0b457c;outline-offset:7px}
 h1,h2,p,figure{margin:0}
 img{user-select:none;-webkit-user-drag:none;pointer-events:none;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#reel{height:666vh;position:relative;overflow-anchor:none}
+#reel{height:1200vh;position:relative;overflow-anchor:none}
 #stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#f2e3d4}
 .desktop body[data-key=place] #stage[data-state]:not([data-state=town],[data-state=night],[data-state=news]) .place-routes{
  background:transparent;padding-left:0;gap:clamp(17px,2.1vw,44px);isolation:isolate}
@@ -164,8 +164,6 @@ button:is(.line,.back,.secondary):hover{color:#90201a}
 }
 @media(max-height:540px){#picker .skip{bottom:2.8%}}
 
-/* Keep every stop through the ground floor at its original scroll position. */
-#reel{height:1508.06vh}
 #prior{transform-origin:65% 40%}
 #nocturne{position:absolute;inset:0;isolation:isolate;z-index:22;color:#ffefda;pointer-events:none;visibility:hidden;--cream:#ffe6b8;--glint:#ffbc74;--ink:#152032;--edge:7.05vw;--p:min(1vw,1.8vh);--q:min(1vw,1.65vh)}
 #nocturne:not([inert]) button{pointer-events:auto}
