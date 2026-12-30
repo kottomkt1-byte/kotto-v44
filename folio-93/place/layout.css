@@ -56,19 +56,25 @@ html:has(#placeNav[open]){overflow:hidden}
 #placeNav nav+nav a:last-child{margin-left:auto;color:#8e2719}
 #stage .kotto:focus-visible{outline:2px solid #a42816;outline-offset:3px}
 
-/* 04. Both the outline and the glass have an origin at the centre of the lamp. */
+/* 04 · The printed ㅇ, the lens and the marker share one photograph. */
 #optics,#focusField,#focusField::after{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #optics,#ending{visibility:hidden}
 #focusField{background:#061723}
-#focusField img,#lensPhoto{position:absolute;inset:0;transform-origin:0 0;max-width:none}
+#focusField img,#pinPhoto{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
 #focusField img{filter:blur(clamp(8px,1.15vw,26px)) saturate(.75)}
 #focusField::after{content:"";background:
  linear-gradient(90deg,#001421e6 4%,#001825c7 33%,#0122304a 80%,#05243345),
  linear-gradient(0deg,#061423ad,transparent 70%,#180e0454);box-shadow:inset 15px 25px 95px #00111c66}
-#dawn{background:linear-gradient(98deg,#fffaeab0,#fff8e983 55%,#f5e9d736),url("assets/desk.webp") 53% 0/max(174%,300vh) auto no-repeat,#f8f2dc}
-#shopLens,#lensPencil,#rimLight{position:absolute;top:0;left:0;transform-origin:center}
-#shopLens{width:520px;height:520px;margin:-260px;border-radius:50%;isolation:isolate;overflow:hidden;
- background:#ffebc1;box-shadow:0 26px 42px -8px #00070f80,0 7px 10px #03122177,0 -2px 4px #d9f2ff85}
+#dawn{background:radial-gradient(ellipse 34% 18% at 94% 2%,#001429c9,transparent),
+ #bad6ea url("assets/facade.webp") 84% center/cover no-repeat;transform-origin:78% 51%}
+.desktop body[data-key=place] #stage.blueWall .place-routes,
+.mobile body[data-key=place] #stage.wide.blueWall .place-routes{color:#fff9ed;text-shadow:0 1px 4px #071322}
+#photoPin,#lensPencil,#rimLight{position:absolute;top:0;left:0;pointer-events:none;z-index:1}
+#photoPin{width:274px;height:340px;margin:-138px -137px;transform-origin:137px 138px}
+#photoPin svg{position:absolute;inset:0;filter:drop-shadow(2px 8px 4px #0f182d33)}
+#pinPrint{position:absolute;left:30px;top:31px;width:214px;height:214px;overflow:hidden;border-radius:50%;background:#c5d8dd;isolation:isolate}
+#pinPrint::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 6px #fffefa;opacity:var(--lip,0)}
+#shopLens{width:520px;height:520px;position:absolute;inset:0;border-radius:50%;transform-origin:0 0;transform:scale(.41153846)}
 #lensGlow,.glassFilm,#lensRim{position:absolute;inset:0;border-radius:50%}
 #lensGlow{background:radial-gradient(ellipse,#fff9da 15%,#ffdfa4d9 50%,#acbfc65c 70%)}
 .glassFilm{box-shadow:inset 0 0 19px 5px #00314f9c,inset -21px -24px 55px #0b283752,inset 14px 20px 35px #78c4f759;
@@ -77,60 +83,60 @@ html:has(#placeNav[open]){overflow:hidden}
 #lensRim{background:conic-gradient(from -37deg,#c5e0f0,#e6ffff 2%,#89d4da 5.1%,#c6f6ff 7%,#1d4758 13%,#6196a7 15%,#cbf8ff 17%,#1a4354 25%,#0a3245 34%,#84c4cf 37%,#ffd7a2 43%,#e0fafd 49%,#538498 52%,#11394c 59%,#0d374a 74%,#326271 76%,#99dfea 82%,#efffff 85%,#81715a 88%,#a5d5e2 93%,#c5e0f0);
  --bevel:radial-gradient(circle closest-side,transparent 96.2%,#0008 96.5%,#000 97%,#0005 97.4%,#fff 98%,#000 99%,#fffc 99.7%);
  -webkit-mask:var(--bevel);mask:var(--bevel);border:1px solid #c9edff}
+#lensPencil,#rimLight{transform-origin:center}
 #lensPencil{width:600px;height:600px;margin:-300px;overflow:visible}
 #rimLight{margin:-36px;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 3%,#fffadd 7%,#ffd999af 16%,#ffa55054 34%,transparent 69%);mix-blend-mode:screen}
-#stage #nocturne #ending{position:absolute;outline:none;top:50%;left:50%;width:max-content;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
-#stage #nocturne #ending h2{font:400 min(6.96vw,11.76vh)/1.44 var(--story);letter-spacing:-.036em;text-indent:0;color:#231f1b;white-space:nowrap;margin:0}
-.inkLine{position:relative;display:inline-block}
-#opticalWord{position:relative;display:inline-block;margin-right:.125em}
-@supports (background-clip:text) or (-webkit-background-clip:text){
- .inkLine{color:transparent;background:radial-gradient(circle at var(--center,50% 50%),#231f1b var(--cut,0px),#fff5e4 var(--cut,0px));background-clip:text;-webkit-background-clip:text}
-}
-@media (forced-colors:active){.inkLine{color:CanvasText}}
 
-/* 05 · The origin of the folded sheet is the exact end of its red route. */
-@font-face{font-family:MapSerif;src:url("assets/map-serif.woff") format("woff");font-weight:400;font-display:swap}
-#nocturne #unfold{position:absolute;left:50%;bottom:9.6%;transform:translateX(-50%);color:#872a1e;
- min-height:max(48px,2.35em);width:max-content;font:605 clamp(18px,min(1.54vw,3.1vh),32px)/1.35 var(--sans);
- letter-spacing:var(--action-track);border-bottom:1.5px solid currentColor;touch-action:pan-y pinch-zoom}
-#nocturne #unfold:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.6em}
-#unfold svg{width:1.05em;height:1.05em}
-#nocturne #unfold:focus-visible,#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:1px}
-#placeMap{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#231f1b}
-#lensPencil{z-index:1}
-#mapPaper{position:absolute;left:-716px;top:-805px;transform-origin:716px 805px;width:1120px;height:1380px;background:#ebe7df;
- box-shadow:2px 0 1px #fdf8f4,4px 4px 4px #2c251845,9px 19px 38px #45311644}
-#mapPaper::after{content:"";position:absolute;inset:0;box-shadow:inset -1px 0 3px #fff;mix-blend-mode:multiply;background:
- linear-gradient(90deg,transparent 29%,#86766a32 33.2%,transparent 33.46%,transparent 66%,#aea59819 66.7%,transparent 73%),
- linear-gradient(0deg,#42332108,transparent 47%,#8273662a 49.89%,transparent 50.1%)}
-#pinShade,#photoPin{position:absolute;left:0;top:0}
-#pinShade{margin:-10px -60px;width:120px;height:20px;background:radial-gradient(ellipse closest-side,#36140962,transparent)}
-/* A real border box lets the browser carry the pin into the contact form.
-   Its transform origin stays at the centre of the circular photograph. */
+/* --u is a design unit fitted to the available width and safe height. */
+#nocturne{--u:1px;--outLeft:8%;--outY:26%;--outInk:#102a3c}
+#ending,#mapNote,#nocturne #unfold{position:absolute;left:var(--outLeft);color:var(--outInk);white-space:nowrap}
+#ending{top:var(--outY);width:max-content;transform-origin:0 0;outline:none;pointer-events:none}
+#stage #ending h2{margin:0;text-indent:0;font:700 calc(83 * var(--u))/1 var(--sans);letter-spacing:-.059em}
+.inkLine{display:block;margin-left:-.036em}
+.inkLine:first-child{display:flex;align-items:flex-end;margin:0 0 calc(29 * var(--u))}
+#opticalWord{position:relative;width:calc(388 * var(--u));aspect-ratio:415/215;display:block}
+#opticalWord svg{width:100%;height:100%}
+#opticalWord .wordText{position:absolute;inset:0;overflow:hidden;clip-path:inset(50%)}
+#lensSpot{position:absolute;left:0;top:2.5%;width:30.84%;aspect-ratio:1;border-radius:50%}
+#ending.focusing{color:#fff7e9}
+#ending.focusing #lensSpot{background:radial-gradient(closest-side,transparent 52%,currentColor 53% 98%,transparent 100%)}
+#ending .phrase{margin:0 0 -.012em .12em;font-size:calc(74 * var(--u));font-weight:525}
+#nocturne #unfold{top:var(--unfoldY);min-height:46px;font:615 clamp(16px,calc(22 * var(--u)),34px)/1.35 var(--sans);letter-spacing:-.03em;
+ padding:.44em 0;border:0;border-bottom:max(1.5px,.08em) solid;touch-action:pan-y pinch-zoom}
+#nocturne #unfold:not([hidden]){display:flex;align-items:center;gap:.77em}
+#unfold svg{width:1.09em;height:1.09em}
+#nocturne #unfold:focus-visible,#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:7px}
+
+/* 05 · Streets are a static illustration. Only the red route is drawn live. */
+#placeMap,#mapPaper,#mapWindow,#mapRoute{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mapPaper{background:#bfdaec}
+#mapWindow{mask-image:linear-gradient(92deg,transparent 24%,#0001 38%,#000c 62%,#000 74%)}
+#mapRoads{position:absolute;left:0;top:0;width:2000px;height:1800px;max-width:none;transform-origin:0 0}
+#mapPaper::after{content:"";position:absolute;inset:0 0 auto;height:18%;background:linear-gradient(#bed9ebda,transparent)}
+#way,#wayBorder{stroke-dasharray:1 1}
+#way{stroke:#df2e1d;stroke-width:clamp(4px,calc(8 * var(--u)),12px)}
+#wayBorder{stroke:#fffdf2;stroke-width:clamp(7px,calc(14 * var(--u)),21px)}
+#mapNote{top:var(--noteY);width:max-content}
+#stage #mapMessage{margin:0;font:520 calc(59 * var(--u))/1.16 var(--sans);text-indent:0;letter-spacing:-.052em}
+#mapMessage>span{display:block}
+#mapNote a{display:flex;align-items:center;width:max-content;gap:.314em;margin:.16em 0 0 -.028em;min-height:44px;
+ font:775 calc(105 * var(--u))/1.17 var(--sans);letter-spacing:-.064em;text-decoration:none;color:inherit;touch-action:pan-y pinch-zoom}
+#mapNote a svg{width:.745em;height:.745em;flex:none}
+#nocturne:not([inert]) #placeMap:not([inert]) #mapNote a{pointer-events:auto}
+@media(hover:hover){
+ #mapNote a:hover,#nocturne #unfold:hover{color:#a12517}
+}
 @media(prefers-reduced-motion:no-preference){
  @view-transition{navigation:auto}
-}
-#photoPin{left:-137px;top:-138px;width:274px;height:340px;transform-origin:137px 138px}
-#photoPin svg{position:absolute;inset:0;filter:drop-shadow(4px 13px 7px #5f2a184a)}
-#pinPrint{position:absolute;left:23px;top:24px;width:228px;height:228px;border-radius:50%;overflow:hidden;border:7px solid #fff7e7;box-shadow:0 1px 4px #461b186b;isolation:isolate}
-#pinPhoto{position:absolute;max-width:none;top:0;left:0;transform-origin:0 0}
-#mapNote{position:absolute;left:59.75%;top:34%;white-space:nowrap}
-#mapMessage{font:400 min(4.1vw,7.85vh)/1.37 MapSerif,var(--story);letter-spacing:-.036em}
-#mapNote a{display:flex;align-items:center;gap:.91em;width:max-content;min-height:max(44px,2em);margin-top:min(4vw,7.2vh);
- color:#81271b;text-decoration:none;letter-spacing:var(--action-track);font:605 clamp(17px,min(1.67vw,3.45vh),38px)/1.35 var(--sans);border-bottom:1.55px solid currentColor}
-#nocturne:not([inert]) #placeMap:not([inert]) #mapNote a{pointer-events:auto}
-#mapNote a svg{width:.92em;height:.92em}
-#mapNote a:hover,#nocturne #unfold:hover{color:#b42311}
-@media(prefers-reduced-motion:no-preference){
- #unfold svg,#mapNote a svg{transition:transform .22s ease}
+ #unfold svg,#mapNote a svg{transition:transform .23s ease}
  #nocturne #unfold:is(:hover,:focus-visible) svg{transform:translateY(3px)}
- #mapNote a:is(:hover,:focus-visible) svg{transform:translate(.13em,-.13em)}
+ #mapNote a:is(:hover,:focus-visible) svg{transform:translate(.08em,-.08em)}
 }
-@media (max-aspect-ratio:7/5){#mapNote{left:60.5%;top:37%}}
+
 
 /* Only the review link offers replay. Keep the regular contact page unchanged. */
-#nocturne #placeMap #mapReplay{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safeB,0px) + 1.1 * var(--h,1vh));height:44px;
- min-width:108px;color:#62291e;font:520 14px/1.3 Wanted,sans-serif;letter-spacing:-.035em;pointer-events:auto;text-decoration:underline;text-underline-offset:4px}
+#nocturne #placeMap #mapReplay{position:absolute;left:var(--outLeft);bottom:calc(var(--safeB,0px) + 1.1 * var(--h,1vh));height:44px;
+ min-width:108px;color:#132c40;font:520 14px/1.3 Wanted,sans-serif;letter-spacing:-.035em;pointer-events:auto;text-decoration:underline;text-underline-offset:4px}
 #nocturne #placeMap[inert] #mapReplay{visibility:hidden}
 #stage.wide #nocturne #placeMap #mapReplay{left:var(--pad);transform:none;bottom:var(--safeB)}
 #stage #mapReplay:focus-visible{outline:2px solid #ae331d}

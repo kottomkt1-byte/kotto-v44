@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preload" as="font" type="font/woff2" href="place/assets/wanted-place.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="place/assets/book.woff" crossorigin>
-<link rel="stylesheet" href="place/layout.css?v=type-1">
+<link rel="stylesheet" href="place/layout.css?v=lens-1">
 <script>
 // The requested scene takes precedence over the last scroll position on reload.
 if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
@@ -18,8 +18,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 </script>
 <script src="place/assets/gsap.min.js" defer></script>
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
-<script src="place/optics.js?v=type-1" defer></script>
-<script src="place/site.js?v=type-1" defer></script>
+<script src="place/optics.js?v=lens-1" defer></script>
+<script src="place/site.js?v=lens-1" defer></script>
 <link rel="stylesheet" href="service-nav.css">
 <script type="module" src="service-nav.js"></script>
 </head>
@@ -594,45 +594,55 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   <div id="optics" aria-hidden="true">
     <div id="focusField"><img alt=""></div>
     <div id="dawn"></div>
-    <div id="shopLens">
-      <img id="lensPhoto" alt="">
-      <div class="glassFilm"></div>
-      <div id="lensShine"></div>
-      <div id="lensRim"></div>
-      <div id="lensGlow"></div>
+    <div id="photoPin">
+      <svg viewBox="-137 -138 274 340" width="274" height="340">
+        <path id="pinOutline" fill="#102b3d"/>
+      </svg>
+      <div id="pinPrint">
+        <div id="shopLens">
+          <img id="pinPhoto" alt="">
+          <div class="glassFilm"></div>
+          <div id="lensShine"></div>
+          <div id="lensRim"></div>
+          <div id="lensGlow"></div>
+        </div>
+      </div>
     </div>
     <svg id="lensPencil" width="600" height="600" viewBox="-300 -300 600 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <g id="lensGrain" stroke-dasharray="1 1" stroke-dashoffset="1"></g>
+      <g id="lensPressure" opacity="0">
+        <path stroke="#e72915" stroke-width="13" d="M37-267C178-253 271-139 263 11S128 274-11 265C-148 255-275 140-264-15S-127-267 2-257C78-253 143-230 188-178"/>
+        <path stroke="#ed3216" stroke-width="6" d="M51-273C98-269 170-229 209-172C294-54 273 99 179 187S-45 298-155 218C-289 119-310-59-191-186C-119-263-14-263 67-245"/>
+        <path stroke="#c82110" stroke-width="4" d="M68-269C234-213 301-57 242 95S32 301-110 238S-303 32-236-110S-24-296 119-222"/>
+      </g>
     </svg>
     <div id="rimLight"></div>
   </div>
-  <div id="ending" tabindex="-1" aria-label="고또마케팅">
-    <h2><span class="inkLine"><span id="opticalWord">안경</span>을 이해하고</span><br><span class="inkLine">플레이스를 관리합니다.</span></h2>
+  <div id="ending" tabindex="-1" aria-labelledby="placeStatement">
+    <h2 id="placeStatement" aria-label="안경을 이해하고 플레이스를 관리합니다.">
+      <span class="inkLine"><span id="opticalWord"><span class="wordText">안경</span><svg viewBox="0 0 415 215" aria-hidden="true" fill="currentColor">
+        <path d="M147 0H181V61H210V92H181V156H147ZM33 150H68V184H190V214H33Z"/>
+        <path transform="translate(217 -6)" fill-rule="evenodd" d="M20 135L6 107Q78 87 79 50H18V20H111Q111 108 20 135Z M120 34H153V6H189V120H153V108H111V81H153V61H120Z M191 176C191 205 161 221 116 221S41 205 41 176S71 131 116 131S191 147 191 176Z M155 176C155 164 138 159 116 159S77 164 77 176S95 193 116 193S155 188 155 176Z"/>
+      </svg><span id="lensSpot" aria-hidden="true"></span></span><span class="phrase">을 이해하고</span></span>
+      <span class="inkLine">플레이스를 관리합니다.</span>
+    </h2>
   </div>
   <button id="unfold" type="button" data-go="map" aria-controls="placeMap" hidden>
     <span>지도 펼치기</span>
-    <svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true"><path d="M16 3V27M6 17L16 27L26 17" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>
+    <svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true"><path d="M16 2V29M4 17L16 29L28 17" stroke="currentColor" fill="none" stroke-width="2.4"/></svg>
   </button>
   <section id="placeMap" aria-labelledby="mapMessage" hidden inert>
     <div id="mapPaper" aria-hidden="true">
-      <svg id="mapRoads" width="1120" height="1380" viewBox="0 0 1120 1380"></svg>
-    </div>
-    <div id="pinShade" aria-hidden="true"></div>
-    <div id="photoPin" aria-hidden="true">
-      <svg viewBox="-137 -138 274 340" width="274" height="340">
-        <path id="pinOutline" fill="#c3301b"/>
-        <g id="pinRim" fill="none" stroke="#b62718" stroke-linecap="round">
-          <path d="M-65 -112C-16 -145 61 -130 99 -83S145 41 91 93M-125 27C-145 -40 -95 -122 -26 -128" stroke-width="2.1"/>
-          <path d="M108 71C148 10 133 -70 76 -105S-41 -141 -86 -97M-117 -56C-140 -9 -128 51 -93 88" stroke-width="1.1"/>
-        </g>
+      <div id="mapWindow"><img id="mapRoads" width="2000" height="1800" src="place/assets/blue-map.webp" alt="" fetchpriority="low"></div>
+      <svg id="mapRoute" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path id="wayBorder" pathLength="1"/>
+        <path id="way" pathLength="1"/>
       </svg>
-      <div id="pinPrint"><img id="pinPhoto" alt=""></div>
     </div>
     <div id="mapNote">
-      <h2 id="mapMessage">안경원 지도 링크를<br>보내 주세요.</h2>
-      <a href="contact.html?service=place">지도 링크로 문의하기
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28 27 5M5 5H27V27" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
-      </a>
+      <h2 id="mapMessage" aria-label="안경원 지도 링크를 보내 주세요."><span>안경원 지도 링크를</span>
+        <a href="contact.html?service=place" aria-label="보내 주세요. 플레이스 관리 문의하기">보내 주세요.<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 43L42 6M8 6H42V40" stroke="currentColor" stroke-width="4.5" fill="none"/></svg></a>
+      </h2>
     </div>
   </section>
 </template>

@@ -36,142 +36,156 @@ function createPlacePencil(mobile){
  return {grain,len,sample,random,ring};
 }
 
-// Both the lens and its pencil outline follow the existing page clock. Seek and
-// reverse use the same geometry as normal scroll, including halfway round the rim.
+// The lamp, the initial ㅇ and the map pin are one moving photograph.
+// In particular, reversing a partial transition never switches image layers.
 function makeOptics({photos,ring,mix,ramp,show}){
- const id=s=>document.getElementById(s);
- const plane=id('optics'),field=id('focusField'),paper=id('dawn');
- const lens=id('shopLens'),picture=id('lensPhoto'),shine=id('lensShine'),glow=id('lensGlow');
- const outline=id('lensPencil'),stroke=id('lensGrain'),light=id('rimLight');
- const heading=id('ending'),word=id('opticalWord');
- const rows=[...heading.querySelectorAll('.inkLine')];
+ const id=k=>document.getElementById(k);
+ const stage=id('stage'),town=id('nocturne');
+ const plane=id('optics'),field=id('focusField'),wall=id('dawn');
+ const pin=id('photoPin'),print=id('pinPrint'),picture=id('pinPhoto'),drop=id('pinOutline');
+ const shine=id('lensShine'),glow=id('lensGlow'),bevel=id('lensRim');
+ const film=pin.querySelector('.glassFilm'),pressure=id('lensPressure');
+ const pencil=id('lensPencil'),stroke=id('lensGrain'),light=id('rimLight');
+ const title=id('ending'),spot=id('lensSpot'),tap=id('lensTap');
+ const atlas=makePlaceMap({ramp,mix,show});
  const pos=(x,y)=>'translate3d('+x+'px,'+y+'px,0)';
- const tap=id('lensTap');
- let w,h,photo,layout,insets,previous=-1;
+ let photo,screen,layout,previous=-1,lastTip=-1;
 
- function fitPhoto(){
-   if(!photo||!layout)return;
-   const [iw,ih]=photo.size,[ax,ay]=photo.anchor;
-   const k=Math.max(w/iw,h/ih)*1.105;
-   const left=Math.max(w-iw*k,Math.min(0,(tap?layout.cx:w*.71)-ax*k));
-   const top=Math.max(h-ih*k,Math.min(0,layout.cy-ay*k));
-   field.firstElementChild.style.transform=pos(left,top)+' scale('+k+')';
- }
  function select(index){
    photo=photos[index];
+   pin.dataset.photo=photo.key;
    for(const el of [picture,field.firstElementChild]){
      el.src=photo.img.src;
      [el.width,el.height]=photo.size;
    }
    fitPhoto();
  }
- // Read layout only on resize and font load. The final target is the actual
- // first word, independent of the position or scale applied to the headline.
- function measure(width,height,safe){
-   w=width;h=height;insets=safe;
-   // Resizing while revisiting 01 can leave the entire district display:none.
-   if(!heading.offsetWidth){layout=null;return}
+ function fitPhoto(){
+   if(!photo||!layout)return;
+   const {w,h}=screen;
+   const [iw,ih]=photo.size,[ax,ay]=photo.anchor;
+   const k=Math.max(w/iw,h/ih)*1.105;
+   const left=Math.max(w-iw*k,Math.min(0,layout.cx-ax*k));
+   const top=Math.max(h-ih*k,Math.min(0,layout.cy-ay*k));
+   field.firstElementChild.style.transform=pos(left,top)+' scale('+k+')';
+ }
+
+ function measure(w,h,safe){
    const {top=0,bottom=0,wide=false,pad=0}=safe||{};
-   const portrait=!!safe&&!wide;
-   const usable=h-top-bottom;
-   const widths=rows.map(el=>el.offsetWidth);
-   const endX=(w-widths[0])/2+word.offsetWidth*.486;
-   const finalY=top+usable*(portrait?.482:.5);
-   const endY=finalY-heading.offsetHeight/2+rows[0].offsetTop+rows[0].offsetHeight*.527;
+   const portrait=!!safe&&!wide,usable=h-top-bottom;
+   const left=Math.max(pad,w*(portrait?.0718:.08));
+   const u=portrait?Math.min(w/390,usable/705):Math.min(w/1440,usable/802);
+   const y=top+Math.max(wide?55:68,usable*(portrait?.15:.261));
+   screen={w,h,safe,top,usable,u,portrait};
+   town.style.setProperty('--u',u+'px');
+   town.style.setProperty('--outLeft',left+'px');
+   town.style.setProperty('--outY',y+'px');
+   // During 01–02 the building can be display:none. Measure on its next entry.
+   if(!spot.offsetWidth){layout=null;return}
+   const th=title.offsetHeight,tw=title.offsetWidth;
+   town.style.setProperty('--unfoldY',y+th+(portrait?28:66)*u+'px');
+   // Read the untransformed glyph at subpixel precision, including after rotation.
+   const pose=title.style.transform;
+   title.style.transform='none';
+   const box=spot.getBoundingClientRect(),frame=town.getBoundingClientRect();
+   title.style.transform=pose;
+   const endX=box.left+box.width/2-frame.left,endY=box.top+box.height/2-frame.top;
+   const endRadius=box.width*.486;
    const radius=portrait?Math.min(w*.415,usable*.222):
-     wide?Math.min(w*.202,usable*.342):Math.min(w*.216,h*.382);
+      wide?Math.min(w*.202,usable*.342):Math.min(w*.216,h*.382);
    const cx=portrait?w*.5:wide?Math.min(w*.73,w-pad-radius-w*.024):w*.716;
    const cy=top+usable*(portrait?.342:.5);
-   const left=Math.max(pad,w*(w/h<1.4?.054:.069));
-   const initialScale=portrait?.927:Math.min(wide?.78:.63,(cx-radius-left-w*.032)/widths[1]);
-   layout={cx,cy,radius,widths,left,initialScale,endX,endY,top,usable,finalY,portrait,lineHeight:rows[0].offsetHeight,
-     rx:word.offsetWidth*.585,ry:rows[0].offsetHeight*.565};
-   if(tap){
-     Object.assign(tap.style,{left:cx+'px',top:cy+'px',width:radius*2+'px',height:radius*2+'px'});
-   }
+   const scale=portrait?.886:Math.min(.78,(cx-radius-left-w*.035)/tw);
+   const dx=portrait?(w-tw*scale)*.5-left:0;
+   const dy=top+usable*(portrait?.731:.5)-th*scale*.5-y;
+   layout={cx,cy,radius,endX,endY,endRadius,dx,dy,scale};
+   if(tap)Object.assign(tap.style,{left:cx+'px',top:cy+'px',width:radius*2+'px',height:radius*2+'px'});
    fitPhoto();
+   atlas.measure(screen);
  }
+
  function paint(t,cam,route=0){
-   if(t===0&&previous===0)return;
+   if(!t&&!previous)return;
    previous=t;
-   plane.hidden=t===0;
-   if(tap)tap.hidden=t<.27||t>.565;
-   if(t===0){
-     show(heading,0);return;
+   plane.hidden=!t;
+   if(tap)tap.hidden=t<.27||t>.515;
+   if(!t){
+     stage.classList.remove('blueWall');
+     show(title,0);atlas.paint(0,0);
+     return;
    }
-   if(!layout)measure(w,h,insets);
-   const {cx,cy,radius,widths,left,initialScale,endX,endY,rx,ry,lineHeight,top,usable,finalY,portrait}=layout;
+   if(!layout)measure(screen.w,screen.h,screen.safe);
+   if(!layout)return;
+   const {w,h,usable,portrait}=screen;
+   const {cx,cy,radius,endX,endY,endRadius,scale,dx,dy}=layout;
+   const flight=atlas.paint(route,t,layout);
    const approach=ramp(t,.014,.282),turn=ramp(t,.012,.17);
-   const focus=ramp(t,.069,.285),copy=ramp(t,.203,.307);
-   const write=ramp(t,.361,.588),lift=ramp(t,.569,.718);
-   const across=ramp(t,.594,.827),land=ramp(t,.729,.926);
-   const unfold=ramp(t,.5,.72),compose=ramp(t,.61,.803);
-   const settle=ramp(t,.668,.911);
+   const focus=ramp(t,.069,.285),write=ramp(t,.361,.565);
+   const land=ramp(t,.534,.858),contract=ramp(t,.522,portrait?.828:.747);
+   const lock=ramp(t,.67,.848),day=ramp(t,.498,.746);
    const lampX=cam.x+cam.z*484,lampY=cam.y+cam.z*1271;
-   const midRadius=Math.min(h*.12,rx*.94);
-   // On a phone the photo and its outline lower together to meet the type.
-   // In landscape the line travels over the type from the right instead.
-   const lower=ramp(t,.568,.911);
-   const x=mix(mix(lampX,cx,approach),endX,portrait?ramp(t,.586,.843):across);
-   const originY=mix(lampY,cy,approach);
-   const y=portrait?mix(originY,endY,lower):
-      mix(mix(originY,top+usable*.227,lift),endY,land);
-   const r=mix(mix(cam.z*42,radius,approach),midRadius,portrait?ramp(t,.556,.81):lift);
+   const x=flight?flight.x:mix(mix(lampX,cx,approach),endX,land);
+   const y=flight?flight.y:mix(mix(lampY,cy,approach),endY,land)-
+      (portrait?0:.126*usable)*Math.sin(Math.PI*land);
+   const r=flight?flight.r:mix(mix(cam.z*42,radius,approach),endRadius,contract);
    const center=pos(x,y);
    plane.style.visibility='visible';
-   show(field,ramp(t,.069,.217)*(1-ramp(t,.727,.773)));
+   stage.classList.toggle('blueWall',day>(portrait?.43:.74)&&route<.38);
+   show(field,ramp(t,.069,.217)*(1-ramp(t,.733,.748)));
 
-   // The lamp is foreshortened on the wall. Turn it face-on before the
-   // photo comes into focus. Its edge and the red stroke share a radius.
-   show(lens,ramp(t,.007,.068)*(1-ramp(t,.58,.772)));
-   lens.style.transform=center+' perspective(1500px) rotateY('+(-48*(1-turn))+'deg) scale('+r/260+')';
-   const zoom=(1.19-.19*focus)*520/photo.crop;
-   const [ax,ay]=photo.anchor;
+   // Reveal the same wall used in the opening through the focused lens.
+   const edge=day*(Math.hypot(cx,Math.max(cy,h-cy))+w*.09);
+   const mask='radial-gradient(circle at '+cx+'px '+cy+'px,#000 '+Math.max(0,edge-.07*w)+'px,transparent '+(edge+.07*w)+'px)';
+   wall.style.maskImage=day===1?'none':mask;
+   wall.style.transform='scale('+(1+.104*ramp(route,0,.57))+')';
+   show(wall,day>0?1:0);
+
+   // Pull back from the focused detail to show the full print inside the letter.
+   const [iw,ih]=photo.size;
+   const crop=Math.min(iw,ih);
+   const zoom=(1.19-.19*focus)*520/mix(photo.crop,crop,lock);
+   const ax=mix(photo.anchor[0],crop/2+(iw-crop)*.878,lock);
+   const ay=mix(photo.anchor[1],ih/2,lock);
    picture.style.transform=pos(260-ax*zoom,260-ay*zoom)+' scale('+zoom+')';
    picture.style.opacity=ramp(t,.054,.16);
    glow.style.opacity=1-ramp(t,.083,.214);
    shine.style.transform=pos(mix(-550,595,ramp(t,.144,.384)),0);
+   bevel.style.opacity=1-lock;
+   const release=ramp(route,.143,.34);
+   film.style.opacity=1-release;
+   const disc=mix(128/107,.88,lock)+.12*release;
+   print.style.transform='scale('+disc+')';
+   print.style.setProperty('--lip',lock);
+   show(pin,ramp(t,.007,.068));
+   pin.style.transform=center+' perspective(1500px) rotateY('+(-48*(1-turn))+'deg) scale('+r/128+')';
 
-   // One continuous line is drawn on the bevel. The light follows the same
-   // path as the fibres, including the short overlap at the closing point.
+   // The dark edge of ㅇ takes the pencil colour before it grows a tip.
+   const tip=ramp(route,.476,.65);
+   if(tip!==lastTip){
+     const foot=128+70.4*tip,k=70-54*tip,b=128+30*tip;
+     drop.setAttribute('d','M0 '+foot+'C-'+k+' '+b+' -128 72 -128 0C-128 -170.67 128 -170.67 128 0C128 72 '+k+' '+b+' 0 '+foot+'Z');
+     lastTip=tip;
+   }
+   drop.style.fill='rgb('+[mix(15,224,release),mix(42,43,release),mix(58,24,release)].join(',')+')';
+   const rim=r*mix(.986,1.095,lock)-r*.095*release;
+   pencil.style.transform=center+' rotate('+(-6*lock*(1-release))+'deg) scale('+rim/260+')';
    stroke.setAttribute('stroke-dashoffset',1-write);
-   const offset=(ring.length-1)*write;
-   const i=Math.min(ring.length-2,Math.floor(offset));
-   const tipX=mix(ring[i].x,ring[i+1].x,offset-i);
-   const tipY=mix(ring[i].y,ring[i+1].y,offset-i);
-   light.style.transform=pos(x+r*tipX/260,y+r*tipY/260)+' scale('+radius/315+')';
-   show(light,ramp(t,.341,.386)*(1-ramp(t,.55,.603)));
-   show(outline,ramp(t,.361,.378));
-   const sx=mix(r*.987,rx,land)/260,sy=mix(r*.987,ry,land)/260;
-   outline.style.transform=center+' rotate('+(-6*land)+'deg) scale('+sx+','+sy+')';
+   // A second pass keeps the pencil visible as it shrinks to the size of ㅇ.
+   pressure.style.opacity=lock;
+   show(pencil,ramp(t,.361,.378)*(1-ramp(route,.33,.532)));
+   const index=(ring.length-1)*write,i=Math.min(ring.length-2,Math.floor(index));
+   const tipX=mix(ring[i].x,ring[i+1].x,index-i),tipY=mix(ring[i].y,ring[i+1].y,index-i);
+   light.style.transform=pos(x+rim*tipX/260,y+rim*tipY/260)+' scale('+radius/315+')';
+   show(light,ramp(t,.341,.386)*(1-ramp(t,.53,.572)));
 
-   // The same light edge changes the paper and the ink on both lines. The
-   // stroke travels above the letters, then settles around 안경 as they align.
-   const edge=unfold*(Math.hypot(cx,Math.max(cy,h-cy))+w*.09);
-   const mask='radial-gradient(circle at '+cx+'px '+cy+'px,#000 '+Math.max(0,edge-.07*w)+'px,transparent '+(edge+.07*w)+'px)';
-   paper.style.maskImage=paper.style.webkitMaskImage=unfold===1?'none':mask;
-   show(paper,unfold>0?1:0);
-   const leave=ramp(route,.012,portrait?.27:.25);
-   show(heading,copy*(1-leave));
-   const centerY=(portrait?mix(top+usable*.704,finalY,ramp(t,.569,.924)):
-      finalY+.066*usable*Math.sin(Math.PI*ramp(t,.597,.917)))+(1-copy)*usable*.022;
-   const scale=mix(initialScale,1,settle);
-   const kern=lineHeight*.103*(1-settle);
-   word.style.left=kern+'px';
-   rows.forEach((row,n)=>{
-     const centerX=portrait?w/2-(n?0:kern*scale/2):
-        mix(left+(widths[n]/2-(n?0:kern))*initialScale,w/2,compose);
-     const shiftY=(n?1:-1)*lineHeight*.5*(scale-1);
-     const dx=portrait?0:w*(tap?-.035:.035)*leave;
-     const dy=portrait?usable*.035*leave:-h*.012*leave;
-     row.style.transform=pos(centerX-w*.5+dx,centerY-h*.5+shiftY+dy)+' scale('+(scale-.055*leave)+')';
-     const localX=(cx-centerX)/scale+widths[n]/2;
-     const localY=(cy-centerY)/scale+(1-n)*lineHeight;
-     row.style.setProperty('--center',localX+'px '+localY+'px');
-     row.style.setProperty('--cut',edge/scale+'px');
-   });
-   // The next scene continues this physical stroke from the measured word.
-   return layout;
+   // The shop sign is read in the dark first. Recompose while the daylight
+   // moves across the wall. The rest of the lettering follows the landing.
+   const early=t<.642,leave=ramp(route,.008,.193);
+   title.classList.toggle('focusing',early);
+   title.style.transform=early?pos(dx,dy+usable*.02*(1-ramp(t,.21,.32)))+' scale('+scale+')':
+      pos(0,(portrait?-5:-11)*leave);
+   show(title,early?ramp(t,.20,.313)*(1-ramp(t,.476,.59)):
+      ramp(t,.804,.905)*(1-leave));
  }
  return {paint,select,measure};
 }

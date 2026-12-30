@@ -15,7 +15,6 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  }
  const town=$('nocturne'),previous=$('prior'),building=$('theatre'),rail=$('elevator'),sky=$('hills'),bill=$('lightbox'),cover=$('placard');
  const optics=makeOptics({photos,ring,mix,ramp,show:(el,v)=>fade(el,v,el.id==='ending')});
- const atlas=makePlaceMap({ramp,mix,show:fade});
  $('lensTap').onclick=()=>go('end');
  // Keep the miniature print behind the existing storefront light and shadow.
  $('captionNight').before(bill);
@@ -126,7 +125,6 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
     const photo=photos[i],v=variants[i];
     cover.src=photo.img.src;
     optics.select(i);
-    atlas.select(photo);
     const k=202/photo.crop;
     cover.style.width=px(photo.size[0]*k);cover.style.height=px(photo.size[1]*k);
     cover.style.left=px(101-photo.anchor[0]*k);cover.style.top=px(103-photo.anchor[1]*k);
@@ -159,7 +157,6 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
      pitches.push([target-u*x[i],mark-u*cent[i],u]);
    }
    optics.measure(width,opts.H,opts);
-   atlas.resize(opts);
    const space=wide?0:titleY-top;
    const mid=wide?titleY:top+mast+(space-mast)*.5;
    town.style.setProperty('--titleY',px(mid));
@@ -264,8 +261,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
         body.style.opacity=ramp(d,-.48,-.13);
       }
    });
-   const outline=optics.paint(last,{x,y,z},route);
-   atlas.paint(route,outline,width,h,last);
+   optics.paint(last,{x,y,z},route);
    $('vellum').style.opacity=.041*arrival;
    return pos>=stops.town-.002;
  }

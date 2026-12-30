@@ -15,7 +15,6 @@ function makeDistrict({photos,stops,go,reduce,ring}){
  const start=$('prior'),town=$('nocturne'),house=$('theatre'),floorList=$('directory'),mainText=$('titles');
  const print=$('lightbox'),img=$('placard'),patina=print.querySelector('.patina'),street=$('hills').firstElementChild;
  const optics=makeOptics({photos,ring,ramp,mix,show});
- const atlas=makePlaceMap({ramp,mix,show});
  for(const slot of ['aerials','leaves']){
   const img=$('tenement').cloneNode();img.removeAttribute('id');$(slot).append(img);
  }
@@ -91,7 +90,6 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    const v=variants[pic],p=photos[pic];
    img.src=p.img.src;img.width=p.size[0];img.height=p.size[1];
    optics.select(pic);
-   atlas.select(p);
    quotes[2]=v.ask;answers[2]=v.body;
    floors.forEach((f,i)=>{
      f.title.forEach((el,j)=>el.textContent=quotes[i][j]);
@@ -222,8 +220,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     });
     if(now>=stops.town-.003||reduce.matches)mount(store);
     const route=clamp((now-stops.end)/(stops.map-stops.end));
-    const outline=optics.paint(ending,cam,route);
-    atlas.paint(route,outline,w,h,ending);
+    optics.paint(ending,cam,route);
     $('vellum').style.opacity=.044*enter;
     town.dataset.floor=route>.2?'map':chapters[Math.round(unit)+(ending>.16?1:0)];
     return now>stops.town-.003;
