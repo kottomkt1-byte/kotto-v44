@@ -48,7 +48,7 @@ h1{font-size:clamp(19px,6.11vw,36px);line-height:1.26;letter-spacing:-.035em}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
-<style>@font-face{font-family:P;src:url(acetate/Instagram-101b98ce15.woff2) format("woff2");font-weight:100 900;font-display:swap}
+<style>@font-face{font-family:P;src:url(acetate/Instagram-ae03c0793b.woff2) format("woff2");font-weight:100 900;font-display:swap}
 .first{overflow:hidden}
 .scene{position:relative;color:#0b0a0b;font-family:P,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;word-break:keep-all;overflow:hidden;outline:none}
 .scene h2{line-height:1.103;letter-spacing:-.048em;font-weight:715}
@@ -165,24 +165,46 @@ html:not(.journey) .refraction,.refraction[hidden]{display:none}
 .inspection{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;bottom:1px;left:50%}
 .formats{-webkit-user-select:none;user-select:none}
 .album{position:absolute;top:var(--album-y);left:0;width:100%;height:var(--album-size);transform:translateY(-50%);display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}
-.album button{width:23%;height:100%;pointer-events:auto;position:relative;touch-action:pan-y pinch-zoom}
-.album .play{position:absolute;left:50%;transform:translateX(-50%);width:calc(var(--album-size)*var(--shape,.8));border-radius:8%}
+.album button{position:absolute;left:50%;top:50%;pointer-events:auto;touch-action:pan-y pinch-zoom}
+.album .play{height:100%;transform:translate(-50%,-50%);width:calc(var(--album-size)*var(--shape,.8));border-radius:var(--round,6%)}
 .album button:focus-visible{outline-offset:-4px}
-.album .prev{cursor:w-resize}
-.album .next{cursor:e-resize}
-.album .prev:after,.album .next:after{position:absolute;top:50%;content:"";width:15px;height:15px;border-bottom:2.5px solid white;border-left:2.5px solid white;filter:drop-shadow(0 1px 4px #11041a99);opacity:.85}
-.album .prev:after{left:3vw;transform:rotate(45deg)}
-.album .next:after{right:3vw;transform:rotate(225deg)}
-.portrait .album button:not(.play),html:not(.journey) .album button:not(.play){display:none}
+.album .prev,.album .next{cursor:pointer}
+.album .leaf{height:46px;width:44px;transform:translate(-50%,-50%);color:white}
+.album .leaf::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;border-top:2px solid;border-right:2px solid;filter:drop-shadow(0 1px 3px #0b031cce)}
+.album .back{left:calc(50% - .4 * var(--album-size) + 24px)}
+.album .forward{left:calc(50% + .4 * var(--album-size) - 24px)}
+.album .back::after{transform:translate(-34%,-50%) rotate(-135deg)}
+.album .forward::after{transform:translate(-66%,-50%) rotate(45deg)}
+.album .leaf:disabled{opacity:0;pointer-events:none}
+:is(.portrait,html:not(.journey)) .album :is(.prev,.next){display:none}
 html:not(.journey) .examples{position:relative}
 .journey .scene.formats:not(.active) button{pointer-events:none}
 .journey .modes{z-index:1}
 .journey .close a::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(92deg,#fc9435,#eb1362,#6527d9);transform:scaleX(0);transform-origin:left;transition:transform .35s}
 .journey .close a:is(:hover,:focus-visible,:active)::after{transform:scaleX(1)}
-@media(hover:hover){
- .album .prev:after,.album .next:after{opacity:0;transition:opacity .2s}
- .album button:is(:hover,:focus-visible):after{opacity:1}
+/* Leave room for the shared V44 menu, including in landscape. */
+body[data-key=instagram] header.scrolled.night{color:white}
+body[data-key=instagram] header.scrolled.night::before{background:linear-gradient(#080714bd,transparent)}
+body[data-key=instagram] header.scrolled.night .brand svg{fill:currentColor}
+body[data-key=instagram] header.scrolled.night #menu{color:inherit}
+body[data-key=instagram] header.scrolled.night :is(a,button){text-shadow:0 1px 8px #08071488}
+.journey:not(.portrait) .formats h2{top:calc(var(--mast) + 12 * var(--u));font-size:calc(43 * var(--u))}
+.journey:not(.portrait) .modes{top:calc(var(--mast) + 30 * var(--u));font-size:calc(26 * var(--u))}
+.journey:not(.portrait) .close h2{top:calc(var(--mast) + 11 * var(--u));font-size:calc(var(--end-title) * var(--u) * .86)}
+.portrait .formats h2{top:calc(var(--mast) + 15 * var(--u));font-size:calc(25.5 * var(--u))}
+.portrait .modes{top:calc(var(--mast) + 92 * var(--u))}
+.portrait .close h2{top:calc(var(--mast) + 21 * var(--u));font-size:calc(45 * var(--u))}
+.portrait .captions{bottom:4.85%}
+.journey .opening{position:relative}
+@media (prefers-reduced-motion:no-preference) {
+ body[data-key=instagram] header.scrolled{transition:color .22s}
+ /* Only one stop for fast touch flings. No scroll listeners cancelling input. */
+ html.journey.portrait.fling{scroll-snap-type:y proximity}
+ .portrait .post-stop{position:absolute;top:var(--post-stop,587svh);height:1px;width:1px;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
 }
+html:not(.journey) .scene{scroll-margin-top:72px}
+html:not(.journey) .scene.desks .photos{gap:0;display:flex;align-items:center;height:auto;flex-direction:column}
+html:not(.journey) .scene.desks .photos img{width:min(100%,650px);height:auto}
 </style>
 <link rel="stylesheet" href="service-nav.css">
 <script type="module" src="service-nav.js"></script>
@@ -217,7 +239,7 @@ html:not(.journey) .examples{position:relative}
    <div class="writing"><h2 id="intro-title"><span>무엇을 올릴지</span> <span>정하는 일부터</span> <span>고또가 맡습니다.</span></h2><p>매장에서 자주 받는 질문과 새로 들어온 제품, 안경을 맞추는 과정을 게시물로 만듭니다. 사진과 영상을 편집하고 글을 써서 매장 계정에 올립니다.</p></div>
   </section>
   <section id="before" class="scene desks" tabindex="-1" aria-labelledby="before-title">
-   <div class="photos"><img src="acetate/paper-fd764e2a8e.webp" data-art="paper" alt="서류와 모니터를 번갈아 보는 작업 환경" decoding="async" draggable="false" ><img src="acetate/monitors-cadd91f540.webp" data-art="two" alt="두 대의 모니터를 나란히 놓은 책상" decoding="async" draggable="false" ></div>
+   <div class="photos"><img src="acetate/proof-fe248cc99c.webp" data-art="proof" alt="인쇄물과 두 대의 모니터를 번갈아 보는 책상" decoding="async" draggable="false" ><img src="acetate/distance-66341aae6b.webp" data-art="distance" alt="눈에서 모니터까지 작업 거리를 확인하는 연출 예시" decoding="async" draggable="false" ></div>
    <div class="writing"><h2 id="before-title"><span>매장에 오기 전에</span> <span>어떤 상담을 받을 수 있는지</span> <span>보여줍니다.</span></h2><p>같은 사무직이라도 서류와 모니터를 번갈아 보는 분이 있고, 화면 두 대를 나란히 놓고 일하는 분이 있습니다. 사무용 안경을 맞출 때 안경사가 이런 차이를 어떻게 살피는지 짧은 영상으로 소개합니다.</p></div>
   </section>
   <section id="after" class="scene care" tabindex="-1" aria-labelledby="after-title">
@@ -233,6 +255,8 @@ html:not(.journey) .examples{position:relative}
     <div class="album">
      <button type="button" class="prev" aria-label="이전 형식"></button>
      <button type="button" class="play" aria-label="피드 다음 사진"></button>
+     <button type="button" class="leaf back" aria-label="피드 이전 사진" disabled></button>
+     <button type="button" class="leaf forward" aria-label="피드 다음 사진"></button>
      <button type="button" class="next" aria-label="다음 형식"></button>
     </div>
     <div class="captions" aria-live="polite" aria-atomic="true"><p data-alt="주황색, 붉은색, 보라색 렌즈의 겹치는 색">새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p><p hidden data-alt="렌즈와 피팅 기준점, 코받침과 경첩을 살펴보는 과정">안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p><p hidden data-alt="흰 바닥 위에 놓인 투명 안경테">재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p><p hidden data-alt="주황색 출입문으로 찾아가는 길">찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p></div>
@@ -245,10 +269,10 @@ html:not(.journey) .examples{position:relative}
    <p>매장에서 주로 만나는 손님과 알리고 싶은 업무에 맞춰 게시물 주제와 운영 방법을 제안합니다.</p>
    <a href="contact.html?service=instagram">인스타그램 운영 문의하기<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></a>
   </section>
-  <div hidden aria-hidden="true"><img src="acetate/cover-b26b54d9fa.webp" data-art="poster" alt="" decoding="async" draggable="false" ><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/paper-soft-6dca83ff49.webp" data-art="paperSoft" alt="" decoding="async" draggable="false" ><img src="acetate/monitors-soft-e37746f12f.webp" data-art="twoSoft" alt="" decoding="async" draggable="false" ><img src="acetate/round-rim-e40172f2e4.webp" data-art="roundrim" alt="" decoding="async" draggable="false" ><img src="acetate/round-light-6847a0372a.webp" data-art="roundlight" alt="" decoding="async" draggable="false" ><img src="acetate/frame-rim-d381d6dec6.webp" data-art="framerim" alt="" decoding="async" draggable="false" ><img src="acetate/frame-light-b400b7a3f0.webp" data-art="framelight" alt="" decoding="async" draggable="false" ><img src="acetate/vert-rim-b97b81f87b.webp" data-art="vertrim" alt="" decoding="async" draggable="false" ><img src="acetate/vert-light-7068e07854.webp" data-art="vertlight" alt="" decoding="async" draggable="false" ></div>
- </div></div>
+  <div hidden aria-hidden="true"><img src="acetate/cover-b26b54d9fa.webp" data-art="poster" alt="" decoding="async" draggable="false" ><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/arrival-8cb88de203.webp" data-art="arrival" alt="" decoding="async" draggable="false" ><img src="acetate/proof-soft-6ca2a0cce7.webp" data-art="soft" alt="" decoding="async" draggable="false" ><img src="acetate/round-rim-e40172f2e4.webp" data-art="roundrim" alt="" decoding="async" draggable="false" ><img src="acetate/round-light-6847a0372a.webp" data-art="roundlight" alt="" decoding="async" draggable="false" ><img src="acetate/frame-rim-d381d6dec6.webp" data-art="framerim" alt="" decoding="async" draggable="false" ><img src="acetate/frame-light-b400b7a3f0.webp" data-art="framelight" alt="" decoding="async" draggable="false" ><img src="acetate/vert-rim-b97b81f87b.webp" data-art="vertrim" alt="" decoding="async" draggable="false" ><img src="acetate/vert-light-7068e07854.webp" data-art="vertlight" alt="" decoding="async" draggable="false" ></div>
+ </div><div class="post-stop" aria-hidden="true"></div></div>
 </main>
-<script type="module" src="acetate/main-2LGF6GGP.js"></script>
+<script type="module" src="acetate/main-MSICUHBU.js"></script>
 </body>
 </html>
 
