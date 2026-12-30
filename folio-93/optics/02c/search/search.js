@@ -6,7 +6,7 @@
  const section=find('#search'),stage=get('stage'),plate=get('plate'),negative=get('negative');
  const focus=get('focus'),glass=get('glass'),iris=get('iris'),picture=iris.querySelector('picture');
  const heading=get('heading'),terms=get('terms'),tools=get('tools'),guide=get('guide'),glint=get('glint');
- const pen=get('pen'),after=get('exit'),nextRule=find('#writing .flag');
+ const pen=get('pen'),nextRule=find('#writing .w-rule');
  const [back,next]=tools.querySelectorAll('button');
  const rows=[...terms.querySelectorAll('dl>div')],labels=rows.map(r=>r.querySelector('dt').textContent);
  const reel=find('.visit-reel'),visit=find('.visit-stage'),intro=find('#search-intro');
@@ -120,8 +120,10 @@
    return {x:r.left-bounds.left+r.width/2,y:r.top-bounds.top+r.height/2};
   });
   const [seo,,geo]=points;
-  const end=after.getBoundingClientRect(),rule=nextRule.getBoundingClientRect();
-  const line=rule.bottom-end.top;
+  // Measure in the book's coordinate system even if the reader is already pinned.
+  // The rule's wrapper never inherits the title's vertical scroll offset here.
+  const title=nextRule.closest('.w-title'),rule=nextRule.getBoundingClientRect();
+  const line=title.offsetTop-title.offsetHeight/2+rule.top-title.getBoundingClientRect().top+.5;
   const {f,dx,dy,s,shift}=composeGlass(w,h,phone);
   const k=Math.max(start.w/f.w,start.h/f.h);
   const px=start.x+start.w/2+(f.gx-f.w/2)*k,py=start.y+start.h/2+(f.gy-f.h/2)*k;
@@ -178,8 +180,10 @@
   from(pen,{x:geo.x,y:geo.y-height,xPercent:-50,yPercent:-50,opacity:0,rotation:-26,scale:.15},
    {opacity:1,scale:.75,duration:.17},3.82);
   tl.to(pen,{x:gutter,y:-5,rotation:-69,duration:.37},3.99)
-    .to(pen,{x:rule.left,y:line-1,rotation:0,duration:.35},4.36)
-    .to(pen,{x:rule.right,scale:phone?1:2,duration:.29},4.71)
+    .to(pen,{x:rule.left,y:line,rotation:0,duration:.35},4.36)
+    .to(tools,{autoAlpha:0,duration:.19},4.60)
+    .fromTo(nextRule,{scaleX:0,transformOrigin:'left center'},{scaleX:1,duration:.29},4.71)
+    .to(pen,{x:rule.left+nextRule.offsetWidth*.42,scale:phone?.68:1.15,duration:.29},4.71)
     .to(pen,{opacity:0,duration:.09},4.91);
  }
  function ownHeader(on){
@@ -199,10 +203,10 @@
   const t=dist<height?dist/height:dist<released?1+(dist-height)/unit:4+(dist-released)/height;
   const visible=t>0&&t<5;
   stage.style.visibility=visible?'visible':'hidden';
-  const ready=t>.62&&t<4.86;
+  const ready=t>.62&&t<4.82;
   if(stage.inert===ready)stage.inert=!ready;
-  ownHeader(t>.26&&t<4.85);
-  body.classList.toggle('search-unpin',t>4.015&&t<4.85);
+  ownHeader(t>.26&&t<4.99);
+  body.classList.toggle('search-unpin',t>4.015&&t<4.99);
   if(ready&&moveFocus){
    find('#sh').focus({preventScroll:true});moveFocus=false;
   }
