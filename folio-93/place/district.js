@@ -102,7 +102,8 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    $('signs').append(sign);roomButtons.push(sign);
    for(const key of [room,sign]){
      key.onclick=()=>floorAction(i);
-     key.onpointerdown=()=>{if(level<.08)town.dataset.lit=i};
+     // A touch down can be the start of a pan. Only click commits a tap.
+     key.onpointerdown=e=>{if(e.pointerType==='mouse'&&level<.08)town.dataset.lit=i};
      key.onpointerleave=key.onpointerup=key.onpointercancel=()=>delete town.dataset.lit;
    }
    const a=document.createElement('article');a.className='chapter';a.inert=true;
@@ -138,7 +139,8 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
     $('lightbox').setAttribute('aria-label',photo.label+' 대표 사진');
  }
  function resize(opts){
-   width=opts.W;top=opts.top;bottom=opts.bottom;h=opts.H-top-bottom;wide=opts.wide;
+   width=opts.W;top=opts.top;bottom=opts.bottom;h=opts.frameHeight-top-bottom;wide=opts.wide;
+   town.style.setProperty('--h',h/100+'px');
    // Both ends of every move are recomputed from the safe, visible height.
    // The title sits below the shared navigation and above the antenna.
    const mast=50,foot=Math.max(18,h*.032);
@@ -200,7 +202,8 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    sceneTime=pos;pick(pic);
    const arrival=ramp(pos,stops.news,2.847);
    previous.style.opacity=1-arrival;
-   previous.inert=arrival>.2;previous.hidden=arrival===1;
+   previous.inert=arrival>.2;
+   if(previous.hidden!==(arrival===1))previous.hidden=arrival===1;
    town.inert=arrival<.94;
    const a=ramp(pos,2.594,2.975);
    fade(sky,arrival);fade($('celestial'),arrival);fade($('aerial'),arrival);

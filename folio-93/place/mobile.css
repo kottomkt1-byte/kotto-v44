@@ -146,7 +146,7 @@ h1{font-size:min(10.3cqw,4.92dvh);margin-top:min(4.3cqw,2.06dvh)}
 #celestial b.cross{border-radius:0;background:#ffebc7;box-shadow:none;clip-path:polygon(50% 0,57% 42%,100% 50%,57% 58%,50% 100%,43% 58%,0 50%,43% 42%)}
 #celestial b.breathe{animation:twinkle 4.4s infinite ease-in-out alternate}
 @keyframes twinkle{0%{opacity:.1}100%{opacity:.95}}
-#aerial{background:radial-gradient(ellipse at 50% 75%,#21529738 8%,transparent 60%),linear-gradient(to bottom,transparent 91%,#0306199e 100%)}
+#aerial{background:radial-gradient(ellipse at 50% 75%,#21529738 8%,transparent 60%),linear-gradient(to bottom,transparent 91%,#0306199e 98%,#030818 100%)}
 #foundation{position:absolute;left:0;top:0;transform-origin:0 0;width:1530px;height:170px;background:radial-gradient(ellipse at 50% 50%,#000414 12%,#020511c9 44%,#05081400 69%)}
 #theatre{position:absolute;width:911px;height:1726px;transform-origin:0 0;top:0;left:0;will-change:transform}
 #theatre:before{content:"";position:absolute;inset:218px 68px 58px 68px;box-shadow:0 5px 62px 17px #020310ac;border-radius:22px}
@@ -172,7 +172,7 @@ h1{font-size:min(10.3cqw,4.92dvh);margin-top:min(4.3cqw,2.06dvh)}
 #rooms .spec{mix-blend-mode:screen}
 #rooms .lit{position:absolute;inset:0;width:100%;height:100%;outline-offset:-6px!important}
 #rooms .lit:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 60px #ffd7a466;opacity:0;transition:opacity .4s}
-#rooms .lit:is(:focus-visible,:hover):before{opacity:.8}
+#rooms .lit:focus-visible:before{opacity:.8}
 #rooms .pinprick{position:absolute;width:100px;height:100px;margin:-50px;background:radial-gradient(ellipse,#f6fcfff2 0%,#bddcffa1 4%,#9cd6ff57 12%,#6da1d124 27%,transparent 63%);border-radius:50%;animation:glow 4s ease-in-out infinite alternate}
 @keyframes glow{0%,28%{opacity:.48}78%,100%{opacity:.91}}
 .printMount,#lightbox .patina{position:absolute;inset:0;overflow:hidden}
@@ -188,7 +188,10 @@ h1{font-size:min(10.3cqw,4.92dvh);margin-top:min(4.3cqw,2.06dvh)}
 #leaves img{position:absolute;left:-844px;top:-1346px}
 
 html,body{background:#030919}
-#stage{width:min(100%,max(375px,64dvh),560px);background:#040b18;--font:min(var(--w),var(--h)*.493);--step:min(var(--w),var(--h)*.53);--paper:#fbf7ec}
+/* Keep the miniature and its labels on one scale as browser controls retract. */
+#townFrame{height:100vh;height:100svh}
+#stage{width:min(100%,max(375px,64svh),560px);background:#040b18}
+#stage,#nocturne{--font:min(var(--w),var(--h)*.493);--step:min(var(--w),var(--h)*.53);--paper:#fbf7ec}
 #stage:not(.ready){visibility:hidden}
 #prior{background:#c8e0f2}
 #prior button{pointer-events:auto}
@@ -201,7 +204,8 @@ html,body{background:#030919}
 #nocturne button:active{color:#ffd88d}
 #nocturne #signs button:focus-visible{outline-offset:1px}
 #hours,#nocturne #drawer,#signs,#narrative{position:absolute;inset:0}
-#nocturne #hills img{width:max(100%,119dvh);height:67dvh;object-fit:cover}
+#celestial,#aerial{height:100svh}
+#nocturne #hills img{top:33svh;width:max(100%,119svh);height:67svh;object-fit:cover}
 #foundation{opacity:.94}
 #celestial{mask-image:linear-gradient(#000 72%,transparent)}
 #vellum{pointer-events:none}
@@ -219,15 +223,16 @@ html,body{background:#030919}
 .plaque b{font-size:clamp(11px,min(3.37cqw,calc(var(--sign)*.18)),17px);letter-spacing:-.024em;font-weight:680;white-space:nowrap}
 .bracket:first-child .plaque b{letter-spacing:.05em}
 .bracket:last-child .plaque{color:#ffe8b9;background:linear-gradient(#9b3525,#782416);box-shadow:0 0 0 .6px #e3ae74,0 2px 0 #372918,0 3px 6px #0008,0 0 10px #ffbd562d}
-.bracket:active .plaque{transform:rotate(-4deg)}
+@media (hover:hover) and (pointer:fine){
+ .bracket:active .plaque{transform:rotate(-4deg)}
+ #rooms .lit:active:before{opacity:.92}
+}
 #rooms .paint{pointer-events:none}
 #rooms .lit{touch-action:pan-y pinch-zoom}
 #rooms .lit:before{transition:opacity .15s}
-#rooms .lit:hover:before{opacity:0}
-#rooms .lit:active:before{opacity:.92}
 #rooms .pinprick{pointer-events:none}
 #nocturne[data-lit="0"] .paint:not(:nth-child(1)) .shade,#nocturne[data-lit="1"] .paint:not(:nth-child(2)) .shade,#nocturne[data-lit="2"] .paint:not(:nth-child(3)) .shade,#nocturne[data-lit="3"] .paint:not(:nth-child(4)) .shade{opacity:.56!important}
-#captionNight{background:linear-gradient(180deg,#040b19fb 0%,#061021dc 5%,#07112500 14%,#06101d00 38%,#050e21e5 50%,#040b19 57%,#061023 78%,#030b1a 100%)}
+#captionNight{background:linear-gradient(180deg,#040b19fb 0svh,#061021dc 5svh,#07112500 14svh,#06101d00 38svh,#050e21e5 50svh,#040b19 57svh,#061023 78svh,#030b1a 100svh)}
 #narrative{pointer-events:none}
 .chapter{position:absolute;left:var(--edge);right:5%;top:calc(var(--safeT) + min(var(--h) * 68.75,var(--h) * 78 - 56px));text-align:left;pointer-events:none}
 .floorhead{display:flex;align-items:center;gap:.74em;color:#ffd49a;font:550 clamp(14px,calc(3.95 * var(--font)),19px)/1.42 var(--sans)}
@@ -308,7 +313,7 @@ html,body{background:#030919}
 @media(prefers-reduced-motion:reduce){#stage *{transition:none!important;animation:none!important}}
 
 /* Horizontal phones have a separate composition with the lift below the room. */
-#stage.wide{--font:min(.42cqw,calc(.77 * var(--h)));--step:min(.45cqw,calc(.86 * var(--h)))}
+#stage.wide,.wide #nocturne{--font:min(.42cqw,calc(.77 * var(--h)));--step:min(.45cqw,calc(.86 * var(--h)))}
 .wide #nocturne{--edge:var(--pad)}
 .wide #titles{left:3%;right:56%}
 .wide #title2216{font-size:min(3cqw,calc(var(--h)*5.45))}
@@ -316,8 +321,8 @@ html,body{background:#030919}
 .wide #captionNight{background:linear-gradient(90deg,#030b1b 0%,#061021 38%,#061021ee 41%,transparent 55%),linear-gradient(#020915ed 0%,#030c1cc7 10%,transparent 25%,transparent 72%,#030b1df5 87%,#030b1d)}
 .wide .chapter{left:var(--edge);right:54%;top:calc(var(--safeT) + 48px + var(--h)*45)}
 .wide .answer{font-size:clamp(12px,1.895cqw,16px)}
-.wide .plaque{height:min(7dvh,32px)}
-.wide .bracket:before{box-shadow:0 0 1px #071023,0 3.2dvh #917962,0 calc(3.2dvh + 2px) 1px #151926}
+.wide .plaque{height:min(7svh,32px)}
+.wide .bracket:before{box-shadow:0 0 1px #071023,0 3.2svh #917962,0 calc(3.2svh + 2px) 1px #151926}
 .wide #elevator{left:50%;right:var(--edge);height:clamp(48px,calc(14 * var(--h)),64px);bottom:var(--safeB)}
 .wide #sheet{padding:0 var(--pad) max(var(--safeB),10px);display:grid;grid-template-columns:43% 53%;grid-template-rows:50px auto 48px;column-gap:4%;align-items:center}
 .wide #pull{grid-column:1/3;height:50px;padding-top:4px}

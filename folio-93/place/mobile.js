@@ -47,19 +47,25 @@ const lift=1.49,land=2.35,end=2.59;
 let W,H,topPad,bottomPad,pw,layout,wide,hero,finalPhone,nightPhone,arrivalPrint;
 let mode='intro',choice=-1,automatic=false,reverse=false,drag=null,turnTween,actor,travel,pressed=-1;
 let controller,navKeys=false,refreshing=false,ignoreClick=0;
-const state=v=>{mode=v;stage.dataset.state=v};
+const state=v=>{if(mode!==v){mode=v;stage.dataset.state=v}};
 const setText=(key,msg)=>{id(key).textContent=msg};
+let priorNeedsSize=false;
 function size(){
- // The building hides earlier scenes. Restore their layout for measurement
- // when a rotation occurs there and the reader later scrolls back.
- const prior=id('prior'),wasHidden=prior.hidden;
- if(wasHidden)prior.hidden=false;
  wide=innerWidth/innerHeight>1.23&&innerHeight<=560;
  stage.classList.toggle('wide',wide);
  W=stage.clientWidth;H=stage.clientHeight;topPad=id('safe').offsetTop;
  bottomPad=Math.max(0,H-topPad-id('safe').offsetHeight);
  const h=H-topPad-bottomPad;
  stage.style.setProperty('--h',h/100+'px');stage.style.setProperty('--w',W/100+'px');
+ const pad=wide?12+Math.max(id('safe').offsetLeft,W-id('safe').offsetLeft-id('safe').offsetWidth):0;
+ district.resize({W,H,frameHeight:id('townFrame')?.offsetHeight||H,top:topPad,bottom:bottomPad,wide,pad});
+ // Toolbar resizes must not unhide and remeasure the phone under the building.
+ priorNeedsSize=id('prior').hidden;
+ if(!priorNeedsSize)sizePrior();
+}
+function sizePrior(){
+ priorNeedsSize=false;
+ const h=H-topPad-bottomPad;
  const head=topPad+Math.max(wide?56:61,h*(wide?.16:.074));
  const top=wide?topPad+46:head+editor.offsetHeight+Math.max(12,h*.023);
  const space=H-bottomPad-top-Math.max(wide?10:16,h*.041);
@@ -90,7 +96,6 @@ function size(){
  const dayTop=details.offsetTop+details.offsetHeight+11;
  const dayBottom=H-bottomPad-Math.max(16,h*.044);
  const nightBottom=id('afterHours').offsetTop+lines.offsetTop+Math.max(id('late').offsetHeight,id('later').offsetHeight);
- if(wasHidden)prior.hidden=true;
  const hk=wide?Math.min((h-58)/626,W*.00197):Math.min(h*.00086,W*.00198);
  const fk=wide?hk:Math.min(H*.00089,W*.00216,(dayBottom-dayTop)/624);
  const wideY=topPad+Math.max(h*.57,48+hk*370);
@@ -100,8 +105,6 @@ function size(){
  const rim=wide?topPad+48:Math.max(nightBottom+10,topPad+h*.378);
  const nk=wide?Math.min((h-55)/620,W*.00165):Math.min(h*.000965,W*.00236,(H-bottomPad-rim)/624);
  nightPhone={k:nk,y:wide?Math.max(topPad+h*.596,rim+nk*365):Math.max(H-nk*397,rim+nk*365)};
- const pad=wide?12+Math.max(id('safe').offsetLeft,W-id('safe').offsetLeft-id('safe').offsetWidth):0;
- district.resize({W,H,top:topPad,bottom:bottomPad,wide,pad});
 }
 function photo(i,x,y,width,angle,slot=0,alpha=1){
  const src=photos[i],k=width/src.crop;
@@ -268,6 +271,7 @@ function paint(){
  // Browsing enlarges a print. Only a tap chooses the cover.
  if(p>stops.news&&district.paint(p,Math.max(0,choice))){state('town');return}
  if(p<=stops.news)district.exit();
+ if(priorNeedsSize&&!id('prior').hidden)sizePrior();
  if(p>=stops.day&&!inAction()){
     if(choice<0)adopt(0,true);
     q=end;
