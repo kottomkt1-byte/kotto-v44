@@ -53,7 +53,7 @@ h1{font-size:clamp(19px,6.11vw,36px);line-height:1.26;letter-spacing:-.035em}
 .scene{position:relative;color:#0b0a0b;font-family:P,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;word-break:keep-all;overflow:hidden;outline:none}
 .scene h2{line-height:1.103;letter-spacing:-.048em;font-weight:715}
 .scene h2 span{display:block}
-.scene p{font-weight:470;line-height:1.57;letter-spacing:-.019em}
+.scene p{font-weight:470;line-height:1.6;text-wrap:pretty;letter-spacing:-.019em}
 .scene img{display:block;pointer-events:none;user-select:none}
 .scene.desks{background:#090909;color:#fff}
 .scene.care{background:#050711;color:#fff}
@@ -87,18 +87,19 @@ h1{font-size:clamp(19px,6.11vw,36px);line-height:1.26;letter-spacing:-.035em}
 .js .plain-formats,.journey .format-art canvas{display:none}
 .journey h2,.journey .writing p,.journey .modes,.journey .captions,.journey .close p,.journey .close a{position:absolute}
 .journey h2{font-size:calc(59 * var(--u))}
-.journey .work h2{left:5.278%;top:calc(50% - 189 * var(--u));font-size:calc(83 * var(--u));line-height:1.088;font-weight:738}
-.journey .work p{left:5.486%;top:calc(50% + 149 * var(--u));width:max(30.21%,calc(435 * var(--u)));max-width:34%}
-.journey .desks h2{left:4.5833%;bottom:calc(58 * var(--u));line-height:1.14}
-.journey .desks p{width:34.1%;right:4.236%;bottom:calc(60 * var(--u))}
+.journey .work h2{left:5.278%;top:calc(50% - 189 * var(--u));font-size:calc(77 * var(--u));line-height:1.088;font-weight:738}
+.journey .work p{left:5.486%;top:calc(50% + 114 * var(--u));width:max(30.21%,calc(435 * var(--u)));max-width:34%}
+.journey .desks h2{left:5.278%;bottom:calc(58 * var(--u));line-height:1.14}
+.journey .desks p{width:34.1%;right:5.278%;bottom:calc(60 * var(--u))}
 .journey .care h2{left:58.75%;top:calc(50% - 117 * var(--u))}
 .journey .care p{left:58.9583%;width:31.18%;top:calc(50% + 68 * var(--u))}
-.journey .formats h2{left:4.236%;top:7.111%;font-size:calc(47 * var(--u));line-height:1.145;font-weight:685}
-.journey .modes{top:8.778%;right:5%;gap:calc(35 * var(--u));font-size:calc(29 * var(--u))}
-.journey .modes button{min-height:max(45px,calc(52 * var(--u)))}
-.journey .captions{bottom:3.778%;height:7.222%;left:5%;width:90%}
-.journey .close h2{top:6%;left:4.236%;font-size:calc(var(--end-title) * var(--u));line-height:1.05;letter-spacing:-.053em;font-weight:722}
-.journey .close p{bottom:6.89%;left:4.722%;width:35.56%}
+.journey .formats h2{left:5.278%;top:calc(50% - 153 * var(--u));font-size:calc(54 * var(--u));line-height:1.132;font-weight:724}
+.journey .modes{top:calc(50% + 37 * var(--u));left:5.4%;width:39.75%;gap:0;font-size:max(16px,calc(23 * var(--u)))}
+.journey .modes button{min-height:max(44px,calc(60 * var(--u)))}
+.journey .captions{top:calc(50% + max(127 * var(--u),72px));left:5.4%;width:34.8%;text-align:left;justify-content:flex-start}
+.journey .captions p{text-wrap:pretty;font-weight:485}
+.journey .close h2{top:6%;left:5.278%;font-size:calc(var(--end-title) * var(--u));line-height:1.05;letter-spacing:-.053em;font-weight:722}
+.journey .close p{bottom:6.89%;left:5.4%;width:35.56%}
 .journey .close a{right:5.0694%;bottom:6.56%;font-size:calc(32 * var(--u));gap:calc(28 * var(--u));min-height:max(44px,calc(52 * var(--u)))}
 .journey .close svg{width:calc(148 * var(--u))}
 /* Portrait screens keep the image, headline and text in separate vertical bands. */
@@ -111,12 +112,12 @@ h1{font-size:clamp(19px,6.11vw,36px);line-height:1.26;letter-spacing:-.035em}
 .portrait .work h2{font-size:calc(40 * var(--u));line-height:1.08}
 .portrait .desks h2{font-size:calc(29 * var(--u));line-height:1.13}
 .portrait .care h2{font-size:calc(36 * var(--u));line-height:1.13}
-.portrait .formats h2{top:5.806%;font-size:calc(26.2 * var(--u));line-height:1.16}
-.portrait .modes{left:5.3846%;right:5.3846%;top:16.232%;gap:0;font-size:max(16px,calc(20 * var(--u)))}
-.portrait .modes button{min-height:max(45px,calc(45 * var(--u)))}
-.portrait .captions{bottom:5.687%;height:9.48%}
-.portrait .captions p{width:95.73%}
-.portrait .close h2{top:8.057%;font-size:calc(49 * var(--u));line-height:1.105;max-width:calc(348 * var(--u))}
+.portrait .formats h2{top:calc(var(--mast) + 10 * var(--u));font-size:calc(26.7 * var(--u));line-height:1.135}
+.portrait .modes{left:5.3846%;right:5.3846%;width:auto;top:calc(var(--mast) + 87 * var(--u));font-size:max(14px,calc(16 * var(--u)))}
+.portrait .modes button{min-height:44px;min-width:32px}
+.portrait .captions{left:5.3846%;width:89.23%;top:auto;bottom:4.5%;height:8.5%}
+.portrait .captions p{width:100%;text-wrap:balance;line-height:1.44}
+.portrait .close h2{top:8.057%;font-size:calc(44 * var(--u));line-height:1.105;max-width:calc(348 * var(--u))}
 .portrait .close p{left:5.64%;width:83.08%;bottom:22.376%}
 .portrait .close a{left:5.64%;right:5.64%;bottom:max(7.228%,env(safe-area-inset-bottom));font-size:calc(21 * var(--u));min-height:max(46px,calc(50 * var(--u)));gap:6px}
 .portrait .close svg{width:calc(90 * var(--u))}
@@ -157,18 +158,17 @@ html:not(.journey) .captions{min-height:5em}
  .journey .desks p{width:42%}
  .journey .close p{bottom:4%;width:45%}
  .journey .close a{bottom:4%}
- .journey .captions{bottom:4.8%}
+ .journey .captions{top:calc(50% + 68px)}
 }
 
 .refraction{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 html:not(.journey) .refraction,.refraction[hidden]{display:none}
 .inspection{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;bottom:1px;left:50%}
 .formats{-webkit-user-select:none;user-select:none}
-.album{position:absolute;top:var(--album-y);left:0;width:100%;height:var(--album-size);transform:translateY(-50%);display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}
+.album{position:absolute;top:var(--album-y);left:var(--album-x);width:0;height:var(--album-size);transform:translateY(-50%);display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}
 .album button{position:absolute;left:50%;top:50%;pointer-events:auto;touch-action:pan-y pinch-zoom}
 .album .play{height:100%;transform:translate(-50%,-50%);width:calc(var(--album-size)*var(--shape,.8));border-radius:var(--round,6%)}
 .album button:focus-visible{outline-offset:-4px}
-.album .prev,.album .next{cursor:pointer}
 .album .leaf{height:46px;width:44px;transform:translate(-50%,-50%);color:white}
 .album .leaf::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;border-top:2px solid;border-right:2px solid;filter:drop-shadow(0 1px 3px #0b031cce)}
 .album .back{left:calc(50% - .4 * var(--album-size) + 24px)}
@@ -176,7 +176,6 @@ html:not(.journey) .refraction,.refraction[hidden]{display:none}
 .album .back::after{transform:translate(-34%,-50%) rotate(-135deg)}
 .album .forward::after{transform:translate(-66%,-50%) rotate(45deg)}
 .album .leaf:disabled{opacity:0;pointer-events:none}
-:is(.portrait,html:not(.journey)) .album :is(.prev,.next){display:none}
 html:not(.journey) .examples{position:relative}
 .journey .scene.formats:not(.active) button{pointer-events:none}
 .journey .modes{z-index:1}
@@ -184,27 +183,61 @@ html:not(.journey) .examples{position:relative}
 .journey .close a:is(:hover,:focus-visible,:active)::after{transform:scaleX(1)}
 /* Leave room for the shared V44 menu, including in landscape. */
 body[data-key=instagram] header.scrolled.night{color:white}
-body[data-key=instagram] header.scrolled.night::before{background:linear-gradient(#080714bd,transparent)}
+body[data-key=instagram] header.scrolled.night::before{background:linear-gradient(#080714c9,transparent)}
 body[data-key=instagram] header.scrolled.night .brand svg{fill:currentColor}
 body[data-key=instagram] header.scrolled.night #menu{color:inherit}
 body[data-key=instagram] header.scrolled.night :is(a,button){text-shadow:0 1px 8px #08071488}
-.journey:not(.portrait) .formats h2{top:calc(var(--mast) + 12 * var(--u));font-size:calc(43 * var(--u))}
-.journey:not(.portrait) .modes{top:calc(var(--mast) + 30 * var(--u));font-size:calc(26 * var(--u))}
 .journey:not(.portrait) .close h2{top:calc(var(--mast) + 11 * var(--u));font-size:calc(var(--end-title) * var(--u) * .86)}
-.portrait .formats h2{top:calc(var(--mast) + 15 * var(--u));font-size:calc(25.5 * var(--u))}
-.portrait .modes{top:calc(var(--mast) + 92 * var(--u))}
-.portrait .close h2{top:calc(var(--mast) + 21 * var(--u));font-size:calc(45 * var(--u))}
-.portrait .captions{bottom:4.85%}
+.portrait .close h2{top:calc(var(--mast) + 21 * var(--u));font-size:calc(44 * var(--u))}
 .journey .opening{position:relative}
 @media (prefers-reduced-motion:no-preference) {
  body[data-key=instagram] header.scrolled{transition:color .22s}
- /* Only one stop for fast touch flings. No scroll listeners cancelling input. */
+ /* Native proximity stops for touch momentum. Drag events remain passive. */
  html.journey.portrait.fling{scroll-snap-type:y proximity}
  .portrait .post-stop{position:absolute;top:var(--post-stop,587svh);height:1px;width:1px;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
 }
 html:not(.journey) .scene{scroll-margin-top:72px}
 html:not(.journey) .scene.desks .photos{gap:0;display:flex;align-items:center;height:auto;flex-direction:column}
 html:not(.journey) .scene.desks .photos img{width:min(100%,650px);height:auto}
+
+/* Four purpose-drawn controls. Keep the optical colour on the active mark only. */
+.modes button{display:flex;align-items:center;justify-content:center;gap:.345em;white-space:nowrap;line-height:1.2}
+.modes button[aria-selected=true]::after{background:linear-gradient(97deg,#fe8736 0%,#ea145c 46%,#9c18ad 79%,#5926d5 100%)}
+.modes button svg:not(.brand svg){width:1.115em;height:1.115em;stroke-width:1.65;stroke-linejoin:round}
+.modes #format-1 svg path+path{fill:currentColor;stroke:none}
+.journey .close a{font-weight:720;letter-spacing:-.04em}
+.journey .close svg{stroke-width:2.65}
+.portrait .modes button{gap:.23em}
+.album .leaf::after{filter:drop-shadow(0 1px 3px #10020bf2) drop-shadow(0 0 6px #11031588)}
+.album button:focus-visible{outline:2px solid white;box-shadow:inset 0 0 0 5px #5d2358}
+@media(max-width:393px) {
+ body[data-key=instagram] header .guide{white-space:nowrap}
+}
+@media(min-width:366px) and (max-width:387px){
+ body[data-key=instagram] header a.guide{gap:3px}
+ body[data-key=instagram] header a.brand svg{width:85px}
+}
+@media(max-width:350px){
+ .modes button{font-size:13px;min-width:32px;gap:.18em}
+ .portrait .modes{top:calc(var(--mast) + 76 * var(--u))}
+}
+@media(max-height:610px) and (orientation:portrait){
+ .portrait .scene p{line-height:1.415}
+ .portrait .captions{bottom:3.75%;height:8.75%}
+ .portrait .writing p{margin-top:14px}
+ .portrait .close p{bottom:19%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .journey .formats h2{top:calc(50% - 125 * var(--u))}
+ .journey .modes{font-size:13.5px;top:calc(50% + 6 * var(--u))}
+ .journey .captions{top:calc(50% + 49px);font-size:13px;width:40%}
+ .journey .close a{font-size:17px}
+}
+@media (min-aspect-ratio:109/100) and (max-aspect-ratio:7/5){
+ .journey .formats h2{font-size:calc(51 * var(--u))}
+ .journey .captions{width:38%}
+}
+.portrait .is-map .album .play{max-width:89vw;max-height:89vw}
 </style>
 <link rel="stylesheet" href="service-nav.css">
 <script type="module" src="service-nav.js"></script>
@@ -239,7 +272,7 @@ html:not(.journey) .scene.desks .photos img{width:min(100%,650px);height:auto}
    <div class="writing"><h2 id="intro-title"><span>무엇을 올릴지</span> <span>정하는 일부터</span> <span>고또가 맡습니다.</span></h2><p>매장에서 자주 받는 질문과 새로 들어온 제품, 안경을 맞추는 과정을 게시물로 만듭니다. 사진과 영상을 편집하고 글을 써서 매장 계정에 올립니다.</p></div>
   </section>
   <section id="before" class="scene desks" tabindex="-1" aria-labelledby="before-title">
-   <div class="photos"><img src="acetate/proof-fe248cc99c.webp" data-art="proof" alt="인쇄물과 두 대의 모니터를 번갈아 보는 책상" decoding="async" draggable="false" ><img src="acetate/distance-66341aae6b.webp" data-art="distance" alt="눈에서 모니터까지 작업 거리를 확인하는 연출 예시" decoding="async" draggable="false" ></div>
+   <div class="photos"><img src="acetate/proof-fe248cc99c.webp" data-art="proof" alt="인쇄물과 두 대의 모니터를 번갈아 보는 책상" decoding="async" draggable="false" ><img src="acetate/gaze-f64c298f1a.webp" data-art="gaze" alt="인쇄물을 들고 화면을 살피는 작업 장면" decoding="async" draggable="false" ></div>
    <div class="writing"><h2 id="before-title"><span>매장에 오기 전에</span> <span>어떤 상담을 받을 수 있는지</span> <span>보여줍니다.</span></h2><p>같은 사무직이라도 서류와 모니터를 번갈아 보는 분이 있고, 화면 두 대를 나란히 놓고 일하는 분이 있습니다. 사무용 안경을 맞출 때 안경사가 이런 차이를 어떻게 살피는지 짧은 영상으로 소개합니다.</p></div>
   </section>
   <section id="after" class="scene care" tabindex="-1" aria-labelledby="after-title">
@@ -248,18 +281,16 @@ html:not(.journey) .scene.desks .photos img{width:min(100%,650px);height:auto}
   </section>
   <section id="formats" class="scene formats" tabindex="-1" aria-labelledby="formats-title">
    <h2 id="formats-title"><span>안경원에서 어떤 일이 있는지</span> <span>사진과 영상으로 전합니다.</span></h2>
-   <div class="modes" role="tablist" aria-label="인스타그램 운영 형식"><button type="button" role="tab" id="format-0" aria-controls="format-view" aria-selected="true" tabindex="0">피드</button><button type="button" role="tab" id="format-1" aria-controls="format-view" aria-selected="false" tabindex="-1">릴스</button><button type="button" role="tab" id="format-2" aria-controls="format-view" aria-selected="false" tabindex="-1">스토리</button><button type="button" role="tab" id="format-3" aria-controls="format-view" aria-selected="false" tabindex="-1">하이라이트</button></div>
+   <div class="modes" role="tablist" aria-label="인스타그램 운영 형식"><button type="button" role="tab" id="format-0" aria-controls="format-view" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg>피드</button><button type="button" role="tab" id="format-1" aria-controls="format-view" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 9h18M7 3l4 6m3-6 4 6"/><path d="M10.5 11.7v6l5-3z" fill="currentColor" stroke="none"/></svg>릴스</button><button type="button" role="tab" id="format-2" aria-controls="format-view" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.3 5.3a9.5 9.5 0 1 1 0 13.4M3 9l-.45 2M2.65 14l.7 1.75M8 12h8m-4-4v8"/></svg>스토리</button><button type="button" role="tab" id="format-3" aria-controls="format-view" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M12 6.4l1.6 3.6 3.9.35-3 2.65.95 3.95L12 14.9 8.55 17l.95-4-3-2.65 3.9-.35z"/></svg>하이라이트</button></div>
    <div class="examples" id="format-view" role="tabpanel" aria-labelledby="format-0">
-    <div class="format-art" role="img" aria-label="주황색, 붉은색, 보라색 렌즈의 겹치는 색"><canvas aria-hidden="true"></canvas></div>
-    <video muted playsinline preload="none" class="inspection" data-file="acetate/inspection-dfc458459b.mp4" aria-hidden="true" tabindex="-1"></video>
+    <div class="format-art" role="img" aria-label="인쇄물과 화면을 번갈아 보는 사람과 사무용 렌즈 선택 방법"><canvas aria-hidden="true"></canvas></div>
+    <video muted playsinline preload="none" class="inspection" data-file="acetate/inspection-751005f539.mp4" aria-hidden="true" tabindex="-1"></video>
     <div class="album">
-     <button type="button" class="prev" aria-label="이전 형식"></button>
      <button type="button" class="play" aria-label="피드 다음 사진"></button>
      <button type="button" class="leaf back" aria-label="피드 이전 사진" disabled></button>
      <button type="button" class="leaf forward" aria-label="피드 다음 사진"></button>
-     <button type="button" class="next" aria-label="다음 형식"></button>
     </div>
-    <div class="captions" aria-live="polite" aria-atomic="true"><p data-alt="주황색, 붉은색, 보라색 렌즈의 겹치는 색">새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p><p hidden data-alt="렌즈와 피팅 기준점, 코받침과 경첩을 살펴보는 과정">안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p><p hidden data-alt="흰 바닥 위에 놓인 투명 안경테">재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p><p hidden data-alt="주황색 출입문으로 찾아가는 길">찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p></div>
+    <div class="captions" aria-live="polite" aria-atomic="true"><p data-alt="인쇄물과 화면을 번갈아 보는 사람과 사무용 렌즈 선택 방법">새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</p><p hidden data-alt="렌즈와 피팅 기준점, 코받침과 경첩을 살펴보는 과정">안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</p><p hidden data-alt="흰 바닥 위에 놓인 투명 안경테">재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</p><p hidden data-alt="주황색 출입문으로 찾아가는 길">찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</p></div>
    </div>
    <dl class="plain-formats"><dt>피드</dt><dd>새로 들어온 제품과 렌즈 선택 방법을 사진과 글로 소개합니다.</dd><dt>릴스</dt><dd>안경을 가공하고 얼굴에 맞춰 조정하는 과정을 짧은 영상으로 보여줍니다.</dd><dt>스토리</dt><dd>재입고 소식이나 임시 휴무처럼 제때 알려야 할 내용을 전합니다.</dd><dt>하이라이트</dt><dd>찾아오시는 길과 주차 안내를 한곳에 모아 둡니다.</dd></dl>
   </section>
@@ -269,10 +300,10 @@ html:not(.journey) .scene.desks .photos img{width:min(100%,650px);height:auto}
    <p>매장에서 주로 만나는 손님과 알리고 싶은 업무에 맞춰 게시물 주제와 운영 방법을 제안합니다.</p>
    <a href="contact.html?service=instagram">인스타그램 운영 문의하기<svg viewBox="0 0 98 22" aria-hidden="true"><path d="M0 11H94 M84 1L94 11L84 21"/></svg></a>
   </section>
-  <div hidden aria-hidden="true"><img src="acetate/cover-b26b54d9fa.webp" data-art="poster" alt="" decoding="async" draggable="false" ><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/arrival-8cb88de203.webp" data-art="arrival" alt="" decoding="async" draggable="false" ><img src="acetate/proof-soft-6ca2a0cce7.webp" data-art="soft" alt="" decoding="async" draggable="false" ><img src="acetate/round-rim-e40172f2e4.webp" data-art="roundrim" alt="" decoding="async" draggable="false" ><img src="acetate/round-light-6847a0372a.webp" data-art="roundlight" alt="" decoding="async" draggable="false" ><img src="acetate/frame-rim-d381d6dec6.webp" data-art="framerim" alt="" decoding="async" draggable="false" ><img src="acetate/frame-light-b400b7a3f0.webp" data-art="framelight" alt="" decoding="async" draggable="false" ><img src="acetate/vert-rim-b97b81f87b.webp" data-art="vertrim" alt="" decoding="async" draggable="false" ><img src="acetate/vert-light-7068e07854.webp" data-art="vertlight" alt="" decoding="async" draggable="false" ></div>
+  <div hidden aria-hidden="true"><img src="acetate/microfiber-a51a9f1a39.webp" data-art="weave" alt="" decoding="async" draggable="false" ><img src="acetate/cover-b26b54d9fa.webp" data-art="poster" alt="" decoding="async" draggable="false" ><img src="acetate/feed-19f3706377.webp" data-art="feed" alt="" decoding="async" draggable="false" ><img src="acetate/door-142ca90a1b.webp" data-art="door" alt="" decoding="async" draggable="false" ><img src="acetate/arrival-8cb88de203.webp" data-art="arrival" alt="" decoding="async" draggable="false" ><img src="acetate/proof-soft-6ca2a0cce7.webp" data-art="soft" alt="" decoding="async" draggable="false" ></div>
  </div><div class="post-stop" aria-hidden="true"></div></div>
 </main>
-<script type="module" src="acetate/main-MSICUHBU.js"></script>
+<script type="module" src="acetate/main-LFXGIOXR.js"></script>
 </body>
 </html>
 
