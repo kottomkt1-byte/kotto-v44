@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0c0b">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../folio-93/silver.svg">
+<title>Paris · 고또마케팅</title>
+<style>
+@font-face{font-family:Kotto;src:url(../../folio-93/optics/type.woff2) format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:Instrument;src:url(../../iris/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+*{box-sizing:border-box}html{background:#0e0c0b;color:#f0e8dd;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;font:14px/1.3 Kotto,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.022em;color:#efe7dc}
+button,a,input{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:none;padding:0;border:0}a{text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #edcda6;outline-offset:3px}
+main{--height:calc(100svh - 152px);width:min(94vw,1760px,calc(var(--height)*16/9));margin:auto;padding:10px 0 15px}
+main.portrait{width:min(94vw,660px)}
+header,footer,nav,.brand,.word,.tools{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:14px}
+header{height:66px}nav{gap:clamp(16px,2vw,31px);font-size:14px}
+nav a{padding:10px 0 9px;color:#a8a29c;border-bottom:1px solid transparent}
+nav a[aria-current]{color:#faf5ef;border-color:#d4b48d}
+nav small{font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-left:6px}
+.brand{gap:17px}.word{gap:8px;font-size:13px;font-weight:650;letter-spacing:.17em}.word svg{width:24px;height:28px}
+h1{margin:0;font:italic 31px/1 Instrument,Georgia,serif;letter-spacing:-.02em}
+.screen{display:flex;justify-content:center;align-items:center;width:100%;position:relative}
+video{display:block;border:0;background:#0a0908;width:100%;aspect-ratio:16/9;object-fit:contain;cursor:pointer;max-height:var(--height)}
+.portrait video{width:min(100%,calc(var(--height)*9/16));height:auto;aspect-ratio:9/16}
+video:fullscreen{width:100%;max-height:none;height:100%;object-fit:contain}
+footer{min-height:61px}.tools{gap:15px}
+button svg,a svg{display:block;fill:currentColor;width:18px;height:18px}
+button,.direct{display:grid;place-items:center;min-height:42px;min-width:25px}
+#play .pause,#play .repeat,#play.running .resume,#play.ended .resume{display:none}
+#play.running .pause,#play.ended .repeat{display:block}
+input[type=range]{margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,#e4c5a0 var(--t,0%),#4c423c var(--t,0%)) center/100% 2px no-repeat;height:40px;width:0;min-width:30px;flex:1}
+input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#ead6bb}
+input::-moz-range-thumb{width:10px;height:10px;border:none;border-radius:50%;background:#ead6bb}
+time{color:#b4aba0;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}time span{color:#faf4ec}
+#save{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;color:#dec6ab;min-height:42px}
+#save svg{width:15px;height:15px}
+#full svg,#save svg,.repeat{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#notice{font-size:14px;text-align:center;color:#e8c9aa;margin:0 0 15px;word-break:keep-all}
+#notice a,noscript a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){
+ main,main.portrait{--height:calc(100svh - 126px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+ header,footer{margin:0 max(15px,env(safe-area-inset-right)) 0 max(15px,env(safe-area-inset-left));gap:10px}
+ .brand{gap:10px}.word{font-size:11px;gap:5px}.word svg{width:20px;height:22px}h1{font-size:26px}
+ nav{font-size:13px;gap:18px}nav small{font-size:10px;margin-left:3px}
+ .tools{gap:11px}header{height:57px}footer{min-height:58px}
+ time{font-size:11px}#save{font-size:11px;gap:2px}
+}
+@media(max-width:380px){nav small{display:none}.tools{gap:6px}}
+@media(max-height:520px) and (orientation:landscape){
+ main,main.portrait{--height:calc(100svh - 49px);width:100%;padding:0}
+ header{display:none}footer{min-height:47px;margin:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+<header>
+<div class="brand"><div class="word">
+<svg aria-hidden="true" viewBox="0 0 45 50"><g fill="none" stroke="currentColor"><ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/><path d="M15 4v42m1-18L36 5M21 22l14 18q3 4 8 3" stroke-width="1.7"/><path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/></g><path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/></svg>KOTTO</div><h1 lang="fr">Paris</h1></div>
+<nav aria-label="영상 비율"><a href="?v=pc" id="pc">PC <small>16∶9</small></a><a href="?v=mobile" id="mobile">모바일 <small>9∶16</small></a></nav>
+</header>
+<div class="screen"><video id="film" playsinline autoplay preload="auto" muted disablepictureinpicture aria-label="셀린느 트리옹프 01 렌즈부터 파리의 안경원까지"></video></div>
+<footer>
+<button id="play" aria-label="재생">
+<svg class="resume" viewBox="0 0 20 20"><path d="M4 2 18 10 4 18Z"/></svg>
+<svg class="pause" viewBox="0 0 20 20"><path d="M4 2H8V18H4ZM12 2H16V18H12Z"/></svg>
+<svg class="repeat" viewBox="0 0 20 20"><path d="M2 3v5h5M2.6 7.2A7.9 7.9 0 1 1 3 14"/></svg>
+</button>
+<input type="range" id="timeline" min="0" max="12.5" step=".001" value="0" aria-label="영상 재생 위치">
+<time><span id="clock">0.0</span> / 12.5</time>
+<div class="tools"><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button>
+<a id="save" href="Paris-PC.mp4" download>MP4<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2V13M5 8L10 13 15 8M3 15V18H17V15"/></svg></a></div>
+</footer>
+<p id="notice" role="status" hidden>재생이 멈췄다면 <a id="direct" href="Paris-PC.mp4">MP4를 직접 열어 주세요.</a></p>
+<noscript><a href="Paris-PC.mp4">PC 영상</a>　<a href="Paris-Mobile.mp4">모바일 영상</a></noscript>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const video=el('film'),bar=el('timeline'),play=el('play');
+const requested=new URLSearchParams(location.search).get('v');
+const portrait=requested==='mobile'||(requested!=='pc'&&matchMedia('(orientation:portrait)').matches);
+const mode=portrait?'Mobile':'PC';
+const file='Paris-'+mode+'.mp4';
+document.title='Paris · '+(portrait?'모바일':'PC')+' | 고또마케팅';
+el('stage').classList.toggle('portrait',portrait);
+el(mode.toLowerCase()).setAttribute('aria-current','page');
+el('save').href=el('direct').href=file;
+el('save').download='KOTTO-'+file;
+let raf=0,painted=-1;
+function render(){
+  const t=video.ended?12.5:video.currentTime;
+  const frame=Math.floor(t*24);
+  if(frame===painted)return;
+  painted=frame;
+  const label=t.toFixed(1);
+  if(label!==el('clock').textContent){
+    el('clock').textContent=label;
+    bar.setAttribute('aria-valuetext',label+'초');
+  }
+  bar.value=t;
+  bar.style.setProperty('--t',(t*8)+'%');
+}
+function tick(){render();if(!video.paused&&!video.ended)raf=requestAnimationFrame(tick)}
+function state(){
+  cancelAnimationFrame(raf);
+  play.className=video.ended?'ended':video.paused?'':'running';
+  play.setAttribute('aria-label',video.ended?'다시 재생':video.paused?'재생':'일시 정지');
+  tick();
+}
+function toggle(){
+  if(video.ended)video.currentTime=0;
+  if(video.paused)video.play().catch(state);
+  else video.pause();
+}
+video.onclick=play.onclick=toggle;
+for(const event of ['playing','pause','ended','loadedmetadata'])video.addEventListener(event,state);
+video.addEventListener('seeked',render);
+video.addEventListener('error',()=>el('notice').hidden=false);
+bar.oninput=()=>{video.currentTime=bar.valueAsNumber;render()};
+el('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(video.requestFullscreen)await video.requestFullscreen();
+    else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+    else location.assign(file);
+  }catch{if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();else location.assign(file)}
+};
+document.addEventListener('keydown',event=>{
+  if(event.target.matches('button,a,input')||event.metaKey||event.ctrlKey||event.altKey)return;
+  if(event.code==='Space'){event.preventDefault();toggle()}
+  if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+    event.preventDefault();video.pause();
+    video.currentTime=Math.max(0,Math.min(12.5,(Math.round(video.currentTime*24)+(event.key==='ArrowRight'?1:-1))/24));
+  }
+});
+video.poster='Paris-'+mode+'.webp';
+video.muted=true;
+video.src=file;
+</script>
+</body></html>
