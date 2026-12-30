@@ -1,3 +1,4 @@
+import {createRewind} from './rewind.js?v=44.13';
 import {shared,exposure,linkSpray,makeSpray} from './tide.js?v=44.8';
 // The registered photograph, moving reflection, and opening to the field
 // share a single canvas and camera, in CSS pixel coordinates.
@@ -17,6 +18,8 @@ uniform sampler2D windowPlate;
 uniform sampler2D swell;
 uniform sampler2D nextStill;
 uniform sampler2D drift;
+uniform sampler2D rewindPage;
+uniform vec2 rewindCell;
 uniform vec2 driftTile;
 uniform float dissolve;
 uniform vec4 film;
@@ -43,13 +46,29 @@ ${shared}
 ${exposure}
 // Project both the last exposure and the film onto the same camera plane.
 // Extra headroom in portrait is sampled from the open sky beside the sails.
+// The two mobile cuts use studio-range BT.709. Clamp each component to
+// half a texel inside its own tile, including during the full-screen zoom.
+vec3 rewindColor(vec2 uv){
+  vec2 dim=vec2(textureSize(rewindPage,0))/vec2(4.,6.);
+  vec2 edge=1./dim;
+  vec2 cell=rewindCell*.25;
+  vec2 luma=clamp(uv,edge*.5,1.-edge*.5)/vec2(4.,6.);
+  vec2 chroma=clamp(uv,edge,1.-edge)/vec2(8.,12.)+vec2(0.,1./6.);
+  // These WebP sheets encode neutral Cr as 127. Restore the two code
+  // values lost when the browser expands their single red channel.
+  const float bias=2.;
+  float y=(textureLod(rewindPage,cell+luma,0.).r*255.+bias-16.)/219.;
+  float u=(textureLod(rewindPage,cell+chroma,0.).r*255.+bias-128.)/224.;
+  float v=(textureLod(rewindPage,cell+chroma+vec2(.125,0.),0.).r*255.+bias-128.)/224.;
+  return clamp(vec3(y+1.5748*v,y-.18732*u-.46812*v,y+1.8556*u),0.,1.);
+}
 vec4 clearing(vec2 p){
   float a=road.x, leave=road.y;
   vec2 raw=filmUV(p);
   if(a<.001){
     float rim=.729-.496*pow(clamp(raw.x,0.,1.),1.6);
     float light=bell((raw.y-rim)*92.)*bell((pos.x-.55-.34*control.x)*6.);
-    return vec4(seaTone(waves(raw))+light*S(.58,.88,beat.x)*vec3(.065,.061,.05),1.);
+    return vec4(seaTone(rewindCell.x>=0.?rewindColor(raw):waves(raw))+light*S(.58,.88,beat.x)*vec3(.065,.061,.05),1.);
   }
   // Never expose the source's upper crop until BOTH tips clear it (frame 309).
   float ride=S(1.067,1.174,road.w)*S(.853,.896,a);
@@ -72,7 +91,8 @@ vec4 clearing(vec2 p){
   vec3 c;
   if(beat.y>=1.) c=texture(scene,uv).rgb;
   else {
-    if(driftTile.x<0.) c=waves(st);
+    if(rewindCell.x>=0.) c=rewindColor(st);
+    else if(driftTile.x<0.) c=waves(st);
     else {
       // 16 x 8 midpoint motion fields, each 80 x 45. The portrait cut
       // is the centre crop of the same film. One unit is a 1600px pixel.
@@ -169,7 +189,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
     }
     spray=makeSpray(gl,dots);
     gl.useProgram(program);
-    params=['viewport','lens','plate','control','road','film','beat','dissolve','accent','driftTile'].map(key=>gl.getUniformLocation(program,key));
+    params=['viewport','lens','plate','control','road','film','beat','dissolve','accent','driftTile','rewindCell'].map(key=>gl.getUniformLocation(program,key));
     function surface(slot,name){
       const texture=gl.createTexture();
       gl.activeTexture(gl.TEXTURE0+slot);
@@ -185,6 +205,8 @@ export function glassView(canvas,img,notify,windowImage,handheld){
     plateB=surface(2,'nextStill');
     portalMap=surface(3,'windowPlate');
     const drift=surface(4,'drift');
+    surface(5,'rewindPage');
+    render.rewind?.attach(gl);
     driftReady=false;
     if(!navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType||'')){
       // Upload once during lens warm-up. A missing map falls back to the
@@ -205,7 +227,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
     }
     return true;
   }
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();notify()});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();render.rewind?.attach(null);notify()});
   canvas.addEventListener('webglcontextrestored',()=>{gl=params=src=portalSrc=lastImage=lastB=undefined;lastFrame=-1;previous='';failed=false;notify()});
   img.addEventListener('load',notify);
   windowImage.addEventListener('load',notify);
@@ -261,7 +283,12 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       if(!init())return false;
       const [progress,cross]=beat;
       if(road[3]<.34&&!portalTexture())return false;
-      if(cross<1){
+      const direct=source?.page;
+      if(direct){
+        gl.activeTexture(gl.TEXTURE5);
+        gl.bindTexture(gl.TEXTURE_2D,direct);
+        filmRatio=w/h<=.75?1:16/9;
+      }else if(cross<1){
         const {image,frame,fresh}=source;
         if(!image)return false;
         const width=image.displayWidth||image.videoWidth||image.naturalWidth;
@@ -321,11 +348,12 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       // During the full-screen film, redraw for a decoded frame or a change in
       // reflection. A 120 Hz display does not need five copies of a 24 Hz frame.
       const onlyFilm=road[3]>=.469&&cross===0;
-      const delivered=lastFrame+(source?.blend||0);
-      const frameTime=onlyFilm&&lastFrame>=0?Math.min(1,delivered/192):progress;
-      const key=onlyFilm?[width,height,...film,lastFrame,lastFrame<0?road[0]:0,road[3]>1.067?road[3]:0,source?.blend,
+      const frameId=direct?source.frame:lastFrame;
+      const delivered=frameId+(source?.blend||0);
+      const frameTime=onlyFilm&&frameId>=0?Math.min(1,delivered/192):progress;
+      const key=onlyFilm?[width,height,...film,frameId,!!direct,frameId<0?road[0]:0,road[3]>1.067?road[3]:0,source?.blend,
         frameTime>.58?angle[0]:0,frameTime>.58?angle[1]:0].join('/'):
-        [width,height,...circle,...box,...angle,...road,...film,...accent,lastFrame,cross,source?.blend].join('/');
+        [width,height,...circle,...box,...angle,...road,...film,...accent,frameId,!!direct,cross,source?.blend].join('/');
       if(key===previous)return true;
       previous=key;
       if(width!==canvas.width||height!==canvas.height){
@@ -339,13 +367,15 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       gl.uniform4fv(params[2],box);
       gl.uniform3fv(params[3],angle);
       // Keep the camera in step with the frame actually delivered by the decoder.
-      const stage = onlyFilm && lastFrame>=0 ? Math.min(1,Math.max(0,(delivered-184)/143)) : road[0];
+      const stage = onlyFilm && frameId>=0 ? Math.min(1,Math.max(0,(delivered-184)/143)) : road[0];
       gl.uniform4f(params[4],stage,road[1],road[2],road[3]);
       gl.uniform4fv(params[5],film);
       gl.uniform2f(params[6],frameTime,cross);
       gl.uniform1f(params[7],source?.blend||0);
       gl.uniform4fv(params[8],accent);
-      const tile=lastFrame-184;
+      const id=direct?source.cell:-1;
+      gl.uniform2f(params[10],id%4,Math.floor(id/4));
+      const tile=frameId-184;
       const moving=driftReady && source?.blend && tile>=0 && tile<128;
       gl.uniform2f(params[9],moving?tile%16:-1,moving?Math.floor(tile/16):0);
       gl.drawArrays(gl.TRIANGLES,0,3);
@@ -357,6 +387,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       failed=true;console.warn('Using the static lens mask.',error);return false;
     }
   }
+  render.rewind=handheld?createRewind():null;
   render.prepare=linkOnly=>{
     if(failed)return;
     try{
