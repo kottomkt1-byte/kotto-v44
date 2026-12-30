@@ -1,5 +1,5 @@
 // Page-anchored ink. The first sheet is continuous across the photograph
-// and the client section. The exposed lower sheet starts below #principles.
+// and the client section. Only About has a second sheet below #principles.
 export function cursorInk(reduced) {
   const $ = (selector) => document.querySelector(selector);
   const photo = $(".paper>img"),
@@ -228,9 +228,11 @@ export function cursorInk(reduced) {
       const css = getComputedStyle(sheet, "::before");
       const height = parseFloat(css.height),
         top = parseFloat(css.top);
-      const width = compact ? height * aspect : w;
-      if (compact) ctx.drawImage(plaster, 0, 0, w * 2.85, (w * 2.85) / aspect);
-      ctx.drawImage(plaster, (w - width) * 0.57, top, width, height);
+      // Contact uses one full-bleed sheet. Match its CSS cover crop even when width sets the scale.
+      const coverSheet = css.backgroundSize === "cover";
+      const width = coverSheet ? Math.max(w, height * aspect) : compact ? height * aspect : w;
+      if (compact && !coverSheet) ctx.drawImage(plaster, 0, 0, w * 2.85, (w * 2.85) / aspect);
+      ctx.drawImage(plaster, (w - width) * 0.57, top, width, coverSheet ? width / aspect : height);
     } else {
       const width = compact ? Math.max(w, 760) : w;
       ctx.drawImage(plaster, (w - width) * 0.67, h - width / aspect, width, width / aspect);
@@ -249,6 +251,10 @@ export function cursorInk(reduced) {
     function cover(x, y) {
       if (!first || x < 0 || x >= 1672 || y < 0 || y >= 941) return 0;
       const d = (tilt * x + y) / (tilt * 1672 + 941);
+      if (!lower) {
+        // The smaller photograph on Contact fades into the paper on all four sides.
+        return smooth(y / 133) * smooth((941 - y) / 225) * smooth(x / 502) * smooth((1672 - x) / 86);
+      }
       return (compact ? smooth(y / 130) : 1) * (1 - smooth((y - 706) / 232)) * (1 - smooth((d - 0.732) / 0.116));
     }
     const pick = (x, y) => src[4 * (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) + 1];
@@ -485,7 +491,7 @@ export function cursorInk(reduced) {
     if (!ready || reduced()) return;
     const art = photo.getBoundingClientRect(),
       bounds = sheet.getBoundingClientRect();
-    const base = document.body.getBoundingClientRect().bottom - contact.getBoundingClientRect().top;
+    const base = lower ? document.body.getBoundingClientRect().bottom - contact.getBoundingClientRect().top : 0;
     const geometry = [
       bounds.width,
       bounds.height,
@@ -496,11 +502,11 @@ export function cursorInk(reduced) {
       compact.matches,
     ].join(",");
     if (!art.width || geometry === key) return;
-    lower.style.height = base + "px";
+    if (lower) lower.style.height = base + "px";
     topInk?.reset();
     bottomInk?.reset();
     topInk = makeSurface(upper, art, compact.matches);
-    bottomInk = makeSurface(lower, art, compact.matches);
+    if (lower) bottomInk = makeSurface(lower, art, compact.matches);
     key = geometry;
     hero.dataset.ink = "ready";
     if (lastEvent) {
@@ -522,9 +528,9 @@ export function cursorInk(reduced) {
     const y = e.clientY,
       rect = upper.getBoundingClientRect();
     if (y >= rect.top && y < rect.bottom) {
-      bottomInk.end();
+      bottomInk?.end();
       topInk.draw(e);
-    } else if (y >= lower.getBoundingClientRect().top) {
+    } else if (lower && y >= lower.getBoundingClientRect().top) {
       topInk.end();
       bottomInk.draw(e);
     } else end();
@@ -558,7 +564,7 @@ export function cursorInk(reduced) {
   window.addEventListener("resize", relayout, { passive: true });
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(relayout);
-    for (const node of [sheet, photo, contact, $("footer")]) observer.observe(node);
+    for (const node of [sheet, photo, contact, $("footer")]) if (node) observer.observe(node);
   }
   fibre.src = new URL("./absorption.webp", import.meta.url).href;
   plaster.src = new URL("./relief.webp", import.meta.url).href;
@@ -569,7 +575,8 @@ export function cursorInk(reduced) {
       layout();
     })
     .catch((e) => {
-      upper.hidden = lower.hidden = true;
+      upper.hidden = true;
+      if (lower) lower.hidden = true;
       console.warn(e);
     });
   return () => {

@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>광고 문의 · 고또마케팅</title>
 
-<link rel="preload" as="font" type="font/woff2" href="book44.woff2" crossorigin>
+<meta name="theme-color" content="#f8f7f5">
+<meta name="description" content="안경 관련 기업과 안경원의 광고, 콘텐츠 제작과 채널 운영을 상담합니다. 문의 양식이나 카카오톡, 이메일로 연락해 주세요.">
+<link rel="preload" as="font" type="font/woff2" href="about/serif.woff2?v=ivory" crossorigin>
+<link rel="preload" as="image" href="about/cover.webp">
 <link href="directory.css" rel="stylesheet"><link href="v44.css" rel="stylesheet"><style>
 @view-transition{navigation:auto}
 @keyframes kotto-out{to{opacity:0}}
@@ -66,11 +69,26 @@
 })();
 </script>
 
-<script defer src="v44.js?v=routes-1"></script><link href="contact.css?v=place-1" rel="stylesheet">
-<script defer blocking="render" src="contact.js?v=place-1"></script>
-<script defer src="afterhours/inquiry.js?v=routes-1"></script>
-<script defer src="acetate/inquiry.js?v=routes-1"></script>
-<script type="module" src="lookbook/inquiry.js?v=routes-2"></script></head><body data-edition="contact" data-key="contact" class="">
+<script defer src="v44.js?v=routes-1"></script><link href="contact.css?v=ivory-2" rel="stylesheet">
+<script defer src="vendor/email.min.js"></script>
+<script defer src="contact.js?v=ivory-2"></script>
+<script type="module">
+  import { cursorInk } from "./about/relief.js?v=contact-2";
+
+  const root = document.documentElement;
+  // The V44 motion control also follows the device's reduced motion setting.
+  const paused = () => root.classList.contains("paused");
+  let refresh;
+  function syncInk() {
+    if (!refresh && !paused()) refresh = cursorInk(paused);
+    else refresh?.();
+  }
+  syncInk();
+  new MutationObserver(syncInk).observe(root, { attributes: true, attributeFilter: ["class"] });
+</script>
+<script defer src="afterhours/inquiry.js?v=ivory-1"></script>
+<script defer src="acetate/inquiry.js?v=ivory-1"></script>
+<script type="module" src="lookbook/inquiry.js?v=ivory-1"></script></head><body data-edition="contact" data-key="contact">
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="seal" viewBox="0 0 45 50">
       <g fill="none" stroke="currentColor">
         <ellipse cx="21" cy="25" rx="19" ry="22.5" stroke-width="1.35"/>
@@ -78,34 +96,141 @@
         <path d="M9 5h13M9 45h13M29 5h12" stroke-width="1.25"/>
       </g>
       <path d="M14 4h3v42h-3zM20.5 21l14 17q5 6 10 5-5 3-11-1l-15-18z" fill="currentColor"/>
-    </symbol></svg>
+    </symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
 <a class="skip" href="#content">본문으로</a>
-<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a><span class="identity">광고 문의</span>
+<header class="mast"><a class="logo" href="index.html" aria-label="고또마케팅 홈"><svg aria-hidden="true"><use href="#seal"/></svg>KOTTO</a>
 <div class="actions"><a class="back-list" href="services.html">← 하는 일</a><button hidden id="sound" aria-pressed="false" aria-label="배경음"><i></i><i></i><i></i><i></i><i></i></button><button id="motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/><path d="M5 2L17 10L5 18Z"/></svg></button><button id="menu" aria-haspopup="dialog" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M0 5h24M0 13h24"/></svg></button></div></header>
-<main tabindex="-1" id="content"><section id="desk"><div class="imprint"><h1>광고 문의</h1><div class="sign"><svg viewBox="0 0 45 50" aria-hidden="true"><use href="#seal"/></svg></div></div>
-<div class="letter"><label for="topic" class="sr">문의할 업무</label><div class="choose"><select id="topic" autocomplete="off"><option value="">어떤 일을 맡기시나요?</option><option value="blog">브랜드 블로그 대행</option><option value="hpblog">홈페이지형 블로그</option><option value="website">홈페이지 제작</option><option value="model-images">모델 이미지 제작</option><option value="instagram">인스타그램 마케팅</option><option value="cafe">카페 바이럴 마케팅</option><option value="place">플레이스 관리</option><option value="daangn">당근 마케팅</option><option value="visit">방문 상담 예약</option></select></div>
-<div id="place-field" hidden>
-  <label for="place-url">
-    <svg viewBox="-14 -14 28 36" width="15" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 20C-3 15-13 8-13 0a13 13 0 1 1 26 0c0 8-10 15-13 20ZM0-7a7 7 0 1 0 .01 14A7 7 0 0 0 0-7Z"/></svg>
-    안경원 지도 링크
-  </label>
-  <input id="place-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
-    spellcheck="false" placeholder="링크를 붙여 넣어 주세요" aria-describedby="prepare place-error">
-  <p id="place-error" role="alert"></p>
-</div>
-<p id="prepare" aria-live="polite"></p>
-<details id="draft">
-  <summary>문의 내용 미리 쓰기</summary>
-  <label for="note">받고 싶은 상담 내용을 적어 주세요. (선택)</label>
-  <textarea id="note" rows="4" maxlength="1500" autocomplete="off"></textarea>
-</details>
-<div class="send">
-  <a id="chat" href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener" aria-describedby="chat-help"><span>카카오톡 상담</span><span aria-hidden="true">↗</span></a>
-  <a id="email" href="mailto:communication@kotto.kr"><span>메일 앱에서 작성</span><span aria-hidden="true">↗</span></a>
-</div>
-<p id="chat-help">카카오톡 대화창이나 메일 앱에서 직접 보내 주세요.</p>
-<p class="status" role="status"></p>
-<textarea readonly hidden aria-label="직접 복사할 문의 내용"></textarea>
-<a class="address" href="mailto:communication@kotto.kr">communication@kotto.kr</a>
-<p id="terms"></p><a href="https://www.kotto.kr/contact.html#contactForm" target="_blank" rel="noopener">기존 홈페이지 문의 양식 <span aria-hidden="true">↗</span></a></div></section></main><dialog id="navigation" aria-label="전체 메뉴"></dialog>
+<main tabindex="-1" id="content" class="sheet">
+  <canvas class="capillary" aria-hidden="true"></canvas>
+  <div class="correspondent">
+    <div class="opening">
+      <h1>광고 문의</h1>
+      <p>필요한 작업이나 궁금한 점을 남겨 주세요.<br>내용을 확인한 뒤 연락드리겠습니다.</p>
+      <nav class="channels" aria-label="다른 문의 방법">
+        <a id="chat" href="https://open.kakao.com/o/sBj11zAf" target="_blank" rel="noopener noreferrer">
+          <span>카카오톡 상담</span><svg aria-hidden="true"><use href="#out"/></svg>
+        </a>
+        <a id="email" href="mailto:communication@kotto.kr" title="communication@kotto.kr">
+          이메일 문의<svg aria-hidden="true"><use href="#out"/></svg>
+        </a>
+      </nav>
+      <p id="copy-status" role="status"></p>
+      <textarea readonly hidden aria-label="직접 복사할 문의 내용" rows="3"></textarea>
+      <div class="paper" aria-hidden="true">
+        <img src="about/cover.webp" alt="" width="1672" height="941" fetchpriority="high">
+      </div>
+    </div>
+    <form id="contactForm" method="post" aria-describedby="form-status">
+      <noscript>문의 양식을 사용하려면 자바스크립트를 켜 주세요. 카카오톡이나 이메일로도 문의하실 수 있습니다.</noscript>
+      <fieldset id="fields" disabled>
+        <section aria-labelledby="company-heading">
+          <div class="form-heading">
+            <h2 id="company-heading">회사·브랜드 정보</h2>
+            <p><b aria-hidden="true">*</b> 필수 입력</p>
+          </div>
+          <div class="field-grid">
+            <div>
+              <label for="company">회사·브랜드명 <b aria-hidden="true">*</b></label>
+              <input id="company" name="company" autocomplete="organization" placeholder="안경원은 상호를 입력해 주세요" required aria-describedby="company-error">
+              <p class="error" id="company-error"></p>
+            </div>
+            <div>
+              <label for="storeName">브랜드·지점명 <small>선택</small></label>
+              <input id="storeName" name="storeName" placeholder="회사명과 다른 경우">
+            </div>
+            <div>
+              <label for="contactName">담당자 <small>선택</small></label>
+              <input id="contactName" name="contactName" autocomplete="name" placeholder="성함 또는 부서명">
+            </div>
+            <div>
+              <label for="phone">연락처 <b aria-hidden="true">*</b></label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="휴대전화 또는 대표번호" required aria-describedby="phone-error">
+              <p class="error" id="phone-error"></p>
+            </div>
+            <div>
+              <label for="email-input">이메일 <small>선택</small></label>
+              <input id="email-input" name="email" type="email" autocomplete="email" placeholder="회신받을 이메일" aria-describedby="email-error">
+              <p class="error" id="email-error"></p>
+            </div>
+            <div>
+              <label for="region">지역 <small>선택</small></label>
+              <input id="region" name="region" placeholder="매장·사업장 지역">
+            </div>
+          </div>
+          <div class="field">
+            <label for="industry">업종 <small>선택</small></label>
+            <div class="choice">
+              <select id="industry" name="industry">
+                <option value="">해당 분야를 선택해 주세요</option>
+                <option value="store">안경원</option>
+                <option value="brand-distributor">아이웨어 브랜드·제조·수입·유통사</option>
+                <option value="spectacle-lens">안경렌즈 기업</option>
+                <option value="contact-lens">콘택트렌즈 기업</option>
+                <option value="other">기타</option>
+              </select>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="work-heading">
+          <h2 id="work-heading">필요한 작업</h2>
+          <fieldset class="types">
+            <legend>문의 유형</legend>
+            <div>
+              <label><input type="radio" name="inquiryType" value="project"><span><strong>프로젝트 제작</strong><small>이미지·콘텐츠·홈페이지 등</small></span></label>
+              <label><input type="radio" name="inquiryType" value="retainer"><span><strong>지속적인 운영</strong><small>블로그·SNS·광고 채널 등</small></span></label>
+              <label><input type="radio" name="inquiryType" value="visit" checked><span><strong>방문 상담</strong><small>희망 날짜와 시간을 남겨 주세요</small></span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="budget"><span id="budget-label">예상 예산</span> <b aria-hidden="true">*</b></label>
+            <div class="choice">
+              <select id="budget" name="budget" required aria-describedby="budget-hint budget-error">
+                <option value="" disabled selected hidden>예산을 선택해 주세요</option>
+                <option>100만원 미만</option>
+                <option>100~300만원</option>
+                <option>300~500만원</option>
+                <option>500~1,000만원</option>
+                <option>1,000만원 이상</option>
+                <option>상담 후 협의</option>
+              </select>
+            </div>
+            <p class="hint" id="budget-hint">제작 또는 운영에 생각하고 계신 예산을 알려주세요.</p>
+            <p class="error" id="budget-error"></p>
+          </div>
+          <div id="service-context" class="field" hidden>
+            <label for="topic">관심 서비스</label>
+            <div class="choice"><select id="topic" autocomplete="off"><option value="">어떤 일을 맡기시나요?</option><option value="blog">브랜드 블로그 대행</option><option value="hpblog">홈페이지형 블로그</option><option value="website">홈페이지 제작</option><option value="model-images">모델 이미지 제작</option><option value="instagram">인스타그램 마케팅</option><option value="cafe">카페 바이럴 마케팅</option><option value="place">플레이스 관리</option><option value="daangn">당근 마케팅</option><option value="visit">방문 상담 예약</option></select></div>
+            <div id="place-field" hidden>
+              <label for="place-url">
+                <svg viewBox="-14 -14 28 36" width="15" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 20C-3 15-13 8-13 0a13 13 0 1 1 26 0c0 8-10 15-13 20ZM0-7a7 7 0 1 0 .01 14A7 7 0 0 0 0-7Z"/></svg>
+                안경원 지도 링크 <small>선택</small>
+              </label>
+              <input id="place-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+                spellcheck="false" placeholder="링크를 붙여 넣어 주세요" aria-describedby="prepare place-error">
+              <p class="error" id="place-error" role="alert"></p>
+            </div>
+            <p id="prepare" aria-live="polite"></p>
+            <p class="hint" id="terms"></p>
+          </div>
+          <div class="field">
+            <label for="note">문의 내용 <b aria-hidden="true">*</b></label>
+            <textarea id="note" name="message" rows="5" required aria-describedby="message-error" placeholder="브랜드와 제품, 필요한 콘텐츠나 궁금한 서비스를 알려주세요."></textarea>
+            <p class="error" id="message-error"></p>
+          </div>
+        </section>
+        <div class="submit-row">
+          <div>
+            <label for="privacy"><input id="privacy" type="checkbox" required aria-describedby="privacy-error">개인정보 수집 및 이용에 동의합니다 <b aria-hidden="true">*</b></label>
+            <p class="error" id="privacy-error"></p>
+          </div>
+          <button type="submit">문의 보내기</button>
+        </div>
+      </fieldset>
+      <p id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</main>
+<dialog id="navigation" aria-label="전체 메뉴"></dialog>
 </body></html>

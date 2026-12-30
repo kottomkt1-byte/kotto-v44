@@ -1,10 +1,9 @@
 // Use V44's existing compose and copy handlers. Only explicit clicks edit the note.
 (() => {
   const topic = document.querySelector('#topic');
-  const draft = document.querySelector('#draft');
   const note = document.querySelector('#note');
   const hint = document.querySelector('#prepare');
-  if (!topic || !draft || !note || !hint) return;
+  if (!topic || !note || !hint) return;
   const options = ['매장에서 자주 받는 질문', '안경을 맞추는 과정', '새로 들어온 제품', '운영 방법'];
   const intro = document.createElement('div');
   intro.style.margin = '1.25em 0';
@@ -30,9 +29,7 @@
       if (n >= 0) lines.splice(n, 1);
       else if (lines.at(-1)) lines.push(text);
       else lines[lines.length-1] = text;
-      if (lines.join('\n').length > note.maxLength) return;
       note.value = lines.join('\n');
-      draft.open = true;
       note.dispatchEvent(new Event('input', {bubbles:true}));
     });
     list.append(button);
@@ -47,7 +44,7 @@
       const checked = selected.includes(b.textContent);
       b.setAttribute('aria-pressed', checked);
       b.style.fontWeight = checked ? '750' : '450';
-      b.style.textDecorationColor = checked ? '#a92540' : '#94897577';
+      b.style.textDecorationColor = checked ? '#173759' : '#94897577';
       b.style.textDecorationThickness = checked ? '2px' : '1px';
     });
   }

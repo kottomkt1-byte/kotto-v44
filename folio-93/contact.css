@@ -1,59 +1,263 @@
-#desk .send {flex-wrap:wrap; gap:0 1.4em; margin-top:.6em}
-#desk .send a {min-width:max-content; min-height:48px; color:#63351f}
-#desk .send #chat {color:#88371c}
-#chat-help {font-size:clamp(14px,1.03vw,17px); color:#585047; margin-top:1em; word-break:keep-all}
-#desk .address {min-height:44px; margin:.4em 0 0; display:inline-flex; align-items:center}
-#desk :is(#terms,.status):empty {display:none}
-#desk .status:not(:empty),#desk [readonly] {margin-top:1em}
-#desk .status {color:#85391b}
-#desk #note {font-size:max(16px,1em)}
-/* The place service opens with the link field, even with the draft closed. */
-#place-field {margin-top:clamp(22px,3.5svh,44px)}
-#place-field label {display:flex; align-items:center; gap:.52em; width:max-content;
-  font-size:clamp(15px,1.12vw,20px); font-weight:680; color:#782e1c}
-#place-field label svg {color:#be3520}
+@font-face {
+  font-family: Ivory;
+  src: url(about/serif.woff2?v=ivory) format("woff2");
+  font-display: swap;
+}
+
+body {
+  --indigo: #173759;
+  --quiet: #595e65;
+  --rule: #233d555c;
+  --paper: url(about/relief.webp);
+  --book: Ivory, KMyeong, Book, AppleMyungjo, Batang, serif;
+  --gap: clamp(22px, 1.9vw, 38px);
+  color: #211e1b;
+  background: #f8f7f5;
+  font: 400 clamp(16px, 1.15vw, 22px)/1.65 KText, Sans, "Apple SD Gothic Neo", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--indigo); color: white }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 4px }
+.mast .back-list { margin-right: 1em; white-space: nowrap }
+.mast .logo { letter-spacing: .165em; font-size: clamp(17px, 1.52vw, 35px) }
+.sheet { min-height: 100svh; background: #f8f7f5 }
+.sheet::before, .capillary {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sheet::before {
+  content: "";
+  background: var(--paper) center top/100% 100% no-repeat;
+}
+.capillary { opacity: 0; mix-blend-mode: multiply; z-index: 1 }
+.correspondent {
+  position: relative;
+  display: grid;
+  align-items: start;
+  grid-template-columns: 40% 55%;
+  justify-content: space-between;
+  width: min(84%, 1650px);
+  margin: auto;
+  padding-block: calc(var(--cap) + env(safe-area-inset-top) + clamp(44px, 4.5vw, 94px)) max(80px, 7vw);
+}
+h1, h2 { font-family: var(--book); line-height: 1.3; letter-spacing: -.072em }
+h1 { font-size: clamp(58px, 5.9vw, 122px) }
+.opening > p {
+  margin-top: 1.45em;
+  font-size: 1.08em;
+  line-height: 1.85;
+}
+.channels { display: flex; flex-wrap: wrap; gap: .4em 1.65em; margin-top: 1.3em }
+.channels a {
+  display: inline-flex;
+  align-items: center;
+  gap: .72em;
+  min-height: 44px;
+  color: var(--indigo);
+  font-weight: 550;
+  border-bottom: 1px solid #17375985;
+}
+.channels svg { width: 1em; height: 1em; transition: transform .25s }
+.channels a:hover { border-color: currentColor }
+.channels a:hover svg { transform: translate(2px,-2px) }
+#copy-status { font-size: .95em; color: var(--indigo) }
+.paper {
+  position: relative;
+  margin: clamp(12px, 1.45vw, 34px) 0 0 -91%;
+  width: 198%;
+  pointer-events: none;
+}
+.paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(.39) brightness(1.065);
+  mask-image: linear-gradient(transparent, black 14%, black 76%, transparent),
+              linear-gradient(90deg, transparent, black 30%, black 95%, transparent);
+  mask-composite: intersect;
+}
+
+/* Let ink follow the relief behind the form without covering entered values. */
+#contactForm { position: relative; z-index: 2; min-width: 0; scroll-margin-top: 2em }
+#contactForm::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6vw -9vw -8vw;
+  background: linear-gradient(90deg, transparent 8%, #fbfaf8cf 17%, #fbfaf8ce 84%, transparent);
+  mask-image: linear-gradient(transparent, black 8%, black 89%, transparent);
+  pointer-events: none;
+}
+fieldset, legend { border: 0; margin: 0; padding: 0; min-inline-size: 0 }
+.form-heading, .submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+h2 { font-size: clamp(26px, 2.06vw, 44px) }
+.form-heading p, small, .hint, #prepare, .error {
+  color: var(--quiet);
+  font-size: max(14px, .865em);
+  font-weight: 400;
+  line-height: 1.55;
+}
+#fields b { font: 600 1.12em/1 KText, sans-serif; color: #1d538b }
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap) 6%;
+}
+.field-grid, .field, .types { margin-top: var(--gap) }
+#fields section + section { margin-top: clamp(48px, 4.2vw, 82px) }
+#fields label, legend { font-weight: 560; color: #192d42 }
+#fields label { cursor: pointer }
+#fields label small { margin-left: .26em; font-size: max(13px, .83em) }
+#fields input:not([type=radio],[type=checkbox]), #fields select, .sheet textarea {
+  display: block;
+  font: inherit;
+  line-height: 1.5;
+  letter-spacing: -.035em;
+  color: #172d47;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: .42em 0 .56em;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  appearance: none;
+  caret-color: var(--indigo);
+  scroll-margin: 6rem;
+}
+#fields input::placeholder, .sheet textarea::placeholder, #fields select:has(option[value=""]:checked) {
+  color: #686b70;
+  opacity: 1;
+}
+#fields :is(input:not([type=radio],[type=checkbox]), select, textarea):focus {
+  outline: 0;
+  border-color: var(--indigo);
+  box-shadow: 0 1px var(--indigo);
+}
+.choice { position: relative }
+.choice::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 35%;
+  width: .52em;
+  height: .52em;
+  border: solid var(--indigo);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#fields select { padding-right: 1.7em }
+#fields option { font: inherit; color: #172d47; background: white }
+.types > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.14fr;
+  gap: 1em;
+  margin-top: .6em;
+}
+.types label, .submit-row label { display: flex; align-items: baseline; gap: .5em; min-height: 44px }
+.types input, #privacy {
+  margin: 0;
+  flex: none;
+  width: 1.08em;
+  height: 1.08em;
+  font-size: inherit;
+  align-self: flex-start;
+  margin-top: .26em;
+  accent-color: var(--indigo);
+  cursor: pointer;
+}
+.types strong { font-weight: inherit }
+#fields .types small { display: block; margin: .24em 0 0; text-wrap: pretty }
+#fields .types label:not(:has(:checked)) { font-weight: 400; color: #474b50 }
+.hint, .error, #prepare { margin: .55em 0 0 }
+#terms { color: var(--quiet); margin-top: .45em; font-size: .9em }
+#place-field { margin-top: var(--gap) }
+#place-field label { display: flex; gap: .35em; align-items: center }
+#service-context [aria-pressed=true]::before { content: "✓ " }
+.sheet textarea { resize: vertical; margin-top: .15em; min-height: 6em }
+.submit-row { margin-top: 1.65em; flex-wrap: wrap }
+#fields .submit-row label { align-items: center; font-size: max(14px, .95em); font-weight: 450; gap: .25em }
+#privacy { align-self: center; margin: 0 .45em 0 0 }
+.submit-row button {
+  padding: .9em 2.25em;
+  background: var(--indigo);
+  color: white;
+  min-height: 52px;
+  transition: background .25s;
+}
+.submit-row button:hover { background: #0e2844 }
+.submit-row button:disabled { opacity: .75; cursor: progress }
+#form-status { margin-top: 1.25em; color: var(--indigo); scroll-margin-bottom: 2em }
+#fields [aria-invalid=true] { border-color: #963124 }
+.error, #form-status[data-state=error] { color: #963124 }
+.sheet p:empty { display: none }
+
+@media (max-aspect-ratio:5/4), (max-width:760px) {
+  .sheet::before { background-size: cover; background-position: 57% top }
+}
+@media (max-width:1120px) {
+  .correspondent { width: 89%; grid-template-columns: 37% 58% }
+  .channels { gap: .4em 1em }
+  .paper { width: 205%; margin-left: -88% }
+  .types > div { gap: .5em }
+}
+@media (max-width:920px) {
+  .correspondent { display: block; width: min(87%, 680px); padding-top: calc(var(--cap) + env(safe-area-inset-top) + 7vw) }
+  .opening { position: relative; isolation: isolate; padding-block: 2vw 9vw }
+  .paper { position: absolute; top: 0; right: -7%; width: 98%; margin: 0; z-index: -1 }
+  h1 { font-size: clamp(44px, 7vw, 64px) }
+  .opening > p { font-size: 1em }
+  #contactForm::before { inset: -6vw -19vw -12vw; mask-image: linear-gradient(transparent, black 6%, black 90%, transparent) }
+}
+@media (max-width:720px) {
+  .opening { padding-block: 1vw 12vw }
+  .opening > p { margin-top: 1em }
+  .channels { font-size: 15px; margin-top: .55em; gap: .35em 1.4em }
+  .paper { top: -4vw; right: -8%; width: 91% }
+  .types > div { display: block; margin-top: .3em }
+  .types label { align-items: center; padding-block: .55em; border-bottom: 1px solid #17375924 }
+  .types input { align-self: center; margin-top: 0 }
+  .types span { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .4em }
+  #fields .types small { margin: 0; text-align: right }
+}
+@media (max-width:580px) {
+  .mast .back-list { margin-right: .3em }
+  .correspondent { width: 87%; padding-top: calc(var(--cap) + env(safe-area-inset-top) + 10vw) }
+  .opening { padding-bottom: 12vw }
+  .opening > p { margin-top: 16vw }
+  .paper { width: 92%; top: -7vw; right: -9% }
+  .field-grid { grid-template-columns: minmax(0,1fr) }
+  h1 { font-size: 10.5vw }
+  h2 { font-size: 24px }
+  .submit-row { gap: .65em }
+  .submit-row button { width: 100% }
+  #fields .types small { max-width: 53%; text-wrap: balance }
+  #contactForm::before { inset: -10vw -13vw -18vw; mask-image: linear-gradient(transparent, black 3%, black 93%, transparent) }
+}
+@media (max-width:365px) {
+  .mast .logo { font-size: 14px }
+  .mast .back-list { font-size: 13px; margin-right: 0 }
+  .mast { gap: 3px }
+  .mast .actions button { min-width: 40px }
+  h2 { font-size: 22px }
+}
 @media (prefers-reduced-motion:no-preference) {
   .from-place #place-field label svg {view-transition-name:place-pin}
-  .from-place::view-transition {background:#f6efe3}
+  .from-place::view-transition {background:#f8f7f5}
   .from-place::view-transition-old(root) {animation:kotto-out .19s ease-out both}
   .from-place::view-transition-new(root) {animation:kotto-in .31s .16s ease-out both}
   .from-place::view-transition-group(place-pin) {
     animation-duration:.61s; animation-timing-function:cubic-bezier(.4,0,.15,1)}
   .from-place::view-transition-old(place-pin) {animation:kotto-out .52s ease-in both}
   .from-place::view-transition-new(place-pin) {animation:kotto-in .19s .42s ease-out both}
-}
-#place-url {display:block; width:100%; min-height:52px; padding: .72em 0 .78em; margin-top:.25em;
-  appearance:none; background:transparent; color:#25362f; font:inherit; font-size:clamp(18px,1.44vw,25px);
-  letter-spacing:-.02em; line-height:1.55; border:0; border-radius:0; border-bottom:1px solid #8d8378;
-  scroll-margin-top:calc(var(--cap) + 2em); caret-color:#a22e1b}
-#place-url::placeholder {color:#70665b; opacity:1}
-#place-url:focus,#place-url[aria-invalid] {outline:none; border-color:#9d301c; box-shadow:0 1px #9d301c}
-#place-error:empty {display:none}
-#place-error {font-size:15px; color:#932c17; margin-top:8px}
-#place-field:not([hidden]) ~ #prepare {margin:.85em 0 1.45em; max-width:28em; text-wrap:pretty;
-  font-size:clamp(14px,1.04vw,18px); line-height:1.6; color:#51473c}
-#place-field:not([hidden]) ~ #draft summary {font-size:clamp(15px,1.12vw,20px); min-height:50px}
-#place-field:not([hidden]) ~ .send {font-size:clamp(16px,1.17vw,21px); font-weight:560}
-#place-field:not([hidden]) ~ .send #email {color:#25362f}
-#place-field:not([hidden]) ~ .send a:hover {color:#a4311d}
-@media(max-width:450px){
-  #place-field:not([hidden]) ~ .send {font-size:15px; gap:0 .85em}
-  #place-field:not([hidden]) ~ .send a {gap:6px}
-}
-@media(max-height:700px) and (max-width:760px){
-  #desk:has(#place-field:not([hidden])) {padding-top:calc(var(--cap) + 12px)}
-  #desk:has(#place-field:not([hidden])) .imprint {margin-bottom:14px}
-  #place-field {margin-top:16px}
-  #place-field:not([hidden]) ~ #prepare {margin:.6em 0 1em}
-}
-#desk .select-subject {margin-bottom:.65em; font-size:.94em; color:#624733}
-#desk [aria-pressed=true]::before {content:"✓ "; color:#922d27}
-.mast .back-list {margin-right:1em; white-space:nowrap}
-@media(max-width:410px) {
-  #desk .send {gap:0 .8em; font-size:15px}
-  #desk .send a {gap:5px}
-  .mast .back-list {margin-right:.35em}
-}
-@media(max-width:350px) {
-  #desk .send a {flex-basis:100%; padding-block:10px}
 }
