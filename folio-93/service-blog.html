@@ -6062,7 +6062,7 @@ void main(){
  #ifdef LAND
  gl_Position=vec4(position.xy,1.,1.);
  #endif
-}`;function B_(i,e){let t=137,n=()=>(t=Math.imul(t,1664525)+1013904223>>>0)/4294967296,s=document.createElement("canvas"),r=s.getContext("2d");s.width=1536,s.height=640,r.drawImage(document.querySelector("#cases"),0,0);let a=r.getImageData(0,0,s.width,s.height).data,o=7e3,l=new Gr,c=new Ft(2,2);l.index=c.index,l.setAttribute("position",c.attributes.position);let h=new Float32Array(o*3),d=new Float32Array(o*3),u=new Float32Array(o*2),f=[];for(let m=0;m<640;m+=4)for(let g=m%8?0:2;g<1536;g+=4)a[(m*1536+g)*4]>126&&f.push([g,m]);for(let m=f.length-1;m>0;m--){let g=Math.floor(n()*(m+1));[f[m],f[g]]=[f[g],f[m]]}for(let m=0;m<o;m++){let[g,_]=f[m%f.length],w=n()*Math.PI*2,M=.35+n()*1.45;d.set([M*Math.cos(w),.49*M*Math.sin(w),-1.3+2.16*n()],3*m),h.set([(g-764+.44*n())/1018,(316-_+.54*n())/1018,(n()-.5)*.018],3*m),u.set([n(),n()],2*m)}for(let[m,g,_]of[["planeTarget",h,3],["drift",d,3],["roll",u,2]])l.setAttribute(m,new Gs(g,_));l.instanceCount=o;let p=new ft({uniforms:e,transparent:!0,depthWrite:!1,vertexShader:`
+}`;function B_(i,e){let t=137,n=()=>(t=Math.imul(t,1664525)+1013904223>>>0)/4294967296,s=document.createElement("canvas"),r=s.getContext("2d");s.width=1536,s.height=640,r.drawImage(document.querySelector("#cases"),0,0);let a=r.getImageData(0,0,s.width,s.height).data,o=7e3,l=new Gr,c=new Ft(2,2);l.index=c.index,l.setAttribute("position",c.attributes.position);let h=new Float32Array(o*3),d=new Float32Array(o*3),u=new Float32Array(o*2),f=[];for(let m=0;m<640;m+=4)for(let g=m%8?0:2;g<1536;g+=4)a[(m*1536+g)*4]>126&&f.push([g,m]);for(let m=f.length-1;m>0;m--){let g=Math.floor(n()*(m+1));[f[m],f[g]]=[f[g],f[m]]}for(let m=0;m<o;m++){let[g,_]=f[m%f.length],w=n()*Math.PI*2,M=.35+n()*1.45;d.set([M*Math.cos(w),.49*M*Math.sin(w),-1.3+2.16*n()],3*m),h.set([(g-764+.44*n())/1018,(316-_+.54*n())/1018,(n()-.5)*.018],3*m),u.set([n(),n()],2*m)}for(let[m,g,_]of[["planeTarget",h,3],["drift",d,3],["roll",u,2]])l.setAttribute(m,new Gs(g,_));l.instanceCount=o;let p=new ft({uniforms:e,defines:verticalFilm?{MOBILE_FILM:1}:{},transparent:!0,depthWrite:!1,vertexShader:`
  attribute vec3 planeTarget,drift;attribute vec2 roll;
  varying vec2 pixel,rand;varying float freeze,alpha;
  uniform float phase,align,ar,time;
@@ -6084,7 +6084,11 @@ void main(){
    p.xy=mat2(ca,-sa,sa,ca)*p.xy;
    p.z+=(1.-f)*.22*sin(phase*51.+roll.y*6.);
    vec2 vertex=position.xy*vec2(.55+.45*abs(cos(roll.x*4.+phase*21.)),1.);
+   #ifdef MOBILE_FILM
+   float rad=mix(.0045+.015*pow(roll.x,9.),.00228+.00066*roll.x,f);
+   #else
    float rad=mix(.0045+.028*pow(roll.x,9.),.00228+.00066*roll.x,f);
+   #endif
    p.xy+=rad*mat2(ca,sa,-sa,ca)*vertex;
    p.xy+=pointer*(p.z*.036+.001);
    alpha=smoothstep(.69,.742,phase)*(1.-smoothstep(.793,.842,phase));
@@ -6254,12 +6258,17 @@ vec3 samplePlate(vec2 uv,float radius,float height){
     float turn=grain(gl_FragCoord.xy)*6.283185;
     vec2 p=vec2(cos(turn),sin(turn));
     mat2 rotate=mat2(-.73736888,.67549029,-.67549029,-.73736888);
-    for(int i=1;i<=24;i++){
+    #ifdef MOBILE_FILM
+    const int taps=8;
+    #else
+    const int taps=24;
+    #endif
+    for(int i=1;i<=taps;i++){
       p=rotate*p;
-      vec2 delta=radius*slope*sqrt(float(i)/24.)*p;
+      vec2 delta=radius*slope*sqrt(float(i)/float(taps))*p;
       color+=textureLod(plate,uv+delta,0.).rgb;
     }
-    color*=.04;
+    color*=1./float(taps+1);
   }
   return color;
 }
@@ -6292,11 +6301,16 @@ vec3 ground(vec2 uv,float radius){
     mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
     float seed=6.2831*grain(gl_FragCoord.xy);
     vec2 p=vec2(cos(seed),sin(seed));
-    for(int i=1;i<=15;i++){
+    #ifdef MOBILE_FILM
+    const int taps=6;
+    #else
+    const int taps=15;
+    #endif
+    for(int i=1;i<=taps;i++){
       p=turn*p;
-      c+=textureLod(behind,uv+p*sqrt(float(i)/15.)*radius*vec2(size.y/size.x,1.),0.).rgb;
+      c+=textureLod(behind,uv+p*sqrt(float(i)/float(taps))*radius*vec2(size.y/size.x,1.),0.).rgb;
     }
-    c*=.0625;
+    c*=1./float(taps+1);
   }
   return c;
 }
@@ -6639,14 +6653,42 @@ vec3 thought(vec3 base,vec2 uv,vec2 xy,float ar){
    c+=vec3( .072,.013,.024)*(edge+.33*sin(weave.x*93.+weave.y*23.+wind));
    c*=.87+.13*smoothstep(-.4,.33,P.y);
    gl_FragColor=vec4(c,1.);
- }`}),a=new dt(new Ft(3.65,5.45,verticalFilm?128:244,verticalFilm?96:176),r);return a.frustumCulled=!1,e.add(a),{texture:n.texture,scene:e,camera:t,size(o,l,aspect=o/l){t.aspect=aspect,t.fov=360/Math.PI*Math.atan(.382*Math.min(1,16/9/t.aspect)),t.updateProjectionMatrix();let c=Math.min(.65,1080/Math.max(o,l));n.setSize(Math.max(1,Math.round(o*c)),Math.max(1,Math.round(l*c)))},draw(o){if(o<65||o>127)return!1;r.uniforms.movement.value=(96-o)*.148,r.uniforms.wind.value=(o-64)*.061;let l=i.getClearAlpha();return i.getClearColor(s),i.setClearColor(0,0),i.setRenderTarget(n),i.render(e,t),i.setRenderTarget(null),i.setClearColor(s,l),!0}}}var J_=Tf.replace("/* foreground lens */",Af),$_=24;function Cf(i,e,t){let n=document.querySelector("#focus-film");n.muted=!0;let s=new yt(1,1,{depthBuffer:!0}),r=new Rt,a=new an(-1,1,1,-1,0,1),o=R=>{let L=R===n?new Ti(R):new vt(document.getElementById(R.id+"-quick")||R);return L.generateMipmaps=!1,L.minFilter=L.magFilter=xt,R!==n&&(L.needsUpdate=!0),L},l=o(n),c=o(document.querySelector("#focus-start")),h=o(document.querySelector("#focus-end")),d=o(document.querySelector("#focus-last")),u=o(document.querySelector("#first-line")),f=o(document.querySelector("#second-line")),p=o(document.querySelector("#third-line")),v=Ef(i),m=new re,g={matchPoint:new re,firstLine:u,secondLine:f,thirdLine:p,dotMetrics:new k(.427734375,.0016741071428571428,.8286830357142857),clean:+new URLSearchParams(location.search).has("clean"),travel7:0,cloth:v.texture,hasCloth:0,origin:m,span:1,frame:0,mark:132,portrait:0,behind:s.texture,sentenceInk:e,plate:c,progress:0,size:new re,cursor:new re},_=Object.fromEntries(Object.entries(g).map(([R,L])=>[R,{value:L}])),w=new dt(new Ft(2,2),new ft({vertexShader:"varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:J_,uniforms:_,depthTest:!1,depthWrite:!1,toneMapped:!1}));w.frustumCulled=!1,r.add(w);let M=0,E=-1;function A(){if(n.error||n.seeking||n.readyState<1)return;let R=Math.min(M,n.duration-.005);Math.abs(n.currentTime-R)>.008&&(n.currentTime=R)}function x(){n.seeking||n.readyState<2||(E=n.currentTime,l.needsUpdate=!0,t())}n.addEventListener("loadeddata",x),n.addEventListener("seeked",x),n.addEventListener("error",t),n.readyState>=2&&x();let b=null,I=-1;return{world:s,stills:[c,h,d,u,f,p],reset(){b=null,I=-1},compile:()=>Promise.all([i.compileAsync(v.scene,v.camera),i.compileAsync(r,a)]),size(R,L,B,F){s.setSize(R,L),v.size(R,L,verticalFilm?B/F:R/L),_.size.value.set(verticalFilm?L*B/F:R,L);let T=B/F,P=T<=1.05;_.portrait.value=+P,_.span.value=P?Math.min(.542,T*1.21):Math.min(1.108,Math.max(1,T*9/16));let N=P?.338:Math.min(.18,Math.max(.084,.411-.408/T));m.set(Math.min(N,.32*_.span.value/T),P?.31:.535)},draw(R,L,B,F,T,P=!1,N=null){N?_.matchPoint.value.copy(N):Mh(R,_.size.value.x/_.size.value.y,B,_.matchPoint.value);let O=Math.max(0,R<=.229?L-111:159+144*Ji(R)),V=ha(R);M=V/$_;let G=V<80?c:V<232?h:d;if(P)b=F.ready,I=O;else if(O<.02||Math.abs(O-159)<.04||O>302.98)b=G,I=O;else{let Z=F.at("f",verticalFilm||T?O:V);!verticalFilm&&!T&&F.source!=="uhd"&&(window.ensureFilm(),A()),!T&&E>=0&&!n.error&&Math.abs(E-M)<.026?(b=l,I=O):Z?(b=Z,I=O):(!b||Math.abs(I-O)>94)&&(b=G,I=V<80?0:V<232?159:303)}_.plate.value=b,_.travel7.value=Ji(R),_.progress.value=R,_.frame.value=L,_.cursor.value.fromArray(B),_.hasCloth.value=Number(v.draw(L)),i.setRenderTarget(null),i.render(r,a)}}}function Rf(i,e,t){let{streams:n,packet:s,small:r}=window.noonStream;if(verticalFilm||t||r||!window.VideoDecoder||!window.VideoFrame||i.capabilities.maxTextureSize<3840||navigator.deviceMemory<=4||!navigator.mediaCapabilities?.decodingInfo)return null;let a=!1,o,l="",c=0,h=0,d=-1,u=-1,f=0,p=1,v=0,m=new Map,g=new Map,_=[new Vs,new Vs],w=F=>({codec:F.codec,description:new Uint8Array(F.description),codedWidth:3840,codedHeight:2160,hardwareAcceleration:"prefer-hardware",optimizeForLatency:!0});Promise.all([VideoDecoder.isConfigSupported(w(n.f)),navigator.mediaCapabilities.decodingInfo({type:"file",video:{contentType:'video/mp4; codecs="'+n.f.codec+'"',width:3840,height:2160,framerate:48,bitrate:3e7}})]).then(([F,T])=>{a=F.supported&&T.smooth&&T.powerEfficient}).catch(()=>{});function M(){c++,o&&o.state!=="closed"&&o.close();for(let F of m.values())F.close();m.clear(),o=null,l="",d=-1,clearTimeout(v),v=0}function E(){a=!1,M()}function A(){for(let[F,T]of m)(F<h-(p>0?2:8)||F>h+(p>0?6:1))&&(T.close(),m.delete(F))}function x(F,T){M(),l=F;let P=c,N=n[F];d=f=T-T%N.stride,u=h+(p>0?6:1),o=new VideoDecoder({output(O){if(c!==P){O.close();return}let V=Math.round(O.timestamp*24/1e6);if(m.has(V)){O.close();return}m.set(V,O),A(),(V===h||V===h+1)&&e()},error(){P===c&&E()}}),o.ondequeue=()=>{c===P&&d<=u&&I()},o.configure(w(N))}function b(F,T){let P=F+T;!a||T<0||T*n[F].stride>=n[F].offsets.length-1||g.has(P)||(g.set(P,null),s(F,T).then(N=>{g.set(P,N),l===F&&o&&I()}).catch(E))}function I(){if(!o||!a)return;let{stride:F,offsets:T}=n[l],P=Math.min(u,T.length-2);try{for(;d<=P&&o.decodeQueueSize<5;){let N=Math.floor(d/F);b(l,N);let O=g.get(l+N);if(!O)break;let V=N?T[N*F]:0;o.decode(new EncodedVideoChunk({type:d%F?"delta":"key",timestamp:Math.round(d*1e6/24),data:O.subarray(T[d]-V,T[d+1]-V)})),d++}}catch{E()}}function R(F,T,P){if(!a)return;let N=F==="s"?"d":F==="e"?"f":F,O=T+(F==="s"?60:F==="e"?196:0),V=Math.floor(O),G=n[N],Z=p>0;p=P;let $=l!==N||Math.abs(V-h)>8;h=V,v&&(clearTimeout(v),v=0);try{$?x(N,V):p>0?((!Z||d<h-8)&&(d=V-V%G.stride),u=h+6):(Z&&(d=f=V-V%G.stride,u=V+1),f>0&&V-f<=2&&d>Math.min(u,G.offsets.length-2)&&(u=f-1,d=f=Math.max(0,f-G.stride))),A(),I();let fe=Math.floor(V/G.stride);b(N,fe+p),b(N,fe+2*p)}catch{E()}}function L(F){if(!a||!o)return null;let T=m.get(h),P=m.get(h+1);if(!T||!P&&F%1>.001)return null;let N=_[h%2],O=_[(h+1)%2];return N.image!==T&&N.setFrame(T),P&&O.image!==P&&O.setFrame(P),[N,P?O:N]}function B(){o&&!v&&(v=setTimeout(M,320))}return{prefetch:b,prime:R,pair:L,idle:B,get enabled(){return a}}}function Pf(i,e,t){let n=new Map,s=new Map,r=[],a=new yt(verticalFilm?576:1920,verticalFilm?324:1080,{depthBuffer:!1}),o=X=>X==="e"||X==="s",l=Rf(i,e,t),c=l?new yt(3840,2160,{depthBuffer:!1}):null,h=location.protocol==="file:",d="still",u=new Rt,f=new an(-1,1,1,-1,0,1),p={tiles:{value:new re(2,1)},a:{value:null},b:{value:null},lo:{value:new re},hi:{value:new re},mixBy:{value:0}},v=new dt(new Ft(2,2),new ft({uniforms:p,depthTest:!1,depthWrite:!1,vertexShader:"varying vec2 pos;void main(){pos=uv;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:`varying vec2 pos;uniform vec2 lo,hi,tiles;uniform float mixBy;uniform sampler2D a,b;
+ }`}),a=new dt(new Ft(3.65,5.45,verticalFilm?128:244,verticalFilm?96:176),r);return a.frustumCulled=!1,e.add(a),{texture:n.texture,scene:e,camera:t,size(o,l,aspect=o/l){t.aspect=aspect,t.fov=360/Math.PI*Math.atan(.382*Math.min(1,16/9/t.aspect)),t.updateProjectionMatrix();let c=Math.min(.65,1080/Math.max(o,l));n.setSize(Math.max(1,Math.round(o*c)),Math.max(1,Math.round(l*c)))},draw(o){if(o<65||o>127)return!1;r.uniforms.movement.value=(96-o)*.148,r.uniforms.wind.value=(o-64)*.061;let l=i.getClearAlpha();return i.getClearColor(s),i.setClearColor(0,0),i.setRenderTarget(n),i.render(e,t),i.setRenderTarget(null),i.setClearColor(s,l),!0}}}var J_=Tf.replace("/* foreground lens */",Af),$_=24;function Cf(i,e,t){let n=document.querySelector("#focus-film");n.muted=!0;let s=new yt(1,1,{depthBuffer:!0}),r=new Rt,a=new an(-1,1,1,-1,0,1),o=R=>{let L=R===n?new Ti(R):new vt(document.getElementById(R.id+"-quick")||R);return L.generateMipmaps=!1,L.minFilter=L.magFilter=xt,R!==n&&(L.needsUpdate=!0),L},l=o(n),c=o(document.querySelector("#focus-start")),h=o(document.querySelector("#focus-end")),d=o(document.querySelector("#focus-last")),u=o(document.querySelector("#first-line")),f=o(document.querySelector("#second-line")),p=o(document.querySelector("#third-line")),v=Ef(i),m=new re,g={matchPoint:new re,firstLine:u,secondLine:f,thirdLine:p,dotMetrics:new k(.427734375,.0016741071428571428,.8286830357142857),clean:+new URLSearchParams(location.search).has("clean"),travel7:0,cloth:v.texture,hasCloth:0,origin:m,span:1,frame:0,mark:132,portrait:0,behind:s.texture,sentenceInk:e,plate:c,progress:0,size:new re,cursor:new re},_=Object.fromEntries(Object.entries(g).map(([R,L])=>[R,{value:L}])),w=new dt(new Ft(2,2),new ft({vertexShader:"varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:J_,defines:verticalFilm?{MOBILE_FILM:1}:{},uniforms:_,depthTest:!1,depthWrite:!1,toneMapped:!1}));w.frustumCulled=!1,r.add(w);let M=0,E=-1;function A(){if(n.error||n.seeking||n.readyState<1)return;let R=Math.min(M,n.duration-.005);Math.abs(n.currentTime-R)>.008&&(n.currentTime=R)}function x(){n.seeking||n.readyState<2||(E=n.currentTime,l.needsUpdate=!0,t())}n.addEventListener("loadeddata",x),n.addEventListener("seeked",x),n.addEventListener("error",t),n.readyState>=2&&x();let b=null,I=-1;return{world:s,stills:[c,h,d,u,f,p],reset(){b=null,I=-1},compile:()=>Promise.all([i.compileAsync(v.scene,v.camera),i.compileAsync(r,a)]),size(R,L,B,F){s.setSize(R,L),v.size(R,L,verticalFilm?B/F:R/L),_.size.value.set(verticalFilm?L*B/F:R,L);let T=B/F,P=T<=1.05;_.portrait.value=+P,_.span.value=P?Math.min(.542,T*1.21):Math.min(1.108,Math.max(1,T*9/16));let N=P?.338:Math.min(.18,Math.max(.084,.411-.408/T));m.set(Math.min(N,.32*_.span.value/T),P?.31:.535)},draw(R,L,B,F,T,P=!1,N=null){N?_.matchPoint.value.copy(N):Mh(R,_.size.value.x/_.size.value.y,B,_.matchPoint.value);let O=Math.max(0,R<=.229?L-111:159+144*Ji(R)),V=ha(R);M=V/$_;let G=V<80?c:V<232?h:d;if(P)b=F.ready,I=O;else if(O<.02||Math.abs(O-159)<.04||O>302.98)b=G,I=O;else{let Z=F.at("f",verticalFilm||T?O:V);!verticalFilm&&!T&&F.source!=="uhd"&&(window.ensureFilm(),A()),!T&&E>=0&&!n.error&&Math.abs(E-M)<.026?(b=l,I=O):Z?(b=Z,I=O):(!b||Math.abs(I-O)>94)&&(b=G,I=V<80?0:V<232?159:303)}_.plate.value=b,_.travel7.value=Ji(R),_.progress.value=R,_.frame.value=L,_.cursor.value.fromArray(B),_.hasCloth.value=Number(v.draw(L)),i.setRenderTarget(null),i.render(r,a)}}}function Rf(i,e,t){let{streams:n,packet:s,small:r}=window.noonStream;if(verticalFilm||t||r||!window.VideoDecoder||!window.VideoFrame||i.capabilities.maxTextureSize<3840||navigator.deviceMemory<=4||!navigator.mediaCapabilities?.decodingInfo)return null;let a=!1,o,l="",c=0,h=0,d=-1,u=-1,f=0,p=1,v=0,m=new Map,g=new Map,_=[new Vs,new Vs],w=F=>({codec:F.codec,description:new Uint8Array(F.description),codedWidth:3840,codedHeight:2160,hardwareAcceleration:"prefer-hardware",optimizeForLatency:!0});Promise.all([VideoDecoder.isConfigSupported(w(n.f)),navigator.mediaCapabilities.decodingInfo({type:"file",video:{contentType:'video/mp4; codecs="'+n.f.codec+'"',width:3840,height:2160,framerate:48,bitrate:3e7}})]).then(([F,T])=>{a=F.supported&&T.smooth&&T.powerEfficient}).catch(()=>{});function M(){c++,o&&o.state!=="closed"&&o.close();for(let F of m.values())F.close();m.clear(),o=null,l="",d=-1,clearTimeout(v),v=0}function E(){a=!1,M()}function A(){for(let[F,T]of m)(F<h-(p>0?2:8)||F>h+(p>0?6:1))&&(T.close(),m.delete(F))}function x(F,T){M(),l=F;let P=c,N=n[F];d=f=T-T%N.stride,u=h+(p>0?6:1),o=new VideoDecoder({output(O){if(c!==P){O.close();return}let V=Math.round(O.timestamp*24/1e6);if(m.has(V)){O.close();return}m.set(V,O),A(),(V===h||V===h+1)&&e()},error(){P===c&&E()}}),o.ondequeue=()=>{c===P&&d<=u&&I()},o.configure(w(N))}function b(F,T){let P=F+T;!a||T<0||T*n[F].stride>=n[F].offsets.length-1||g.has(P)||(g.set(P,null),s(F,T).then(N=>{g.set(P,N),l===F&&o&&I()}).catch(E))}function I(){if(!o||!a)return;let{stride:F,offsets:T}=n[l],P=Math.min(u,T.length-2);try{for(;d<=P&&o.decodeQueueSize<5;){let N=Math.floor(d/F);b(l,N);let O=g.get(l+N);if(!O)break;let V=N?T[N*F]:0;o.decode(new EncodedVideoChunk({type:d%F?"delta":"key",timestamp:Math.round(d*1e6/24),data:O.subarray(T[d]-V,T[d+1]-V)})),d++}}catch{E()}}function R(F,T,P){if(!a)return;let N=F==="s"?"d":F==="e"?"f":F,O=T+(F==="s"?60:F==="e"?196:0),V=Math.floor(O),G=n[N],Z=p>0;p=P;let $=l!==N||Math.abs(V-h)>8;h=V,v&&(clearTimeout(v),v=0);try{$?x(N,V):p>0?((!Z||d<h-8)&&(d=V-V%G.stride),u=h+6):(Z&&(d=f=V-V%G.stride,u=V+1),f>0&&V-f<=2&&d>Math.min(u,G.offsets.length-2)&&(u=f-1,d=f=Math.max(0,f-G.stride))),A(),I();let fe=Math.floor(V/G.stride);b(N,fe+p),b(N,fe+2*p)}catch{E()}}function L(F){if(!a||!o)return null;let T=m.get(h),P=m.get(h+1);if(!T||!P&&F%1>.001)return null;let N=_[h%2],O=_[(h+1)%2];return N.image!==T&&N.setFrame(T),P&&O.image!==P&&O.setFrame(P),[N,P?O:N]}function B(){o&&!v&&(v=setTimeout(M,320))}return{prefetch:b,prime:R,pair:L,idle:B,get enabled(){return a}}}function Pf(i,e,t){let n=new Map,s=new Map,r=[],a=new yt(verticalFilm?960:1920,verticalFilm?540:1080,{depthBuffer:!1}),o=X=>X==="e"||X==="s",l=Rf(i,e,t),c=l?new yt(3840,2160,{depthBuffer:!1}):null,h=location.protocol==="file:",d="still",u=new Rt,f=new an(-1,1,1,-1,0,1),p={tiles:{value:new re(2,1)},a:{value:null},b:{value:null},lo:{value:new re},hi:{value:new re},mixBy:{value:0},fromOrigin:{value:new re},toOrigin:{value:new re},halfStep:{value:-1}},v=new dt(new Ft(2,2),new ft({uniforms:p,depthTest:!1,depthWrite:!1,vertexShader:"varying vec2 pos;void main(){pos=uv;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:`varying vec2 pos;uniform vec2 lo,hi,tiles;uniform float mixBy;uniform sampler2D a,b;
+   // Each mobile sheet has a 3-row panorama above 3 rows of detail.
+   // The detail cells have every source frame including the odd frames.
+   uniform vec2 fromOrigin, toOrigin;
+   uniform float halfStep;
+   vec3 sceneSample(sampler2D page, vec2 cell, vec2 invSize){
+     vec2 pixel=cell*vec2(480.,270.)+vec2(0.,600.);
+     return texture2D(page,(pixel+clamp(pos*vec2(480.,270.),vec2(.5),vec2(479.5,269.5)))*invSize).rgb;
+   }
+   vec3 sharpSample(sampler2D page, vec2 cell, vec2 origin, float odd, vec3 base, vec2 invSize){
+     vec2 px=(pos*vec2(1920.,1080.)-origin)*.625;
+     vec2 edge=min(px,vec2(240.,200.)-px);
+     float mask=smoothstep(1.,10.,min(edge.x,edge.y));
+     if(mask<=0.)return base;
+     vec2 offset=vec2(480.,200.)*cell+vec2(240.*odd,0.);
+     return mix(base,texture2D(page,(offset+px)*invSize).rgb,mask);
+   }
+   vec3 mobileFrame(){
+     vec2 invSize=1./vec2(textureSize(a,0));
+     vec3 base=mix(sceneSample(a,lo,invSize),sceneSample(b,hi,invSize),mixBy);
+     if(pos.y>.47 || pos.y<.075 || pos.x>.47)return base;
+     vec3 odd=sharpSample(a,lo,fromOrigin,1.,base,invSize);
+     // Only neighbouring native frames touch. A short crossfade avoids a
+     // second silhouette when the scarf passes rapidly across the glass.
+     float t=smoothstep(.12,.88,abs(halfStep-1.));
+     if(halfStep<1.)return mix(odd,sharpSample(a,lo,fromOrigin,0.,base,invSize),t);
+     return mix(odd,sharpSample(b,hi,toOrigin,0.,base,invSize),t);
+   }
    void main(){
+     if(halfStep>=0.){gl_FragColor=vec4(mobileFrame(),1.);return;}
      vec2 d=.5*tiles/vec2(textureSize(a,0));
      vec2 uv=clamp(pos,d,1.-d);
      vec3 first=texture2D(a,(uv+lo)/tiles).rgb;
      vec3 next=texture2D(b,(uv+hi)/tiles).rgb;
      gl_FragColor=vec4(mix(first,next,mixBy),1.);
-   }`}));v.frustumCulled=!1,u.add(v);let m=(t?100:164)*1024*1024,g=0,_="",w="",M=-1,E="",A=1,x=!1,b="",I=!1,R=!1,L=0,B=0,F=new Set,T=new Set,P=new Map,N=X=>F.has(X)||T.has(X),O=(X,te)=>X+"-index"+(o(X)?"":Math.floor(te/24)),V=X=>o(X)?36:X==="d"?144:304;function G(X){let te=n.get(X);te&&(g-=te.userData.stripBytes,te.dispose(),te.image.close?.(),n.delete(X))}function Z(X=0){for(let te of[0,1,2])for(let q of n.keys()){if(g+X<=m)return;q===_||q===w||te===0&&N(q)||te===1&&F.has(q)||G(q)}}function $(){r.length&&!x&&(x=!0,requestAnimationFrame(fe))}function fe(){for(x=!1,r.sort((X,te)=>Le(X[0])-Le(te[0]));r.length;){let[X,te]=r.shift();if(s.delete(X),!N(X)){te.close?.();continue}let q=te.width*te.height*4;Z(q);let ne=new vt(te);ne.flipY=!te.close,ne.generateMipmaps=!1,ne.minFilter=ne.magFilter=xt,ne.needsUpdate=!0
+   }`}));v.frustumCulled=!1,u.add(v);let m=(t?100:164)*1024*1024,g=0,_="",w="",M=-1,E="",A=1,x=!1,b="",I=!1,R=!1,L=0,B=0,F=new Set,T=new Set,P=new Map,N=X=>F.has(X)||T.has(X),O=(X,te)=>(verticalFilm&&!h?"portrait/":"")+X+"-index"+(o(X)?"":Math.floor(te/24)),V=X=>o(X)?36:X==="d"?144:304;function G(X){let te=n.get(X);te&&(g-=te.userData.stripBytes,te.dispose(),te.image.close?.(),n.delete(X))}function Z(X=0){for(let te of[0,1,2])for(let q of n.keys()){if(g+X<=m)return;q===_||q===w||te===0&&N(q)||te===1&&F.has(q)||G(q)}}function $(){r.length&&!x&&(x=!0,requestAnimationFrame(fe))}function fe(){for(x=!1,r.sort((X,te)=>Le(X[0])-Le(te[0]));r.length;){let[X,te]=r.shift();if(s.delete(X),!N(X)){te.close?.();continue}let q=te.width*te.height*4;Z(q);let ne=new vt(te);ne.flipY=!te.close,ne.generateMipmaps=!1,ne.minFilter=ne.magFilter=xt,ne.needsUpdate=!0
  ne.userData.stripBytes=q
  i.initTexture(ne)
  // Only the GPU copy is sampled. Context recovery reloads the scene.
@@ -6654,7 +6696,13 @@ vec3 thought(vec3 base,vec2 uv,vec2 xy,float ar){
  n.set(X,ne)
  g+=q
  if(verticalFilm?X===_||X===w:F.has(X))e()
- break}$()}function Le(X){return N(X)?X===_?0:F.has(X)&&X.includes("-index")?1:X===w?2:F.has(X)?3:4:-1}function J(X){s.delete(X),P.set(X,performance.now())}async function xe(X,te){if(!N(X)){s.delete(X);return}let q;try{window.createImageBitmap&&(q=await createImageBitmap(te,{imageOrientation:"flipY",premultiplyAlpha:"none",colorSpaceConversion:"none"}))}catch{}if(!q){let ne=URL.createObjectURL(te);try{q=new Image,q.decoding="async",q.src=ne,await q.decode()}catch{J(X);return}finally{URL.revokeObjectURL(ne)}}if(!N(X)){q.close?.(),s.delete(X);return}r.push([X,q]),$()}window.noonStrip=(X,te)=>{if(!N(X)){s.delete(X);return}let q
+ break}$()}function Le(X){
+ if(verticalFilm&&N(X)){
+  if(X===_)return 0
+  if(X===w)return 1
+  return F.has(X)?2:3
+ }
+ return N(X)?X===_?0:F.has(X)&&X.includes("-index")?1:X===w?2:F.has(X)?3:4:-1}function J(X){s.delete(X),P.set(X,performance.now())}async function xe(X,te){if(!N(X)){s.delete(X);return}let q;try{window.createImageBitmap&&(q=await createImageBitmap(te,{imageOrientation:"flipY",premultiplyAlpha:"none",colorSpaceConversion:"none"}))}catch{}if(!q){let ne=URL.createObjectURL(te);try{q=new Image,q.decoding="async",q.src=ne,await q.decode()}catch{J(X);return}finally{URL.revokeObjectURL(ne)}}if(!N(X)){q.close?.(),s.delete(X);return}r.push([X,q]),$()}window.noonStrip=(X,te)=>{if(!N(X)){s.delete(X);return}let q
  if(Uint8Array.fromBase64)q=Uint8Array.fromBase64(te)
  else{
   const raw=atob(te)
@@ -6662,38 +6710,37 @@ vec3 thought(vec3 base,vec2 uv,vec2 xy,float ar){
   for(let j=0;j<raw.length;j++)q[j]=raw.charCodeAt(j)
  }
  xe(X,new Blob([q],{type:"image/jpeg"}))};function Ae(X){if(n.has(X)||s.has(X)||performance.now()-(P.get(X)??-1/0)<4e3)return;s.set(X,!0);
- // The compact strips already bundled in noon/frames use the same 12
- // timestamps, with much smaller texture uploads than the desktop JPEGs.
- const compact=verticalFilm&&X.includes("-index")
- const te=(compact?"noon/frames/":"noon/motion/")+X
- if(!h&&!compact){fetch(te+".jpg",{priority:X===_||X===w?"high":"low"}).then(ne=>{if(!ne.ok)throw Error(X);return ne.blob()}).then(ne=>xe(X,ne)).catch(()=>J(X));return}let q=document.createElement("script")
+ const detail=X.startsWith("portrait/")
+ const compact=h&&verticalFilm&&X.includes("-index")
+ const te=(detail?"noon/":compact?"noon/frames/":"noon/motion/")+X
+ if(!h){fetch(te+(detail?".webp":".jpg"),{priority:X===_||X===w?"high":"low"}).then(ne=>{if(!ne.ok)throw Error(X);return ne.blob()}).then(ne=>xe(X,ne)).catch(()=>J(X));return}let q=document.createElement("script")
  if(compact)q.fetchPriority=X===_||X===w?"high":"low"
  q.src=te+".js",q.onload=()=>q.remove(),q.onerror=()=>{q.remove(),J(X)},document.head.appendChild(q)}let De=""
 function pe(X){
  if(verticalFilm){
   // Prime the opening during shader setup. Later, warm the next cut while
   // the previous shot is still on screen, including when scrolling back.
-  const group=X<.018?"opening":X<.062?"desert":X<.13?"draft":X<.19?"focus":
+  const group=X<.018?"opening":X<.062?"desert":X<.13?"draft":X<.18?"focus":
    X<.31?"middle":X<.57?"last":"ending"
   if(De===group)return
   De=group
   const run=(track,start,count)=>Array.from({length:count},(_,j)=>track+"-index"+(start+j))
   const sheets={
-   opening:[...run("d",0,6),"s-index"],
-   desert:["s-index","d-index5","d-index4",...run("f",0,3)],
-   draft:["s-index",...run("f",0,8)],
-   focus:[...run("f",0,10),"s-index"],
-   middle:run("f",3,10),
+   opening:[...run("d",0,6),"s-index","f-index0","f-index1"],
+   desert:["s-index","d-index5","d-index4",...run("f",0,7)],
+   draft:["s-index",...run("f",0,9)],
+   focus:run("f",0,11),
+   middle:run("f",4,9),
    last:["f-index12","f-index11","f-index10","f-index9"],
    ending:["e-index"]
   }
-  T=new Set(navigator.connection?.saveData?sheets[group].slice(0,2):sheets[group])
+  const pages=navigator.connection?.saveData?sheets[group].slice(0,2):sheets[group]
+  T=new Set(pages.map(name=>h?name:"portrait/"+name))
   for(const key of T)Ae(key)
   return
  }
  let te=X<.05?"d":X<.13?"s":X<.215?"f":X<.34?"middle":X<.61?"last":X<.795?"quiet":"e";if(l?.enabled&&X>=.105&&X<.136&&l.prefetch("f",0),l?.enabled&&X>=.81&&X<.9&&l.prefetch("f",Math.floor(196/window.noonStream.streams.f.stride)),te===De)return;De=te;let q={d:["d-index0","s-index","d-index5"],s:["s-index","f-index0","f-index1"],f:["f-index0","f-index1","s-index"],middle:["f-index6","f-index7","f-index12"],last:["f-index12","f-index11"],quiet:[],e:["e-index"]};T=new Set(l?.enabled?q[te].slice(0,1):q[te]);for(let ne of T)Ae(ne)}
-// Each existing index sheet has 12 samples. Keep neighbouring sheets warm
-// in both directions and interpolate in the same shader as the desktop film.
+// Prioritise the current page and keep neighbours ready for reversals.
 function primeMobile(track,frame){
  const key=O(track,frame)
  if(_===key && n.has(key))return
@@ -6718,10 +6765,56 @@ function primeMobile(track,frame){
 }
 function Oe(X,te=0){
  if(verticalFilm)return primeMobile(X,te)
- let q=performance.now(),ne=o(X),ae=2;te=Math.max(0,Math.min(te,V(X)-1));let le=Math.floor(te/ae),ue=X===b,Pe=ue&&te<M?-1:ue&&te===M?A:1;ue||(L=0),l?.prime(X,te,Pe),ue&&Math.abs(M-te)>Math.max(2.5,(q-B)*.16)&&(L=q+64);let Re=q<L&&n.has(O(X,te));B=q;let We=O(X,te),ze=!!l?.pair(te);if(_!==X+le||A!==Pe||Re!==I||R!==ze||!ze&&!F.has(We)){R=ze,I=Re,A=Pe,_=X+le,w=X+(le+1);let Ze=new Set;if(!I&&!ze)for(let U of l?.enabled?[0,1]:t?[0,1,-1]:[0,1,-1,2,3,4]){let ot=le+U*Pe;ot>=0&&ot*ae<V(X)&&Ze.add(X+ot)}if(ze||Ze.add(We),!ze&&!ne&&!l?.enabled){let U=te+24*Pe;U>=0&&U<V(X)&&Ze.add(O(X,U))}F=Ze;for(let U of F)Ae(U)}M=te,b=X}function he(X,te){
- const width=verticalFilm?576:1920
+ let q=performance.now(),ne=o(X),ae=2;te=Math.max(0,Math.min(te,V(X)-1));let le=Math.floor(te/ae),ue=X===b,Pe=ue&&te<M?-1:ue&&te===M?A:1;ue||(L=0),l?.prime(X,te,Pe),ue&&Math.abs(M-te)>Math.max(2.5,(q-B)*.16)&&(L=q+64);let Re=q<L&&n.has(O(X,te));B=q;let We=O(X,te),ze=!!l?.pair(te);if(_!==X+le||A!==Pe||Re!==I||R!==ze||!ze&&!F.has(We)){R=ze,I=Re,A=Pe,_=X+le,w=X+(le+1);let Ze=new Set;if(!I&&!ze)for(let U of l?.enabled?[0,1]:t?[0,1,-1]:[0,1,-1,2,3,4]){let ot=le+U*Pe;ot>=0&&ot*ae<V(X)&&Ze.add(X+ot)}if(ze||Ze.add(We),!ze&&!ne&&!l?.enabled){let U=te+24*Pe;U>=0&&U<V(X)&&Ze.add(O(X,U))}F=Ze;for(let U of F)Ae(U)}M=te,b=X}// Bottom-left origins of each detail window in the 1920x1080 film.
+// Each sheet spans 24 frames (36 for the short entrance and ending shots).
+const regions={
+ "portrait/d-index0":[500, 122], "portrait/d-index1":[410, 124], "portrait/d-index2":[380, 130],
+ "portrait/d-index3":[360, 128], "portrait/d-index4":[262, 134], "portrait/d-index5":[198, 142],
+ "portrait/s-index":[366, 126], "portrait/f-index0":[104, 150], "portrait/f-index1":[60, 154],
+ "portrait/f-index2":[60, 154], "portrait/f-index3":[60, 154], "portrait/f-index4":[66, 154],
+ "portrait/f-index5":[86, 158], "portrait/f-index6":[92, 158], "portrait/f-index7":[136, 162],
+ "portrait/f-index8":[184, 164], "portrait/f-index9":[234, 166], "portrait/f-index10":[228, 168],
+ "portrait/f-index11":[222, 172], "portrait/f-index12":[198, 174], "portrait/e-index":[198, 164]
+}
+function mobileFrame(track,frame){
+ const first=O(track,frame)
+ const current=n.get(first)
+ if(!current){
+  d="pending"
+  return E.startsWith(track+":")?a.texture:null
+ }
+ const columns=o(track)?6:4
+ const pair=Math.floor(frame/2)
+ const next=Math.min(pair+1,V(track)/2-1)
+ const nextKey=O(track,next*2)
+ const ready=n.has(nextKey)
+ const second=ready?nextKey:first
+ const index=ready?next:pair
+ const key=track+":detail:"+frame.toFixed(3)+":"+index
+ d="index"
+ if(E!==key){
+  p.a.value=current
+  p.b.value=n.get(second)
+  p.lo.value.set(pair%columns,2-Math.floor(pair/columns)%3)
+  p.hi.value.set(index%columns,2-Math.floor(index/columns)%3)
+  p.fromOrigin.value.fromArray(regions[first])
+  p.toOrigin.value.fromArray(regions[second])
+  const phase=frame-2*pair
+  p.halfStep.value=ready?phase:Math.min(1,phase)
+  p.mixBy.value=phase*.5
+  i.setRenderTarget(a)
+  i.render(u,f)
+  E=key
+ }
+ return a.texture
+}
+function he(X,te){
+ const width=verticalFilm?(h?576:960):1920
  if(a.width!==width)a.setSize(width,width*9/16)
- let q=o(X),ne=a;te=Math.max(0,Math.min(te,V(X)-1)),Oe(X,te);let ae=2,le=1,ue=1,Pe=verticalFilm?null:n.get(_),Re=n.get(X+Math.floor(Math.ceil(te)/2)),We=verticalFilm?null:l?.pair(te);if(We)Pe=We[0],Re=We[1],ae=le=1,(i.domElement.width>1920||i.domElement.height>1080)&&(ne=c);else if(!Pe){if(Pe=n.get(O(X,te)),!Pe)return d="pending",verticalFilm&&E.startsWith(X+":")?a.texture:null;ue=q?3:2,te=Math.min(te/ue,Math.ceil(V(X)/ue)-1),Re=q?Pe:n.get(O(X,Math.ceil(te)*ue)),ae=4,le=3}d=We?"uhd":ue===1?"hd":"index";let ze=Math.floor(te),Ze=Math.ceil(te),U=X+":"+d+":"+ne.width+":"+te.toFixed(3)+!!Re;return E!==U&&(p.a.value=Pe,p.b.value=Re||Pe,p.tiles.value.set(ae,le),p.lo.value.set(ze%ae,le-1-Math.floor(ze/ae)%le),p.hi.value.set(Ze%ae,le-1-Math.floor(Ze/ae)%le),p.mixBy.value=Re?te-ze:0,i.setRenderTarget(ne),i.render(u,f),E=U),ne.texture}function be(){if(verticalFilm)return;if(l?.idle(),d="still",!!_){_=w=E=b="",F.clear();for(let X of n.keys())T.has(X)||G(X);p.a.value=p.b.value=null}}return{at:he,prime:Oe,release:be,anticipate:pe,get source(){return d},get bytes(){return g},ready:a.texture,preheat(X){p.a.value=p.b.value=X,i.setRenderTarget(a),i.render(u,f),i.setRenderTarget(null)},compile:()=>i.compileAsync(u,f),get size(){return n.size}}}var _l=k,ea=Ui.lerp;function K_(){let i,e,t,n,s,r=new _l,a=new _l;function o(c){i=c,e=_h(.108,i);let h=1-oe(.94,1.23,i);t=new _l(ea(1.8,.74,h),4.14,21.38),n=new _l(ea(10.18,3.26,h),ea(6.64,10.62,h),0),s=ea(47.1,70,h)}function l(c){if(c<=.108)return _h(c,i);let h=oe(.133,.18,c);return r.lerpVectors(e.eye,t,h),a.lerpVectors(e.target,n,h),r.y+=.11*Math.sin(Math.PI*h),{eye:r,target:a,fov:ea(e.fov,s,h)}}return{fit:o,sample:l}}function j_(i){let e=i.x-17.5,t=i.y-6.78,n=i.z-5.6,s=e*Math.sin(1.215)+n*Math.cos(1.215),r=e*e+t*t+n*n-s*s;return Math.max(Math.sqrt(r)-7,Math.abs(s)-(Math.sqrt(Math.max(0,14.5**2-r))-Math.sqrt(14.5**2-49)+.117))}function If(i,e,t){performance.mark("flow-garden");let n=new cl({canvas:i,alpha:!1,antialias:!1,powerPreference:"high-performance"}),s=-1,r="";n.debug.onShaderError=(he,be,X,te)=>{r=he.getProgramInfoLog(be)+he.getShaderInfoLog(X)+he.getShaderInfoLog(te),console.error(r)};let a=new Rt,o=new Pt(37,1,.025,430),l=matchMedia("(pointer:coarse)").matches||innerWidth<710,c=K_(),h=Pf(n,t,l),d=n.getContext(),u=d.getExtension("WEBGL_debug_renderer_info"),f=u&&/swiftshader|llvmpipe|basic render/i.test(d.getParameter(u.UNMASKED_RENDERER_WEBGL)),p=!1,v=!1,m=0,g=0,_=0,w=0,M=!1,E=0,A=!1,x=0,b=Math.min(n.capabilities.maxTextureSize,d.getParameter(d.MAX_RENDERBUFFER_SIZE)),I=l||navigator.deviceMemory<=4;function R(he,be,X,te){
+ let q=o(X),ne=a;te=Math.max(0,Math.min(te,V(X)-1)),Oe(X,te)
+ if(verticalFilm&&!h)return mobileFrame(X,te)
+ p.halfStep.value=-1
+ let ae=2,le=1,ue=1,Pe=verticalFilm?null:n.get(_),Re=n.get(X+Math.floor(Math.ceil(te)/2)),We=verticalFilm?null:l?.pair(te);if(We)Pe=We[0],Re=We[1],ae=le=1,(i.domElement.width>1920||i.domElement.height>1080)&&(ne=c);else if(!Pe){if(Pe=n.get(O(X,te)),!Pe)return d="pending",verticalFilm&&E.startsWith(X+":")?a.texture:null;ue=q?3:2,te=Math.min(te/ue,Math.ceil(V(X)/ue)-1),Re=q?Pe:n.get(O(X,Math.ceil(te)*ue)),ae=4,le=3}d=We?"uhd":ue===1?"hd":"index";let ze=Math.floor(te),Ze=Math.ceil(te),U=X+":"+d+":"+ne.width+":"+te.toFixed(3)+!!Re;return E!==U&&(p.a.value=Pe,p.b.value=Re||Pe,p.tiles.value.set(ae,le),p.lo.value.set(ze%ae,le-1-Math.floor(ze/ae)%le),p.hi.value.set(Ze%ae,le-1-Math.floor(Ze/ae)%le),p.mixBy.value=Re?te-ze:0,i.setRenderTarget(ne),i.render(u,f),E=U),ne.texture}function be(){if(verticalFilm)return;if(l?.idle(),d="still",!!_){_=w=E=b="",F.clear();for(let X of n.keys())T.has(X)||G(X);p.a.value=p.b.value=null}}return{at:he,prime:Oe,release:be,anticipate:pe,get source(){return d},get bytes(){return g},ready:a.texture,preheat(X){p.a.value=p.b.value=X,i.setRenderTarget(a),i.render(u,f),i.setRenderTarget(null)},compile:()=>i.compileAsync(u,f),get size(){return n.size}}}var _l=k,ea=Ui.lerp;function K_(){let i,e,t,n,s,r=new _l,a=new _l;function o(c){i=c,e=_h(.108,i);let h=1-oe(.94,1.23,i);t=new _l(ea(1.8,.74,h),4.14,21.38),n=new _l(ea(10.18,3.26,h),ea(6.64,10.62,h),0),s=ea(47.1,70,h)}function l(c){if(c<=.108)return _h(c,i);let h=oe(.133,.18,c);return r.lerpVectors(e.eye,t,h),a.lerpVectors(e.target,n,h),r.y+=.11*Math.sin(Math.PI*h),{eye:r,target:a,fov:ea(e.fov,s,h)}}return{fit:o,sample:l}}function j_(i){let e=i.x-17.5,t=i.y-6.78,n=i.z-5.6,s=e*Math.sin(1.215)+n*Math.cos(1.215),r=e*e+t*t+n*n-s*s;return Math.max(Math.sqrt(r)-7,Math.abs(s)-(Math.sqrt(Math.max(0,14.5**2-r))-Math.sqrt(14.5**2-49)+.117))}function If(i,e,t){performance.mark("flow-garden");let n=new cl({canvas:i,alpha:!1,antialias:!1,powerPreference:"high-performance"}),s=-1,r="";n.debug.onShaderError=(he,be,X,te)=>{r=he.getProgramInfoLog(be)+he.getShaderInfoLog(X)+he.getShaderInfoLog(te),console.error(r)};let a=new Rt,o=new Pt(37,1,.025,430),l=matchMedia("(pointer:coarse)").matches||innerWidth<710,c=K_(),h=Pf(n,t,l),d=n.getContext(),u=d.getExtension("WEBGL_debug_renderer_info"),f=u&&/swiftshader|llvmpipe|basic render/i.test(d.getParameter(u.UNMASKED_RENDERER_WEBGL)),p=!1,v=!1,m=0,g=0,_=0,w=0,M=!1,E=0,A=!1,x=0,b=Math.min(n.capabilities.maxTextureSize,d.getParameter(d.MAX_RENDERBUFFER_SIZE)),I=l||navigator.deviceMemory<=4;function R(he,be,X,te){
  p=te||be>.002
  v=X
  if(!M||!_)return
