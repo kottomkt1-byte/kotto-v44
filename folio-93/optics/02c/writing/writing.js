@@ -1,4 +1,5 @@
-import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
+import {createFilm,compose} from '../paris/paris.js?v=v44-studio-1';
+import {createStudio} from '../studio/studio.js?v=v44-1';
 (() => {
  'use strict';
  const root=document.documentElement,body=document.body;
@@ -6,6 +7,7 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
  const reader=section.querySelector('.w-reader'),pages=[...reader.querySelectorAll('.w-leaf')];
  const buttons=[...reader.querySelectorAll('.w-steps button')];
  const tall=matchMedia('(max-aspect-ratio:9/10)');
+ const studio=createStudio(reader,tall);
  const film=createFilm(section,tall);
  const markers=[...reader.querySelectorAll('.p-stop')];
  const theme=document.querySelector('meta[name=theme-color]');
@@ -27,27 +29,37 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
  const room=matchMedia('(min-width:314px) and (min-height:550px), (min-width:314px) and (min-height:350px) and (min-aspect-ratio:901/1000)');
  const motion=matchMedia('(prefers-reduced-motion:reduce)');
  // Each unit is 4.7svh. The first three stops retain the original scroll positions.
- const stops=[0,29,54.2,80,99.5,119].map(offset=>offset/140);
- const names=['표지','교정지','원고 목차','원장님께 드리는 말','렌즈에 비친 아치창','디자인과 영상'];
+ const filmStops=[0,29,54.2,80,99.5,119];
+ const artStops=[.22,.52,.82,1];
+ let tail=0,stops=filmStops.map(n=>n/140);
+ const distance=()=>140+tail;
+ const names=['표지','교정지','원고 목차','원장님께 드리는 말','렌즈에 비친 아치창','디자인과 영상',...studio.names,'여섯 면의 거울'];
  let ctx,trigger,portrait,glimpse=false,night=false,inside=false,step=-1,bookmark=null;
  function frame(p){
-  const t=p*140;
-  reader.classList.toggle('p-bound',!!trigger&&t>=67&&t<140);
-  const index=t<17?0:t<40?1:t<67.8?2:t<91?3:t<108.5?4:5;
-  if(step!==index){
+  const t=p*distance();
+  const art=tail?(t-140)*100/tail:0;
+  reader.classList.toggle('p-bound',!!trigger&&t>=67&&p<1);
+  const index=t<17?0:t<40?1:t<67.8?2:t<91?3:t<108.5?4:art<7?5:art<39?6:art<69?7:art<92?8:9;
+  const changed=index!==step;
+  if(changed){
    step=index;
    pages.forEach((leaf,i)=>leaf.classList.toggle('w-current',i===Math.min(index,4)));
    buttons[0].ariaLabel=index?names[index-1]+' 장면으로':'GEO로 돌아가기';
-   buttons[1].ariaLabel=index<5?names[index+1]+' 장면으로':'고또 작업 보기';
-   body.classList.toggle('p-ink',inside&&step>=3);
+   buttons[1].ariaLabel=index<9?names[index+1]+' 장면으로':'마케팅 채널 연결 보기';
   }
-  film.update(t);
-  const dark=t>(portrait?108:109),edge=!dark&&t>(portrait?88:89);
-  if(glimpse===edge&&night===dark)return;
+  const covered=!!trigger&&art>.4;
+  film.cover(covered);
+  if(!covered)film.update(t);
+  studio.frame(art);
+  const dark=art>=7?studio.ink(art,portrait)!=='paper':t>(portrait?108:109);
+  const edge=!dark&&t<140&&t>(portrait?88:89);
+  if(!changed&&glimpse===edge&&night===dark)return;
   glimpse=edge;night=dark;
   if(inside)ink();
  }
  function ink(){
+  if(inside&&step>=6)body.dataset.studio=studio.ink([22,52,82,100][step-6],portrait);
+  else body.removeAttribute('data-studio');
   body.classList.toggle('on-writing',inside);
   body.classList.toggle('p-ink',inside&&step>=3);
   body.classList.toggle('w-glimpse',inside&&glimpse);
@@ -56,13 +68,21 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
   else if(!body.classList.contains('on-search'))theme.content='#f2f5ee';
  }
  function direct(to){
-  if(to<0||to>5){
-   const dest=to>5?'studio':root.classList.contains('search-live')?'writing-intro':'search';
+  if(to<0||to>=stops.length){
+   const dest=to>=stops.length?'channels':root.classList.contains('search-live')?'writing-intro':'search';
    document.getElementById(dest).scrollIntoView({behavior:'smooth',block:'start'});
    return;
   }
   window.scrollTo({top:trigger.start+stops[to]*(trigger.end-trigger.start),behavior:'smooth'});
  }
+ studio.replay.addEventListener('click',e=>{
+  if(!trigger||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();
+  window.scrollTo({top:trigger.start+stops[5]*(trigger.end-trigger.start),behavior:'instant'});
+  ScrollTrigger.update();
+  film.replay();
+  section.querySelector('.p-toggle').focus({preventScroll:true});
+ });
  buttons.forEach((b,i)=>b.addEventListener('click',()=>direct(step+(i?1:-1))));
  document.addEventListener('keydown',e=>{
   if(!trigger||!trigger.isActive||document.querySelector('dialog[open]')||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
@@ -75,6 +95,8 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
 
  function start(){
   portrait=tall.matches;
+  tail=(portrait?270:320)/4.7;
+  stops=[...filmStops,...artStops.map(p=>140+tail*p)].map(n=>n/distance());
   reader.before(...markers);
   root.classList.add('writing-live');
   film.configure(true);
@@ -107,7 +129,10 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
    .to('.w-prints figure',{xPercent:phone?0:-22,yPercent:phone?-12:0,opacity:0,stagger:.44,duration:6.5},60.5)
    .to('.w-toc',{opacity:0,y:-14,duration:5},61.5);
    const cleanup=compose(tl,reader,phone);
-   // Move the title out of the way as the portfolio travels under the mast.
+   // Reserve the second part of the same pinned reader. Keep every existing
+   // camera cue at its original absolute scroll position.
+   tl.to({},{duration:tail,ease:'none'},140);
+   studio.compose(phone);
    gsap.timeline({scrollTrigger:{trigger:section,start:'bottom 78%',end:'bottom 28%',scrub:true}})
     .to('.w-caption',{opacity:0,duration:.48,ease:'sine.inOut'},0)
     .to('.w-steps',{autoAlpha:0,duration:.36,ease:'sine.inOut'},.64);
@@ -124,10 +149,13 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
  function stop(){
   ctx.revert();ctx=trigger=null;
   root.classList.remove('writing-live');
+  studio.reset();
   film.configure(false);
+  film.cover(false);
   reader.classList.remove('p-bound');
   pages[3].before(markers[0]);
-  pages[4].before(...markers.slice(1));
+  pages[4].before(...markers.slice(1,3));
+  reader.querySelector('.s-studio').before(markers[3]);
   pages.forEach(el=>el.classList.remove('w-current'));
   step=-1;
   if(inside){inside=false;ink()}
@@ -137,7 +165,8 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
  let resizeFrame=0,windowWidth=innerWidth,playhead=null;
  // Cache the reading position before a shorter landscape layout clamps
  // scrollY. The chapters after the film are ordinary flow, without triggers.
- const chapters=[...document.querySelectorAll('main > :is(#studio,#channels,#archive)')];
+ const chapters=[...document.querySelectorAll('main > :is(#channels,#archive)')];
+ const sheets=[...reader.querySelectorAll('.s-scene')];
  let chapter=null;
  function rememberChapter(){
   if(resizeFrame||windowWidth!==innerWidth)return;
@@ -159,7 +188,11 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
  function remember(){
   if(resizeFrame||chapter||bookmark!==null)return;
   if(trigger){
-   if(inside){bookmark=trigger.progress;playhead=film.snapshot()}
+   if(inside){
+    const t=trigger.progress*distance();
+    bookmark=t<=140?t:140+(t-140)/tail;
+    if(t<=140)playhead=film.snapshot();
+   }
    return;
   }
   const y=innerHeight*.45;
@@ -167,7 +200,14 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
    const r=el.getBoundingClientRect();
    return r.top<=y&&r.bottom>y;
   });
-  if(i>=0)bookmark=stops[i===4?5:i];
+  if(i>=0)bookmark=filmStops[i===4?5:i];
+  else{
+   const panel=sheets.findIndex(el=>{
+    const r=el.getBoundingClientRect();
+    return r.top<=y&&r.bottom>y;
+   });
+   if(panel>=0)bookmark=140+artStops[panel];
+  }
  }
  function configure(){
   const live=room.matches&&!motion.matches&&!root.classList.contains('quiet');
@@ -181,7 +221,8 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
    ScrollTrigger.refresh();
   }else if(trigger)trigger.refresh();
   if(bookmark!==null){
-   const pos=bookmark;bookmark=null;
+   const time=bookmark;bookmark=null;
+   const pos=(time<=140?time:140+(time-140)*tail)/distance();
    if(live){
     const top=window.scrollY+section.getBoundingClientRect().top;
     window.scrollTo({top:top+pos*(section.offsetHeight-reader.offsetHeight),behavior:'instant'});
@@ -189,7 +230,8 @@ import {createFilm,compose} from '../paris/paris.js?v=scroll-1';
     if(carry)film.restore(carry);
    }else{
     frame(pos);
-    pages[Math.min(step,4)].scrollIntoView({block:'start',behavior:'instant'});
+    const target=step>=6?sheets[Math.min(step-6,2)]:pages[Math.min(step,4)];
+    target.scrollIntoView({block:'start',behavior:'instant'});
    }
   }
  }

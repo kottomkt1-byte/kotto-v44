@@ -87,10 +87,10 @@ export function createFilm(section,tall){
   .fromTo(find('.p-light'),{opacity:0},{opacity:1,duration:.8},0)
   .fromTo([...shell.querySelectorAll('.p-chapter,#showtitle span,#showtitle strong')],
     {opacity:0,yPercent:35},{opacity:1,yPercent:0,stagger:.15,duration:.92},.07);
- let live=false,visible=false,ended=true,playingZone=false,wantsPlay=false;
+ let covered=false,live=false,visible=false,ended=true,playingZone=false,wantsPlay=false;
  let frameHandle=0,sequence=0,scrubTime=0,hasIntro=false,pendingTime=0;
  let loading=false,pausedByUser=false,clock=0,previewing=false;
- const canPlay=()=>playingZone&&(visible||document.fullscreenElement===shell)&&!menu.open&&!document.hidden;
+ const canPlay=()=>!covered&&playingZone&&(visible||document.fullscreenElement===shell)&&!menu.open&&!document.hidden;
  const source=()=>tall.matches?video.dataset.tall:video.dataset.wide;
  const duration=()=>Number.isFinite(video.duration)?video.duration:12.5;
  const showTime=t=>{
@@ -120,7 +120,7 @@ export function createFilm(section,tall){
   shell.classList.toggle('p-settled',ended);
   shell.classList.toggle('p-screen',playingZone);
   shell.classList.toggle('p-fold',live&&!playingZone);
-  document.body.classList.toggle('p-running',playingZone&&!ended&&visible);
+  document.body.classList.toggle('p-running',!covered&&playingZone&&!ended&&visible);
   if(ended&&find('.p-controls').contains(document.activeElement))surface.focus({preventScroll:true});
  }
  function stopTick(){
@@ -330,5 +330,21 @@ export function createFilm(section,tall){
   showTime(saved.time);
   sync();
  }
- return {configure,update,snapshot,restore,measureVisibility};
+ // The reader stays on screen while its next spread covers the film.
+ // An intersection observer alone cannot tell when this surface is hidden.
+ function cover(value){
+  if(covered===value)return;
+  covered=value;
+  shell.inert=value;
+  sync();
+ }
+ function replay(){
+  if(!playingZone)return;
+  pause();
+  ended=pausedByUser=false;
+  wantsPlay=true;
+  load(0);seek(0);showTime(0);
+  measureVisibility();
+ }
+ return {configure,update,snapshot,restore,measureVisibility,cover,replay};
 }

@@ -78,14 +78,15 @@ addEventListener('pagereveal',pageChange);
 <script defer src="optics/02c/opening.js?v=paris-1" onerror="delete document.documentElement.dataset.film"></script>
 <script defer src="optics/gsap.min.js"></script>
 <script defer src="optics/ScrollTrigger.min.js"></script>
-<script defer src="optics/design.js?v=scroll-1"></script>
+<script defer src="optics/design.js?v=v44-studio-1"></script>
 <script defer src="optics/02c/paper/print.js?v=visit-1"></script>
 <script defer src="optics/02c/visit/visit.js?v=search-1"></script>
 <script defer src="optics/02c/search/search.js?v=writing-1"></script>
-<script type="module" src="optics/02c/writing/writing.js?v=scroll-1"></script>
+<script type="module" src="optics/02c/writing/writing.js?v=v44-studio-1"></script>
 <link rel="stylesheet" href="service-nav.css">
 <link rel="stylesheet" href="optics/02c/writing/writing.css?v=paris-1">
 <link rel="stylesheet" href="optics/02c/paris/paris.css?v=2">
+<link rel="stylesheet" href="optics/02c/studio/studio.css?v=v44-1">
 <script type="module" src="service-nav.js?v=scroll-1"></script>
 </head>
 <body data-key="website" class="on-film" data-edition="services" data-service="website">
@@ -542,7 +543,44 @@ addEventListener('pagereveal',pageChange);
     </div>
     <a class="p-original" href="optics/02c/paris/Paris-PC.mp4">브랜드 필름 재생</a>
    </div>
-   <nav class="w-steps" aria-label="원고 기획 장면 이동">
+   <span id="studio" class="p-stop" aria-hidden="true"></span>
+   <section class="s-studio" aria-labelledby="showtitle" data-art="A">
+    <div class="s-scene s-layout">
+     <picture>
+      <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/paris/window-Mobile.webp">
+      <img class="s-room" src="optics/02c/paris/window-PC.webp" loading="lazy" decoding="async" alt="">
+     </picture>
+     <h3 class="s-line s-design" data-copy="1"><span>맞춤형</span> <strong>홈페이지</strong> <strong>디자인</strong></h3>
+     <p class="s-line s-art" data-copy="7">매장의 분위기에 맞는 아트 디렉션</p>
+    </div>
+    <div class="s-scene s-editorial">
+     <picture>
+      <source media="(max-aspect-ratio:9/10)" srcset="../lab/15-5/portrait-Mobile.png">
+      <img class="s-model" src="../lab/15-5/portrait-PC.png" loading="lazy" decoding="async" alt="검정 타원형 선글라스와 금장 장식을 담은 착용 화보">
+     </picture>
+     <div class="s-shade"></div>
+     <h3 class="s-line s-portrait" data-copy="3"><span>안경테·선글라스</span> <strong>모델 화보</strong></h3>
+     <a class="s-line s-watch" data-copy="2" data-replay href="optics/02c/paris/Paris-PC.mp4" aria-label="시네마틱 브랜드 필름 다시 재생" aria-controls="paris">시네마틱 브랜드 필름</a>
+    </div>
+    <div class="s-scene s-optic">
+     <picture>
+      <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/paris/lens-Mobile.webp">
+      <img class="s-lens" src="optics/02c/paris/lens-PC.webp" loading="lazy" decoding="async" alt="선글라스 렌즈에 비친 매장의 아치창">
+     </picture>
+     <div class="s-shade"></div>
+     <h3 class="s-line s-type" data-copy="6"><span>고급</span> <strong>타이포그래피</strong></h3>
+     <p class="s-line s-scroll" data-copy="5">스크롤에 반응하는 애니메이션</p>
+     <p class="s-line s-product" data-copy="4">제품 중심의 3D 인터랙션</p>
+    </div>
+    <div class="s-return" aria-hidden="true">
+     <picture>
+      <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/paris/window-Mobile.webp">
+      <img src="optics/02c/paris/window-PC.webp" loading="lazy" decoding="async" alt="">
+     </picture>
+     <div class="s-glass"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+   </section>
+   <nav class="w-steps" aria-label="원고 기획 및 디자인 장면 이동">
     <button type="button" aria-label="GEO로 돌아가기">
      <svg viewBox="0 0 22 34" fill="none" aria-hidden="true"><path d="M11 33V2M2 11l9-9 9 9" stroke="currentColor" stroke-width="1.4"/></svg>
     </button>
@@ -551,50 +589,6 @@ addEventListener('pagereveal',pageChange);
     </button>
    </nav>
   </div>
- </section>
-
- <section id="studio" class="bound sectionPad" aria-labelledby="showtitle">
-  <div class="exhibition">
-   <h3 id="artTitle">안경테의 윤곽과 착용 사진</h3>
-   <div class="works">
-    <div id="portrait" class="artwork graph">
-     <svg viewBox="0 0 1280 720" role="img" aria-label="수평선이 비친 선글라스 착용 화보와 같은 각도의 안경테 윤곽">
-      <defs><clipPath id="clip"><rect width="776" height="720" id="limit"/></clipPath></defs>
-      <image href="optics/stills/05-portrait.webp" width="1280" height="720" opacity=".095" style="filter:grayscale(1)"/>
-      <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1" fill="none">
-       <path d="M539 256C539 223 570 192 611 184C661 174 685 196 716 192C747 190 766 172 797 158C858 129 930 120 981 143Q1002 151 1017 160Q1027 174 1023 205Q1023 212 1006 217C978 226 954 271 871 283C796 294 777 267 750 232Q733 209 722 230C712 252 708 298 660 315C605 338 539 319 539 256Z"/>
-       <path d="M556 255C560 211 597 195 638 194C679 193 702 203 698 241C694 282 667 310 623 313C581 316 552 296 556 255ZM763 216C765 178 830 148 891 146C956 143 982 161 979 196C975 239 909 271 856 276C803 281 763 260 763 216Z"/>
-       <path d="M548 259C553 302 587 320 623 316Q681 312 697 257M757 227C770 275 815 286 872 276Q938 265 966 227M698 195Q709 211 706 229M747 186Q741 203 749 222M720 229Q728 205 748 226M990 149Q1012 163 1006 196" stroke-width=".95"/>
-       <path d="M993 148Q1073 181 1143 225L1134 235Q1085 212 1012 216M1018 162L1130 219M1025 201Q1071 202 1120 220M1020 171Q1025 181 1023 196L1027 196Q1029 183 1024 173Z"/>
-      </g>
-      <image href="optics/stills/05-portrait.webp" width="1280" height="720" clip-path="url(#clip)"/>
-     </svg>
-     <div class="divide" aria-hidden="true"><span>↔</span></div>
-     <input id="splitter" min="0" max="100" value="50" step="1" type="range" aria-label="착용 사진이 보이는 비율" aria-describedby="hint">
-    </div>
-    <div class="artwork cinema" id="sea" hidden>
-     <img loading="lazy" src="swell-192.webp" width="1600" height="900" alt="파도와 초원을 담은 고또 메인 페이지">
-     <video id="seaFilm" muted playsinline preload="none" data-source="current-wide.mp4" data-phone="current-tall.mp4" aria-label="고또 메인 페이지 파도 영상"></video>
-     <button data-play="seaFilm">영상 재생</button>
-    </div>
-    <div class="artwork cinema" id="ink" hidden>
-     <picture><source media="(max-width:850px)" srcset="blog/ink/m-1.webp"><img loading="lazy" src="blog/ink/w-1.webp" width="1600" height="900" alt="먹선이 물처럼 이어지는 블로그 페이지"></picture>
-     <video id="inkFilm" muted playsinline preload="none" data-source="blog/ink/w-intro.mp4" data-phone="blog/ink/m-intro.mp4" aria-label="블로그 스크롤 작업의 먹선 영상"></video>
-     <button data-play="inkFilm">영상 재생</button>
-    </div>
-   </div>
-   <div class="selection group" role="group" aria-label="고또 작업 선택">
-    <button aria-pressed="true" aria-controls="portrait" data-title="안경테의 윤곽과 착용 사진" data-hint="가운데 선을 옮겨 안경테의 윤곽을 확인하세요." data-link="optics/stills/05-portrait.webp">제품 화보</button>
-    <button aria-pressed="false" aria-controls="sea" data-title="시네마틱 브랜드 필름" data-hint="고또 메인 페이지의 파도 영상" data-link="index.html">영상 연출</button>
-    <button aria-pressed="false" aria-controls="ink" data-title="스크롤에 반응하는 애니메이션" data-hint="원본에서 스크롤하며 먹선의 움직임을 확인하세요." data-link="service-blog.html">스크롤 디자인</button>
-   </div>
-   <p id="hint" aria-live="polite">가운데 선을 옮겨 안경테의 윤곽을 확인하세요.</p>
-   <a class="cta" id="original" href="optics/stills/05-portrait.webp">원본 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-  </div>
-  <ul class="skills">
-   <li>맞춤형 홈페이지 디자인</li><li>시네마틱 브랜드 필름</li><li>안경테·선글라스 모델 화보</li><li>제품 중심의 3D 인터랙션</li>
-   <li>스크롤에 반응하는 애니메이션</li><li>고급 타이포그래피</li><li>매장의 분위기에 맞는 아트 디렉션</li>
-  </ul>
  </section>
 
  <section id="channels" aria-labelledby="channelTitle"><div class="bound sectionPad">
