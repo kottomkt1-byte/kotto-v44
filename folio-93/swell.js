@@ -30,7 +30,7 @@ function readFilm(buffer) {
 
 // Keep the source compressed. Decode directly into a small moving window
 // instead of waiting for a new video seek and a paint for every wheel tick.
-function frameWindow(buffer, notify, fallback) {
+function frameWindow(buffer, notify, fallback, handheld) {
   const {samples, config} = readFilm(buffer);
   const cache = new Map(), pending = new Set();
   const last = samples.length - 1;
@@ -68,9 +68,9 @@ function frameWindow(buffer, notify, fallback) {
   function feed() {
     if (closed) return;
     try {
-      // Seek only across keyframes. Fill a new group in decode order even
-      // when the reader is scrolling backwards. Limit work already in flight.
-      const limit = shown >= 0 && Math.abs(wanted-shown)>5 ? 2 : 5;
+      // Decode one AVC group in order before a reverse swipe crosses its
+      // boundary. Waiting for output callbacks mid-group stalls the last frame.
+      const limit = handheld && direction < 0 ? 9 : shown >= 0 && Math.abs(wanted-shown)>5 ? 2 : 5;
       // A reversal may straddle a keyframe (notably 278 -> 279). Keep
       // both neighbours, even when the closest integer is in the next group.
       const start = interpolate && wanted >= 184 && wanted <= 312 ? wanted-direction : wanted;
@@ -90,7 +90,12 @@ function frameWindow(buffer, notify, fallback) {
       }
       // Some hardware decoders with small surface pools can stall. Switch
       // to native seeking if a requested frame never becomes available.
-      if (pending.size && !timer) timer = setTimeout(fail, 1200);
+      if (pending.size && !timer) timer = setTimeout(() => {
+        timer = 0;
+        // A full decoder pool waiting on speculative frames is fine while
+        // parked on the towers. Only abandon it if the requested frame stalls.
+        if (!handheld || !cache.has(wanted)) fail();
+      }, 1200);
     } catch { fail(); }
   }
   function sample(position) {
@@ -101,16 +106,21 @@ function frameWindow(buffer, notify, fallback) {
       const stride = Math.abs(n-wanted);
       interpolate = wanted < 0 || stride === 1 || (n >= 184 && n <= 312 && stride === 2);
       direction = wanted < 0 ? (n > last-8 ? -1 : 1) : Math.sign(n-wanted);
+      if (handheld && n === last) direction = -1;
       if (Math.abs(n-wanted) > 45) {
         // A direct anchor jump should not replay the old scene.
         shown = -1;
         for (const frame of cache.values()) frame.close();
         cache.clear();
       }
+      // Reverse decoding needs the last frame of the preceding group first.
+      // Start eight frames ahead on touch, one tick earlier for fast swipes.
+      // Never evict that group just because the finger has slowed down.
+      const lead = handheld ? (stride > 2 ? 12 : 8) : 3;
+      const start = Math.max(0,Math.floor((n-lead)/9)*9);
+      low = direction > 0 ? Math.max(0,n-2)
+        : handheld && n < wanted ? Math.min(low,start) : start;
       wanted = n;
-      // While reversing keep the beginning of the previous group, so we
-      // don't have to decode its keyframe again for each step back.
-      low = direction > 0 ? Math.max(0,n-2) : Math.max(0,Math.floor((n-3)/9)*9);
       high = Math.min(last, n + (direction > 0 ? 7 : 1));
       feed();
     }
@@ -135,7 +145,7 @@ function frameWindow(buffer, notify, fallback) {
 }
 
 // Use the native player for browsers without WebCodecs or WebGL.
-export function seaFrames(video, notify) {
+export function seaFrames(video, notify, handheld) {
   const poster = new Map();
   const constrained = navigator.connection?.saveData ||
     /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
@@ -236,7 +246,7 @@ export function seaFrames(video, notify) {
         try {
           const bytes = await blob.arrayBuffer();
           if (request.signal.aborted) return;
-          if (!native) frames = frameWindow(bytes, notify, useVideo);
+          if (!native) frames = frameWindow(bytes, notify, useVideo, handheld);
         } catch { if (request.signal.aborted) return; }
       }
       if (!frames) useVideo();
@@ -275,6 +285,16 @@ export function seaFrames(video, notify) {
     video.currentTime = Math.min(target / 24 + .001, video.duration - .002);
   }
 
+  // The tower still covers the final group. Prime it before the first
+  // reverse exposure, including after a deep link or decoder eviction.
+  function prepareReturn() {
+    visible = true;
+    if (!url) return;
+    target = stops[stops.length-1];
+    if (frames) frames.sample(target);
+    else seek(true);
+  }
+
   function sample(frame) {
     const moving = visible && Math.abs(target-frame) < 35;
     visible = true;
@@ -299,5 +319,5 @@ export function seaFrames(video, notify) {
     }
     return {image, frame:-1, fresh:true};
   }
-  return {warm, hide, sample, seek};
+  return {warm, hide, sample, seek, prepareReturn};
 }

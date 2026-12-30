@@ -131,7 +131,7 @@ void main(){
   float foot=S(.842,1.,pos.y)*S(.089,.127,road.w);
   color.rgb*=1.-.48*head*dark-.23*foot;
 }`;
-export function glassView(canvas,img,notify,windowImage){
+export function glassView(canvas,img,notify,windowImage,handheld){
   let portalMap,portalSrc,filmRatio=16/9,driftReady=false;
   const driftImage=new Image();
   driftImage.decoding='async';
@@ -312,7 +312,10 @@ export function glassView(canvas,img,notify,windowImage){
       const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
       // Include the moving lens and spray in the same slow-frame check as
       // the film. The initial lens pose can be slightly below zero.
-      const budget=pixelBudget(cross ? -1 : 1+road[3]+progress+road[0]);
+      // Include the tower zoom and dissolve in the moving-frame budget on
+      // touch screens. Dropping the cost probe here forced full resolution
+      // at the most expensive point of a reverse swipe.
+      const budget=pixelBudget(cross&&!handheld ? -1 : 1+road[3]+progress+road[0]+road[1]);
       const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(budget/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
       // During the full-screen film, redraw for a decoded frame or a change in
