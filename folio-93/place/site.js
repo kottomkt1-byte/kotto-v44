@@ -14,7 +14,26 @@ function createPlaceScroll(clock,onUpdate,points,labels){
  const timeline=gsap.timeline({paused:true,onUpdate});
  for(const [label,scene] of Object.entries(labels))timeline.addLabel(label,position(scene));
  timeline.to(clock,{page:end,duration:distance,ease:t=>interpolate(t*distance,1)/end});
- return {timeline,progressFor:scene=>position(scene)/distance};
+ // The two layouts have different timelines. Store the shared stop names
+ // and local progress on this history entry, leaving map photo data intact.
+ const stops=['top','desk','day','night','news','town','naver','kakao','google','shop','lens','end','map'];
+ function restorePosition(controller){
+   addEventListener('pagehide',()=>{
+     if(!(controller.end>0))return;
+     const scene=interpolate(Math.max(0,Math.min(1,scrollY/controller.end))*distance,1);
+     const i=stops.findIndex((key,n)=>n>0&&scene<=labels[key]);
+     if(i<1)return;
+     const from=stops[i-1],to=stops[i];
+     const fraction=(scene-labels[from])/(labels[to]-labels[from]);
+     try{history.replaceState({...history.state,placePosition:{from,to,fraction}},'')}catch{}
+   },{capture:true});
+   if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+   const saved=history.state?.placePosition;
+   if(!saved||!stops.includes(saved.from)||!stops.includes(saved.to)||
+      !Number.isFinite(saved.fraction)||saved.fraction<0||saved.fraction>1)return;
+   return labels[saved.from]+(labels[saved.to]-labels[saved.from])*saved.fraction;
+ }
+ return {timeline,progressFor:scene=>position(scene)/distance,restorePosition};
 }
 
 // Both templates show the same clock as the listing and the next scene.

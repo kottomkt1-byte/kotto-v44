@@ -111,4 +111,9 @@
  sync();
  motion.onclick=toggleMotion;
  cap.addEventListener('change',sync);
+ addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  try{preference=sessionStorage.getItem(pausedKey)==='1'}catch{}
+  if(reduce!==(cap.matches||preference))sync();
+ });
 })();

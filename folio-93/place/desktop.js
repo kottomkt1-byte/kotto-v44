@@ -485,7 +485,7 @@ addEventListener('keydown',e=>{
 addEventListener('pointerdown',()=>{usingKeys=false;stopTravel()},{passive:true});
 for(const evt of ['wheel','touchstart'])addEventListener(evt,stopTravel,{passive:true});
 size();
-const {timeline,progressFor}=createPlaceScroll(clock,paint,[
+const {timeline,progressFor,restorePosition}=createPlaceScroll(clock,paint,[
  [stops.top,0],[.52,1.10],[.84,1.78],[stops.desk,2],[stops.leave,2.025],
  [stops.day,2.69],[stops.night,3.54],[stops.news,4.34],[stops.town,5.20],
  [stops.naver,6.10],[stops.kakao,6.91],[stops.google,7.72],[stops.shop,8.55],
@@ -506,11 +506,12 @@ function init(){
  resizing=true;
  controller.refresh();size();
  resizing=false;
- const startAt=entryPoint();
+ const prior=restorePosition(controller);
+ const startAt=prior??entryPoint();
  const restored=returnPhoto(photos);
  if(restored>=0)adopt(restored);
  if(Number.isFinite(startAt))jump(startAt);else paint();
- startMapPreview({go,jump,stops,reduce});
+ if(prior===undefined)startMapPreview({go,jump,stops,reduce});
 }
 addEventListener('hashchange',()=>{
  const page=entryPoint();

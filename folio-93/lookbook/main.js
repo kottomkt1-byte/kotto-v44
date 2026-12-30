@@ -17,6 +17,11 @@ function setMotion(){
   reduced.dispatchEvent(new Event('change'));
 }
 system.addEventListener('change',setMotion);
+addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  try{saved=sessionStorage.getItem(key)==='1'}catch{}
+  if(reduced.matches!==(system.matches||saved||!gsap||!ScrollTrigger))setMotion();
+});
 pause.addEventListener('click',()=>{
   saved=!saved;
   try{sessionStorage.setItem(key,saved?'1':'0');}catch{}

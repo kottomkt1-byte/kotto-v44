@@ -602,7 +602,7 @@ function onScroll(){
  if(inAction()&&Math.abs(clock.page-stops.day)>.045)finishMotion();
  paint();
 }
-const {timeline,progressFor}=createPlaceScroll(clock,onScroll,[
+const {timeline,progressFor,restorePosition}=createPlaceScroll(clock,onScroll,[
  [stops.top,0],[stops.desk,1.20],[stops.day,1.56],[stops.night,2.28],
  [stops.news,2.96],[stops.town,3.70],[stops.naver,4.45],[stops.kakao,5.12],
  [stops.google,5.79],[stops.shop,6.46],[stops.end,7.86],[stops.map,8.75]
@@ -624,8 +624,9 @@ async function boot(){
  if(booted)return;
  const restored=returnPhoto(photos);
  if(restored>=0)adopt(restored);
- booted=true;refresh(startPage());stage.classList.add('ready');
- startMapPreview({go,jump,stops,reduce});
+ const prior=restorePosition(controller);
+ booted=true;refresh(prior??startPage());stage.classList.add('ready');
+ if(prior===undefined)startMapPreview({go,jump,stops,reduce});
 }
 function resized(){
  if(!booted)return;

@@ -238,7 +238,8 @@ export function mountDirectory(nav,openMenu,{opener=document.getElementById('men
  const prefix=location.protocol==='file:' && !document.body.dataset.edition?'dist/folio-93/':'';
  const address=k=>prefix+(k==='contact'?contactPath():k+'.html');
  const home=location.protocol==='file:'?'../../KOTTO-V44.html':'index.html';
- const onPage=!!document.body.dataset.edition;
+ // Only the home document has the local scene anchors.
+ const onPage=!!document.body.dataset.edition || !document.querySelector('main > #intro');
  const arrow='<svg viewBox="0 0 62 26" aria-hidden="true"><path d="M0 13H60M48 1l12 12-12 12"/></svg>';
  const number=i=>'0'+(i+1);
  function content(){
@@ -283,7 +284,7 @@ export function mountDirectory(nav,openMenu,{opener=document.getElementById('men
    if(onPage){nav.close();location.assign(id==='contact'?address(id):home+'#'+id);return}
    if(id==='contact'){nav.close();location.assign(address('contact'));return}
    const a=nav.querySelector('a[href="#'+id+'"]');
-   if(!a)return;
+   if(!a||!document.getElementById(id)){nav.close();location.assign(home+'#'+id);return}
    nav.close();
    if(id==='services')a.click();
    else{

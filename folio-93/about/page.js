@@ -1,4 +1,4 @@
-import { mountDirectory, quiet } from "../directory.js?v=routes-1";
+import { mountDirectory, quiet, memory } from "../directory.js?v=scroll-1";
 import { cursorInk } from "./relief.js";
 import { makeDrawing } from "./drawing.js";
 
@@ -18,7 +18,8 @@ function setup() {
   document.documentElement.classList.toggle("quiet", reduce);
   document.documentElement.classList.toggle("paused", reduce);
   motion.setAttribute("aria-pressed", String(reduce));
-  motion.textContent = reduce ? "움직임 켜기" : "움직임 줄이기";
+  motion.setAttribute("aria-disabled", String(pref.matches));
+  motion.textContent = pref.matches ? "기기 설정에 따라 동작 줄임" : reduce ? "움직임 켜기" : "움직임 줄이기";
   active?.revert();
   printing();
   if (reduce || !window.gsap || !window.ScrollTrigger) return;
@@ -49,8 +50,16 @@ pref.addEventListener("change", () => {
   reduce = quiet();
   setup();
 });
+addEventListener("pageshow", e => {
+  if (e.persisted && reduce !== quiet()) {
+    reduce = quiet();
+    setup();
+  }
+});
 motion.onclick = () => {
+  if (pref.matches) return;
   reduce = !reduce;
+  memory("pause", reduce ? "1" : "0");
   setup();
 };
 setup();

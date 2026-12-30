@@ -1,4 +1,4 @@
-import { mountDirectory } from './directory.js?v=routes-1';
+import { mountDirectory } from './directory.js?v=scroll-1';
 
 // Retain native open/close handlers so each scene still pauses during navigation.
 const key = document.body.dataset.key;
@@ -24,10 +24,12 @@ if (key === 'blog') {
   const motion = document.getElementById('motion');
   const system = matchMedia('(prefers-reduced-motion:reduce)');
   const storageKey = 'kotto.V43.pause';
-  function restore() {
+  function restore(event) {
     if (!document.body.classList.contains('loaded') || motion.disabled || system.matches) return;
     try {
-      if (sessionStorage.getItem(storageKey)==='1' && motion.getAttribute('aria-pressed')==='false') motion.click();
+      const value = sessionStorage.getItem(storageKey);
+      const paused = motion.getAttribute('aria-pressed')==='true';
+      if ((value==='1' && !paused) || (event?.persisted && value==='0' && paused)) motion.click();
     } catch {}
   }
   // The film may initialise after pageshow, once its images have decoded.

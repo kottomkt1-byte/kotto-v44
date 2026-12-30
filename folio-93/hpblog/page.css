@@ -170,6 +170,13 @@ summary{min-height:75px}.archive{grid-template-columns:1fr;gap:2.3em}.info h3{fo
 .steps h2{font-size:2.5vw}.eyebrow{font-size:11px}.showline{font-size:12px}.exhibit{--foot:72px;--heading:44px}.arrows{gap:2px}.statement p{margin:.3em 0 .45em}.storytext{padding-left:2.5vw}.street .line{bottom:1%}
 }
 
+/* The pinned works heading and its link sit below the fixed mast. */
+@media (aspect-ratio > 11/10) and (width > 700px), (aspect-ratio > 11/10) and (height < 561px){
+ html:not(.paused) .exhibit{--mast-height:calc(var(--cap) + env(safe-area-inset-top))}
+ html:not(.paused) .showline{top:var(--mast-height)}
+ html:not(.paused) .scene{padding-top:calc(var(--mast-height) + var(--heading))}
+ html:not(.paused) .piece img{max-height:calc(97svh - var(--mast-height) - var(--heading) - var(--foot))}
+}
 /* Keep the V44 mast and controls clear of the title and touch-safe on small displays. */
 body[data-key=hpblog]{--edge:max(5.1vw,env(safe-area-inset-left),env(safe-area-inset-right),16px)}
 .mast{font-family:KText,"Malgun Gothic",sans-serif;color:var(--ink)}
@@ -224,6 +231,9 @@ body[data-key=hpblog]{--edge:max(5.1vw,env(safe-area-inset-left),env(safe-area-i
 }
 @media(max-height:560px) and (min-aspect-ratio:11/10){
  .mast{height:calc(48px + env(safe-area-inset-top))}
+ #hp-contact{height:auto;min-height:100svh;padding-block:calc(56px + env(safe-area-inset-top)) calc(64px + env(safe-area-inset-bottom))}
+ #hp-contact h2{font-size:clamp(20px,6svh,30px)}
+ #hp-contact p{margin:.65em 0;font-size:14px}
  .statement{top:55%}
  .storybox{grid-template-columns:clamp(37%,246px,48%) minmax(0,1fr)}
  .steps p{font-size:12px;margin:6px 0;line-height:1.45}

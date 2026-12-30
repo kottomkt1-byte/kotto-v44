@@ -572,6 +572,12 @@ export function exhibit(queue,handheld=false){
   }
   function place(){
     if(!w||!scrollY)return null;
+    // The pinned offers have zero layout height. Use their visible action
+    // before switching layouts, while its transform is still available.
+    const action=services.querySelector('[data-work]');
+    const rect=action.getBoundingClientRect();
+    if(!action.closest('[inert]')&&rect.bottom>0&&rect.top<innerHeight&&
+       getComputedStyle(action).visibility==='visible')return [services,0];
     const y=scrollY+innerHeight/2;
     const item=all.find(s=>s.offsetTop+s.offsetHeight>y);
     if(item)return [item,sat((y-item.offsetTop)/item.offsetHeight)];
@@ -579,6 +585,10 @@ export function exhibit(queue,handheld=false){
   function restore(place){
     if(!place)return;
     const [item,f]=place;
+    if(item===services){
+      services.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     if(item===archive.section&&f>=.505){
       // The reduced page has two panels. Centre the whole statistic instead
       // of leaving a strip of the paper corridor above the static lettering.
