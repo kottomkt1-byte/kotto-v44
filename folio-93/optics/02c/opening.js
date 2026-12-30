@@ -17,7 +17,8 @@
  // Fragment navigation happens after the first intersection callback.
  // Do not start a full opening download behind an optical detail.
  let landing=!!document.querySelector('.lens-passage') &&
-  ['#knowledge','#fitting','#rim','#hinge','#craft','#marketing','#search-intro','#search'].includes(location.hash);
+  ['#knowledge','#fitting','#rim','#hinge','#craft','#marketing','#search-intro','#search',
+   '#writing-intro','#writing','#writing-proof','#writing-quote','#writing-lens','#paris-film','#studio'].includes(location.hash);
  const onScreen=()=>visible && !landing && !onPaper && !document.hidden && !menu.open;
  const state=key=>{
   if(hero.dataset.playback!==key)hero.dataset.playback=key;

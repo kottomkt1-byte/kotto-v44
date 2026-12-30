@@ -1,0 +1,174 @@
+/* The last page of the manuscript shares its column and chapter numerals with the film. */
+@font-face{
+ font-family:ParisNumeral;src:url(../../../../iris/instrument-serif-latin-400-italic.woff2) format('woff2');
+ font-weight:400;font-style:italic;font-display:swap
+}
+#writing{
+ --paris-gutter:4.16vw;--paris-edge:max(5.85dvh,env(safe-area-inset-bottom) + 24px);
+ --paris-ink:#211a14;--paris-light:#fff9ec;
+ --paris-type:min(3.04vw,5.48svh);--paris-lead:1.44;--paris-number:min(3.3vw,6.2svh);
+}
+.p-stop{display:block;height:0;overflow-anchor:none}
+.writing-live .p-stop{position:absolute;left:0;width:1px;scroll-margin-top:calc(0px - var(--cap))}
+.writing-live #writing-quote{top:376svh}
+.writing-live #writing-lens{top:467.65svh}
+.writing-live #paris-film{top:559.3svh}
+.p-plane{position:absolute;inset:0}
+.w-colophon{background:#e7e0d4;color:var(--paris-ink)}
+.p-sheet{overflow:hidden;isolation:isolate;pointer-events:none}
+.p-ivory{background:radial-gradient(ellipse at 27% 28%,#fffcf6 0%,#f3ece1 43%,#dad0c0 90%)}
+.p-binding{
+ position:absolute;left:31vw;top:-2.65vw;width:max(75.7vw,124svh);height:auto;clip-path:inset(1px);
+ mask-image:linear-gradient(90deg,transparent 2%,#000 19%),linear-gradient(0deg,#000 83%,transparent 99%);
+ mask-composite:intersect
+}
+.p-tint{background:linear-gradient(90deg,transparent 27%,#dab88c48 90%);mix-blend-mode:soft-light}
+.p-projection{mix-blend-mode:overlay;opacity:.65}
+.p-projection svg{
+ position:absolute;width:200%;height:auto;left:-51%;top:-102%;
+ transform-origin:50% 42%;transform:rotate(-23deg) skewX(12deg) scaleY(.88);filter:blur(1.3vw)
+}
+.p-rake{background:linear-gradient(42deg,#49280d36,transparent 29%,#e0bd8721 60%,#3c2a1c3b);mix-blend-mode:multiply}
+.p-fibers{background:url(../writing/grain.svg) repeat;background-size:145px;opacity:.165;mix-blend-mode:multiply}
+.p-letter,.p-closing{
+ position:absolute;left:var(--x);top:50.3%;translate:0 -50%;white-space:nowrap;width:max-content;
+ --regular:WritingText,"Noto Serif CJK KR","Batang",serif;
+ --medium:Editorial,"Noto Serif CJK KR","Batang",serif
+}
+#writing blockquote.p-letter{margin:0;font:inherit}
+.p-chapter{
+ display:flex;align-items:center;gap:.47em;width:max-content;line-height:1;
+ font-size:var(--paris-number);margin-bottom:min(2.48vw,4.45svh);color:#7b5732
+}
+.p-chapter em{font:italic 400 1em/.92 ParisNumeral,serif;letter-spacing:-.045em}
+.p-chapter i{width:1.71em;height:1px;background:currentColor;opacity:.78;transform:translateY(.07em)}
+.p-letter p{font:400 var(--paris-type)/var(--paris-lead) var(--regular);letter-spacing:-.066em}
+.p-letter p span,.p-letter p strong,#showtitle span,#showtitle strong{display:block}
+.p-head p{margin-bottom:min(2.18vw,3.8svh)}
+.p-pledge b{font-weight:inherit}
+.p-pledge{--a:0;--b:0}
+.p-pledge span b{padding-right:calc(var(--a) * 1em)}
+.p-pledge strong b{padding-right:calc(var(--b) * 1em)}
+.p-letter strong{font:600 min(4.43vw,7.95svh)/1.32 var(--medium);letter-spacing:-.084em;margin:.082em 0 0 -.018em}
+.p-reverse{color:var(--paris-light);pointer-events:none;user-select:none}
+.p-reverse .p-head{visibility:hidden}
+
+/* The same video surface runs from the aperture into the full frame. */
+.w-join{color:var(--paris-light);isolation:isolate}
+.p-mask,.p-lens{overflow:hidden;background:#130e0b}
+.p-lens picture,.p-lens img,#paris{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.p-lens:after{content:"";position:absolute;inset:0;background:linear-gradient(#120901a6,transparent 15%);opacity:0}
+.p-fold .p-lens:after{opacity:1}
+#paris{opacity:0}
+.p-decoded #paris{opacity:1}
+.p-end{visibility:hidden}
+.w-join:not(.p-live) .p-end,.p-settled .p-end{visibility:visible}
+.p-shade,.p-light,.w-caption,.p-rim{pointer-events:none}
+.p-shade{background:linear-gradient(0deg,rgba(7,4,0,.48),transparent 16%,transparent 85%,rgba(9,6,2,.25));opacity:0}
+.p-light{background:linear-gradient(96deg,rgba(13,6,3,.65),rgba(19,9,3,.36) 31%,rgba(16,8,4,.08) 44%,transparent 50%),linear-gradient(0deg,#14080622,transparent 16%)}
+.p-closing{top:29.85%}
+.p-closing .p-chapter{color:#f3d1a1;margin-bottom:min(1.7vw,3.1svh)}
+#showtitle{margin-left:-.09em;font:400 min(2.87vw,5.3svh)/1.42 var(--regular);letter-spacing:-.063em}
+#showtitle strong{margin:.07em 0 0 -.038em;font:600 min(5.72vw,10.77svh)/1.2 var(--medium);letter-spacing:-.091em}
+.p-surface,.p-controls,.p-original{display:none}
+.p-original{display:block;position:absolute;bottom:var(--paris-edge);left:var(--x);border-bottom:1px solid}
+.p-live:not(.p-failed) .p-original,.p-failed .p-controls{display:none}
+.p-failed .p-original{left:50%;translate:-50%;padding:10px 0}
+.p-screen .p-surface{display:block;width:100%;height:100%;cursor:pointer}
+.p-screen .p-surface:focus-visible{outline:1px solid currentColor;outline-offset:-5px}
+.p-controls{
+ align-items:center;gap:1.85vw;position:absolute;left:var(--paris-gutter);right:var(--paris-gutter);
+ bottom:var(--paris-edge);translate:0 50%;color:#fffaf4
+}
+.p-screen:not(.p-failed) .p-controls{display:flex}
+.p-controls button{display:grid;place-items:center;position:relative}
+.p-controls button:after{content:'';position:absolute;width:44px;height:44px}
+.p-controls svg{height:clamp(17px,1.45vw,36px);width:auto}
+.p-playing .p-play,.w-join:not(.p-playing) .p-pause,.p-wide:not(.p-exit) path+path,.p-wide.p-exit path:first-child{display:none}
+.p-track{position:relative;flex:1;height:44px;display:flex;align-items:center}
+.p-track:before,.p-track i{content:"";position:absolute;width:100%;height:1.5px;background:#fcf6e861}
+.p-track i{background:currentColor;transform:scaleX(0);transform-origin:left}
+.p-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.p-track:focus-within:before{height:4px}
+.p-controls button:focus-visible,.p-original:focus-visible{outline-color:currentColor}
+.p-settled .p-controls{opacity:0;visibility:hidden}
+.p-settled .p-surface:after{
+ content:"";position:absolute;right:var(--paris-gutter);bottom:var(--paris-edge);translate:0 50%;
+ width:24px;height:24px;background:currentColor;clip-path:polygon(23% 6%,94% 50%,23% 94%);opacity:0;transition:opacity .25s
+}
+.p-settled .p-surface:focus-visible:after,.p-settled .p-surface:hover:after,html:not(.writing-live) .p-settled .p-surface:after{opacity:1}
+.w-join:fullscreen{height:100%;width:100%;background:#110906}
+.w-join:fullscreen .p-lens{transform:none!important}
+.w-join:fullscreen .p-mask{clip-path:none!important}
+.w-join:fullscreen .p-controls{visibility:visible;opacity:1}
+.w-join:fullscreen .p-surface:after{display:none}
+.w-join:fullscreen .p-controls .p-wide{display:grid}
+.w-join:fullscreen .p-wide path:first-child{display:none}
+.w-join:fullscreen .p-wide path+path{display:block}
+
+/* Reuse the live header and the previous / next buttons. */
+body.on-writing.p-ink>.mast nav{
+ width:91.68%;height:max(48px,11.7dvh);font-size:clamp(14px,1.1vw,23px);
+ font-weight:510;letter-spacing:-.031em
+}
+body.on-writing.p-ink>.mast .logo{font:400 1.64em/1 'Times New Roman',serif;letter-spacing:.062em;gap:.36em}
+body.on-writing.p-ink>.mast .logo svg{height:1.23em;width:1.107em}
+body.on-writing.p-ink>.mast .up{margin-left:3.05vw}
+body.on-writing.p-ink>.mast #menu{margin-left:2.15vw;gap:.69em;justify-content:flex-end}
+body.on-writing.p-ink>.mast #menu svg{width:1.57em;height:1.12em}
+.p-ink .w-steps{bottom:var(--paris-edge);translate:0 50%;left:var(--x);gap:max(1px,3.45vw - 44px)}
+.p-ink .w-steps svg{width:1.25vw;min-width:15px;height:auto}
+.p-ink .w-steps button{justify-content:flex-start}
+.p-ink>.mast :is(.up,.consult,#menu span),.p-ink .w-steps{transition:opacity .25s,visibility .25s}
+.p-ink.p-running>.mast :is(.up,.consult,#menu span),.p-ink.p-running .w-steps{visibility:hidden;opacity:0;pointer-events:none}
+.p-ink.p-running>.mast #menu{margin-left:auto}
+@media(max-aspect-ratio:9/10){
+ #writing{
+  --paris-gutter:6vw;--paris-edge:max(5.41dvh,env(safe-area-inset-bottom) + 22px);
+  --paris-number:min(8.8vw,4.81svh);--paris-type:min(7vw,3.85svh);--paris-lead:1.48
+ }
+ .p-binding{width:max(127vw,67svh);left:-16%;top:51.8%;mask-image:linear-gradient(0deg,#000 83%,transparent 100%)}
+ .p-projection{opacity:.55}
+ .p-projection svg{width:267%;left:-56%;top:-24%;transform:rotate(-29deg) skewX(13deg) scaleY(1.28);filter:blur(10px)}
+ .p-fibers{opacity:.185}
+ .p-rake{background:linear-gradient(29deg,#38230b24,transparent 25%,transparent 60%,#4a290b19)}
+ .p-letter,.p-closing{left:7.65vw}
+ .p-letter{top:34.8%}
+ .p-chapter{margin-bottom:3.5svh}
+ .p-head p{margin-bottom:min(5vw,2.58svh)}
+ .p-letter strong{font-size:min(9.53vw,5.33svh);letter-spacing:-.082em;line-height:1.33}
+ .p-mask{background:#150e09}
+ .p-fold .p-rim{filter:drop-shadow(-2px -5px 10px rgb(49 25 9 / .135)) drop-shadow(0 -2px 2px rgb(27 11 2 / .08))}
+ .p-lens:after{display:none}
+ #paris{object-position:var(--framing,50%) center}
+ .p-closing{top:auto;bottom:13.75svh;translate:none}
+ .p-closing .p-chapter{margin-bottom:2.65svh}
+ #showtitle{font-size:6.6vw;letter-spacing:-.065em;line-height:1.4}
+ #showtitle strong{font-size:12.3vw;letter-spacing:-.083em;line-height:1.27}
+ .p-light{background:linear-gradient(0deg,#100804e5,#100603c0 19%,#130b0654 35%,transparent 52%),linear-gradient(180deg,#160b04c9 0%,#160a046d 9%,transparent 20%)}
+ .p-shade{background:linear-gradient(0deg,#10080670,transparent 19%,transparent 83%,#10060383)}
+ .p-controls{gap:4.65vw}
+ .p-controls svg{height:max(16px,4.3vw)}
+ .p-track i,.p-track:before{height:1.1px}
+ body.on-writing.p-ink>.mast nav{width:88%;height:max(48px,10.82dvh);font-size:min(3.65vw,2.04svh);letter-spacing:-.035em}
+ body.on-writing.p-ink>.mast .logo{font-size:1.36em;gap:.29em;letter-spacing:.045em}
+ body.on-writing.p-ink>.mast .up{margin-left:3.7vw}
+ body.on-writing.p-ink>.mast #menu{margin-left:3.85vw;gap:.5em}
+ .p-ink .w-steps{gap:max(1px,10.8vw - 44px)}
+ .p-ink .w-steps svg{width:4vw}
+}
+@media(max-width:359px),(max-height:420px) and (orientation:landscape){
+ body.on-writing.p-ink>.mast .up{display:none}
+}
+@media(forced-colors:active){
+ .p-track input{opacity:1}
+}
+/* Without scroll motion the manuscript and the titled final frame are separate pages. */
+html:not(.writing-live) .p-reverse{display:none}
+html:not(.writing-live) .w-join{height:max(360px,100svh - var(--cap))}
+html:not(.writing-live) .p-closing{max-width:calc(100% - 2 * var(--x))}
+/* Sticky scroll rounding can resample the last frame at non-integer device densities.
+   Use viewport coordinates only while the reader is fully inside its reserved space. */
+.writing-live .w-reader.p-bound{position:fixed;inset:0 0 auto}
+
+.writing-live .p-ink.p-running .w-steps{display:none}

@@ -15,7 +15,7 @@
 #writing-proof{top:max(100svh,580px)}
 .w-reader{position:relative;width:100%;isolation:isolate;overflow:clip}
 .w-leaf{position:relative;height:max(100svh,580px);overflow:hidden}
-.writing-live #writing{height:calc(470svh + 100dvh)}
+.writing-live #writing{height:calc(658svh + 100dvh)}
 .writing-live :is(#writing,#writing-proof,#writing-intro){scroll-margin-top:calc(0px - var(--cap))}
 .writing-live #writing-proof{top:136.3svh}
 .writing-live .w-reader{position:sticky;top:0;height:100dvh}
@@ -25,8 +25,8 @@
 .search-live #writing-intro{top:calc(-100dvh - 66svh)}
 .search-live .search-exit{padding:0;height:0;z-index:2;pointer-events:none;overflow:clip visible}
 .search-live .search-exit .jump{display:none}
-.w-title,.w-copy,.w-statement{position:absolute;left:var(--x);translate:0 -50%}
-.w-title h2,.w-join h2{font:400 min(3.26vw,6.9vh)/1.31 var(--type);letter-spacing:-.057em}
+.w-title,.w-copy{position:absolute;left:var(--x);translate:0 -50%}
+.w-title h2{font:400 min(3.26vw,6.9vh)/1.31 var(--type);letter-spacing:-.057em}
 .w-title h2 span,.w-title h2 strong,.w-copy p span,.w-toc p span{display:block}
 .w-title h2 strong{margin-left:-.025em}
 .w-flag{display:flex;align-items:center;gap:1.05em;color:var(--foil);font-weight:400;line-height:1}
@@ -51,12 +51,6 @@
 }
 .w-toc li:before{content:"";flex:1;height:1px;margin-top:.5em}
 .w-toc li span{order:-1}
-#writing .w-statement blockquote{margin:0}
-.w-join{color:#fffaf2}
-.w-crop{position:absolute;inset:0;background:#191b1d;overflow:hidden}
-.w-crop img{position:absolute;inset:0;object-fit:cover;object-position:70% 50%;width:100%;height:100%}
-.w-join h2{position:absolute;left:var(--x);bottom:15svh;font-size:min(3.58vw,7svh)}
-.w-join h2 span{display:block;margin-bottom:1.4em;font-size:.42em;letter-spacing:0}
 .w-steps{display:none}
 .writing-live .w-steps{
  display:flex;position:absolute;z-index:1;left:var(--x);
@@ -74,10 +68,6 @@
  .w-prints{position:relative;align-self:center}
  .w-film{aspect-ratio:1.49}
  .w-toc ol{padding-block:1.12svh}
- .w-statement p span{display:block}
- .w-join h2{font-size:min(7.23vw,4.1svh);bottom:16%}
- .w-join h2 span{font-size:.5em}
- .w-crop img{object-position:72% 47%}
  .w-steps button{height:44px}
  .w-steps svg{height:23px}
 }
@@ -102,7 +92,7 @@
 .w-copy{top:47.85%}
 .w-copy p{font:400 min(1.98vw,3.85svh)/1.65 var(--regular);letter-spacing:-.055em}
 .w-copy p span:last-child{font-family:var(--type);font-size:1.622em;letter-spacing:-.071em;margin-top:.22em}
-.w-cover:after,.w-proof:after,.w-contents:after,.w-colophon:after{content:"";position:absolute;inset:0;pointer-events:none;background:url(grain.svg);background-size:138px;opacity:.092;mix-blend-mode:multiply}
+.w-cover:after,.w-proof:after,.w-contents:after{content:"";position:absolute;inset:0;pointer-events:none;background:url(grain.svg);background-size:138px;opacity:.092;mix-blend-mode:multiply}
 .w-proof:after{opacity:.048}
 .w-contents{background:linear-gradient(92deg,#e4ded2 -8%,#f0ece3 18%,#f4f1ea 42%,#e8e2d7 48.7%,#ded7c9 49.66%,#d0c7b9 50%,#e8e2d5 50.35%,#f8f5eb 52.9%,#f4f0e8 62%,#f6f3eb)}
 .w-prints{top:51.5%;left:6.44%;width:min(37.6vw,61.9svh)}
@@ -120,12 +110,6 @@
 .w-toc li{font-size:clamp(16px,min(1.36vw,2.6vh),30px);font-weight:430;letter-spacing:-.024em}
 .w-toc li:after{font:400 .86em/1.32 var(--regular);color:#826749}
 .w-toc li:before{background:repeating-linear-gradient(to right,#775e404e 0px 1px,transparent 1px 6px)}
-.w-statement{top:49.2%}
-.w-colophon{background:linear-gradient(105deg,#f6f2ea,#f2eee6)}
-#writing .w-statement blockquote{font:400 min(3.13vw,6.35svh)/1.67 var(--regular);letter-spacing:-.057em}
-.w-statement p:last-child span:last-child{font:600 1.25em/1.29 var(--type);letter-spacing:-.077em}
-.w-statement p:last-child{margin-top:.085em}
-.w-statement .w-flag{margin-bottom:min(5.8svh,5.7vw)}
 
 @media (max-aspect-ratio:1.648) and (min-aspect-ratio:.901){
  .w-table{mask-image:linear-gradient(180deg,transparent 0%,#000 19%,#000 100%)}
@@ -168,11 +152,6 @@
  .w-toc{width:100%}
  .w-toc p{font-size:min(4.88vw,2.7svh);line-height:1.53;letter-spacing:-.054em;margin-bottom:2.15svh}
  .w-toc li{font-size:clamp(15px,min(4.2vw,2.46svh),23px);min-height:clamp(24px,4.11svh,56px)}
- .w-statement{top:35%}
- #writing .w-statement blockquote{font-size:min(6.6vw,4.07svh);line-height:1.52;letter-spacing:-.056em}
- .w-statement p:last-child{margin-top:min(2.8svh,5.57vw)}
- .w-statement p:last-child span:last-child{font-size:1.32em;line-height:1.48;letter-spacing:-.064em}
- .w-statement .w-flag{margin-bottom:min(3.5svh,7.4vw)}
  .w-steps button{justify-content:center}
  .writing-live .w-steps{left:calc(var(--x) - 9px);gap:2px;bottom:max(2.12svh,env(safe-area-inset-bottom))}
  .w-steps svg{width:16px}
@@ -192,9 +171,6 @@
  .w-contents{gap:1.85svh;padding-top:4.6svh}
  .w-prints{width:66vw;max-width:36svh;height:20.6svh}
  .w-toc li{font-size:14.5px;min-height:4.05svh}
- .w-statement{top:35.75%}
- .w-statement .w-flag{margin-bottom:2.9svh}
- .w-statement p:last-child{margin-top:1.8svh}
  .writing-live .w-steps{bottom:max(1svh,env(safe-area-inset-bottom))}
 }
 @media(max-height:530px) and (min-aspect-ratio:9/10){
@@ -228,7 +204,6 @@ body.on-writing.w-negative>.mast,.w-negative .w-steps{color:#fffaf2}
 html:not(.writing-live) .w-contents{height:auto;min-height:max(100svh,600px);padding-block:8svh}
 html:not(.writing-live) .w-contents li{min-height:26px}
 @media(max-aspect-ratio:9/10){
- html:not(.writing-live) .w-statement{top:50%}
  html:not(.writing-live) .w-contents{padding-top:max(var(--cap),13svh)}
  html:not(.writing-live) .w-copy{top:30%}
 }

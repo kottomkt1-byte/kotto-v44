@@ -1,9 +1,13 @@
+import {createFilm,compose} from '../paris/paris.js?v=1';
 (() => {
  'use strict';
  const root=document.documentElement,body=document.body;
  const section=document.getElementById('writing');
  const reader=section.querySelector('.w-reader'),pages=[...reader.querySelectorAll('.w-leaf')];
  const buttons=[...reader.querySelectorAll('.w-steps button')];
+ const tall=matchMedia('(max-aspect-ratio:9/10)');
+ const film=createFilm(section,tall);
+ const markers=[...reader.querySelectorAll('.p-stop')];
  const theme=document.querySelector('meta[name=theme-color]');
  // Keep the 4K photograph off the opening request path, but decode it before the cover lifts.
  if('IntersectionObserver' in window){
@@ -20,37 +24,40 @@
  if(!window.gsap||!window.ScrollTrigger)return;
  gsap.registerPlugin(ScrollTrigger);
 
- const tall=matchMedia('(max-aspect-ratio:9/10)');
  const room=matchMedia('(min-width:314px) and (min-height:550px), (min-width:314px) and (min-height:350px) and (min-aspect-ratio:901/1000)');
  const motion=matchMedia('(prefers-reduced-motion:reduce)');
- const stops=[0,.29,.542,.825,1];
- const names=['표지','교정지','원고 목차','원장님께 드리는 말','디자인과 영상'];
+ // Each unit is 4.7svh. The first three stops retain the original scroll positions.
+ const stops=[0,29,54.2,80,99.5,119].map(offset=>offset/140);
+ const names=['표지','교정지','원고 목차','원장님께 드리는 말','렌즈에 비친 아치창','디자인과 영상'];
  let ctx,trigger,portrait,glimpse=false,night=false,inside=false,step=-1,bookmark=null;
  function frame(p){
-  const index=p<.17?0:p<.40?1:p<.678?2:p<.944?3:4;
+  const t=p*140;
+  reader.classList.toggle('p-bound',!!trigger&&t>=67&&t<140);
+  const index=t<17?0:t<40?1:t<67.8?2:t<91?3:t<108.5?4:5;
   if(step!==index){
    step=index;
-   pages.forEach((leaf,i)=>leaf.classList.toggle('w-current',i===step));
+   pages.forEach((leaf,i)=>leaf.classList.toggle('w-current',i===Math.min(index,4)));
    buttons[0].ariaLabel=index?names[index-1]+' 장면으로':'GEO로 돌아가기';
-   buttons[1].ariaLabel=index<4?names[index+1]+' 장면으로':'고또 작업 보기';
+   buttons[1].ariaLabel=index<5?names[index+1]+' 장면으로':'고또 작업 보기';
+   body.classList.toggle('p-ink',inside&&step>=3);
   }
-  // Only the right edge of the mast (or the bottom arrows on a phone)
-  // changes ink while the sunglasses are still behind a narrow aperture.
-  const dark=p>(portrait ? .964 : .977),edge=!dark&&p>(portrait ? .743 : .791);
+  film.update(t);
+  const dark=t>(portrait?108:109),edge=!dark&&t>(portrait?88:89);
   if(glimpse===edge&&night===dark)return;
   glimpse=edge;night=dark;
   if(inside)ink();
  }
  function ink(){
   body.classList.toggle('on-writing',inside);
+  body.classList.toggle('p-ink',inside&&step>=3);
   body.classList.toggle('w-glimpse',inside&&glimpse);
   body.classList.toggle('w-negative',inside&&night);
   if(inside)theme.content=night?'#1d1815':'#f3efe6';
   else if(!body.classList.contains('on-search'))theme.content='#f2f5ee';
  }
  function direct(to){
-  if(to<0||to>4){
-   const dest=to>4?'studio':root.classList.contains('search-live')?'writing-intro':'search';
+  if(to<0||to>5){
+   const dest=to>5?'studio':root.classList.contains('search-live')?'writing-intro':'search';
    document.getElementById(dest).scrollIntoView({behavior:'smooth',block:'start'});
    return;
   }
@@ -59,7 +66,7 @@
  buttons.forEach((b,i)=>b.addEventListener('click',()=>direct(step+(i?1:-1))));
  document.addEventListener('keydown',e=>{
   if(!trigger||!trigger.isActive||document.querySelector('dialog[open]')||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
-  if(e.target.closest('input,select,textarea,[contenteditable]'))return;
+  if(e.target.closest('input,select,textarea,[contenteditable]')||document.fullscreenElement)return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
    e.preventDefault();
    direct(step+(e.key==='ArrowRight'?1:-1));
@@ -68,18 +75,19 @@
 
  function start(){
   portrait=tall.matches;
+  reader.before(...markers);
   root.classList.add('writing-live');
+  film.configure(true);
   ctx=gsap.context(()=>{
    const phone=portrait;
-   // 100 timeline units correspond to 470svh of real scroll travel.
    const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{
-    id:'02c-writing',trigger:section,start:'top top',scrub:true,
+    id:'02c-writing',trigger:section,start:'top top',scrub:true,invalidateOnRefresh:true,
     end:()=>'+='+(section.offsetHeight-reader.offsetHeight),
     onUpdate:st=>frame(st.progress),onRefresh:st=>frame(st.progress)
    }});
    trigger=tl.scrollTrigger;
    const fadeIn={opacity:0,y:22};
-   tl.addLabel('cover',0).addLabel('proof',15).addLabel('contents',37).addLabel('quote',64).addLabel('portrait',89);
+   tl.addLabel('cover',0).addLabel('proof',15).addLabel('contents',37);
    tl.fromTo('.w-cover .w-flag i',{scaleX:.42},{scaleX:1,duration:7},0)
    .fromTo('.w-beam',{xPercent:-4.286},{xPercent:-38.571,duration:16,ease:'none'},0)
    .to('.w-jacket',{scale:1.085,xPercent:3.5,yPercent:-3,duration:12},5)
@@ -97,17 +105,9 @@
    .from('.w-toc ol',{opacity:0,duration:4},41)
    .from('.w-toc li',{opacity:0,y:9,duration:4.6,stagger:.6},41)
    .to('.w-prints figure',{xPercent:phone?0:-22,yPercent:phone?-12:0,opacity:0,stagger:.44,duration:6.5},60.5)
-   .to('.w-toc',{opacity:0,y:-14,duration:5},61.5)
-   .from('.w-colophon',{opacity:0,duration:4.5},63)
-   .from('.w-statement .w-flag',{opacity:0,duration:4},66)
-   .from('.w-statement p:first-child',{...fadeIn,duration:6},66)
-   .from('.w-statement p:last-child',{...fadeIn,duration:6},70)
-   .fromTo('.w-crop',{clipPath:phone?'inset(100% 0% 0% 0%)':'inset(0% 0% 0% 100%)'},{clipPath:phone?'inset(66% 0% 0% 0%)':'inset(0% 0% 0% 81%)',duration:9},72)
-   .fromTo('.w-crop img',{scale:1.04,xPercent:phone?0:21,yPercent:phone?55:0},{scale:1,xPercent:0,yPercent:0,duration:10},89)
-   .to('.w-statement',{opacity:0,y:-15,duration:4.4},88.5)
-   .to('.w-crop',{clipPath:'inset(0% 0% 0% 0%)',duration:8},90)
-   .from('.w-join h2',{...fadeIn,duration:4},96);
-   // Let the portrait run off the page without its title crossing the mast.
+   .to('.w-toc',{opacity:0,y:-14,duration:5},61.5);
+   const cleanup=compose(tl,reader,phone);
+   // Move the title out of the way as the portfolio travels under the mast.
    gsap.timeline({scrollTrigger:{trigger:section,start:'bottom 78%',end:'bottom 28%',scrub:true}})
     .to('.w-caption',{opacity:0,duration:.48,ease:'sine.inOut'},0)
     .to('.w-steps',{autoAlpha:0,duration:.36,ease:'sine.inOut'},.64);
@@ -118,22 +118,27 @@
    }
    ScrollTrigger.create({trigger:section,start:'top 17%',end:'bottom 11%',onToggle:header,onRefresh:header});
    frame(trigger.progress);
+   return cleanup;
   },section);
  }
  function stop(){
   ctx.revert();ctx=trigger=null;
   root.classList.remove('writing-live');
+  film.configure(false);
+  reader.classList.remove('p-bound');
+  pages[3].before(markers[0]);
+  pages[4].before(...markers.slice(1));
   pages.forEach(el=>el.classList.remove('w-current'));
   step=-1;
   if(inside){inside=false;ink()}
  }
  // The marketing and search chapters change height together. Remember the
  // reader's page before they switch to or from their in-flow versions.
- let resizeFrame=0,windowWidth=innerWidth;
+ let resizeFrame=0,windowWidth=innerWidth,playhead=null;
  function remember(){
   if(resizeFrame||bookmark!==null)return;
   if(trigger){
-   if(inside)bookmark=trigger.progress;
+   if(inside){bookmark=trigger.progress;playhead=film.snapshot()}
    return;
   }
   const y=innerHeight*.45;
@@ -141,11 +146,13 @@
    const r=el.getBoundingClientRect();
    return r.top<=y&&r.bottom>y;
   });
-  if(i>=0)bookmark=stops[i];
+  if(i>=0)bookmark=stops[i===4?5:i];
  }
  function configure(){
   const live=room.matches&&!motion.matches&&!root.classList.contains('quiet');
   const changed=live!==!!ctx||(live&&portrait!==tall.matches);
+  const carry=changed&&live&&ctx?(playhead||film.snapshot()):null;
+  playhead=null;
   if(!changed&&bookmark===null)return;
   if(changed){
    if(ctx)stop();
@@ -158,9 +165,10 @@
     const top=window.scrollY+section.getBoundingClientRect().top;
     window.scrollTo({top:top+pos*(section.offsetHeight-reader.offsetHeight),behavior:'instant'});
     ScrollTrigger.update();
+    if(carry)film.restore(carry);
    }else{
     frame(pos);
-    pages[step].scrollIntoView({block:'start',behavior:'instant'});
+    pages[Math.min(step,4)].scrollIntoView({block:'start',behavior:'instant'});
    }
   }
  }
@@ -182,5 +190,6 @@
  document.addEventListener('kotto:motion',remember,true);
  document.addEventListener('kotto:motion',sync);
  for(const query of [tall,motion,room])query.addEventListener('change',sync);
+ film.configure(false);
  configure();
 })();

@@ -75,16 +75,17 @@ function pageChange(event){
 addEventListener('pageswap',pageChange);
 addEventListener('pagereveal',pageChange);
 </script>
-<script defer src="optics/02c/opening.js?v=search-1" onerror="delete document.documentElement.dataset.film"></script>
+<script defer src="optics/02c/opening.js?v=paris-1" onerror="delete document.documentElement.dataset.film"></script>
 <script defer src="optics/gsap.min.js"></script>
 <script defer src="optics/ScrollTrigger.min.js"></script>
 <script defer src="optics/design.js?v=visit-1"></script>
 <script defer src="optics/02c/paper/print.js?v=visit-1"></script>
 <script defer src="optics/02c/visit/visit.js?v=search-1"></script>
 <script defer src="optics/02c/search/search.js?v=writing-1"></script>
-<script defer src="optics/02c/writing/writing.js?v=2"></script>
+<script type="module" src="optics/02c/writing/writing.js?v=paris-1"></script>
 <link rel="stylesheet" href="service-nav.css">
-<link rel="stylesheet" href="optics/02c/writing/writing.css?v=1">
+<link rel="stylesheet" href="optics/02c/writing/writing.css?v=paris-1">
+<link rel="stylesheet" href="optics/02c/paris/paris.css?v=1">
 <script type="module" src="service-nav.js"></script>
 </head>
 <body data-key="website" class="on-film" data-edition="services" data-service="website">
@@ -108,7 +109,7 @@ addEventListener('pagereveal',pageChange);
   <button id="motion" type="button" aria-pressed="false" aria-label="움직임 줄이기" title="움직임 줄이기">
    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3v12M13 3v12" stroke="currentColor" stroke-width="2.6"/><path d="M4 2L16 9 4 16Z" fill="currentColor"/></svg>
   </button>
-  <button id="menu" type="button" aria-haspopup="dialog" aria-controls="navigation">메뉴 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 6h20M0 14h20" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <button id="menu" type="button" aria-haspopup="dialog" aria-controls="navigation"><span>메뉴</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 6h20M0 14h20" stroke="currentColor" stroke-width="1.6"/></svg></button>
  </nav>
 </header>
 <dialog id="navigation" aria-label="전체 메뉴">
@@ -459,19 +460,87 @@ addEventListener('pagereveal',pageChange);
     </div>
    </div>
 
+   <span id="writing-quote" class="p-stop" aria-hidden="true"></span>
    <div class="w-leaf w-colophon">
-    <div class="w-statement">
-     <div class="w-flag" aria-hidden="true">04 <i></i></div>
-     <blockquote>
-      <p><span>원장님은 안경원에 대해</span> <span>이야기해 주세요.</span></p>
-      <p><span>고객에게 어떻게 전할지는</span> <span>고또가 고민합니다.</span></p>
-     </blockquote>
+    <div class="p-sheet p-plane" aria-hidden="true">
+    <div class="p-ivory p-plane"></div>
+    <img class="p-binding" loading="lazy" decoding="async" width="2112" height="1753" src="optics/02c/writing/cover.jpg" alt="">
+    <div class="p-tint p-plane"></div>
+    <div class="p-projection p-plane">
+     <svg viewBox="-400 -400 1480 1610" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+       <clipPath id="p-stone"><path d="M0 1140V340A340 340 0 1 1 680 340V1140Z"/></clipPath>
+       <linearGradient id="p-sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffce9"/><stop offset="1" stop-color="#fffcf1" stop-opacity=".48"/></linearGradient>
+      </defs>
+      <g clip-path="url(#p-stone)">
+       <path d="M0 0H680V1140H0Z" fill="url(#p-sun)"/>
+       <g fill="none" stroke="#150e0a" stroke-width="18">
+        <path d="M145 1180V338a195 195 0 1 1 390 0v842M340 0V1140M-5 343h690M0 571h686M0 797h686M0 962h686"/>
+        <path stroke-width="13" d="m76 106 118 106m417-106L494 213"/>
+       </g>
+      </g>
+     </svg>
     </div>
+    <div class="p-rake p-plane"></div>
+    <div class="p-fibers p-plane"></div>
+  </div>
+    <blockquote class="p-letter">
+     <div class="p-head">
+      <div class="p-chapter" aria-hidden="true"><em>04</em><i></i></div>
+      <p><span>원장님은 안경원에 대해</span> <span>이야기해 주세요.</span></p>
+     </div>
+     <p class="p-pledge"><span><b>고객에게</b> 어떻게 전할지는</span> <strong><b>고또가</b> 고민합니다.</strong></p>
+    </blockquote>
    </div>
 
-   <div class="w-leaf w-join">
-    <div class="w-crop"><img loading="lazy" decoding="async" width="1280" height="720" src="optics/stills/05-portrait.webp" alt="선글라스 렌즈에 비친 수평선"></div>
-    <div class="w-caption"><h2 id="showtitle"><span aria-hidden="true">05</span> 브랜드의 수준을 보여주는<br>디자인과 영상</h2></div>
+   <span id="writing-lens" class="p-stop" aria-hidden="true"></span>
+   <span id="paris-film" class="p-stop" aria-hidden="true"></span>
+   <div class="w-leaf w-join" role="group" aria-labelledby="showtitle">
+    <div class="p-rim p-plane">
+     <div class="p-mask p-plane">
+      <div class="p-lens p-plane">
+       <picture class="p-start">
+        <source media="(max-aspect-ratio: 9/10)" srcset="optics/02c/paris/lens-Mobile.webp">
+        <img loading="lazy" decoding="async" alt="" src="optics/02c/paris/lens-PC.webp">
+       </picture>
+       <video id="paris" muted playsinline preload="none" disablepictureinpicture
+              aria-label="셀린느 트리옹프 01, 렌즈에 비친 아치창과 파리 안경원으로 이어지는 무음 브랜드 필름"
+              data-wide="optics/02c/paris/Paris-PC.mp4" data-tall="optics/02c/paris/Paris-Mobile.mp4"></video>
+       <picture class="p-end">
+        <source media="(max-aspect-ratio: 9/10)" srcset="optics/02c/paris/window-Mobile.webp">
+        <img loading="lazy" decoding="async" alt="아치창으로 빛이 드는 파리 안경원" src="optics/02c/paris/window-PC.webp">
+       </picture>
+      </div>
+     </div>
+    </div>
+    <div class="p-shade p-plane"></div>
+    <div class="p-light p-plane"></div>
+    <div class="w-caption p-plane">
+     <div class="p-closing">
+      <div class="p-chapter" aria-hidden="true"><em>05</em><i></i></div>
+      <h2 id="showtitle"><span>브랜드의 수준을 보여주는</span> <strong>디자인과 영상</strong></h2>
+     </div>
+    </div>
+    <button class="p-surface p-plane" type="button" aria-label="브랜드 필름 다시 재생" aria-controls="paris"></button>
+    <div class="p-controls" role="group" aria-label="브랜드 필름 재생 조절">
+     <button type="button" class="p-toggle" aria-controls="paris" aria-label="브랜드 필름 재생">
+      <svg viewBox="0 0 21 24" aria-hidden="true">
+       <path class="p-pause" d="M5 2v20M16 2v20" stroke="currentColor" stroke-width="2.6"/>
+       <path class="p-play" d="M3 2L20 12L3 22Z" fill="currentColor"/>
+      </svg>
+     </button>
+     <div class="p-track">
+      <i></i>
+      <input type="range" min="0" max="12.5" step="0.01" value="0" aria-label="브랜드 필름 재생 위치" aria-controls="paris">
+     </div>
+     <button type="button" class="p-wide" aria-controls="paris" aria-label="전체 화면">
+      <svg viewBox="0 0 26 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6">
+       <path d="M2 9V3h7M17 3h7v6M24 15v6h-7M9 21H2v-6"/>
+       <path d="M9 3v6H2M24 9h-7V3M17 21v-6h7M2 15h7v6"/>
+      </svg>
+     </button>
+    </div>
+    <a class="p-original" href="optics/02c/paris/Paris-PC.mp4">브랜드 필름 재생</a>
    </div>
    <nav class="w-steps" aria-label="원고 기획 장면 이동">
     <button type="button" aria-label="GEO로 돌아가기">
