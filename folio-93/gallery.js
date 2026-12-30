@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=routes-1';
 import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.9';
+import {exhibit} from './horizon.js?v=44.10';
 import {touchFilm} from './touch-film.js?v=44.2';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -45,7 +45,7 @@ function tick(now){
   const {h,point,active}=state;
   if(document.hidden)return;
   // Advance the document and its pinned scenes in the same frame.
-  const y=glide?advanceWheel(now):film?limit(scrollY,0,state.metrics.span):scrollY;
+  const y=limit(glide?advanceWheel(now):scrollY,0,state.metrics.span);
   state.scroll=film?film.sample(y,now,active):y;
   // On high refresh displays the small water loop is already composited
   // independently. Only rate-limit a stationary tower highlight, never scroll.

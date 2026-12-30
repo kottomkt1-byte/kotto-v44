@@ -1,7 +1,7 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js';
 import {glassView} from './sea-glass.js?v=44.9';
 import {graphite} from './graphite.js?v=39.2';
-import {station,camera,captions,ripples} from './reflection.js?v=44.5';
+import {station,camera,captions,ripples} from './reflection.js?v=44.10';
 import {seaFrames} from './swell.js?v=44.5';
 const $=s=>document.querySelector(s);
 const sat=x=>Math.max(0,Math.min(1,x));
@@ -32,7 +32,9 @@ export function exhibit(queue,handheld=false){
   const coast=$('.plain'),ivy=$('.glass'),wind=$('.plain video');
   const junction=$('.match'),finish=finishLens($('.finish'));
   const match=matchCut(junction,coast.querySelector('img'),ivy.querySelector('img'),queue);
-  const services=$('#services'),labels=captions(services,queue),finale=$('#contact .end');
+  const services=$('#services'),labels=captions(services,queue);
+  const contact=$('#contact'),finale=contact.querySelector('.end');
+  let contactCenter=0;
   const current=ripples($('.current')),routes=$('.routes');
   let gateBox=null;
   const mission=$('.mission'),bio=$('.credential'),facts=$('.capture'),expert=$('.expert');
@@ -164,6 +166,9 @@ export function exhibit(queue,handheld=false){
     w=studio.pin.clientWidth;
     h=studio.pin.clientHeight;
     phone=matchMedia('(max-aspect-ratio:1/1)').matches;
+    // Preserve room for large text even in a short landscape viewport.
+    contact.style.setProperty('--end-height',finale.offsetHeight+'px');
+    contactCenter=contact.getBoundingClientRect().height/2;
     labels.measure(w,h,phone);
     cacheKey=w+':'+h+':'+devicePixelRatio;
     for(const entry of tracks){
@@ -356,10 +361,7 @@ export function exhibit(queue,handheld=false){
     }
     graded=true;
   }
-  function handoff(exit,cx,cy,radius,scroll,ray,progress){
-    const above=optics.top-scroll;
-    const keep=above>0?-above:Math.min(h,Math.max(0,-above-optics.len));
-    if(!handheld)put(optics.pin,'transform',keep?'translate3d(0,'+keep.toFixed(2)+'px,0)':'none');
+  function handoff(exit,cx,cy,radius,ray,progress){
     const el=optics.frame;
     if(exit>=1&&(ray||progress>=.133)){
       ungrade();put(el,'transform','none');put(stop,'clipPath','none');put(stop,'maskImage','none');
@@ -393,7 +395,7 @@ export function exhibit(queue,handheld=false){
       put(stop,'maskImage','radial-gradient(circle at '+ax.toFixed(2)+'px '+ay.toFixed(2)+'px,#000 '+inner.toFixed(2)+'px,transparent '+outer.toFixed(2)+'px)');
     }
   }
-  function lens({t:progress,frame,pass,cross,phase},light,vertical,scroll,exit,leave,lights){
+  function lens({t:progress,frame,pass,cross,phase},light,vertical,exit,leave,lights){
     // Keep the original length for the optician's page, then give the film
     // its own travel. All transitions derive from scroll, including in reverse.
     const into=ease(.041,.133,progress),push=ease(.155,.324,progress);
@@ -441,7 +443,7 @@ export function exhibit(queue,handheld=false){
     }
     opacity(refraction,ray?1:0);opacity(gate,ray?0:(source?mirror*ease(0,.5,cross):1));
     put(portal,'visibility',ray||progress>=.32?'hidden':'visible');
-    handoff(exit,cx,cy,radius,scroll,ray,progress);
+    handoff(exit,cx,cy,radius,ray,progress);
     if(exit>=1)opacity(optics.frame,1-ease(ray?.52:.075,ray?.76:.618,leave));
     return into>.998&&leave<.02;
   }
@@ -464,9 +466,9 @@ export function exhibit(queue,handheld=false){
     function phase(s){return sat((scroll-s.top)/(s===studio?Math.max(1,studio.run):s.len))}
     function visible(s){return scroll+h>s.top-2&&scroll<s.top+s.len+h+2}
     const atCoast=visible(studio),atDesk=visible(archive),atLens=visible(optics)||(scroll>optics.top-h*1.545&&scroll<optics.top);
+    optics.section.classList.toggle('in-frame',atLens&&!reduced);
     if(handheld){
       archive.section.classList.toggle('in-frame',atDesk&&!reduced);
-      optics.section.classList.toggle('in-frame',atLens&&!reduced);
       writing.classList.toggle('at-desk',!reduced&&atDesk&&offset>=-h&&offset<0);
     }
     swiping=state.swiping;
@@ -491,7 +493,7 @@ export function exhibit(queue,handheld=false){
       if(reduced){
         put(facts,'transform','none');put(poster,'transform','none');
         endLettering();dust.hide();root.classList.remove('taking-ink');
-        labels.reset();routes.inert=false;opacity(finale,1);put(finale,'translate','none');
+        labels.reset();routes.inert=false;opacity(finale,1);put(finale,'transform','none');
       }
       return false;
     }
@@ -542,10 +544,17 @@ export function exhibit(queue,handheld=false){
     if(stroke>0&&stroke<1)lettering(stroke);
     const leave=labels.draw(state,shot.phase);
     const lights=labels.light(state,now);
-    put(finale,'translate',leave>0&&leave<1?'0 '+(-h*(1-leave)*.671).toFixed(2)+'px':'none');
-    opacity(finale,ease(.427,.696,leave));
-    if(atLens)covered=lens(shot,light,lift,scroll,exit,leave,lights)||covered;
-    else {current.stop();put(optics.pin,'transform','none')}
+    const reveal=ease(.427,.696,leave);
+    if(reveal>0){
+      // Keep the original 32.9% travel using the same sampled scroll as
+      // the dissolve. A document-relative layer would move twice on touch.
+      const gap=state.metrics.end-scroll;
+      const y=contactCenter+(gap>0?gap*.329:gap);
+      put(finale,'transform','translate3d(0,calc('+y.toFixed(2)+'px - 50%),0)');
+    }
+    opacity(finale,reveal);
+    if(atLens)covered=lens(shot,light,lift,exit,leave,lights)||covered;
+    else current.stop();
     if(atDesk&&cloudTime>0&&exit<.65){
       const live=paintCloud?.paint(w,h,cloudTime,exit,numberBox,point,now,ring,stage?.anchors);
       print.classList.toggle('has-cloud',!!live);

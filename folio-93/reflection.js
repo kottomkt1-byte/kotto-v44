@@ -187,7 +187,6 @@ export function captions(section,queue){
     stage.querySelector('.axis').style.opacity=String(ease(.829,.929,phase)*(1-ease(.03,.27,leave)));
     put(stage,'visibility',visible?'visible':'hidden');
     if(!visible)return leave;
-    if(!document.documentElement.classList.contains('touch-film'))put(stage,'transform','translate3d(0,'+(-gap).toFixed(2)+'px,0)');
     const lead=phase-(phone?.021:0);
     if(!phone)leaders.forEach((line,i)=>{
       put(line,'opacity',String(ease(.796,.863,lead-i*.01)*(1-ease(.018,.19,leave))));

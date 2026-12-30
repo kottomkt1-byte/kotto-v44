@@ -1,16 +1,27 @@
-/* The scroll surface stays native. Only the photographed layers are pinned.
-   Fixed optical plates cannot trail the compositor's next scroll delta. */
+/* Keep the last dissolve in one coordinate system, including on trackpads.
+   The sections themselves retain their normal height and anchor positions. */
+html:not(.paused) #optics .pin,
+html:not(.paused) #services .ad-pair{
+ position:fixed;inset:0 0 auto;visibility:hidden;pointer-events:none
+}
+html:not(.paused) #optics.in-frame .pin{visibility:visible}
+html:not(.paused) #contact{height:var(--end-height,auto)}
+html:not(.paused) #contact .end{
+ position:fixed;inset:0 0 auto;margin-inline:auto;width:fit-content;max-width:100%;
+ opacity:0
+}
+
+/* Keep the scroll surface stable while the mobile toolbar changes size. */
 html.touch-film:not(.paused) main{overflow-anchor:none}
 html.touch-film:not(.paused) #intro{min-height:var(--page-height)}
 html.touch-film:not(.paused) #studio{height:calc(var(--page-height)*4.10)}
 html.touch-film:not(.paused) #archive{height:calc(var(--page-height)*5.33)}
 html.touch-film:not(.paused) :is(#writing,#contact){min-height:var(--frame-height)}
 html.touch-film:not(.paused) :is(.pin,.graphite,#wall){height:var(--frame-height)}
-html.touch-film:not(.paused) :is(#archive,#optics) .pin{
+html.touch-film:not(.paused) #archive .pin{
  position:fixed;inset:0 0 auto;visibility:hidden;pointer-events:none
 }
-html.touch-film:not(.paused) :is(#archive,#optics).in-frame .pin{visibility:visible}
-html.touch-film:not(.paused) #services .ad-pair{position:fixed;inset:0 0 auto;transform:none!important}
+html.touch-film:not(.paused) #archive.in-frame .pin{visibility:visible}
 html.touch-film:not(.paused) #writing.at-desk h2{
  position:fixed;top:calc(var(--frame-height)*.5);left:50%;width:max-content;translate:-50% -50%
 }
