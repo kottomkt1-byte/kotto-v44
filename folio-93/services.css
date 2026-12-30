@@ -15,6 +15,64 @@
 .spread .lit .caption {opacity:1; transition-delay:.24s}
 #book.open-spread .spread a:focus-visible {outline:3px solid white; outline-offset:-4px}
 .mast .book-ask {margin-right:.75em; white-space:nowrap; min-width:44px; justify-content:center}
+@media (min-width:1021px) and (max-width:1199px) {
+  .mast {gap:1.5vw; white-space:nowrap}
+}
+
+/* The right edge of each label sits one page margin away from the lens. */
+#book {
+  --ink:#162c34;
+  --copy:#354042;
+  --label-face:KText, Sans, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --body-size:clamp(15px,min(1.180556vw,1.770833svh),22px);
+  --leading:calc(var(--body-size) * 1.5882353);
+}
+#book #work a.item {
+  font-family:var(--label-face);
+  font-synthesis:none;
+  font-kerning:normal;
+  text-decoration:none;
+  transform:none;
+}
+#book #work a.item::before, #book #work a.item::after {content:none}
+#book :is(#work .item, #link):focus-visible {outline:2px solid var(--ink); outline-offset:-1px}
+#book.open-spread #work {
+  position:absolute; inset:0; display:block; width:auto; height:auto;
+  pointer-events:none;
+}
+#book.open-spread #work a.item {
+  position:absolute; top:var(--row-top); height:var(--pitch); width:var(--hit-width);
+  left:calc(var(--end) - var(--hit-width) + 12px);
+  display:flex; align-items:center; justify-content:flex-end; gap:0;
+  padding-inline:12px; pointer-events:auto;
+  font-size:clamp(32px,min(3.75vw,6svh),72px); line-height:1.1;
+  letter-spacing:-.055em; font-weight:350; color:#676c69;
+  transition:font-weight .2s var(--ease), color .2s ease;
+}
+#book.open-spread #work a.item.lit {
+  color:var(--ink); font-weight:560;
+  transition:font-weight .28s var(--ease), color .17s ease;
+}
+#book.open-spread #work .service-name {
+  display:inline-block; white-space:nowrap; pointer-events:none; flex:none;
+}
+#book.open-spread #summary {
+  position:absolute; bottom:clamp(20px,calc(11svh - 45.6px),84px); left:var(--edge);
+  max-width:none; width:var(--foot-width); height:auto; display:block; margin:0;
+}
+#book.open-spread #brief {
+  margin:0; max-width:none; width:18.82353em; text-align:left;
+  font:415 var(--body-size)/var(--leading) var(--label-face);
+  letter-spacing:-.025em; color:var(--copy); text-wrap:pretty;
+}
+#book.open-spread #brief .continuation {display:block}
+#book.open-spread #link {
+  position:absolute; bottom:calc((var(--leading) - 44px)*.5 - 1px); right:0; width:max-content;
+  margin:0; padding:0; border:none; min-height:44px; white-space:nowrap;
+  font:520 clamp(14px,min(1.041667vw,1.5625svh),19px)/1.4 var(--label-face);
+  letter-spacing:-.02em; color:var(--ink);
+}
+#book.open-spread #link:hover span {transform:translateX(4px)}
 
 /* Phones, tablets, short windows and no-JS all use one real link per row. */
 body[data-key=services]:has(#book:not(.open-spread)) .mast {width:100%; padding-right:var(--edge)}
@@ -31,17 +89,22 @@ body[data-key=services]:has(#book:not(.open-spread)) .mast {width:100%; padding-
 #book:not(.open-spread) #work a.item {
   display:flex; flex-flow:column; align-items:flex-start; justify-content:center;
   width:100%; height:100%; padding:10px 33% 10px 0; gap:5px;
-  font-size:clamp(19px,5.35vw,29px); color:#292720; white-space:normal;
-  letter-spacing:-.06em; transform:none; touch-action:manipulation;
+  font-size:clamp(21px,5.55vw,24px); font-weight:390; color:var(--copy); white-space:normal;
+  letter-spacing:-.048em; line-height:1.2; touch-action:manipulation; transition:color .17s;
   background:linear-gradient(#8d7c652e,#8d7c652e) left top / 64% 1px no-repeat;
 }
 #book:not(.open-spread) #work a:first-child {background:none}
 #book:not(.open-spread) #work .item small {
   font:400 clamp(13px,3.48vw,16px)/1.4 KText,sans-serif;
-  color:#59534c; letter-spacing:-.035em; word-break:keep-all;
+  color:var(--copy); letter-spacing:-.035em; word-break:keep-all;
+}
+#book:not(.open-spread) #work .service-name {
+  display:inline-block; max-width:100%; white-space:nowrap;
+  /* Keep the original mobile thumbnail heights. */
+  line-height:calc(clamp(19px,5.35vw,29px)*1.2);
 }
 #book:not(.open-spread) .service-name::after {
-  content:"↗"; font:400 .67em KText,sans-serif; vertical-align:.13em; margin-left:.55em; color:#865137;
+  content:"↗"; font:400 .67em KText,sans-serif; vertical-align:.13em; margin-left:.46em; color:var(--ink);
 }
 #book:not(.open-spread) .sample {
   position:absolute; right:0; inset-block:1px; width:30%; overflow:hidden;
@@ -49,8 +112,8 @@ body[data-key=services]:has(#book:not(.open-spread)) .mast {width:100%; padding-
 }
 #book:not(.open-spread) .sample img {width:100%; height:100%; object-fit:cover; transition:transform .6s var(--ease)}
 #book:not(.open-spread) a:is(:active,.lit) img {transform:scale(1.06)}
-#book:not(.open-spread) #work .lit::before {width:4px; height:4px; left:-11px}
-#book:not(.open-spread) #work .lit .service-name {color:#863a20}
+#book:not(.open-spread) #work a.item:is(.lit,:active) .service-name {color:var(--ink); font-weight:560}
+@media(max-width:315px){#book:not(.open-spread) #work .service-name{white-space:normal}}
 #book:not(.open-spread) #work .item:focus-visible {outline-offset:-1px}
 @media(max-width:410px){.mast .book-ask{margin-right:3px; font-size:14px}}
 @media(max-width:345px){.mast .book-ask{font-size:13px}#book:not(.open-spread) #work a.item{padding-block:9px}}
