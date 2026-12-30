@@ -1,4 +1,4 @@
-import {createFilm,compose} from '../paris/paris.js?v=1';
+import {createFilm,compose} from '../paris/paris.js?v=2';
 (() => {
  'use strict';
  const root=document.documentElement,body=document.body;

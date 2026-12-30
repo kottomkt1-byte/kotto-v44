@@ -102,7 +102,8 @@ export function createFilm(section,tall){
   range.setAttribute('aria-valuetext',t.toFixed(1)+'초 / '+total.toFixed(1)+'초');
   // Reframe on the cut to the portrait, then centre the arch through the zoom.
   if(tall.matches){
-   const pan=clamp((t-6.24)/2.6);
+   // Hold the gold temple in frame until the source zoom reaches it (frame 192).
+   const pan=clamp((t-8)/1.08);
    const x=t<3.75?50:100-50*pan*pan*(3-2*pan);
    video.style.setProperty('--framing',x.toFixed(2)+'%');
   }

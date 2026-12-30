@@ -18,7 +18,7 @@
 .p-sheet{overflow:hidden;isolation:isolate;pointer-events:none}
 .p-ivory{background:radial-gradient(ellipse at 27% 28%,#fffcf6 0%,#f3ece1 43%,#dad0c0 90%)}
 .p-binding{
- position:absolute;left:31vw;top:-2.65vw;width:max(75.7vw,124svh);height:auto;clip-path:inset(1px);
+ position:absolute;left:31vw;top:-2.65vw;width:max(75.7vw,127dvh);height:auto;clip-path:inset(1px);
  mask-image:linear-gradient(90deg,transparent 2%,#000 19%),linear-gradient(0deg,#000 83%,transparent 99%);
  mask-composite:intersect
 }
@@ -72,7 +72,7 @@
 #showtitle strong{margin:.07em 0 0 -.038em;font:600 min(5.72vw,10.77svh)/1.2 var(--medium);letter-spacing:-.091em}
 .p-surface,.p-controls,.p-original{display:none}
 .p-original{display:block;position:absolute;bottom:var(--paris-edge);left:var(--x);border-bottom:1px solid}
-.p-live:not(.p-failed) .p-original,.p-failed .p-controls{display:none}
+.p-live:not(.p-failed) .p-original,.p-fold .p-original,.p-failed .p-controls{display:none}
 .p-failed .p-original{left:50%;translate:-50%;padding:10px 0}
 .p-screen .p-surface{display:block;width:100%;height:100%;cursor:pointer}
 .p-screen .p-surface:focus-visible{outline:1px solid currentColor;outline-offset:-5px}
@@ -127,7 +127,7 @@ body.on-writing.p-ink>.mast #menu svg{width:1.57em;height:1.12em}
   --paris-gutter:6vw;--paris-edge:max(5.41dvh,env(safe-area-inset-bottom) + 22px);
   --paris-number:min(8.8vw,4.81svh);--paris-type:min(7vw,3.85svh);--paris-lead:1.48
  }
- .p-binding{width:max(127vw,67svh);left:-16%;top:51.8%;mask-image:linear-gradient(0deg,#000 83%,transparent 100%)}
+ .p-binding{width:max(127vw,67svh,59dvh);left:-16%;top:51.8%;mask-image:linear-gradient(0deg,#000 83%,transparent 100%)}
  .p-projection{opacity:.55}
  .p-projection svg{width:267%;left:-56%;top:-24%;transform:rotate(-29deg) skewX(13deg) scaleY(1.28);filter:blur(10px)}
  .p-fibers{opacity:.185}
