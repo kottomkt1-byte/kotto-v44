@@ -66,9 +66,10 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    button.innerHTML='<span class="tie"></span><span class="floor">'+(4-i)+'층</span><strong>'+labels[i]+'</strong><svg aria-hidden="true"><use href="#arrow"/></svg>';
    floorList.append(button);
    text.className='speech';text.dataset.scene=id;text.inert=true;
-   text.innerHTML='<p class="folio"><em>'+(4-i)+'층</em><span></span>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="reply"></p><button class="trail" data-go="'+chapters[i+2]+'"><span></span>'+['한 층 아래로','한 층 아래로','1층 안경원으로','계속 보기'][i]+'</button>';
+   text.tabIndex=-1;
+   text.innerHTML='<p class="folio"><em>'+(4-i)+'층</em><span></span>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="reply"></p>';
    $('chapters').append(text);
-   const entry={text,button,shade:room.querySelector('.shade'),spec,lit:room.querySelector('button'),reply:text.querySelector('.reply'),title:[...text.querySelectorAll('h3 b')],foot:text.lastElementChild};
+   const entry={text,button,shade:room.querySelector('.shade'),spec,lit:room.querySelector('button'),reply:text.querySelector('.reply'),title:[...text.querySelectorAll('h3 b')]};
    [entry.lit,entry.button].forEach(b=>{
     const on=()=>spotlight(i);
     const off=()=>spotlight(-1);
@@ -295,13 +296,11 @@ function makeDistrict({photos,stops,go,reduce,ring}){
  }
  pane.addEventListener('click',()=>hideProof());
  floors.forEach((f,i)=>{
-    const row=document.createElement('div');row.className='commands';
-    f.text.appendChild(row);row.append(f.foot);
     if(i===3)return;
     const btn=document.createElement('button');btn.className='example';btn.textContent=proofLabels[i];
     btn.setAttribute('aria-controls','readingGlass');btn.setAttribute('aria-expanded','false');
     btn.addEventListener('click',()=>read(i));
-    f.example=btn;row.prepend(btn);
+    f.example=btn;f.text.appendChild(btn);
     f.lit.removeAttribute('data-go');
     f.lit.addEventListener('click',()=>{
        if(Math.round(period)===i+1)read(i);
@@ -311,9 +310,9 @@ function makeDistrict({photos,stops,go,reduce,ring}){
 
  function target(key){
    if(key==='map')return $('mapNote').querySelector('a');
-   if(key==='end')return $('ending');
-   if(key==='town')return mainText.querySelector('button');
-   const f=floors[names.indexOf(key)];return f?.example||f?.foot;
+   if(key==='end'||key==='lens')return $('ending');
+   if(key==='town')return floorList.querySelector('button');
+   const f=floors[names.indexOf(key)];return f?.example||f?.text;
  }
  function key(e,page){
    if(e.altKey||e.metaKey||e.ctrlKey)return false;

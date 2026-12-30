@@ -17,7 +17,7 @@ function tracePlaceRoute(points,corner){
 function makePlaceMap({ramp,mix,show}){
  const id=k=>document.getElementById(k);
  const scene=id('placeMap'),paper=id('mapPaper'),windowEl=id('mapWindow'),streets=id('mapRoads');
- const note=id('mapNote'),cta=note.querySelector('a'),unfold=id('unfold');
+ const note=id('mapNote'),cta=note.querySelector('a');
  const road=id('way'),border=id('wayBorder');
  let target,lastInk=-1;
 
@@ -56,10 +56,7 @@ function makePlaceMap({ramp,mix,show}){
    border.setAttribute('d',d);
  }
 
- function paint(t,ending,origin){
-   const cue=ramp(ending,.914,.992)*(1-ramp(t,0,.12));
-   unfold.hidden=cue<.01;
-   if(!unfold.hidden){unfold.style.opacity=cue;unfold.inert=cue<.7}
+ function paint(t,origin){
    if(!t){
      if(!scene.hidden){scene.hidden=true;scene.inert=true}
      return;

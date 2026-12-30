@@ -53,7 +53,7 @@ function returnPhoto(photos){
  return photos.findIndex(p=>p.key===history.state?.placePhoto);
 }
 
-// The review link uses the same scroll positions and motion as the arrow.
+// The review link plays the regular transition from the heading to the map.
 // Leave ordinary visits, manual deep links and reduced-motion navigation alone.
 function startMapPreview({go,jump,stops,reduce}){
  if(document.body.dataset.start!=='end'||reduce.matches)return;

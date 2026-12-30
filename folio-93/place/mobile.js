@@ -78,10 +78,9 @@ function size(){
  ];
  const arrowX=pw*.5+Math.min(38,(W-pw)*.235);
  const vars={main:pw,arrow:py,box:Math.max(24,center-arrowX),rightBox:Math.max(24,W-center-arrowX),
-   copy:topPad+Math.max(54,h*(wide?.185:.08)),header:head,bottom:Math.max(bottomPad+3,12,h*.025)};
+   copy:topPad+Math.max(54,h*(wide?.185:.08)),header:head};
  Object.entries(vars).forEach(([k,v])=>stage.style.setProperty('--'+k,v+'px'));
- // Measure once per resize. The 01 and 02 actions must clear the tilted
- // rim even if the browser bars change height or a fallback font wraps.
+ // Fit the phone between the copy and the safe bottom edge.
  const opening=id('opening'),arrival=id('arrival'),lines=id('nightLines');
  const firstBottom=opening.offsetTop+opening.offsetHeight;
  const printWidth=Math.min(W*(wide?.335:.822),h*(wide?.565:.478));
@@ -89,7 +88,7 @@ function size(){
  arrivalPrint={w:printWidth,y:Math.max(H*(wide?.412:.567),printTop+printWidth*.52)};
  const listing=id('listing'),details=listing.querySelector('.copy');
  const dayTop=details.offsetTop+details.offsetHeight+11;
- const dayBottom=listing.querySelector('.evening').offsetTop-9;
+ const dayBottom=H-bottomPad-Math.max(16,h*.044);
  const nightBottom=id('afterHours').offsetTop+lines.offsetTop+Math.max(id('late').offsetHeight,id('later').offsetHeight);
  if(wasHidden)prior.hidden=true;
  const hk=wide?Math.min((h-58)/626,W*.00197):Math.min(h*.00086,W*.00198);
@@ -212,7 +211,7 @@ function night(raw){
  const h=H-topPad-bottomPad;
  if(!eveningOn){
     [desk,picker,artist,id('opening'),id('arrival'),id('hand')].forEach(el=>{el.style.visibility='hidden';el.inert=true});
-    picker.querySelectorAll('.back,.print,#editor,#browse').forEach(el=>el.style.visibility='hidden');
+    picker.querySelectorAll('.print,#editor,#browse').forEach(el=>el.style.visibility='hidden');
     id('artist').style.opacity=0;visible(id('streetView'),true);
     id('route').setAttribute('stroke-dashoffset',0);id('origin').style.opacity=1;
     eveningOn=true;
@@ -343,13 +342,10 @@ function paint(){
  block(id('arrival'),s(t,.363,.469)*(1-s(t,.558,.652)),H*(.042*(1-rise)-.065*spread));
  const title=s(t,.668,.803)*(1-s(q,1.37,1.72));
  block(editor,title,H*(.05*(1-spread)-.036*leave));
- block(picker.querySelector('.back'),title*(1-s(q,0,.21)),0,ready);
  const restore=automatic?(reduce.matches?1:s(p,1.075,1.19)):0;
  const phase=(clock.turn-3*Math.round(clock.turn/3))*s(t,.68,.794)*(1-restore);
  const exchanging=Math.abs(Math.sin(Math.PI*phase));
  block(browse,s(t,.753,.825)*(1-s(q,0,.21))*(1-s(exchanging,0,.44)),0,ready);
- // A manual scroll can pause just short of the day marker. Keep the visible
- // actions usable as soon as the photograph and caption have landed.
  if(mode==='transfer'&&finish>=.8)state('result');
  block(id('listing'),finish,0,mode==='result');
  const resultText=id('listing').querySelector('.copy');
@@ -447,7 +443,7 @@ function pick(i){
  const selected=()=>{
    finishMotion();paint();
    setText('status',photos[i].label+' 사진이 휴대폰에 표시되었습니다.');
-   if(navKeys)id('listing').querySelector('.evening').focus({preventScroll:true});
+   if(navKeys)id('choiceName').focus({preventScroll:true});
  };
  if(reduce.matches){selected();return}
  // The pencil enters as the smaller print comes forward. Its tip touches
@@ -528,7 +524,6 @@ prints.forEach((el,i)=>{
 });
 id('prev').addEventListener('click',()=>browseBy(-1));
 id('next').addEventListener('click',()=>browseBy(1));
-id('again').addEventListener('click',()=>rewind());
 // Vertical position always comes from native scrolling. The pencil, lift and
 // sample paper run on separate clocks and never intercept a vertical pan.
 function jump(page){
@@ -547,8 +542,8 @@ function go(name,instant=false){
  const done=()=>{
    travel=null;district.free();jump(target);
    if(navKeys){
-     const el=name==='desk'?prints[primary()]:name==='top'?id('opening').querySelector('button'):
-       name==='night'?id('late').querySelector('button'):name==='news'?id('later').querySelector('button'):district.control(name);
+     const el=name==='desk'?prints[primary()]:name==='top'?id('opening'):name==='day'?id('choiceName'):
+       name==='night'?tabs[0]:name==='news'?tabs[1]:district.control(name);
      el?.focus({preventScroll:true});
    }
  };

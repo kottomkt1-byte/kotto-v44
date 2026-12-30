@@ -15,7 +15,6 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  }
  const town=$('nocturne'),previous=$('prior'),building=$('theatre'),rail=$('elevator'),sky=$('hills'),bill=$('lightbox'),cover=$('placard');
  const optics=makeOptics({photos,ring,mix,ramp,show:(el,v)=>fade(el,v,el.id==='ending')});
- $('lensTap').onclick=()=>go('end');
  // Keep the miniature print behind the existing storefront light and shadow.
  $('captionNight').before(bill);
  const hands=many('#elevator button');
@@ -81,10 +80,8 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  const floorDots=['서재','거실','주방','매장'];
  const floorAction=i=>{
     if(open)return;
-    if(Math.round(level)===i+1){
-       if(i===3)go('end');
-       else reveal(i);
-    }else go(names[i]);
+    if(i<3&&Math.round(level)===i+1)reveal(i);
+    else go(names[i]);
  };
  const shades=names.map((key,i)=>{
    const row=document.createElement('div');
@@ -109,11 +106,16 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
      key.onpointerleave=key.onpointerup=key.onpointercancel=()=>delete town.dataset.lit;
    }
    const a=document.createElement('article');a.className='chapter';a.inert=true;
-   a.innerHTML='<p class="floorhead"><em>'+(4-i)+'층</em><i></i>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="answer"></p><button class="read">'+
-    (i===3?'계속 보기':proofLabels[i])+'<svg aria-hidden="true"><use href="#arrow"/></svg></button>';
-   const read=a.querySelector('button');
-   if(i<3)read.setAttribute('aria-haspopup','dialog');
-   read.onclick=()=>floorAction(i);
+   a.tabIndex=-1;
+   a.innerHTML='<p class="floorhead"><em>'+(4-i)+'층</em><i></i>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="answer"></p>';
+   let read=null;
+   if(i<3){
+     read=document.createElement('button');read.className='read';
+     read.setAttribute('aria-haspopup','dialog');
+     read.innerHTML=proofLabels[i]+'<svg aria-hidden="true"><use href="#arrow"/></svg>';
+     read.onclick=()=>floorAction(i);
+     a.appendChild(read);
+   }
    $('narrative').append(a);
    lines.push({a,read,question:[...a.querySelectorAll('h3 b')],body:a.querySelector('.answer')});
    return row.firstElementChild;
@@ -139,7 +141,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    width=opts.W;top=opts.top;bottom=opts.bottom;h=opts.H-top-bottom;wide=opts.wide;
    // Both ends of every move are recomputed from the safe, visible height.
    // The title sits below the shared navigation and above the antenna.
-   const mast=50,foot=Math.max(55,h*.074);
+   const mast=50,foot=Math.max(18,h*.032);
    const titleSpace=mast+Math.min(width*.39,h*.174);
    const overview=wide?Math.min(h*.925/1703,width*.387/854):Math.min((h-foot-titleSpace)/1703,width*.767/856);
    const oX=wide?width*.674:width*.579;
@@ -160,7 +162,6 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    const space=wide?0:titleY-top;
    const mid=wide?titleY:top+mast+(space-mast)*.5;
    town.style.setProperty('--titleY',px(mid));
-   town.style.setProperty('--towerBottom',px(opts.H-bottom-y-1703*overview));
    const signX=pitches[0][0]+77*overview;
    const signW=wide?Math.min(79,width*.119):Math.min(width*.202,signX-10,95);
    town.style.setProperty('--sign',px(signW));
@@ -226,7 +227,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    frame=[x+z*267.4,y+z*1377,202*z,206*z,0];
    if(pos>=stops.town-.002)renderPhoto(frame,1);
    const title=ramp(pos,2.733,3.05)*(1-ramp(arrivalLevel,.05,.48));
-   fade($('titles'),title);fade($('entry'),title,true);
+   fade($('titles'),title);
    $('titles').style.transform='translateY(calc(-50% + '+px(h*(.022*(1-a)-.055*zoom))+'))';
    fade($('signs'),a*(1-ramp(arrivalLevel,.04,.36)),true);
    const focus=ramp(arrivalLevel,.09,.83);
@@ -241,7 +242,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    }
    const visible=focus*(1-ramp(last,.005,.125));
    fade($('captionNight'),focus);
-   fade($('topline'),visible,true);fade(rail,visible,true);
+   fade(rail,visible,true);
    $('spark').style.transform='translate3d('+((clamp(level,1,4)-1)*100)+'%,0,0)';
    lines.forEach(({a,question,body},i)=>{
       const d=direct?(i+1===flight.low?u:i+1===flight.high?u-1:2):level-(1+i);
@@ -249,7 +250,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
       const on=ramp(pos,2.635+i*.056,2.832+i*.056);
       const cold=(1-on)*.95+focus*ramp(dist,.1,.82)*(i===3?.67:.91);
       shades[i].style.opacity=clamp(cold);
-      shades[i].nextElementSibling.inert=(level>.14&&active!==i+1)||last>.035;
+      shades[i].nextElementSibling.inert=(level>.14&&(i===3||active!==i+1))||last>.035;
       if(i<3)bulbs[i].style.opacity=clamp(1-cold);
       roomButtons[i].style.opacity=ramp(pos,2.723+i*.048,2.962+i*.047);
       // Match the caption to the selected floor on the rail. A slow pan can
@@ -421,6 +422,11 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
     delete town.dataset.lit;slide=null;flight=null;rail.classList.remove('seeking');
     if(open)closeSheet(true);
  }
- return {resize,paint,transfer,exit,cancel,key,plan,free:()=>{flight=null},busy:()=>open||!!slide?.active,
-   control:key=>key==='map'?$('mapNote').querySelector('a'):key==='town'?roomButtons[0]:key==='end'?$('ending'):key==='lens'?$('lensTap'):lines[names.indexOf(key)]?.read};
+ function control(key){
+   if(key==='map')return $('mapNote').querySelector('a');
+   if(key==='town')return roomButtons[0];
+   if(key==='end'||key==='lens')return $('ending');
+   const line=lines[names.indexOf(key)];return line?.read||line?.a;
+ }
+ return {resize,paint,transfer,exit,cancel,key,plan,control,free:()=>{flight=null},busy:()=>open||!!slide?.active};
 }

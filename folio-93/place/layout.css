@@ -15,7 +15,7 @@ html{background:#d3e4f3}
 #stage #statement{font-family:var(--story);font-weight:400;letter-spacing:var(--story-track);text-indent:-.035em}
 #timeLabel{font:400 1em/1.15 var(--story);letter-spacing:-.012em;font-variant-numeric:tabular-nums}
 #stage #under{top:96%;height:.30em}
-#stage :is(.start,.line,.secondary,.evening,.back,.example,.trail,.read){letter-spacing:var(--action-track)}
+#stage :is(.example,.read){letter-spacing:var(--action-track)}
 #stage :is(#reason,.hint,.answer,.reply,.passage p,#nightLines p,#articleText){letter-spacing:var(--body-track)}
 #stage :is(.floorhead,.folio) em{font:610 1em/1.3 var(--sans);letter-spacing:-.024em;font-variant-numeric:tabular-nums}
 #stage :is(.floorhead,.folio,.tag){letter-spacing:-.023em}
@@ -89,7 +89,7 @@ html:has(#placeNav[open]){overflow:hidden}
 
 /* --u is a design unit fitted to the available width and safe height. */
 #nocturne{--u:1px;--outLeft:8%;--outY:26%;--outInk:#102a3c}
-#ending,#mapNote,#nocturne #unfold{position:absolute;left:var(--outLeft);color:var(--outInk);white-space:nowrap}
+#ending,#mapNote{position:absolute;left:var(--outLeft);color:var(--outInk);white-space:nowrap}
 #ending{top:var(--outY);width:max-content;transform-origin:0 0;outline:none;pointer-events:none}
 #stage #ending h2{margin:0;text-indent:0;font:700 calc(83 * var(--u))/1 var(--sans);letter-spacing:-.059em}
 .inkLine{display:block;margin-left:-.036em}
@@ -101,11 +101,7 @@ html:has(#placeNav[open]){overflow:hidden}
 #ending.focusing{color:#fff7e9}
 #ending.focusing #lensSpot{background:radial-gradient(closest-side,transparent 52%,currentColor 53% 98%,transparent 100%)}
 #ending .phrase{margin:0 0 -.012em .12em;font-size:calc(74 * var(--u));font-weight:525}
-#nocturne #unfold{top:var(--unfoldY);min-height:46px;font:615 clamp(16px,calc(22 * var(--u)),34px)/1.35 var(--sans);letter-spacing:-.03em;
- padding:.44em 0;border:0;border-bottom:max(1.5px,.08em) solid;touch-action:pan-y pinch-zoom}
-#nocturne #unfold:not([hidden]){display:flex;align-items:center;gap:.77em}
-#unfold svg{width:1.09em;height:1.09em}
-#nocturne #unfold:focus-visible,#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:7px}
+#mapNote a:focus-visible{outline:2px solid #ae331d;outline-offset:7px}
 
 /* 05 · Streets are a static illustration. Only the red route is drawn live. */
 #placeMap,#mapPaper,#mapWindow,#mapRoute{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -124,12 +120,11 @@ html:has(#placeNav[open]){overflow:hidden}
 #mapNote a svg{width:.745em;height:.745em;flex:none}
 #nocturne:not([inert]) #placeMap:not([inert]) #mapNote a{pointer-events:auto}
 @media(hover:hover){
- #mapNote a:hover,#nocturne #unfold:hover{color:#a12517}
+ #mapNote a:hover{color:#a12517}
 }
 @media(prefers-reduced-motion:no-preference){
  @view-transition{navigation:auto}
- #unfold svg,#mapNote a svg{transition:transform .23s ease}
- #nocturne #unfold:is(:hover,:focus-visible) svg{transform:translateY(3px)}
+ #mapNote a svg{transition:transform .23s ease}
  #mapNote a:is(:hover,:focus-visible) svg{transform:translate(.08em,-.08em)}
 }
 

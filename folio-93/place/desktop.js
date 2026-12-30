@@ -306,8 +306,6 @@ function paint(){
  const labelAlpha=in2*(1-s(q,1.8,2.15));
  id('editor').style.opacity=labelAlpha;
  id('editor').style.transform='translateY(calc(-50% + '+(H*.052*(1-in2)+H*.20*drop)+'px))';
- picker.querySelector('.back').style.opacity=labelAlpha;
- picker.querySelector('.skip').style.opacity=labelAlpha;
  const slide=pose(W*.5-.117*W*drop,H*.5+1.35*H*drop,1,6*drop,[W*.5,H*.5]);
  const bgCenter=map(slide,[W*.5,H*.5]);
  const sizeBg=(compact?Math.max(W/1672,H/941):scale)*(1.001+.32*(1-back));
@@ -393,7 +391,7 @@ function select(i){
  const done=()=>{
    mode='result';clock.action=finish;paint();
    id('status').textContent=photos[i].label+' 사진이 휴대폰에 표시되었습니다.';
-   if(usingKeys)id('listing').querySelector('button').focus({preventScroll:true});
+   if(usingKeys)id('choiceName').focus({preventScroll:true});
  };
  if(reduce.matches){done();return}
  action=gsap.timeline({defaults:{ease:'none'},onUpdate:paint,onComplete:done})
@@ -411,9 +409,9 @@ function go(to){
  function done(){
    travel=null;jump(page);
    if(usingKeys||document.activeElement?.closest('[inert]')){
-    const target=stops[to]>=stops.town?district.target(to):to==='top'?id('opening').querySelector('button'):
-     to==='desk'?prints[Math.max(0,prev)]:to==='news'?id('explain').querySelector('button'):id('browse').querySelector('button');
-    target.focus({preventScroll:true});
+    const target=stops[to]>=stops.town?district.target(to):to==='top'?id('opening'):
+     to==='desk'?prints[Math.max(0,prev)]:to==='day'?id('choiceName'):tabs[to==='news'?1:0];
+    target?.focus({preventScroll:true});
    }
  }
  if(reduce.matches||Math.abs(y-scroll.y)<2){done();return}
@@ -474,7 +472,6 @@ prints.forEach((btn,i)=>{
     e.preventDefault();prints[(i+(e.key==='ArrowLeft'?2:1))%3].focus({preventScroll:true});
  });
 });
-id('again').addEventListener('click',rewind);
 all('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));
 addEventListener('keydown',e=>{
  if(id('placeNav').open)return;

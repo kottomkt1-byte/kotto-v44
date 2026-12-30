@@ -50,7 +50,7 @@ function makeOptics({photos,ring,mix,ramp,show}){
  const shine=id('lensShine'),glow=id('lensGlow'),bevel=id('lensRim');
  const film=pin.querySelector('.glassFilm'),pressure=id('lensPressure');
  const pencil=id('lensPencil'),stroke=id('lensGrain'),light=id('rimLight');
- const title=id('ending'),spot=id('lensSpot'),tap=id('lensTap');
+ const title=id('ending'),spot=id('lensSpot');
  const atlas=makePlaceMap({ramp,mix,show});
  const pos=(x,y)=>'translate3d('+x+'px,'+y+'px,0)';
  let photo,screen,layout,previous=-1,lastTip=-1;
@@ -87,7 +87,6 @@ function makeOptics({photos,ring,mix,ramp,show}){
    // During 01–02 the building can be display:none. Measure on its next entry.
    if(!spot.offsetWidth){layout=null;return}
    const th=title.offsetHeight,tw=title.offsetWidth;
-   town.style.setProperty('--unfoldY',y+th+(portrait?28:66)*u+'px');
    // Read the untransformed glyph at subpixel precision, including after rotation.
    const pose=title.style.transform;
    title.style.transform='none';
@@ -103,7 +102,6 @@ function makeOptics({photos,ring,mix,ramp,show}){
    const dx=portrait?(w-tw*scale)*.5-left:0;
    const dy=top+usable*(portrait?.731:.5)-th*scale*.5-y;
    layout={cx,cy,radius,endX,endY,endRadius,dx,dy,scale};
-   if(tap)Object.assign(tap.style,{left:cx+'px',top:cy+'px',width:radius*2+'px',height:radius*2+'px'});
    fitPhoto();
    atlas.measure(screen);
  }
@@ -112,17 +110,16 @@ function makeOptics({photos,ring,mix,ramp,show}){
    if(!t&&!previous)return;
    previous=t;
    plane.hidden=!t;
-   if(tap)tap.hidden=t<.27||t>.515;
    if(!t){
      stage.classList.remove('blueWall');
-     show(title,0);atlas.paint(0,0);
+     show(title,0);atlas.paint(0);
      return;
    }
    if(!layout)measure(screen.w,screen.h,screen.safe);
    if(!layout)return;
    const {w,h,usable,portrait}=screen;
    const {cx,cy,radius,endX,endY,endRadius,scale,dx,dy}=layout;
-   const flight=atlas.paint(route,t,layout);
+   const flight=atlas.paint(route,layout);
    const approach=ramp(t,.014,.282),turn=ramp(t,.012,.17);
    const focus=ramp(t,.069,.285),write=ramp(t,.361,.565);
    const land=ramp(t,.534,.858),contract=ramp(t,.522,portrait?.828:.747);
