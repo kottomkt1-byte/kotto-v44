@@ -110,7 +110,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
      key.onpointerleave=key.onpointerup=key.onpointercancel=()=>delete town.dataset.lit;
    }
    const a=document.createElement('article');a.className='chapter';a.inert=true;
-   a.innerHTML='<p class="floorhead"><em>'+(4-i)+'F</em><i></i>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="answer"></p><button class="read">'+
+   a.innerHTML='<p class="floorhead"><em>'+(4-i)+'층</em><i></i>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="answer"></p><button class="read">'+
     (i===3?'계속 보기':proofLabels[i])+'<svg aria-hidden="true"><use href="#arrow"/></svg></button>';
    const read=a.querySelector('button');
    if(i<3)read.setAttribute('aria-haspopup','dialog');
@@ -140,9 +140,12 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  function resize(opts){
    width=opts.W;top=opts.top;bottom=opts.bottom;h=opts.H-top-bottom;wide=opts.wide;
    // Both ends of every move are recomputed from the safe, visible height.
-   const overview=wide?Math.min(h*.925/1703,width*.387/854):Math.min((h*.753-25)/1703,width*.767/856);
+   // The title sits below the shared navigation and above the antenna.
+   const mast=50,foot=Math.max(55,h*.074);
+   const titleSpace=mast+Math.min(width*.39,h*.174);
+   const overview=wide?Math.min(h*.925/1703,width*.387/854):Math.min((h-foot-titleSpace)/1703,width*.767/856);
    const oX=wide?width*.674:width*.579;
-   const titleY=wide?top+h*.44:top+h-Math.max(55,h*.074)-overview*1703;
+   const titleY=wide?top+h*.44:top+h-foot-overview*1703;
    const y=wide?top+h*.487-840*overview:titleY;
    const z=wide?Math.min(width*.535/480,h*.65/286):Math.min(width/456,h*.343/288);
    const cz=wide?Math.min(width*.54/620,h*.74/422):Math.min(width/613,h*.364/419);
@@ -158,7 +161,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
    optics.measure(width,opts.H,opts);
    atlas.resize(opts);
    const space=wide?0:titleY-top;
-   const mid=wide?titleY:top+space*.52;
+   const mid=wide?titleY:top+mast+(space-mast)*.5;
    town.style.setProperty('--titleY',px(mid));
    town.style.setProperty('--towerBottom',px(opts.H-bottom-y-1703*overview));
    const signX=pitches[0][0]+77*overview;

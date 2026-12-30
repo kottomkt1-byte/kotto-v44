@@ -64,10 +64,10 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    spec.style.background='radial-gradient(ellipse 190px 130px at '+(lampX-107)+'px '+(lampY-height[i])+'px,#ff99385c,transparent)';
    $('rooms').appendChild(room);
    button.dataset.go=id;
-   button.innerHTML='<span class="tie"></span><span class="floor">'+(4-i)+'F</span><strong>'+labels[i]+'</strong><svg aria-hidden="true"><use href="#arrow"/></svg>';
+   button.innerHTML='<span class="tie"></span><span class="floor">'+(4-i)+'층</span><strong>'+labels[i]+'</strong><svg aria-hidden="true"><use href="#arrow"/></svg>';
    floorList.append(button);
    text.className='speech';text.dataset.scene=id;text.inert=true;
-   text.innerHTML='<p class="folio"><em>'+(4-i)+'F</em><span></span>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="reply"></p><button class="trail" data-go="'+chapters[i+2]+'"><span></span>'+['한 층 아래로','한 층 아래로','1층 안경원으로','계속 보기'][i]+'</button>';
+   text.innerHTML='<p class="folio"><em>'+(4-i)+'층</em><span></span>'+labels[i]+'</p><h3><span><b></b></span><span><b></b></span></h3><p class="reply"></p><button class="trail" data-go="'+chapters[i+2]+'"><span></span>'+['한 층 아래로','한 층 아래로','1층 안경원으로','계속 보기'][i]+'</button>';
    $('chapters').append(text);
    const entry={text,button,shade:room.querySelector('.shade'),spec,lit:room.querySelector('button'),reply:text.querySelector('.reply'),title:[...text.querySelectorAll('h3 b')],foot:text.lastElementChild};
    [entry.lit,entry.button].forEach(b=>{

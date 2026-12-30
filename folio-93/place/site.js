@@ -1,4 +1,12 @@
 'use strict';
+// Both templates show the same clock as the listing and the next scene.
+function setPlaceTime(minutes){
+ const label=document.getElementById('timeLabel');
+ if(label.dateTime==='22:'+minutes)return;
+ label.textContent=label.dateTime='22:'+minutes;
+ label.setAttribute('aria-label','밤 10시 '+minutes+'분');
+}
+
 // Only the outgoing map has an element shared with the inquiry page.
 function connectMapInquiry(){
  const link=document.querySelector('#mapNote a'),pin=document.getElementById('photoPin');

@@ -172,7 +172,7 @@ function evening(p,night,reading){
    const readTime=reading>.53,stamp=readTime?'16':'14';
    if(stamp!==previousTime){
     signal.textContent='22:'+stamp;
-    id('timeLabel').textContent='밤 10시 '+stamp+'분';
+    setPlaceTime(stamp);
     previousTime=stamp;
    }
    fibers.setAttribute('stroke-dashoffset',1-s(p,1.672,1.801));

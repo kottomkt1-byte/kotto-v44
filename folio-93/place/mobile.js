@@ -46,20 +46,24 @@ const nearest=(page,ids=waypoints)=>ids.reduce((a,b)=>Math.abs(page-stops[a])<Ma
 let preview=-1,booted=false,settling=0;
 const inAction=()=>mode==='drawing'||mode==='returning'||mode==='promote';
 const lift=1.49,land=2.35,end=2.59;
-let W,H,topPad,bottomPad,pw,layout,wide,hero,finalPhone;
+let W,H,topPad,bottomPad,pw,layout,wide,hero,finalPhone,nightPhone,arrivalPrint;
 let mode='intro',choice=-1,reverse=false,drag=null,turnTween,actor,travel,pressed=-1;
 let controller,navKeys=false,refreshing=false,ignoreClick=0;
 const state=v=>{mode=v;stage.dataset.state=v};
 const setText=(key,msg)=>{id(key).textContent=msg};
 function size(){
+ // The building hides earlier scenes. Restore their layout for measurement
+ // when a rotation occurs there and the reader later scrolls back.
+ const prior=id('prior'),wasHidden=prior.hidden;
+ if(wasHidden)prior.hidden=false;
  wide=innerWidth/innerHeight>1.23&&innerHeight<=560;
  stage.classList.toggle('wide',wide);
  W=stage.clientWidth;H=stage.clientHeight;topPad=id('safe').offsetTop;
  bottomPad=Math.max(0,H-topPad-id('safe').offsetHeight);
  const h=H-topPad-bottomPad;
  stage.style.setProperty('--h',h/100+'px');stage.style.setProperty('--w',W/100+'px');
- const head=topPad+Math.max(20,h*(wide?.12:.071));
- const top=wide?topPad+12:head+editor.offsetHeight+Math.max(12,h*.023);
+ const head=topPad+Math.max(wide?56:61,h*(wide?.16:.074));
+ const top=wide?topPad+46:head+editor.offsetHeight+Math.max(12,h*.023);
  const space=H-bottomPad-top-Math.max(wide?10:16,h*.041);
  const center=wide?.708*W:.50*W;
  pw=Math.min(wide?.32*W:Math.min(.709*W,W-101),space/2.05);
@@ -76,12 +80,29 @@ function size(){
  ];
  const arrowX=pw*.5+Math.min(38,(W-pw)*.235);
  const vars={main:pw,arrow:py,box:center-arrowX,rightBox:W-center-arrowX,
-   copy:topPad+h*(wide?.2:h<660?.055:.08),header:head,bottom:Math.max(bottomPad+3,12,h*.025)};
+   copy:topPad+Math.max(54,h*(wide?.185:.08)),header:head,bottom:Math.max(bottomPad+3,12,h*.025)};
  Object.entries(vars).forEach(([k,v])=>stage.style.setProperty('--'+k,v+'px'));
- const hk=wide?Math.min(H*.00138,W*.00197):Math.min(h*.00086,W*.00198);
- const fk=wide?hk:Math.min(H*.00089,W*.00216);
- hero={x:W*(wide?.69:.402),y:wide?H*.57:Math.max(topPad+.702*h,H-hk*366),k:hk,d:-2.1};
- finalPhone={x:W*(wide?.69:.442),y:wide?H*.57:H-394*fk,k:fk,d:0};
+ // Measure once per resize. The 01 and 02 actions must clear the tilted
+ // rim even if the browser bars change height or a fallback font wraps.
+ const opening=id('opening'),arrival=id('arrival'),lines=id('nightLines');
+ const firstBottom=opening.offsetTop+opening.offsetHeight;
+ const printWidth=Math.min(W*(wide?.335:.822),h*(wide?.565:.478));
+ const printTop=wide?topPad+47:arrival.offsetTop+arrival.offsetHeight+18;
+ arrivalPrint={w:printWidth,y:Math.max(H*(wide?.412:.567),printTop+printWidth*.52)};
+ const listing=id('listing'),details=listing.querySelector('.copy');
+ const dayTop=details.offsetTop+details.offsetHeight+11;
+ const dayBottom=listing.querySelector('.evening').offsetTop-9;
+ const nightBottom=id('afterHours').offsetTop+lines.offsetTop+Math.max(id('late').offsetHeight,id('later').offsetHeight);
+ if(wasHidden)prior.hidden=true;
+ const hk=wide?Math.min((h-58)/626,W*.00197):Math.min(h*.00086,W*.00198);
+ const fk=wide?hk:Math.min(H*.00089,W*.00216,(dayBottom-dayTop)/624);
+ const wideY=topPad+Math.max(h*.57,48+hk*370);
+ hero={x:W*(wide?.69:.402),y:wide?wideY:Math.max(topPad+.702*h,H-hk*366,firstBottom+10+hk*372),k:hk,d:-2.1};
+ const dayY=Math.min(dayBottom-259*fk,Math.max(dayTop+365*fk,H-394*fk));
+ finalPhone={x:W*(wide?.69:.442),y:wide?wideY:dayY,k:fk,d:0};
+ const rim=wide?topPad+48:Math.max(nightBottom+10,topPad+h*.378);
+ const nk=wide?Math.min((h-55)/620,W*.00165):Math.min(h*.000965,W*.00236,(H-bottomPad-rim)/624);
+ nightPhone={k:nk,y:wide?Math.max(topPad+h*.596,rim+nk*365):Math.max(H-nk*397,rim+nk*365)};
  const pad=wide?12+Math.max(id('safe').offsetLeft,W-id('safe').offsetLeft-id('safe').offsetWidth):0;
  district.resize({W,H,top:topPad,bottom:bottomPad,wide,pad});
 }
@@ -106,8 +127,8 @@ function card(i,progress,phase){
     w:mixKey('w')*(1-.035*push)*(row?1:1-.154*arc),d:mixKey('d')+(row?2:index===0?-6:5)*arc};
  if(progress<1&&i===0){
    v.x=mix(layout[0].x,v.x,progress);
-   v.y=mix(H*(wide?.412:.567),v.y,progress);
-   v.w=mix(Math.min(W*(wide?.335:.822),H*(wide?.565:.478)),v.w,progress);
+   v.y=mix(arrivalPrint.y,v.y,progress);
+   v.w=mix(arrivalPrint.w,v.w,progress);
    v.d=mix(1.8,v.d,progress);
  }else if(progress<1){
    v.y+=(1-progress)*H*.24;
@@ -200,9 +221,9 @@ function night(raw){
  id('dusk').style.opacity=dark;
  id('grip').style.filter='brightness('+(1-.31*dark)+') saturate('+(1-.18*dark)+')';
  id('toolbar').style.opacity=1-s(opened,0,.18);
- const k=mix(finalPhone.k,wide?Math.min(h*.00145,W*.00165):Math.min(h*.000965,W*.00236),dark);
+ const k=mix(finalPhone.k,nightPhone.k,dark);
  const x=mix(finalPhone.x,W*(wide?.718:.469),dark);
- const y=mix(finalPhone.y,wide?topPad+h*.596:Math.max(H-k*397,topPad+Math.max(225,h*.378)+k*365),dark);
+ const y=mix(finalPhone.y,nightPhone.y,dark);
  const theta=-1.03*dark+1.36*reading;
  const mat=pose(x,y,k,theta,[1015,541]);
  place(phone,mat);
@@ -224,7 +245,7 @@ function night(raw){
  thumbs.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));
  const time=reading>.49?'16':'14';
  id('signal').querySelector('b').textContent='22:'+time;
- setText('timeLabel','밤 10시 '+time+'분');
+ setPlaceTime(time);
  for(let i=0;i<3;i++){
     visible(mounts[i],n===i);prints[i].style.opacity=0;
     if(n!==i)continue;

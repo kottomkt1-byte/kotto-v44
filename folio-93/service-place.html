@@ -7,8 +7,9 @@
 <meta name="description" content="고또마케팅은 안경을 이해하고 플레이스를 관리합니다. 네이버 플레이스와 카카오맵, 구글 지도에 등록된 안경원 정보를 관리합니다.">
 <meta name="theme-color" content="#c9e0f3">
 <link rel="icon" href="data:,">
-<link rel="preload" as="font" type="font/woff2" href="place/assets/WantedSansVariable.woff2" crossorigin>
-<link rel="stylesheet" href="place/layout.css?v=pin-4">
+<link rel="preload" as="font" type="font/woff2" href="place/assets/wanted-place.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="place/assets/book.woff" crossorigin>
+<link rel="stylesheet" href="place/layout.css?v=type-1">
 <script>
 // The requested scene takes precedence over the last scroll position on reload.
 if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
@@ -17,8 +18,8 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
 </script>
 <script src="place/assets/gsap.min.js" defer></script>
 <script src="place/assets/ScrollTrigger.min.js" defer></script>
-<script src="place/optics.js?v=pin-4" defer></script>
-<script src="place/site.js?v=pin-4" defer></script>
+<script src="place/optics.js?v=type-1" defer></script>
+<script src="place/site.js?v=type-1" defer></script>
 <link rel="stylesheet" href="service-nav.css">
 <script type="module" src="service-nav.js"></script>
 </head>
@@ -160,11 +161,11 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   </div>
   <section class="copy" id="opening">
     <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
-    <h1>안경원을 선택하기 전,<br>고객은 어떤 정보를<br>확인할까요?</h1>
+    <h1><span class="lead">안경원을 선택하기 전,</span> 고객은 어떤 정보를<br>확인할까요?</h1>
     <button class="line" data-go="desk">대표 사진 고르기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
   </section>
   <section class="copy" id="arrival" inert>
-    <h2>처음 오는 고객은<br>사진을 보고<br>입구를 찾습니다.</h2>
+    <h2><span class="lead">처음 오는 고객은</span> 사진을 보고<br>입구를 찾습니다.</h2>
     <button class="line" data-go="desk">대표 사진 고르기<svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
   </section>
   <section id="picker" class="screen" aria-labelledby="question" inert>
@@ -217,9 +218,9 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
        <path d="M24.7 20A12 12 0 0110 4.1a11.9 11.9 0 1014.7 15.9Z" fill="#ffe7b9"/>
        <path d="M21 1.6q.4 5.6 5.7 6.2-5.3.8-5.7 6.4-.9-5.6-6.1-6.4Q20.1 7.2 21 1.6" fill="#ffe7b9"/>
      </svg>
-     <span id="timeLabel">밤 10시 14분</span>
+     <time id="timeLabel" datetime="22:14" aria-label="밤 10시 14분">22:14</time>
     </p>
-    <h2 id="statement"><span>안경원은 문을 닫아도,</span>
+    <h2 id="statement"><span class="lead">안경원은 문을 닫아도,</span>
      <span>플레이스는 홍보를</span>
      <span>멈추지 않습니다.<svg id="under" viewBox="0 0 510 32" fill="none" aria-hidden="true" preserveAspectRatio="none">
        <path id="underlineGuide" d="M5 24Q129 6 306 10T497 21Q392 11 245 17"/>
@@ -425,11 +426,11 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
   </div>
   <section id="opening" class="copy">
    <p class="tag"><svg aria-hidden="true"><use href="#pin"/></svg>플레이스 관리</p>
-   <h1>안경원을 선택하기 전,<br>고객은 어떤 정보를<br>확인할까요?</h1>
+   <h1><span class="lead">안경원을 선택하기 전,</span> 고객은 어떤 정보를<br>확인할까요?</h1>
    <button class="start" data-go="desk">대표 사진 고르기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
   </section>
   <section id="arrival" class="copy" inert>
-    <h2>처음 오는 고객은<br>사진을 보고 입구를 찾습니다.</h2>
+    <h2><span class="lead">처음 오는 고객은</span> 사진을 보고<br>입구를 찾습니다.</h2>
     <button class="start" data-go="desk">대표 사진 고르기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
   </section>
   <section id="picker" aria-labelledby="question" inert>
@@ -489,9 +490,9 @@ if(location.hash || new URLSearchParams(location.search).get('play')==='map'){
        <path d="M24.7 20A12 12 0 0110 4.1a11.9 11.9 0 1014.7 15.9Z" fill="#ffe7b9"/>
        <path d="M21 1.6q.4 5.6 5.7 6.2-5.3.8-5.7 6.4-.9-5.6-6.1-6.4Q20.1 7.2 21 1.6" fill="#ffe7b9"/>
      </svg>
-     <span id="timeLabel">밤 10시 14분</span>
+     <time id="timeLabel" datetime="22:14" aria-label="밤 10시 14분">22:14</time>
     </p>
-    <h2 id="statement"><span>안경원은 문을 닫아도,</span>
+    <h2 id="statement"><span class="lead">안경원은 문을 닫아도,</span>
      <span>플레이스는 홍보를</span>
      <span>멈추지 않습니다.<svg id="under" viewBox="0 0 510 32" fill="none" aria-hidden="true" preserveAspectRatio="none">
        <path id="underlineGuide" d="M5 24Q129 6 306 10T497 21Q392 11 245 17"/>
