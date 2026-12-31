@@ -309,9 +309,9 @@
   words?.kill();
   still(0);
  }
- // A little more room to read the opening spread. Return to the same
- // lens at the entrance to search. Derive button targets from that scale.
- const holdIn=.46, spacing=.94;
+ // Give the opening paragraph its own 40svh before the seven shots.
+ // The original step is 74svh. Keep its width and the search handoff.
+ const extra=40/74, holdIn=.46+extra, spacing=.94;
  const point=n=>n?stride*(holdIn+n*spacing):0;
  function track(){
   if(!live||!stride)return;
@@ -370,7 +370,7 @@
   height=stage.offsetHeight;width=stage.offsetWidth;
   // The last sticky page is shared with the search aperture.
   travel=section.offsetHeight-height*(root.classList.contains('search-live')?2:1);
-  stride=travel/(last+1);
+  stride=travel/(last+1+extra);
   previousTall=tall.matches;
  }
  function navigate(n){

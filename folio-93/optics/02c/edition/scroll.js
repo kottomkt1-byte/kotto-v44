@@ -1,6 +1,6 @@
-import { layout } from './surfaces.js';
+import { layout } from './surfaces.js?v=19-5-3';
 import { createReel } from '../mirrors/reel.js?v=scroll-2';
-import { bindArchive } from './binding.js';
+import { bindArchive } from './binding.js?v=19-5-3';
 
 // The camera, the letterpress and the six pools of light all use a single
 // 0–100 scroll score. Nothing advances on a timer while a passage is read.
@@ -80,7 +80,10 @@ function mount(section, stage, portrait) {
 
   const scene=t<22?0:t<45?1:t<78?2:3;
   group=Math.min(count-1,Math.max(0,Math.floor((t-45)*count/33)));
-  reader.select(group,scene===2);
+  // Skip the pan when less than one transition fits per channel.
+  const speed=Math.abs(st?.getVelocity()||0);
+  const stepSize=st?(st.end-st.start)*.33/count:0;
+  reader.select(group,scene===2,speed*.28>stepSize);
   score.draw(t);
   if(page!==scene){
    page=scene;

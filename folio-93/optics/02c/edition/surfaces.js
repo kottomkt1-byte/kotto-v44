@@ -50,15 +50,34 @@ export function layout(section,w,h,portrait){
   hd.src=media(format+'80.webp');
   hd.decode().then(()=>{if(!disposed)bg.src=hd.src}).catch(()=>{});
  }
- function align(i,animate){
+ let current=-1,transition;
+ function align(i,move){
   if(i<0)return;
   const left=portrait?w/2-centers[i]:x;
-  // Project the moving room to the very same frame-80 corners at both dissolves.
+  // The room behind the six mirrors uses the same crop at both dissolves.
   Object.assign(planView.cameras[3],{x:left,y,scale});
-  if(animate&&portrait){
-   gsap.to(set,{x:left,duration:.46,ease:'power3.out',overwrite:'auto'});
-  }else gsap.set(set,{x:left,overwrite:true});
+  if(move&&portrait)move.to(set,{x:left,duration:.26,ease:'power3.out'},0);
+  else gsap.set(set,{x:left,overwrite:true});
   scene.style.setProperty('--center',px(centers[i]+left));
+ }
+ // A caption and its button describe the brighter of the two panes. Keep
+ // these writes together, including when a swipe reverses during a fade.
+ function publish(i){
+  if(current===i)return;
+  current=i;
+  tiles.forEach(({pane,button},k)=>{
+   button.classList.toggle('selected',k===i);
+   button.setAttribute('aria-pressed',String(k===i));
+   pane.classList.toggle('lit',k===i);
+  });
+  feature.firstChild.textContent=labels[i][0];
+  feature.lastChild.textContent=labels[i][1];
+ }
+ function settle(){
+  transition?.kill();
+  transition=null;
+  for(const {pane} of tiles)pane.style.removeProperty('opacity');
+  if(index>=0)publish(index);
  }
  function measure(height){
   h=height;
@@ -73,26 +92,34 @@ export function layout(section,w,h,portrait){
    if(!portrait)button.style.left=px(x+center);
    return center;
   });
-  align(index,false);
+  settle();
+  align(index);
  }
- function select(i,active){
+ function select(i,active,instant){
   if(active&&!started)load();
-  if(index!==i){
-   const animate=active&&shown;
+  if(index!==i||transition&&(!active||instant)){
+   const smooth=active&&shown&&!instant&&!transition&&Math.abs(index-i)===1;
    index=i;
-   tiles.forEach(({pane,button},k)=>{
-    button.classList.toggle('selected',k===i);
-    button.setAttribute('aria-pressed',String(k===i));
-    pane.classList.toggle('lit',i===k);
-   });
-   feature.firstChild.textContent=labels[i][0];
-   feature.lastChild.textContent=labels[i][1];
-   align(i,animate);
-   if(animate)gsap.fromTo(feature,{opacity:.6,y:5},{opacity:1,y:0,duration:.25,ease:'power2.out',overwrite:true});
+   if(!smooth){
+    settle();
+    align(i);
+   }else{
+    // Cross at the same brightness on PC and late enough in the mobile
+    // pan that the incoming pane is already within a few pixels of centre.
+    const fadeStart=portrait?.08:0;
+    const outgoing=tiles[current].pane,incoming=tiles[i].pane;
+    const tl=transition=gsap.timeline({paused:true,defaults:{duration:.16,ease:'sine.inOut'},
+     onComplete:settle});
+    align(i,tl);
+    tl.fromTo(outgoing,{opacity:1},{opacity:0},fadeStart)
+      .fromTo(incoming,{opacity:0},{opacity:1},fadeStart)
+      .call(()=>publish(i),null,fadeStart+.08)
+      .play();
+   }
   }
   shown=active;
  }
  measure(h);
  return {...planView,load,select,fitHeight(height){planView.fitHeight(height);measure(height)},
-  destroy(){disposed=true;gsap.killTweensOf([set,feature])}};
+  destroy(){disposed=true;transition?.kill();gsap.killTweensOf(set)}};
 }

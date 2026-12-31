@@ -1,4 +1,4 @@
-import {createFilm,compose,filmEnd} from './paris.js';
+import {createFilm,compose,filmEnd} from './paris.js?v=19-5-3';
 import {createStudio as createEditions} from '../studio/studio.js?v=v44-1';
 import {createStudio} from '../scene16/director.js?v=16-4';
 (() => {
@@ -115,6 +115,7 @@ import {createStudio} from '../scene16/director.js?v=16-4';
   tail=(portrait?270:320)/4.7;
   stops=[...filmStops,...artStops.map(p=>filmEnd+tail*p)].map(n=>n/distance());
   reader.before(...markers);
+  section.style.setProperty('--film-distance',(filmEnd*4.7)+'svh');
   root.classList.add('writing-live');
   film.configure(true);
   ctx=gsap.context(()=>{
@@ -173,6 +174,7 @@ import {createStudio} from '../scene16/director.js?v=16-4';
  function stop(){
   ctx.revert();ctx=trigger=null;
   root.classList.remove('writing-live');
+  section.style.removeProperty('--film-distance');
   studio.reset();
   film.configure(false);
   film.cover(false);

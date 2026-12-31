@@ -83,6 +83,8 @@ body[data-key=website] .mast nav.service-bar #menu svg{width:1.85vw;height:1.35v
 #marketing .eyebrow,.visit-tools .segments,.visit-tools .film-index{display:none}
 #marketing .visit-play{display:flex;align-items:center;gap:.6em}
 #marketing .visit-play svg{width:1em;height:1em}
+/* 592svh for the original sequence and 40svh for the opening paragraph. */
+.visit-live #marketing{--journey:632svh}
 .visit-live #marketing .visit-stage{
  --ink:#fcf8ef;--paper:#10191f;
  color:var(--ink);font:450 var(--ui)/1.5 Optic,sans-serif;letter-spacing:-.035em;
@@ -148,7 +150,7 @@ body[data-key=website].on-visit:not(.on-search)>.mast{color:#fcf8ef;background:n
 #channels .showcase .set picture,#channels .showcase img,#archive .archive .folio :is(img,picture){
  display:block;width:100%;height:100%;object-fit:cover
 }
-#channels .showcase .set .pane{overflow:hidden;opacity:0;transition:opacity .32s ease}
+#channels .showcase .set .pane{overflow:hidden;opacity:0}
 #channels .showcase .set .lit{opacity:1}
 #channels .showcase .set .glow{inset:0}
 #channels .showcase .curtain{position:absolute;inset:0;overflow:hidden}
@@ -190,6 +192,13 @@ body[data-key=website].on-visit:not(.on-search)>.mast{color:#fcf8ef;background:n
  color:var(--umber);background:#f3efe7;font:450 var(--ui)/1.5 Optic,sans-serif;
  letter-spacing:-.035em;font-synthesis:none;word-break:keep-all
 }
+/* Let the room clear the text before binding the three photographs. */
+@media screen {
+ html.archive-live{--binding:192svh}
+}
+@media screen and (max-aspect-ratio:9/10),screen and (max-width:740px){
+ html.archive-live{--binding:152svh}
+}
 .archive-live #archive .a-sheet.archive{position:sticky;top:0}
 #archive .archive #ah{font-family:KBrand,serif;margin:0 0 0 -.055em;font-weight:400;letter-spacing:-.079em}
 #archive .archive .room picture{overflow:hidden}
@@ -211,8 +220,8 @@ body[data-key=website].on-visit:not(.on-search)>.mast{color:#fcf8ef;background:n
  #archive .archive #ah span{display:inline}
  #archive .archive #ah span:nth-child(3){display:block}
  #archive .ledger{top:15%}
- #archive .ledger h3{font-size:4.4vw}
- #archive .ledger p{font-size:7.2vw}
+ #archive .ledger h3{font-size:min(4.4vw,2.5dvh)}
+ #archive .ledger p{font-size:min(7.2vw,4.15dvh)}
  #archive .archive .face img{height:100%}
  #archive .archive .terms h3{font-size:min(4.3vw,2.35dvh)}
  #archive .archive .terms h4{font-size:min(3.71vw,2dvh)}
@@ -229,6 +238,9 @@ body[data-key=website].on-visit:not(.on-search)>.mast{color:#fcf8ef;background:n
 html:not(.archive-live) #archive .ledger{display:none}
 @media(max-height:549px),(max-width:313px),print{
  #archive .archive.a-sheet{min-height:0;height:auto;padding:70px 7vw 50px}
+ #archive .ledger{top:clamp(58px,16dvh,76px);left:7vw}
+ #archive .ledger h3{font-size:clamp(12px,1.75vw,15px)}
+ #archive .ledger p{font-size:clamp(20px,3.2vw,28px)}
  #archive .archive .lead,#archive .archive .terms,#archive .archive .cta,
  #archive .archive .folio{position:relative;inset:auto;width:100%}
  #archive .archive .folio{aspect-ratio:1.25;margin:2rem 0 3rem}

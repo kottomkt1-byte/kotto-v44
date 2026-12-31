@@ -3,7 +3,9 @@ const rim=[683,672,661,648,636,624,614,597,585,571,558,545,533,523,513,504,
  495,487,479,472,465,459,453,448,442,437,433,428,424,421,417,414,411,
  408,406,404,402,401,400,398,397,396,396,396,396,397,398,399,400,401,
  403,405,406,408,410,414,417,420,425,428,434,438,444,449,455];
-export const filmEnd=200;
+// Keep the final arch for five more scroll units. No change to the master
+// or the film-to-frame mapping, including direct playback and reverse seeks.
+export const filmEnd=205;
 const first=85,focus=97,release=102,screen=115;
 const fps=24,reflection=34/fps;
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -92,7 +94,7 @@ export function createFilm(section,tall){
  const heading=gsap.timeline({paused:true,defaults:{ease:'power2.out'}})
   .fromTo(find('.p-light'),{opacity:0},{opacity:1,duration:.8},0)
   .fromTo([...shell.querySelectorAll('.p-chapter,#showtitle span,#showtitle strong')],
-    {opacity:0,yPercent:35},{opacity:1,yPercent:0,stagger:.15,duration:.92},.07);
+    {opacity:0,yPercent:35},{opacity:1,yPercent:0,stagger:.08,duration:.74},.07);
  let covered=false,live=false,visible=false,ended=true,playingZone=false,wantsPlay=false;
  let frameHandle=0,sequence=0,scrubTime=0,hasIntro=false,pendingTime=0;
  let loading=false,pausedByUser=false,clock=0,previewing=false;
@@ -192,7 +194,7 @@ export function createFilm(section,tall){
    const x=t<3.75?50:100-50*pan*pan*(3-2*pan);
    imageStage.style.setProperty('--framing',x.toFixed(2)+'%');
   }
-  const cue=live?clamp((t-11.12)/1.29):Number(ended);
+  const cue=live?clamp((t-11.05)/.78):Number(ended);
   heading.progress(cue);
   shade.style.opacity=playingZone?1-cue:0;
  };
