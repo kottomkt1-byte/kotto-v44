@@ -172,7 +172,7 @@ import {createStudio} from '../scene16/director.js?v=16-4';
  // reader's page before they switch to or from their in-flow versions.
  let resizeFrame=0,windowWidth=innerWidth,playhead=null;
  // Cache the reading position before a shorter landscape layout clamps
- // scrollY. The chapters after the film are ordinary flow, without triggers.
+ // scrollY. The final photograph shares its sticky travel with the salon.
  const chapters=[...document.querySelectorAll('main > :is(#channels,#archive)')];
  const sheets=[...reader.querySelectorAll('.s-scene')];
  let chapter=null;
@@ -182,6 +182,13 @@ import {createStudio} from '../scene16/director.js?v=16-4';
   // The writing header stays active into the first part of the portfolio.
   // Resolve this overlap by the centre of the viewport, not the header.
   if(trigger&&scrollY<trigger.end-1)return;
+  const bound=ScrollTrigger.getById('02c-archive');
+  if(bound&&scrollY>=bound.start){
+   const rest=root.scrollHeight-innerHeight-bound.end;
+   chapter={node:bound.trigger,pin:bound.progress,
+     after:Math.max(0,(scrollY-bound.end)/Math.max(1,rest)),end:rest>0&&scrollY+innerHeight>=root.scrollHeight-1};
+   return;
+  }
   const middle=innerHeight/2;
   for(const node of chapters){
    const r=node.getBoundingClientRect();
@@ -256,7 +263,12 @@ import {createStudio} from '../scene16/director.js?v=16-4';
    configure();
    if(anchor){
     const r=anchor.node.getBoundingClientRect();
-    const top=anchor.end?root.scrollHeight:scrollY+r.top+r.height*anchor.fraction-innerHeight/2;
+    let top;
+    if(anchor.end)top=root.scrollHeight;
+    else if(anchor.pin!=null){
+     const length=anchor.node.offsetHeight-anchor.node.querySelector('.a-sheet').offsetHeight;
+     top=scrollY+r.top+length*anchor.pin+Math.max(0,r.height-length-innerHeight)*anchor.after;
+    }else top=scrollY+r.top+r.height*anchor.fraction-innerHeight/2;
     window.scrollTo({top,behavior:'instant'});
     ScrollTrigger.update();
     // A refresh can cross the film and leave it outside the viewport in

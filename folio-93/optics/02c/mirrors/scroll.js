@@ -1,5 +1,6 @@
 import { layout } from './panels.js';
 import { createReel } from './reel.js';
+import { bindArchive } from '../archive/binding.js?v=18-3';
 
 // The camera, the letterpress and the six pools of light all use a single
 // 0–100 scroll score. Nothing advances on a timer while a passage is read.
@@ -61,7 +62,8 @@ function mount(section, stage, portrait) {
  const count=portrait?3:6;
  const groupStops=Array.from({length:count},(_,i)=>45+33*(i+.5)/count);
  const stops=[16.8,39,...groupStops,96];
- let reader,score,st,near=false,layoutFrame=0;
+ const archive=document.getElementById('archive');
+ let reader,score,st,binding,near=false,layoutFrame=0;
  let page=-1,step=-1,group=0,labels=[];
  const mediaReady=()=>{if(!near){near=true;reel.load()}};
 
@@ -99,6 +101,7 @@ function mount(section, stage, portrait) {
   labels=['마케팅 채널 소개','여섯 채널',...names,'홈페이지가 필요한 이유'];
   page=step=-1;
   draw((st?.progress||0)*100);
+  binding?.refresh();
  }
  function resize(){if(!layoutFrame)layoutFrame=requestAnimationFrame(rebuild)}
 
@@ -133,6 +136,7 @@ function mount(section, stage, portrait) {
  }
 
  root.classList.add('mirrors-live');
+ if(archive)root.classList.add('archive-live');
  stage.hidden=false;
  stage.addEventListener('click',click);
  document.addEventListener('keydown',key);
@@ -148,8 +152,10 @@ function mount(section, stage, portrait) {
      const writing=document.getElementById('writing');
      return Math.round(writing.getBoundingClientRect().top+window.scrollY)+writing.offsetHeight-stage.offsetHeight;
     },
-    end:()=>'+='+(section.offsetHeight-stage.offsetHeight),onRefresh:update,onUpdate:update});
- const ink=ScrollTrigger.create({trigger:section,start:'top top',end:'bottom 10%',onToggle:header,onRefresh:header});
+    end:()=>archive?Math.round(scrollY+archive.getBoundingClientRect().top):'+='+(section.offsetHeight-stage.offsetHeight),
+    onRefresh:update,onUpdate:update});
+ const ink=ScrollTrigger.create({trigger:section,start:'top top',end:()=>st.end+1,onToggle:header,onRefresh:header});
+ if(archive)binding=bindArchive(archive,stage,reel,()=>reader.cameras[4],portrait);
  const sizes=new ResizeObserver(resize);
  sizes.observe(stage);
  // Only the orientation in use is downloaded. Enter the scene with a still
@@ -166,13 +172,14 @@ function mount(section, stage, portrait) {
   sizes.disconnect();upcoming.disconnect();
   stage.removeEventListener('click',click);
   document.removeEventListener('keydown',key);
+  binding?.destroy();
   ink.kill();st.kill();
   dissolve?.scrollTrigger?.kill();dissolve?.revert();
   score?.destroy();reel.release();
   stage.querySelector('.plates').replaceChildren();
   stage.style.removeProperty('--shade');
   stage.hidden=true;stage.classList.remove('is-open');
-  root.classList.remove('mirrors-live');
+  root.classList.remove('mirrors-live','archive-live');
   document.body.classList.remove('on-six');
  };
 }
@@ -180,6 +187,7 @@ function mount(section, stage, portrait) {
 function init(){
  const section=document.getElementById('channels');
  const stage=section?.querySelector('.salon');
+ const archive=document.getElementById('archive');
  if(!stage || !window.gsap || !window.ScrollTrigger || !window.ResizeObserver || !window.IntersectionObserver)return;
  gsap.registerPlugin(ScrollTrigger);
  const tall=matchMedia('(max-aspect-ratio:9/10)');
@@ -188,6 +196,13 @@ function init(){
  let unmount=null,current=null,anchor=null,bookmark=.168;
  function remember(){
   const r=section.getBoundingClientRect();
+  if(archive&&archive.getBoundingClientRect().top<=1){
+   const t=ScrollTrigger.getById('02c-archive');
+   const bounds=archive.getBoundingClientRect();
+   const extent=bounds.height-innerHeight-(t?t.end-t.start:0);
+   anchor={page:Math.max(0,Math.min(1,(t?scrollY-t.end:-bounds.top)/Math.max(1,extent)))};
+   return;
+  }
   if(r.top<=innerHeight*.45 && r.bottom>=innerHeight*.45){
    const progress=ScrollTrigger.getById('02c-channels')?.progress;
    if(progress!=null && progress>0)bookmark=progress;
@@ -205,7 +220,12 @@ function init(){
   if(anchor!==null){
    const applied=anchor;
    anchor=null;
-   if(live){
+   if(typeof applied==='object'){
+    const t=ScrollTrigger.getById('02c-archive');
+    const bounds=archive.getBoundingClientRect();
+    const end=t?t.end:scrollY+bounds.top;
+    window.scrollTo({top:end+applied.page*Math.max(0,bounds.height-innerHeight-(t?t.end-t.start:0)),behavior:'instant'});
+   }else if(live){
     const st=ScrollTrigger.getById('02c-channels');
     window.scrollTo({top:st.start+applied*(st.end-st.start),behavior:'instant'});
    }else section.scrollIntoView({block:'start',behavior:'instant'});
