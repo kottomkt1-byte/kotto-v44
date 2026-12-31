@@ -1,0 +1,323 @@
+/* 02 · The same six takes run from the hinge to the search aperture. */
+@font-face {
+ font-family:VisitWanted; src:url("../../../place/assets/WantedSansVariable.woff2") format("woff2");
+ font-weight:100 1000; font-display:swap;
+}
+body.on-visit #optical :is(.hinge-copy,.hinge-foot) { opacity:var(--hinge-ink,1) }
+#content #marketing {
+ --maroon:#071019; --pale:#f8fbff; --ink:var(--pale); --paper:var(--maroon);
+ --journey:645svh; --family:VisitWanted,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ color:var(--pale); font:440 1rem/1.4 var(--family); text-rendering:geometricPrecision;
+ font-synthesis:none; -webkit-font-smoothing:antialiased;
+}
+#marketing .folio208 { isolation:isolate; position:relative; background:var(--maroon); color:var(--pale); overflow:clip }
+#marketing .folio208 :where(p,b,blockquote,h2) { margin:0; padding:0; font:inherit; color:inherit; letter-spacing:inherit }
+#marketing :is(.print208,.cinema208) {
+ appearance:none; border:0; padding:0; margin:0; cursor:pointer; border-radius:0;
+ background:#07101b; color:white; overflow:hidden; touch-action:pan-y pinch-zoom;
+ -webkit-tap-highlight-color:transparent;
+}
+#marketing :is(.print208,.cinema208):focus-visible { outline:2px solid white; outline-offset:-4px }
+#marketing :is(.print208,.cinema208) :is(img,video) {
+ display:block; width:100%; height:100%; max-width:none; object-fit:cover; pointer-events:none;
+ object-position:var(--look,50%) 50%;
+}
+#marketing :where(.cinema208,.visit-reel,.visit-mark,#search-intro) { display:none }
+#content #marketing #mh { position:static; inset:auto; transform:none; color:white; padding:0; margin:0; width:auto; white-space:nowrap; font:645 min(6.3vw,10.6svh)/1.03 var(--family); letter-spacing:-.074em }
+#content #marketing #mh span { display:block; font:inherit; color:inherit; letter-spacing:inherit }
+#content #marketing #mh span:first-child { font-size:.84em; letter-spacing:-.07em; font-weight:415; margin-bottom:.09em }
+#marketing .opening208 p { font:455 clamp(16px,min(1.55vw,2.55svh),36px)/1.46 var(--family); letter-spacing:-.044em }
+#marketing .opening208 p span { display:block }
+#marketing .plan208 span { display:block }
+#marketing .plan208 span:first-child { font-weight:410 }
+#marketing .plan208 span:last-child { font-weight:715; font-size:1.39em; letter-spacing:-.074em; margin-top:.04em }
+#marketing .promise208 span { display:inline-block }
+#marketing .promise208 span:nth-child(n+3) { font-weight:670 }
+#marketing .promise208 span:nth-child(2) { margin-right:3em }
+
+/* Ordinary document order, also used by the reduced motion control. */
+html:not(.visit-live) #marketing .visit-stage { max-width:none; padding:0 }
+html:not(.visit-live) #marketing .passage208 {
+ position:relative; display:flex; align-items:center; gap:4vw;
+ padding:5vw 5%; font-size:3.5vw; line-height:1.19; letter-spacing:-.055em;
+ font-weight:595; word-break:keep-all; scroll-margin-top:calc(0px - var(--cap));
+}
+html:not(.visit-live) #marketing .print208 { flex:0 0 50%; aspect-ratio:1.68 }
+html:not(.visit-live) #marketing [data-page="04"] .print208 { --look:7% }
+html:not(.visit-live) #marketing [data-page="05"] .print208 { --look:34% }
+html:not(.visit-live) #marketing [data-page="06"] .print208 { --look:62% }
+html:not(.visit-live) #marketing .passage208:nth-child(odd) { flex-direction:row-reverse }
+html:not(.visit-live) #marketing [data-page="01"],
+html:not(.visit-live) #marketing [data-page="08"] { padding:9vw 5%; background:#0a1620; color:white }
+html:not(.visit-live) #content #marketing #mh { font-size:4.2vw }
+html:not(.visit-live) #marketing .opening208 p { margin-top:1.5em; font-size:1.72vw }
+html:not(.visit-live) #marketing .promise208 { font-size:3vw }
+html:not(.visit-live) #marketing .promise208 span { display:block; margin:0 }
+@media(max-aspect-ratio:11/10),(max-width:740px) {
+ html:not(.visit-live) #marketing .passage208:nth-child(n) {
+  flex-direction:column; align-items:stretch; gap:6vw; padding:11vw 6%; font-size:7vw;
+ }
+ html:not(.visit-live) #marketing .print208 { flex:none; width:100%; aspect-ratio:1.54 }
+ html:not(.visit-live) #content #marketing #mh { font-size:9vw }
+ html:not(.visit-live) #marketing .opening208 p { font-size:4.65vw }
+ html:not(.visit-live) #marketing .opening208 p span { display:inline }
+ html:not(.visit-live) #marketing .promise208 { font-size:7.85vw }
+}
+.visit-live #marketing .visit-mark,.visit-live #marketing #search-intro {
+ display:block; position:absolute; height:1px; width:1px; top:calc(var(--mark,0) * var(--journey));
+ scroll-margin-top:calc(0px - var(--cap)); pointer-events:none;
+}
+.visit-live #marketing { scroll-margin-top:calc(0px - var(--cap) - 0.065 * var(--journey)) }
+#marketing-first { --mark:0.197 }
+#marketing-order { --mark:0.327 }
+#marketing-question { --mark:0.457 }
+#marketing-consultation { --mark:0.587 }
+#marketing-contact { --mark:0.717 }
+#marketing-design { --mark:0.83 }
+#marketing-visit { --mark:0.929 }
+#marketing #search-intro { --mark:0.929 }
+.visit-live #marketing .visit-stage .visit-reel {
+ display:block; visibility:hidden; z-index:4; position:absolute; inset:0; width:100%; height:100%;
+ background:transparent; pointer-events:none; aspect-ratio:auto; mask:none;
+}
+.visit-live #marketing .visit-stage .visit-reel img { object-position:50% 50% }
+.visit-live #marketing .visit-stage .visit-reel:after { display:block;opacity:0 }
+@media (min-aspect-ratio:7/5) { .visit-live #marketing .visit-stage .visit-reel:after { opacity:1 } }
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast {
+ background:none; text-shadow:none; color:white; transition:color .17s;
+}
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar {
+ --edge-ui:3.61vw; --type-ui:clamp(12px,.9722vw,20px); --space-ui:2.08vw;
+ height:clamp(54px,9.33dvh,110px);width:calc(100% - var(--edge-ui)*2);
+}
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a.service-home {
+ font-size:clamp(16px,1.45833vw,28px)!important;
+}
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar #motion { display:flex; order:3 }
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar #menu { margin-left:0!important }
+@media (max-aspect-ratio:9/10) {
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar {
+  --edge-ui:5.38vw; --type-ui:clamp(11px,2.82vw,15px); height:clamp(48px,8.06dvh,76px);
+ }
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a.service-home { font-size:clamp(15px,3.85vw,22px)!important }
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a.route-list { display:none!important }
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a[data-inquiry] { margin-left:auto!important }
+}
+body[data-key=website].edition-menu.spread-reading>.mast { background:#0b121b; color:white; text-shadow:none }
+#visit-theatre .screening { width:100%; max-height:100dvh; overflow:auto; overscroll-behavior:contain }
+#visit-theatre .screening video { width:100%;height:auto;max-height:81dvh }
+#visit-theatre .screening details { max-width:720px; margin:0 auto; padding:22px 24px 60px; font:470 17px/1.6 KottoGrotesk,sans-serif; word-break:keep-all }
+#visit-theatre summary { cursor:pointer; font-size:16px }
+#visit-theatre details h2 { margin:30px 0 12px; font-size:1.42em; font-weight:700 }
+#visit-theatre details ul { list-style:disc; padding-left:1.2em; margin:20px 0 }
+#visit-theatre details blockquote { margin-top:20px; font-weight:730 }
+html:has(#visit-theatre[open]) { overflow:hidden }
+
+/* Give the search animation the entire uncropped end plate. The stage clips
+   it once. Its width and left edge then describe the same optical axis at
+   both ends of the zoom, including the portrait 4:3 source. */
+.visit-live #marketing .visit-stage .visit-reel {
+ --ratio:calc(7 / 3);
+ width:max(100cqw,calc(100cqh * var(--ratio)));
+ height:max(100cqh,calc(100cqw / var(--ratio)));
+ left:min(0px,calc(50cqw - 50cqh * var(--ratio)));
+ top:min(0px,calc(50cqh - 50cqw / var(--ratio)));
+ right:auto; bottom:auto;
+}
+@media(max-aspect-ratio:11/10) {
+ .visit-live #marketing .visit-stage .visit-reel { --ratio:calc(4 / 3) }
+}
+/* Keep the incoming mast clear of the travelling light. */
+.search-live #search .search-iris::after {
+ content:""; position:absolute; inset:0; pointer-events:none;
+ background:linear-gradient(#07131c66,transparent 36%);
+}
+
+/* Live footage and the eight text settings. The original paragraphs are
+   the visible copy, including in the linear, reduced-motion edition. */
+#marketing .guide211[hidden],#marketing .list211[hidden],#marketing .gaze211{display:none}
+#marketing .ways211 i{font-style:normal}
+#marketing .question211 strong {font-weight:775}
+#content #marketing {background:#071019}
+.visit-live #content #marketing {background:transparent}
+.visit-live #marketing .folio208 {
+ --u:min(1cqw,1.64cqh);--in:4.72cqw;--low:10.6cqh;
+ position:absolute;inset:0;overflow:hidden;background:#050c14;
+ color:#f8fbff;text-rendering:geometricPrecision;
+}
+.visit-live #marketing .cinema208{
+ position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;
+ background:var(--night,#050c14);isolation:isolate;
+}
+.visit-live #marketing .cinema208 :is(img,canvas){
+ position:absolute;top:0;left:0;display:block;width:100%;height:var(--media,100%);
+ object-fit:cover;object-position:var(--look,50%) var(--rise,50%);pointer-events:none;
+}
+.visit-live #marketing .rush211{opacity:0}
+.visit-live #marketing .running .rush211{opacity:1}
+.visit-live #marketing .running img{visibility:hidden}
+.visit-live #marketing .cinema208:before,.visit-live #marketing .cinema208:after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+}
+.visit-live #marketing .cinema208:before{
+ background:linear-gradient(180deg,rgba(3,13,21,.62),transparent 18%);
+}
+.visit-live #marketing .cinema208:after{
+ background:linear-gradient(11deg,#030b14f5 0%,#020b15ad 23%,#04142136 43%,transparent 58%);
+}
+.visit-live #marketing[data-visit="03"] .cinema208:after{
+ background:linear-gradient(#04101b00 38%,#060f1e86 62%,#020b13eb 96%);
+}
+.visit-live #marketing[data-visit="04"] .cinema208:after{
+ background:linear-gradient(92deg,#05172900 25%,#020b1454 46%,#030b13c2 100%);
+}
+.visit-live #marketing[data-visit="05"] .cinema208:after{
+ background:linear-gradient(38deg,#020a13ed,#020a1399 28%,#0313221e 53%,transparent);
+}
+.visit-live #marketing[data-visit="07"] .cinema208:after{
+ background:linear-gradient(49deg,#030b14e8,#040d178a 37%,transparent 69%);
+}
+.visit-live #marketing:is([data-visit="08"],[data-visit="lens"]) .cinema208:after{
+ background:linear-gradient(148deg,#00111fe0,#02121c84 24%,transparent 65%);
+}
+.visit-live #marketing .passage208{
+ position:absolute;inset:0;z-index:3;pointer-events:none;visibility:hidden;
+ color:#f8fbfd;letter-spacing:-.059em;line-height:1.05;font-weight:446;
+}
+.visit-live #marketing .passage208.chosen211{visibility:visible}
+.visit-live #marketing .passage208 .print208{display:none}
+.visit-live #marketing .opening208{
+ position:absolute;bottom:var(--low);left:var(--in);right:var(--in);
+ display:flex;justify-content:space-between;align-items:end;
+}
+.visit-live #content #marketing #mh{font:772 calc(5.94 * var(--u))/1.064 var(--family);letter-spacing:-.056em}
+.visit-live #content #marketing #mh span:first-child{font-size:.9em;font-weight:429;margin-bottom:.035em}
+.visit-live #marketing .opening208 p{font:470 calc(1.47 * var(--u))/1.49 var(--family);letter-spacing:-.037em;white-space:nowrap}
+.visit-live #marketing .plan208{position:absolute;left:var(--in);bottom:var(--low);
+ font:588 calc(5 * var(--u))/1.075 var(--family);letter-spacing:-.053em}
+.visit-live #marketing .promise208{position:absolute;left:var(--in);top:18.7cqh;width:18em;
+ font:440 calc(3.62 * var(--u))/1.14 var(--family);letter-spacing:-.063em}
+.visit-live #marketing .promise208 span{margin:0}
+.visit-live #marketing .promise208 span:nth-child(2){margin-right:2.8em}
+.visit-live #marketing .promise208 span:nth-child(n+3){font-weight:740}
+/* 01. The screen pulls away. The held word contracts about its left edge. */
+.visit-live #marketing .question211{
+ position:absolute;bottom:var(--low);left:var(--in);width:max-content;
+ line-height:1.075;letter-spacing:-.063em;white-space:nowrap;font-weight:441;
+}
+.visit-live #marketing .question211 :where(strong,span){display:inline-block}
+.visit-live #marketing .question211 :is(.lead211,.end211,.ask211,.ways211){display:block}
+.visit-live #marketing .q1{font-size:calc(3.55 * var(--u))}
+.visit-live #marketing .q1 .lead211 strong{font-weight:625}
+.visit-live #marketing .q1 .ask211{font-size:1.104em;margin-top:.06em;letter-spacing:-.072em}
+.visit-live #marketing .q1 .what211{
+ font-size:2.81em;line-height:1;letter-spacing:-.043em;margin-left:-.04em;margin-right:.147em;
+ font-weight:805;transform-origin:left bottom;
+}
+/* 02. Type is centred under the store's hanging light, on three baselines. */
+.visit-live #marketing .q2{left:50%;transform:translateX(-50%);bottom:10.65cqh;
+ font-size:calc(3.24 * var(--u));text-align:center;line-height:1.04}
+.visit-live #marketing .q2 .lead211{padding-right:7.31em;font-weight:426}
+.visit-live #marketing .q2 .end211{padding-left:7.55em;font-weight:560}
+.visit-live #marketing .q2 .skill211{display:block;font-size:2.65em;
+ letter-spacing:-.038em;line-height:1.075;margin:.01em 0;font-weight:725}
+.visit-live #marketing .q2 .skill211 span:last-child{font-weight:364}
+/* 03. Shot-specific eye line. The first ㅇ shares its aperture with SEO. */
+.visit-live #marketing .q3{left:52.3%;top:47.8%;bottom:auto;
+ transform:translateY(-50%);font-size:calc(3.49 * var(--u));line-height:1.12}
+.visit-live #marketing .q3 .doubt211{display:block;font-size:4.14em;line-height:1;
+ letter-spacing:-.034em;margin:.012em 0 .04em -.033em;font-weight:780}
+.visit-live #marketing .q3 .letter211{position:relative;color:transparent}
+.visit-live #marketing .q3 .gaze211{display:block;position:absolute;left:0;top:0;
+ height:1em;width:.86426em;overflow:visible;color:#f8fbfd}
+.visit-live #marketing .q3 .end211{font-size:.94em;letter-spacing:-.058em}
+/* 04. Two half-height lines sit flush against the full-height call. */
+.visit-live #marketing .q4{font-size:calc(4.14 * var(--u));line-height:1}
+.visit-live #marketing .q4 .lead211{margin-bottom:.165em}
+.visit-live #marketing .q4 .moment211{font-weight:710}
+.visit-live #marketing .q4 .ask211{display:flex;align-items:center;gap:.43em}
+.visit-live #marketing .talk211{margin-left:-.037em;font-size:2.91em;letter-spacing:-.032em;line-height:1;font-weight:757}
+.visit-live #marketing .offer211{font-size:1.179em;line-height:1.024;letter-spacing:-.053em;font-weight:436}
+.visit-live #marketing .offer211 span{display:block}
+/* 05. The visible dots are the two middle dots of the original sentence. */
+.visit-live #marketing .q5{font-size:calc(5.58 * var(--u));line-height:1.11;
+ font-weight:642;letter-spacing:-.043em}
+.visit-live #marketing .ways211 i{display:inline-block;padding:0 .063em;color:#cbebfa;
+ transform-origin:center;font-weight:783}
+.visit-live #marketing .q5 .ask211{font-size:.91em;font-weight:407;line-height:1.1;margin-top:.056em}
+.visit-live #marketing .q5 .ask211 strong{font-size:1.34em;letter-spacing:-.047em}
+/* The five measures form a single button. Fast travel shows all five
+   sentences on steady baselines. Touch them to return to a specific shot. */
+.visit-live #marketing .guide211{position:absolute;inset:0;pointer-events:none;z-index:5}
+.visit-live #marketing .contents211{
+ position:absolute;z-index:2;bottom:calc(5cqh - 18px);right:var(--in);width:62px;height:44px;display:grid;
+ place-items:center;pointer-events:auto;background:none;cursor:pointer;color:#fff;
+}
+.visit-live #marketing .contents211 path{transform-box:fill-box;transform-origin:50%;transform:scaleY(.33);opacity:.7;transition:transform .2s}
+.visit-live #marketing .contents211 path.on{transform:scaleY(1);opacity:1}
+.visit-live #marketing .list211{position:absolute;inset:0;background:linear-gradient(54deg,#02080ffe 2%,#030d18d4 42%,#030a1157 83%);
+ display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column;
+ padding:0 var(--in) var(--low);gap:.6cqh;pointer-events:auto}
+.visit-live #marketing .list211 button{display:block;background:none;cursor:pointer;white-space:nowrap;color:#dbe3ea;
+ font:461 calc(3.33 * var(--u))/1.39 var(--family);letter-spacing:-.046em;text-align:left;min-height:36px}
+.visit-live #marketing .list211 button:is(:hover,[aria-current="step"]){font-weight:784;color:white}
+.visit-live #marketing .list211 button[aria-current="step"]:before{content:"";width:1.8cqw;height:2px;
+ position:absolute;left:1.6cqw;margin-top:.715em;background:currentColor}
+.visit-live #marketing .folio208.scanning211 .passage208{opacity:0!important}
+.visit-live #marketing :is(.contents211,.list211 button):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(aspect-ratio > 11/10){
+ .visit-live #marketing .q4{left:auto;right:var(--in)}
+ .visit-live #marketing .q4 .lead211{text-align:right}
+ .visit-live #marketing[data-visit="05"] .cinema208:after{
+  background:linear-gradient(328deg,#020a13f0,#020a13a8 29%,#0313221e 56%,transparent)}
+}
+@media(max-aspect-ratio:11/10){
+ .visit-live #marketing .folio208{--in:6.12cqw;--low:12.65cqh;--u:min(1cqw,.574cqh);--media:80%}
+ .visit-live #marketing[data-visit="01"] .folio208{--media:76%}
+ .visit-live #marketing[data-visit="04"] .folio208{--media:79%}
+ .visit-live #marketing:is([data-visit="08"],[data-visit="lens"]) .folio208{--media:100%}
+ .visit-live #marketing:not([data-visit="08"],[data-visit="lens"]) .cinema208:after{
+  background:linear-gradient(transparent 34%,#05101b26 42%,#050c14ce calc(var(--media) - 10%),#050c14 var(--media))}
+ .visit-live #marketing .opening208{display:block;bottom:9.9cqh}
+ .visit-live #content #marketing #mh{font-size:calc(10.46 * var(--u));white-space:normal;width:7em;word-break:keep-all;line-height:1.09}
+ .visit-live #content #marketing #mh span:first-child{font-size:.886em;white-space:nowrap}
+ .visit-live #marketing .opening208 p{font-size:calc(4.08 * var(--u));margin-top:1.32em}
+ .visit-live #marketing .question211{line-height:1.07}
+ .visit-live #marketing .q1{font-size:calc(7.25 * var(--u))}
+ .visit-live #marketing .q1 .what211{display:block;font-size:3.1em;margin:.035em 0 .061em -.034em}
+ .visit-live #marketing .q1 .ask211 span{padding-left:2.06em}
+ .visit-live #marketing .q2{font-size:calc(7.85 * var(--u));bottom:12.65cqh;text-align:center}
+ .visit-live #marketing .q2 .lead211{padding-right:5.8em}
+ .visit-live #marketing .q2 .end211{padding-left:4.7em}
+ .visit-live #marketing .q2 .skill211{font-size:2.65em}
+ .visit-live #marketing .q3{left:var(--in);bottom:var(--low);top:auto;transform:none;
+  font-size:calc(7.67 * var(--u))}
+ .visit-live #marketing .q3 .doubt211{font-size:3.89em;letter-spacing:-.033em;margin-top:.04em}
+ .visit-live #marketing .q3 .end211{font-size:.964em}
+ .visit-live #marketing .q4{font-size:calc(9 * var(--u))}
+ .visit-live #marketing .q4 .talk211{font-size:2.56em}
+ .visit-live #marketing .q4 .offer211{font-size:1.04em}
+ .visit-live #marketing .q4 .ask211{gap:.34em}
+ .visit-live #marketing .q5{font-size:calc(9.19 * var(--u));line-height:1.1;letter-spacing:-.054em}
+ .visit-live #marketing .q5 .ask211{font-size:1.06em}
+ .visit-live #marketing .q5 .ask211 strong{font-size:1.418em}
+ .visit-live #marketing .ways211 i{padding:0 .055em}
+ .visit-live #marketing .plan208{font-size:calc(10.13 * var(--u))}
+ .visit-live #marketing .promise208{font-size:calc(8.04 * var(--u));width:auto;top:15cqh}
+ .visit-live #marketing .promise208 span{display:block}
+ .visit-live #marketing .promise208 span:nth-child(2){margin-right:0}
+ .visit-live #marketing .promise208 span:nth-child(3){margin-top:.24em}
+ .visit-live #marketing .list211{gap:.28cqh;background:linear-gradient(transparent,#030c18ac 46%,#030a12f2 74%)}
+ .visit-live #marketing .list211 button{font-size:calc(4.86 * var(--u));min-height:max(38px,5.65cqh);letter-spacing:-.046em}
+ .visit-live #marketing .contents211{right:calc(var(--in) - 8px);bottom:max(1.95cqh,env(safe-area-inset-bottom))}
+}
+@media(max-height:535px) and (min-aspect-ratio:11/10){
+ .visit-live #marketing .contents211{bottom:0;right:2cqw}
+ .visit-live #marketing .list211 button{min-height:30px}
+ .visit-live #marketing .q3{top:53%}
+}
+@media(forced-colors:active){.visit-live #marketing .q3 .letter211{color:CanvasText}.visit-live #marketing .gaze211{display:none!important}}
+
+
+.visit-live #marketing :is(.guide211,.list211)[hidden]{display:none!important}
+.search-live #search .search-plate{background:transparent}
