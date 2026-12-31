@@ -74,6 +74,9 @@ export function bindArchive(section,stage,reel,cameraAtRest,portrait){
  const weights=active();
  let raf=0,metrics,trigger,tl,ctx,mode='',removed=false,now=0;
  const marks=[.211,.594,.874,1];
+ // Keep the image inside its column for the entire time the list is
+ // visible. A paused scroll must never crop the start of a word.
+ const dock=51, release=69.8;
  // The bounding boxes of Korean ink differ from Latin cap heights. Use
  // actual loaded glyphs for both lines and keep positioning independent of DPR.
  function setType({w,h,bar,m,margin}){
@@ -160,10 +163,10 @@ export function bindArchive(section,stage,reel,cameraAtRest,portrait){
      .fromTo(intro,{opacity:0},{opacity:1,duration:3.6},15.9)
      .to(intro,{opacity:0,duration:3},39)
      .to(mask,{opacity:0,duration:5.4},40.6)
-     .fromTo(catalogue,{opacity:0,y:18},{opacity:1,y:0,duration:5.5,ease:'power1.out'},47.2)
-     .fromTo(catalogue.querySelectorAll('button'),{opacity:0,y:9},
-       {opacity:1,y:0,duration:4.1,stagger:.65,ease:'power2.out'},48.2)
-     .to(catalogue,{opacity:0,y:-14,duration:5},66.5)
+     .fromTo(catalogue,{opacity:0,y:12},{opacity:1,y:0,duration:3.2,ease:'power1.out'},dock)
+     .fromTo(catalogue.querySelectorAll('button'),{opacity:0,y:7},
+       {opacity:1,y:0,duration:3.2,stagger:.39,ease:'power2.out'},dock+.1)
+     .to(catalogue,{opacity:0,y:-9,duration:3.2},release-3.2)
      .fromTo(headline,{y:9,opacity:0},{y:0,opacity:1,duration:3.7,ease:'power1.out'},91.4)
      .fromTo(terms,{opacity:0,y:15},{opacity:1,y:0,duration:5.3,ease:'power2.out'},92)
      .fromTo(cta,{'--underline':0},{'--underline':1,duration:5},94)
@@ -175,7 +178,7 @@ export function bindArchive(section,stage,reel,cameraAtRest,portrait){
  function paint(t){
   if(!metrics||removed)return;
   const {w,h,m,b,hole,full,scale}=metrics;
-  const open=ease(43.6,53,t),returning=ease(68,77.8,t),shut=ease(78.6,92.5,t);
+  const open=ease(43.6,dock,t),returning=ease(release,77.8,t),shut=ease(78.6,92.5,t);
   const fit=open*(1-returning);
   let crop=morph(full,b,fit),edge=crop;
 
@@ -273,7 +276,7 @@ export function bindArchive(section,stage,reel,cameraAtRest,portrait){
   const printed=t>=8;
   if(stage.hasAttribute('data-printed')!==printed)stage.toggleAttribute('data-printed',printed);
   if(stage.inert!==(t>3))stage.inert=t>3;
-  const off=t<49.8||t>69.8;
+  const off=t<dock+1.6||t>release-.45;
   if(movie.inert!==off)movie.inert=off;
   if(closing.inert!==(t<92))closing.inert=back.inert=t<92;
   paint(t);

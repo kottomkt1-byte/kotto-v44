@@ -1,6 +1,6 @@
 import { layout } from './surfaces.js?v=19-5-3';
 import { createReel } from '../mirrors/reel.js?v=scroll-2';
-import { bindArchive, initCatalogue } from './counter.js?v=19-8';
+import { bindArchive, initCatalogue } from './counter.js?v=19-8-1';
 
 // The camera, the letterpress and the six pools of light all use a single
 // 0–100 scroll score. Nothing advances on a timer while a passage is read.
