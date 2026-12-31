@@ -6,11 +6,20 @@
 }
 #book.open-spread .spread > a.lit {flex-grow:5.3}
 .spread .sample {position:absolute; inset:0}
+/* Crop the transparent frame and its studio shadow together as the row expands. */
+.instagram-frame img {
+  --focus:44% 34%;
+  object-position:var(--focus);
+  background:#fff url(acetate/light-9375f02f2a.webp) var(--focus) / cover no-repeat;
+}
 .spread .caption {
   position:absolute; inset:auto 0 0; padding:3.8em 5vw 1.5em 4em;
   color:white; background:linear-gradient(transparent,#09080699);
   font:500 clamp(15px,1.2vw,21px)/1.5 KText,sans-serif; text-align:right;
   opacity:0; transition:opacity .18s; pointer-events:none;
+}
+.spread .instagram-frame + .caption {
+  color:var(--ink); background:linear-gradient(transparent, #fff 88%);
 }
 .spread .lit .caption {opacity:1; transition-delay:.24s}
 #book.open-spread .spread a:focus-visible {outline:3px solid white; outline-offset:-4px}
