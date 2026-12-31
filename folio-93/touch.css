@@ -13,6 +13,10 @@ html:not(.paused) #contact .end{
 
 /* Keep the scroll surface stable while the mobile toolbar changes size. */
 html.touch-film:not(.paused) main{overflow-anchor:none}
+/* Paint the loading colour inside the photograph. An opaque clipped layer
+   over the WebGL wall can otherwise cover the introduction during a swipe. */
+html.touch-film .coast-frame{background:transparent}
+html.touch-film .coast-frame .plain{background:#c8c7c6}
 html.touch-film:not(.paused) #intro{min-height:var(--page-height)}
 html.touch-film:not(.paused) #studio{height:calc(var(--page-height)*4.10)}
 html.touch-film:not(.paused) #archive{height:calc(var(--page-height)*5.33)}

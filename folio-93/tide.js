@@ -34,7 +34,26 @@ vec2 filmUV(vec2 p){
   st.x+=(st.x-.5)*widening;
   return st;
 }
+uniform sampler2D rewindPage;
+uniform vec2 rewindCell;
+// The two mobile cuts use studio-range BT.709. Clamp each component to
+// half a texel inside its own tile, including during the full-screen zoom.
+vec3 rewindColor(vec2 uv){
+  vec2 dim=vec2(textureSize(rewindPage,0))/vec2(4.,6.);
+  vec2 edge=1./dim;
+  vec2 cell=rewindCell*.25;
+  vec2 luma=clamp(uv,edge*.5,1.-edge*.5)/vec2(4.,6.);
+  vec2 chroma=clamp(uv,edge,1.-edge)/vec2(8.,12.)+vec2(0.,1./6.);
+  // These WebP sheets encode neutral Cr as 127. Restore the two code
+  // values lost when the browser expands their single red channel.
+  const float bias=2.;
+  float y=(textureLod(rewindPage,cell+luma,0.).r*255.+bias-16.)/219.;
+  float u=(textureLod(rewindPage,cell+chroma,0.).r*255.+bias-128.)/224.;
+  float v=(textureLod(rewindPage,cell+chroma+vec2(.125,0.),0.).r*255.+bias-128.)/224.;
+  return clamp(vec3(y+1.5748*v,y-.18732*u-.46812*v,y+1.8556*u),0.,1.);
+}
 vec3 waves(vec2 uv){
+  if(rewindCell.x>=0.)return rewindColor(uv);
   vec3 a=textureLod(swell,uv,0.).rgb;
   if(dissolve>0.)a=mix(a,textureLod(nextStill,uv,0.).rgb,dissolve);
   return a;
@@ -332,18 +351,24 @@ export function linkSpray(link){return link(particles,grain)}
 export function makeSpray(gl,dots){
   gl.useProgram(dots);
   const loc=k=>gl.getUniformLocation(dots,k);
+  const touch=matchMedia('(pointer:coarse)').matches;
   gl.uniform1i(loc('swell'),1);gl.uniform1i(loc('nextStill'),2);
+  gl.uniform1i(loc('rewindPage'),5);
+  const cell=loc('rewindCell');
   const [vp,L,C,F,R,A,D,B]=['viewport','lens','control','film','road','lattice','dissolve','beat'].map(loc);
-  return function spray(w,h,circle,angle,film,road,scale,blend,beat){
+  return function spray(w,h,circle,angle,film,road,scale,blend,beat,id){
     if(road[3]<=.005||road[3]>=.469)return;
     const ratio=w/h;
-    const total=road[2]?82000:183000;
+    // Keep one grid for the whole passage, including the moment a swipe
+    // stops. Particle size below compensates for the lower phone density.
+    const total=road[2]?(touch&&w<600?54000:82000):183000;
     const nx=Math.round(Math.sqrt(total*ratio)),ny=Math.round(total/nx);
     const size=Math.sqrt(w*h/(nx*ny))*.433*scale;
     gl.useProgram(dots);
     gl.uniform2f(vp,w,h);gl.uniform3fv(L,circle);gl.uniform3fv(C,angle);
     gl.uniform4fv(F,film);gl.uniform4fv(R,road);gl.uniform3f(A,nx,ny,size);
     gl.uniform1f(D,blend);gl.uniform2fv(B,beat);
+    gl.uniform2f(cell,id%4,Math.floor(id/4));
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.POINTS,0,nx*ny);
     gl.disable(gl.BLEND);

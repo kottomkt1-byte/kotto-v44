@@ -27,9 +27,9 @@ function aperture(stage,phone){
   const points=rim.map((v,i)=>{
    const x=(i/64*1080*s+dx)*100/w;
    const top=(y+(v+2)*s+dy)*100/h;
-   return x.toFixed(4)+'% calc('+top.toFixed(4)+'% + var(--p-rise) * 1%)';
+   return x.toFixed(4)+'% '+top.toFixed(4)+'%';
   });
-  return 'polygon('+points.join(',')+',100% 100%,0% 100%)';
+  return 'polygon('+points.join(',')+',100% 200%,0% 200%)';
  };
  return {x:0,y,contour:contour()};
 }
@@ -49,12 +49,15 @@ export function compose(tl,stage,phone){
   .to('.p-pledge',{y:()=>-(phone? .2035:.142)*stage.clientHeight,scale:phone?1:1.37,
    transformOrigin:'0% 50%','--a':phone?0:.53,'--b':phone?0:.245,duration:12},'open')
   .set('.p-lens',{x:()=>geo.x,y:()=>geo.y},0);
- // Move all measured points by a single distance. This keeps the edge intact
- // even when a browser rounds individual coordinates in a computed polygon.
+ // Translate the fixed contour and compensate its contents. Keep all 65
+ // measured points, without recalculating an inherited polygon every frame.
  if(phone){
-  tl.set('.p-mask',{clipPath:()=>geo.contour,'--p-rise':85},0)
-   .to('.p-mask',{'--p-rise':0,duration:12},'open')
-   .to('.p-mask',{'--p-rise':-85,duration:13},'release');
+  tl.set('.p-rim',{'--lens-edge':()=>geo.contour,yPercent:85},0)
+   .set('.p-window',{yPercent:-85},0)
+   .to('.p-rim',{yPercent:0,duration:12},'open')
+   .to('.p-window',{yPercent:0,duration:12},'open')
+   .to('.p-rim',{yPercent:-85,duration:13},'release')
+   .to('.p-window',{yPercent:85,duration:13},'release');
  }else{
   tl.fromTo('.p-mask',{clipPath:()=>geo.masks[0]},{clipPath:()=>geo.masks[1],duration:12},'open')
    .to('.p-mask',{clipPath:()=>geo.masks[2],duration:13},'release');
@@ -77,7 +80,10 @@ export function createFilm(section,tall){
  const inverse=section.querySelector('.p-letter').cloneNode(true);
  inverse.classList.add('p-reverse');
  inverse.setAttribute('aria-hidden','true');
- find('.p-mask').append(inverse);
+ const windowPlane=document.createElement('div');
+ windowPlane.className='p-plane p-window';
+ windowPlane.append(find('.p-lens'),inverse);
+ find('.p-mask').append(windowPlane);
  if(!window.gsap||!window.ScrollTrigger){
   link.href=tall.matches?video.dataset.tall:video.dataset.wide;
   return;

@@ -1,7 +1,8 @@
-// Source frames 136..327 at 24 fps, Lanczos scaled to 352x352 or 464x264.
+// Source frames 76..327 at 24 fps, Lanczos scaled to 352x352 or 464x264.
 // Each 4x4 WebP sheet packs Y above half-size U and V (libwebp quality 79).
 // The first three sheets cover the whole cut at stride four, the next three
-// fill in the even frames, then the last six fill in the odd frames.
+// fill in the even frames, then six more fill in the odd frames.
+// Pages 12 and 13 hold every other frame of the earlier full-screen wave.
 export function createRewind(){
   let gl,variant,job;
   const pages=[],samples=[];
@@ -15,7 +16,7 @@ export function createRewind(){
   async function fill(signal){
     // Start each pass at the two towers. Keep at most two bitmaps in flight
     // and upload just one per paint, releasing the bitmap immediately.
-    const order=[2,1,0,5,4,3,8,7,6,11,10,9];
+    const order=[2,1,0,12,13,5,4,3,8,7,6,11,10,9];
     let lastUpload=-1;
     async function worker(){
       while(order.length&&!signal.aborted){
@@ -40,9 +41,11 @@ export function createRewind(){
           gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,bitmap);
           if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(page);return}
           pages[index]=page;
-          const start=136+64*(index%3)+phases[Math.floor(index/3)];
+          const early=index>=12;
+          const start=early?76+32*(index-12):136+64*(index%3)+phases[Math.floor(index/3)];
           for(let cell=0;cell<16;cell++){
-            const frame=start+cell*4;
+            const frame=start+cell*(early?2:4);
+            if(early&&frame>=136)break;
             samples[frame]={page,cell,frame};
           }
         }catch{
@@ -62,11 +65,12 @@ export function createRewind(){
   function attach(context){
     release();gl=context;warm(variant);
   }
-  function get(n){
-    // While a pass is loading, only use a pose already passed on the way
-    // up. More sheets arriving can then never make the film run backwards.
-    if(n<136||n>327)return null;
-    return samples[n]||samples[n+1]||samples[n+2]||samples[n+3];
+  function get(n,forward=false){
+    // The earlier spray still samples video textures. Only use sheets
+    // after the full-screen wave covers it, and never lead the gesture.
+    if(n<78||n>327)return null;
+    const step=forward?-1:1;
+    return samples[n]||samples[n+step]||samples[n+2*step]||samples[n+3*step];
   }
   return {attach,warm,get,clear:()=>warm(null)};
 }

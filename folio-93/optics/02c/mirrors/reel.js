@@ -28,23 +28,44 @@ export function createReel(projection, portrait) {
  }));
  let requested = 1, displayed = 0, started = false, disposed = false;
  let image = null, lastTransform = '', raf = 0;
+ let parked = true, settle = 0, dragging = false;
+ const touch = matchMedia('(pointer:coarse)').matches;
  projection.style.width = width+'px';
  projection.style.height = height+'px';
+
+ function parkAfterMotion(){
+  clearTimeout(settle);
+  if(!dragging&&!parked&&marks.includes(requested)){
+   settle=setTimeout(()=>{parked=true;showPlate()},220);
+  }
+ }
+ function down(){dragging=true;clearTimeout(settle)}
+ function up(event){
+  dragging=!!event.touches.length;
+  parkAfterMotion();
+ }
+ if(touch){
+  document.addEventListener('touchstart',down,{passive:true});
+  document.addEventListener('touchend',up,{passive:true});
+  document.addEventListener('touchcancel',up,{passive:true});
+ }
 
  function showPlate() {
   if(disposed)return;
   const best = stills.reduce((prev, item) =>
    item.ready && Math.abs(requested - item.frame) < Math.abs(requested - prev.frame) ? item : prev,
    stills.find(s=>s.ready)||stills[0]);
-  if(image !== best){
+  // Do not switch to a different pose while the decoder is catching up.
+  // Reserve the sharp plates for a matching reading stop, or a failed movie.
+  const live = projection.classList.contains('live');
+  const held = best.ready && best.frame === requested && (!touch || parked);
+  const gap = Math.abs(displayed-requested);
+  const visible = !held && displayed && !video.error && (gap <= 16 || (touch && live));
+  if(image !== best && (!touch || held || !image || !image.ready || !video.hasAttribute('src') || video.error)){
    image = best;
    projection.style.setProperty('--still', 'url("'+best.href+'")');
   }
-  // Always retain the sharp render for a reading stop. The same plate stays
-  // underneath while the browser catches up after a discontinuous jump.
-  const held = best.ready && best.frame === requested;
-  const visible = !held && displayed && !video.error && Math.abs(displayed-requested) <= 16;
-  const source = visible ? video : best.ready ? best.img : null;
+  const source = visible ? video : image?.ready ? image.img : null;
   const stamp = visible ? displayed : source;
   if(source && stamp!==edges){
    edges=stamp;
@@ -99,12 +120,20 @@ export function createReel(projection, portrait) {
   const target=Math.round(camera.frame);
   if(target===requested)return;
   requested=target;
+  if(touch){
+   parked=target===1||target===144;
+   parkAfterMotion();
+  }
   if(!started)return;
   showPlate();
   if(!video.error && video.hasAttribute('src'))queue();
  }
  function release(){
   disposed=true;
+  clearTimeout(settle);
+  document.removeEventListener('touchstart',down);
+  document.removeEventListener('touchend',up);
+  document.removeEventListener('touchcancel',up);
   cancelAnimationFrame(raf);
   video.removeEventListener('loadedmetadata',queue);
   video.removeEventListener('loadeddata',presented);

@@ -35,14 +35,10 @@ h1,h3{font:inherit;letter-spacing:inherit}h2{font:400 clamp(33px,3.34vw,72px)/1.
  .window-art{width:110%;left:-4%}
 }
 .story{height:270svh;position:relative}
-.step-stops{display:none}
-/* The three touch stops span just the pinned travel. The rest of the page
-   scrolls normally, including the vertical mobile portfolio. */
+/* The selected panel already follows the sticky section. Do not let a
+   document-wide snap pull short touch drags back to the previous panel. */
 @media(pointer:coarse) and (prefers-reduced-motion:no-preference){
- html:not(.paused){scroll-snap-type:y proximity}
  .story{height:232svh}
- html:not(.paused) .step-stops{position:absolute;inset:0 0 var(--v);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
- .step-stops i{height:1px;scroll-snap-align:start;scroll-snap-stop:always}
 }
 .storybox,.scene{background:#ede9e6 url("wall.webp") 50% center/100% 100% no-repeat}
 .storybox{display:grid;grid-template-columns:37% 63%;align-items:center;padding:0 7vw 4vh 8.3vw}

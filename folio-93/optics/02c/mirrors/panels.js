@@ -23,14 +23,18 @@ export function layout(section, W, H, m) {
  const $=s=>stage.querySelector(s)
  const source=copy(section)
  const v=m?1080:1920, t=m?1920:1080
- const cover=Math.max(W/v,H/t)
- const cameras=[{x:(W-v*cover)/2,y:(H-t*cover)/2,scale:cover}]
+ function opening(height){
+   const scale=Math.max(W/v,height/t)
+   return {x:(W-v*scale)/2,y:(height-t*scale)/2,scale}
+ }
+ const cameras=[opening(H)]
+ const mobileY=[.395,.198,.122,0]
  let page,verts
 function project(){
  let scaleWidth,x,y
  if(m){
    scaleWidth=[1.045,1.047,1.027,1.015][page-1]*W
-   const topY=[.395,.198,.122,.0][page-1]*H
+   const topY=mobileY[page-1]*H
    x=(W-scaleWidth)/2
    y=page===4?0:topY-poses['Mobile'][page-1][2][0][1]*scaleWidth/v
  }else{
@@ -79,7 +83,7 @@ function spark(x,y,w,index){
  return '<defs><radialGradient id="'+c+'"><stop stop-color="#fffbda"/><stop offset=".09" stop-color="#ffde96" stop-opacity=".69"/><stop offset=".4" stop-color="#ffb859" stop-opacity=".18"/><stop offset="1" stop-color="#ffb662" stop-opacity="0"/></radialGradient></defs>'+
  '<g transform="translate('+x+' '+y+')"><ellipse rx="'+w*.85+'" ry="'+w*.63+'" fill="url(#'+c+')"/><ellipse rx="'+w+'" ry="1.03" fill="url(#'+c+')"/><circle r="1.1" fill="#fff7e6"/></g>'
 }
-function copper(str){return '<svg class="engrave" aria-hidden="true" viewBox="0 0 '+W+' '+H+'">'+str+'</svg>'}
+function copper(str){return '<svg class="engrave" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 '+W+' '+H+'">'+str+'</svg>'}
 function title(){
  const w=source.title.split(" ")
  const body='<span class="ra">'+w.slice(0,2).join(' ')+'</span> <span class="rb">'+w.slice(2,4).join(' ')+'</span> <span class="rc"><em>'+w[4]+'</em> '+w.slice(5).join(' ')+'</span>'
@@ -115,8 +119,8 @@ function legend(){
  source.pairs.forEach(([text],i)=>{
    const {x,width}=placard(i)
    const y=curve(x),mid=y+(m ? .121 : .051)*H
-   s+='<button type="button" class="inscription" style="--x:'+x+'px;--pane:'+width+'px;--ry:'+mid+'px;--ht:'+H*.43+'px" data-ch="'+i+'">'+
-   '<i class="pin" style="top:calc(50% - '+(m?.175:.116)*H+'px)">'+num(i+1)+'</i>'+
+   s+='<button type="button" class="inscription" style="--x:'+x+'px;--pane:'+width+'px;--ry:'+mid/H*100+'%;--ht:43%" data-ch="'+i+'">'+
+   '<i class="pin" style="top:calc(50% - '+(m?.175:.116)/.43*100+'%)">'+num(i+1)+'</i>'+
    '<span class="metal cut">'+text+'</span></button>'
    g+=spark(x,y,m?6:10,i)
  })
@@ -174,5 +178,17 @@ function united(){
    surfaces.forEach(panes=>panes[i].classList.toggle('lit',lit))
   })
  }
- return {cameras,select,scenes:list('.scene'),names:source.pairs.map(pair=>pair[0])}
+ // On portrait phones the camera width and all six mirror contours are
+ // invariant as the URL bar slides. Only the vertical origin changes.
+ const lights=list('.lightmap')
+ const baseY=cameras.slice(1).map(c=>c.y)
+ function fitHeight(height){
+  cameras[0]=opening(height)
+  for(let i=0;i<4;i++){
+   const shift=mobileY[i]*(height-H)
+   cameras[i+1].y=baseY[i]+shift
+   lights[i].style.transform='translateY('+shift+'px)'
+  }
+ }
+ return {cameras,select,fitHeight,scenes:list('.scene'),names:source.pairs.map(pair=>pair[0])}
 }

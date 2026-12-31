@@ -99,7 +99,7 @@
 .p-settled .p-surface:focus-visible:after,.p-settled .p-surface:hover:after,html:not(.writing-live) .p-settled .p-surface:after{opacity:1}
 .w-join:fullscreen{height:100%;width:100%;background:#110906}
 .w-join:fullscreen .p-lens{transform:none!important}
-/* Keep the original polygon with its --p-rise variable for reverse scrolling.
+/* Keep the original polygon for reverse scrolling.
    Restoring a computed clip-path freezes it at the film's last position. */
 .w-join.p-screen .p-mask,.w-join:fullscreen .p-mask{clip-path:none!important}
 .w-join:fullscreen .p-controls{visibility:visible;opacity:1}
@@ -132,6 +132,8 @@ body.on-writing.p-ink>.mast #menu svg{width:1.57em;height:1.12em}
  .p-binding{width:max(127vw,67svh,59dvh);left:-16%;top:51.8%;mask-image:linear-gradient(0deg,#000 83%,transparent 100%)}
  .p-projection{opacity:.55}
  .p-projection svg{width:267%;left:-56%;top:-24%;transform:rotate(-29deg) skewX(13deg) scaleY(1.28);filter:blur(10px)}
+ .moving-rim .p-projection svg{filter:none}
+ .moving-rim .p-projection svg>g{filter:url(#p-diffuse)}
  .p-fibers{opacity:.185}
  .p-rake{background:linear-gradient(29deg,#38230b24,transparent 25%,transparent 60%,#4a290b19)}
  .p-letter,.p-closing{left:7.65vw}
@@ -140,9 +142,19 @@ body.on-writing.p-ink>.mast #menu svg{width:1.57em;height:1.12em}
  .p-head p{margin-bottom:min(5vw,2.58svh)}
  .p-letter strong{font-size:min(9.53vw,5.33svh);letter-spacing:-.082em;line-height:1.33}
  .p-mask{background:#150e09}
- /* At zero scroll the film's first GSAP set has not yet written the rim. */
+ /* The translated mask extends past its box. The outer leaf clips the film. */
  .writing-live .p-fold .p-mask{clip-path:inset(100% 0 0)}
  .p-fold .p-rim{filter:drop-shadow(-2px -5px 10px rgb(49 25 9 / .135)) drop-shadow(0 -2px 2px rgb(27 11 2 / .08))}
+ .writing-live .moving-rim .p-mask{overflow:visible;background:transparent}
+ .moving-rim .p-fold .p-rim{filter:none}
+ /* Keep the shadow on the moving contour. Filtering the live video twice
+    forces a full-size offscreen pass even when the edge is off screen. */
+ .writing-live .moving-rim .p-fold .p-mask,.writing-live .moving-rim .p-fold .p-rim:before{
+  clip-path:var(--lens-edge,inset(100% 0 0))
+ }
+ .writing-live .moving-rim .p-fold .p-rim:before{
+  content:"";position:absolute;inset:0;background:rgb(49 25 9 / .105);transform:translate(-1px,-4px)
+ }
  .p-lens:after{display:none}
  #paris{object-position:var(--framing,50%) center}
  .p-closing{top:auto;bottom:13.75svh;translate:none}

@@ -163,6 +163,14 @@
   }
   shot.pause(0);meter();resume();
  }
+ // The final label begins a motionless reading hold. Skip only this
+ // hold on touch so reverse motion starts immediately at a gentler rate.
+ const touch=matchMedia('(pointer:coarse)');
+ function rewind(tl){
+  if(!touch.matches){tl.timeScale(4.5).reverse();return}
+  const end=tl.labels.hold??tl.labels.read;
+  tl.time(Math.min(end,tl.time())).timeScale(2.35).reverse();
+ }
  function selectPad(next,jump){
   clearTimeout(loadLimit);
   const active=document.activeElement;
@@ -180,10 +188,11 @@
   if(next){
    sequence.pause().progress(1);
    if(jump||quiet||switcher.hidden){shot.pause().progress(1);meter()}
+   else if(touch.matches&&shot.reversed()&&shot.time()>0)resume();
    else startShot();
   }else{
    if(jump||quiet||!reading){shot.pause().progress(0);meter()}
-   else shot.timeScale(4.5).reverse();
+   else rewind(shot);
   }
  }
  // Keep the lens and pad on their final frames under the bevel. Move the
@@ -294,12 +303,13 @@
   }
   function enter(jump){
    if(jump||quiet||button.hidden)settle(true);
+   else if(touch.matches&&tl.reversed()&&tl.time()>0)resume();
    else start();
   }
   function leave(jump){
    clearTimeout(timeout);
    if(jump||quiet||button.hidden)settle(false);
-   else tl.timeScale(4.5).reverse();
+   else rewind(tl);
   }
   for(const img of images){
    img.addEventListener('load',loaded);
