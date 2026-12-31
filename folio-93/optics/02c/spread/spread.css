@@ -1,0 +1,132 @@
+/* Three editorial spreads in the V44 study. Measurements refer to the
+   1440×900 and 390×844 layouts. Keep type proportional in the space between. */
+#content #marketing {
+ --stock:#fdfefe; --ink:#0b0c0e; --cobalt:#1645eb; --journey:320svh;
+ font-family:KottoGrotesk,Optic,sans-serif; text-rendering:geometricPrecision;
+}
+#marketing .spreads {
+ position:relative; width:100%; background:var(--stock); color:var(--ink);
+ --ink:#0b0c0e; isolation:isolate; overflow:hidden; font-synthesis:none;
+}
+#marketing .spread {
+ position:relative; width:100%; height:100dvh; min-height:50vw; container-type:size;
+ overflow:hidden; pointer-events:none; isolation:isolate;
+ --u:calc(100cqw / 1440); --v:calc(100cqh / 900);
+ --em:min(var(--u),1.1 * var(--v));
+}
+#marketing .spread :is(h2,p),#marketing .spread #mh { margin:0; padding:0; color:inherit; font:inherit; position:static; }
+#marketing .spread :focus { outline:none }
+#marketing .spread .word,#marketing .spread #mh .word {
+ position:absolute; left:var(--start,calc(var(--x) * var(--u))); right:var(--end,auto); top:calc(var(--y) * var(--v));
+ width:max-content; max-width:none; white-space:nowrap; text-wrap:nowrap; margin:0;
+ display:block; z-index:3; font:var(--weight) calc(var(--size) * var(--em))/var(--lh,1.08) KottoGrotesk,Optic,sans-serif;
+ color:inherit; letter-spacing:var(--tracking,-.054em); overflow:clip; overflow-clip-margin:.065em;
+}
+#marketing .spread .word>span { display:block; letter-spacing:inherit; color:inherit; font:inherit; }
+#marketing .spread strong.word,#marketing .spread #mh strong.word { color:var(--cobalt) }
+#marketing .spread .frame {
+ position:absolute; left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--v));
+ width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--v));
+ display:block; margin:0; padding:0; border:0; background:#dbe0e3; text-indent:0;
+ overflow:hidden; cursor:zoom-in; pointer-events:auto; touch-action:pan-y pinch-zoom;
+}
+#marketing .spread .frame:focus-visible {outline:3px solid var(--cobalt);outline-offset:-4px}
+#marketing .frame :is(img,video) {
+ display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+ max-width:none; object-position:var(--axis) 50%; pointer-events:none;
+}
+#marketing .frame video { opacity:0 }
+#marketing .frame video:is(.rolling,.ready) { opacity:1 }
+#marketing .frame:after {
+ content:''; position:absolute; right:16px; bottom:16px; width:13px; height:15px;
+ background:#fff; clip-path:polygon(0 0,100% 50%,0 100%); opacity:0; transition:opacity .16s;
+}
+@media(hover:hover) and (pointer:fine) { #marketing .frame:hover:after { opacity:1 } }
+#marketing .frame:focus-visible:after { opacity:1 }
+#marketing .encounter .word:first-child { --x:48; --y:102; --size:83; --weight:655 }
+#marketing .encounter strong.word { --start:auto; --end:calc(47 * var(--u)); --y:102; --size:83; --weight:655 }
+#marketing .encounter .frame:first-of-type { --x:50; --y:224; --w:663; --h:461; --axis:17% }
+#marketing .encounter .frame:last-of-type { --x:725; --y:224; --w:665; --h:461; --axis:52% }
+#marketing .encounter .lead { --x:729; --y:733; --size:23; --weight:510; --lh:1.43; --tracking:-.032em }
+#marketing .inquiry .frame:first-of-type { --x:50; --y:121; --w:546; --h:716; --axis:26% }
+#marketing .inquiry .frame:last-of-type { --x:608; --y:121; --w:782; --h:340; --axis:50% }
+#marketing .inquiry .word:first-child { --x:612; --y:535; --size:51; --weight:545 }
+#marketing .inquiry strong.word { --x:607; --y:598; --size:108; --weight:685; --lh:1.016 }
+#marketing .meeting .frame:first-of-type { --x:50; --y:298; --w:583; --h:304; --axis:42% }
+#marketing .meeting .frame:last-of-type { --x:645; --y:119; --w:745; --h:483; --axis:54% }
+#marketing .meeting .word:first-child { --x:49; --y:119; --size:66; --weight:530 }
+#marketing .meeting strong:first-of-type { --x:46; --y:637; --size:111; --weight:700 }
+#marketing .meeting strong:last-of-type { --start:auto; --end:calc(50 * var(--u)); --y:706; --size:127; --weight:700 }
+
+@media(max-aspect-ratio:9/10) {
+ #marketing .spread { --u:calc(100cqw / 390); --v:calc(100cqh / 844); --em:min(var(--u),1.125 * var(--v)) }
+ #marketing .encounter .word:first-child { --x:18; --y:100; --size:40 }
+ #marketing .encounter strong.word { --x:18; --y:153; --size:37; --weight:715; --start:initial; --end:auto }
+ #marketing .encounter .frame:first-of-type { --x:0; --y:242; --w:192; --h:347; --axis:29% }
+ #marketing .encounter .frame:last-of-type { --x:198; --y:242; --w:192; --h:347; --axis:54% }
+ #marketing .encounter .lead { --x:21; --y:654; --size:17.3; --weight:520; --tracking:-.025em; --lh:1.51 }
+ #marketing .inquiry .frame:first-of-type { --x:20; --y:101; --w:350; --h:318; --axis:15% }
+ #marketing .inquiry .frame:last-of-type { --x:90; --y:425; --w:280; --h:121; --axis:49% }
+ #marketing .inquiry .word:first-child { --x:18; --y:579; --size:28; --weight:575 }
+ #marketing .inquiry strong.word { --x:17; --y:627; --size:46; --weight:680; --lh:1.055 }
+ #marketing .meeting .frame:first-of-type { --x:20; --y:195; --w:301; --h:154; --axis:43% }
+ #marketing .meeting .frame:last-of-type { --x:20; --y:355; --w:350; --h:225; --axis:59% }
+ #marketing .meeting .word:first-child { --x:19; --y:107; --size:35; --weight:590 }
+ #marketing .meeting strong:first-of-type { --x:19; --y:620; --size:46; --weight:675 }
+ #marketing .meeting strong:last-of-type { --end:calc(19 * var(--u)); --y:676; --size:58; --weight:690 }
+}
+#marketing .transfer,#marketing .visit-reel,#marketing .visit-mark { display:none }
+#marketing .transfer { position:absolute; inset:0; pointer-events:none; z-index:2; visibility:hidden }
+#marketing .transfer img { position:absolute; top:0; left:0; width:100%; height:auto; max-width:none; transform-origin:0 0 }
+.visit-live #marketing .spreads,.visit-live #marketing .spread { position:absolute; inset:0; height:100%; min-height:0 }
+.visit-live #marketing .spread { visibility:hidden }
+.visit-live #marketing .spread[inert] .frame { pointer-events:none }
+.visit-live #marketing .transfer { display:block }
+.visit-live #marketing .visit-mark,.visit-live #marketing #search-intro {
+ display:block; position:absolute; height:1px; width:1px; top:calc(var(--mark) * var(--journey));
+ scroll-margin-top:calc(0px - var(--cap)); pointer-events:none;
+}
+#marketing-question { --mark:.45 }
+#marketing-design,#marketing #search-intro { --mark:.79 }
+.visit-live #marketing .visit-stage .visit-reel {
+ display:block; visibility:hidden; z-index:4; position:absolute; inset:0; width:100%; height:100%;
+ background:transparent; pointer-events:none; aspect-ratio:auto; mask:none;
+}
+.visit-live #marketing .visit-stage .visit-reel img { object-position:50% 50% }
+.visit-live #marketing .visit-stage .visit-reel:after { display:block;opacity:0 }
+@media (min-aspect-ratio:7/5) { .visit-live #marketing .visit-stage .visit-reel:after { opacity:1 } }
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast {
+ background:none; text-shadow:none; color:#0b0c0e; transition:color .17s;
+}
+body[data-key=website].on-visit.visit-light:not(.on-search)>.mast { color:white }
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar {
+ --edge-ui:3.61vw; --type-ui:clamp(12px,.9722vw,20px); --space-ui:2.08vw;
+ height:clamp(54px,9.33dvh,110px);width:calc(100% - var(--edge-ui)*2);
+}
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a.service-home {
+ font-size:clamp(16px,1.45833vw,28px)!important;
+}
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar #motion { display:flex; order:3 }
+body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar #menu { margin-left:0!important }
+@media (max-aspect-ratio:9/10) {
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast nav.service-bar {
+  --edge-ui:5.38vw; --type-ui:clamp(11px,2.82vw,15px); height:clamp(48px,8.06dvh,76px);
+ }
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a.service-home { font-size:clamp(15px,3.85vw,22px)!important }
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a.route-list { display:none!important }
+ body[data-key=website]:is(.on-visit,.spread-reading):not(.on-search)>.mast .service-bar a[data-inquiry] { margin-left:auto!important }
+}
+body[data-key=website].edition-menu.spread-reading>.mast { background:#fdfefe; color:#0b0c0e; text-shadow:none }
+html:not(.visit-live) #marketing .visit-stage { max-width:none; padding:0; background:var(--stock) }
+html:not(.visit-live) #marketing .spread { scroll-margin-top:calc(0px - var(--cap)); height:max(620px,100svh) }
+@media(min-aspect-ratio:91/100) {
+ html:not(.visit-live) #marketing .spread { height:max(510px,62.5vw); min-height:0 }
+}
+#visit-theatre .screening { width:100%; max-height:100dvh; overflow:auto; overscroll-behavior:contain }
+#visit-theatre .screening video { width:100%;height:auto;max-height:81dvh }
+#visit-theatre .screening details { max-width:720px; margin:0 auto; padding:22px 24px 60px; font:470 17px/1.6 KottoGrotesk,sans-serif; word-break:keep-all }
+#visit-theatre summary { cursor:pointer; font-size:16px }
+#visit-theatre details h2 { margin:30px 0 12px; font-size:1.42em; font-weight:700 }
+#visit-theatre details ul { list-style:disc; padding-left:1.2em; margin:20px 0 }
+#visit-theatre details blockquote { margin-top:20px; font-weight:730 }
+html:has(#visit-theatre[open]) { overflow:hidden }
