@@ -1,0 +1,36 @@
+/* Private full-page study. All overrides stay on this page. */
+html[data-film=dark] #intro{
+ color:var(--film-fg);
+ text-shadow:0 2px .45em rgb(8 6 4 / .45);
+ background:linear-gradient(to bottom,transparent 1%,rgb(6 6 10 / .37) 18%,transparent 44%);
+}
+@media(min-aspect-ratio:901/1000){
+ html[data-film=dark] .opening[data-shot=rim] #intro{
+  background:radial-gradient(ellipse 48% 31% at 50% 19%,#12090580,transparent),
+   linear-gradient(#12090555,transparent 42%);
+ }
+}
+/* 200 time units at 4.7svh, followed by the unchanged studio duration. */
+.writing-live #writing{--film-distance:940svh;height:calc(var(--film-distance) + var(--run) + 100dvh)}
+.writing-live #studio{top:calc(var(--film-distance) + var(--run) * .22)}
+.writing-live #refraction{top:calc(var(--film-distance) + var(--run) * .82)}
+.p-lens .p-cue[hidden]{display:none}
+.w-join.p-screen[data-cue=window]:not(.p-decoded) .p-end{visibility:visible}
+.p-controls .p-restart{
+ height:44px;font:500 clamp(13px,1vw,18px)/1.2 var(--regular);
+ letter-spacing:-.03em;white-space:nowrap;text-shadow:0 1px 5px #160b08;
+}
+.writing-live .p-settled.p-screen:not(.p-failed):not(:fullscreen) .p-controls{
+ visibility:visible;opacity:1;left:auto;
+}
+.writing-live .p-settled.p-screen:not(:fullscreen) .p-controls>:not(.p-restart),
+.writing-live .p-settled.p-screen:not(:fullscreen) .p-surface:after{display:none}
+.writing-live .p-settled.p-screen .p-restart:before{
+ content:'';display:block;position:absolute;left:-15px;top:calc(50% - 5px);
+ width:8px;height:10px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);
+}
+@media(max-aspect-ratio:9/10){
+ .p-cue img{object-position:var(--framing,50%) center}
+ .p-controls{gap:clamp(16px,5.6vw,26px)}
+ .p-controls .p-restart{font-size:13px}
+}
