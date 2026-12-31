@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#350e22">
+<title>고또 — 의문에서 상담으로 · 홈페이지 제작</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="place/assets/WantedSansVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="optics/02c/visit-20-7/look.jpg">
+<link rel="stylesheet" href="optics/02c/visit-20-7/visit.css">
+<script defer src="optics/gsap.min.js"></script>
+<script defer src="optics/ScrollTrigger.min.js"></script>
+<script defer src="optics/02c/visit-20-7/visit.js"></script>
+</head>
+<body>
+<header>
+  <a class="log" href="index.html" aria-label="고또마케팅 홈">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 2V22M7 11L18 2M7 13L18 22M14 10L22 3M14 14L22 21"/></svg><b>KOTTO</b>
+  </a>
+  <a class="up" href="services.html">← 하는 일</a>
+  <a class="asked" href="contact.html?service=website">상담 문의<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M1 11L10 2M2 2H10V10"/></svg></a>
+  <button id="motion" type="button" aria-label="재생" title="재생">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 2.5 17 10 5 17.5Z" fill="currentColor"/><path class="pause" d="M7 3v14M13 3v14" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>
+  </button>
+  <button id="menu" aria-label="전체 메뉴" aria-haspopup="dialog" aria-controls="nav" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 6H20M0 14H20" fill="none" stroke="currentColor" stroke-width="1.55"/></svg></button>
+</header>
+<dialog id="nav" aria-label="고또마케팅 전체 메뉴">
+  <form method="dialog"><button aria-label="닫기">×</button></form>
+  <nav>
+    <a href="index.html">홈</a>
+    <a href="about.html">고또 소개</a>
+    <a href="services.html">하는 일</a>
+    <a href="service-website-20-5.html#marketing">홈페이지 제작</a>
+    <a href="location.html">오시는 길</a>
+    <a href="contact.html?service=website">홈페이지 제작 상담하기 ↗</a>
+  </nav>
+</dialog>
+<main id="story" aria-labelledby="title">
+  <div class="transcript">
+    <h1 id="title">마케팅 전문가가 홈페이지를 기획합니다.</h1>
+    <ol>
+      <li>고객이 첫 화면에서 무엇을 보게 할 것인지</li>
+      <li>어떤 순서로 전문성을 설명할 것인지</li>
+      <li>고객이 가지고 있는 의문을 어떻게 해소할 것인지</li>
+      <li>어느 순간에 상담을 제안할 것인지</li>
+      <li>전화·카카오톡·길찾기를 어디에 배치할 것인지</li>
+    </ol>
+  </div>
+  <div class="stage">
+    <div class="page" aria-hidden="true">
+      <p class="row">고객이 첫 화면에서 무엇을 보게 할 것인지</p>
+      <p class="row">어떤 순서로 전문성을 설명할 것인지</p>
+      <div class="exchange">
+        <div class="question">
+          <p class="open">
+            <span><b>고객이 가지고 있는</b></span>
+            <i class="slot"></i>
+            <strong><b>의문<em>을</em></b><br><b>어떻게 해소할 것인지</b></strong>
+          </p>
+          <p class="row closed"><span><b>어느 순간에</b> <b>상담을</b> <b>제안할 것인지</b></span></p>
+        </div>
+        <div class="consult">
+          <p class="row closed"><span><b>고객이 가지고 있는</b> <b>의문<em>을</em></b> <b>어떻게 해소할 것인지</b></span></p>
+          <p class="open">
+            <span><b>어느 순간에</b></span>
+            <i class="slot"></i>
+            <strong><b>상담을</b><br><b>제안할 것인지</b></strong>
+          </p>
+        </div>
+      </div>
+      <p class="row">전화·카카오톡·길찾기를 어디에 배치할 것인지</p>
+    </div>
+    <button type="button" class="film" aria-label="고객이 시선을 들어 안경원을 찾아가는 영상 재생">
+      <img class="cover" width="2240" height="960" alt="" src="optics/02c/spread/02-042.jpg" fetchpriority="high">
+      <img class="start" width="2240" height="960" alt="" src="optics/02c/visit-20-7/look.jpg" fetchpriority="high">
+      <img class="arrival" width="2240" height="960" alt="" src="optics/02c/visit-b/03-061.jpg">
+      <video width="2240" height="960" muted playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-hidden="true" src="optics/02c/visit-20-7/gaze.mp4"></video>
+    </button>
+  </div>
+</main>
+</body>
+</html>
