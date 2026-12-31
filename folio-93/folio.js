@@ -269,17 +269,16 @@ export async function illuminate(canvas,refresh){
  let w,h,H,X,Y,amount=0,narrow,scale,px,area,quality=1,slow=0,lastInput=0;
  let lookX=0,lookY=0,penX=-9999,penY=-9999,power=0,index=0,frame=null,timer=0;
  let tick=0,clock=0,live=false;
- function resize(){
+ function resize(swiping){
     const density=narrow?Math.min(78500,Math.max(29200,H*145)):Math.min(110000,Math.max(51200,H*228));
     amount=Math.round(density*quality*(modest?.79:1));
-    const dpr=Math.min(narrow?1.8:1.9,Math.max(devicePixelRatio,1.24),Math.sqrt((modest?1370000:2810000)*quality/(w*h)));
+    const dpr=Math.min(swiping?1.15:narrow?1.8:1.9,Math.max(devicePixelRatio,1.24),Math.sqrt((modest?1370000:2810000)*quality/(w*h)));
     const width=Math.round(w*dpr),height=Math.round(h*dpr);
     if(canvas.width!==width||canvas.height!==height){
       canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
     }
     px=width/w;area=Math.max(31,Math.min(H*.249,108));
     scale=Math.max(.33,Math.min(2.3,H/388*Math.sqrt(83400/amount)));
-    gl.uniform4f(uniforms.screen,w,h,px,scale);
     gl.uniform4f(uniforms.plate,X,Y,H,narrow?1:0);
  }
  function sleep(){
@@ -295,6 +294,7 @@ export async function illuminate(canvas,refresh){
  function ambient(now){
    index=0;
    if(!live||document.hidden||gl.isContextLost()){sleep();return}
+   if(frame.swiping)return;
    const recent=frame.point&&now-frame.point.t<420;
    const wait=recent?14.5:modest?39:30;
    const remain=wait-(now-tick);
@@ -323,9 +323,13 @@ export async function illuminate(canvas,refresh){
    gl.uniform4f(uniforms.iris,ring[0],ring[1],Math.max(1,ring[2]),ease(.035,.235,leave));
    gl.uniform4f(uniforms.brush,penX,penY,power,area);
    gl.uniform2f(uniforms.gaze,lookX,lookY);
-   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,amount);
+   // Keep the same progressive sample order and compensate for fewer
+   // grains during a drag by increasing each point’s coverage.
+   const count=frame.swiping?Math.round(amount*.72):amount;
+   gl.uniform4f(uniforms.screen,w,h,px,scale*Math.sqrt(amount/count));
+   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
  }
- function paint(width,height,t,leave,box,point,now,ring,anchors){
+ function paint(width,height,t,leave,box,point,now,ring,anchors,swiping=false){
    if(gl.isContextLost())return false;
    const [left,top,rw,rh]=box;
    const moving=frame&&(frame.t!==t||frame.leave!==leave);
@@ -336,16 +340,18 @@ export async function illuminate(canvas,refresh){
    lastInput=now;
    const lighter=slow>=9&&quality>.65;
    if(lighter){quality*=.81;slow=0}
-   if(w!==width||h!==height||!live||lighter||H!==rh*height){
+   const changed=w!==width||h!==height||!live||lighter||frame?.swiping!==swiping||H!==rh*height;
+   if(changed){
      w=width;h=height;H=rh*h;X=(left+rw*.5)*w;Y=(top+rh*.5)*h;narrow=w/h<=1.1;
-     resize();
+     resize(swiping);
    }
    if(anchors&&t<.366)gl.uniform4fv(uniforms['hooks[0]'],anchors);
-   frame={t,leave,point,ring};live=true;
+   frame={t,leave,point,ring,swiping};live=true;
    // On 144/240 Hz panels coalesce adjacent poses. A larger scroll jump
    // or a geometry change is painted immediately to keep the lens registered.
-   if(!tick||jump||now-tick>=(moving?10.8:14.5))render(now);
-   request();return true;
+   if(!tick||jump||changed||now-tick>=(moving?10.8:14.5))render(now);
+   if(!swiping)request();
+   return true;
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();sleep();refresh()},{once:true});
  canvas.addEventListener('webglcontextrestored',()=>refresh(true),{once:true});

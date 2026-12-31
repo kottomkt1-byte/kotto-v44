@@ -1,12 +1,13 @@
 // The browser owns drag, momentum, interruption, zoom, and back/forward.
-// A time-based follower applies only to the photographic exposure. Never
-// write scrollTop in the animation loop or delay the native document.
+// Use the same scroll offset for the sticky elements and the photographic
+// exposure. A second easing pass can keep moving after a finger reverses.
 export function touchFilm(root,queue){
  const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches;
  if(!touch)return null;
- let width=0,base=0,height=0,down=false,previous=null,last=0,frame=0;
- let settling=0;
+ let width=0,base=0,height=0,down=false;
+ let settling=0,dragging=false;
  function coast(){
+   dragging=down;
    clearTimeout(settling);
    settling=setTimeout(()=>{settling=0;queue()},155);
  }
@@ -23,33 +24,15 @@ export function touchFilm(root,queue){
    gauge.style.height='100lvh';
    height=Math.max(page,gauge.offsetHeight||h);
    gauge.remove();
-   width=w;base=h;previous=null;
+   width=w;base=h;
    root.style.setProperty('--page-height',page+'px');
    root.style.setProperty('--frame-height',height+'px');
    root.classList.add('touch-film');
    return true
  }
- function reset(){previous=null;down=false;last=0}
- function sample(y,now,active){
-   const dt=last?Math.min(54,Math.max(1,now-last)):16.67;
-   last=now;
-   if(!active||previous===null||Math.abs(y-previous)>height*.54){
-     frame=y
-   }else{
-     // On reversal drop all lag from the preceding stroke. The new
-     // exposure is always between the preceding one and the finger.
-     const delta=y-previous;
-     if(delta*(previous-frame)<0)frame=y;
-     const tau=down?22:52;
-     frame+=(y-frame)*(-Math.expm1(-dt/tau));
-     if(Math.abs(frame-y)<.32)frame=y;
-     else queue()
-   }
-   previous=y;
-   return frame
- }
+ function reset(){down=dragging=false;clearTimeout(settling);settling=0}
  function start(e){down=e.touches.length===1;if(!down)reset()}
- function release(){down=false;coast()}
+ function release(){down=false;if(dragging)coast()}
  addEventListener('scroll',coast,{passive:true});
  addEventListener('touchstart',start,{passive:true});
  addEventListener('touchend',release,{passive:true});
@@ -57,5 +40,5 @@ export function touchFilm(root,queue){
  for(const event of ['pageshow','hashchange','orientationchange'])addEventListener(event,reset);
  document.addEventListener('visibilitychange',reset);
  fit(true);
- return {fit,sample,reset,get height(){return height},get moving(){return down||!!settling}}
+ return {fit,reset,get height(){return height},get moving(){return dragging||!!settling}}
 }

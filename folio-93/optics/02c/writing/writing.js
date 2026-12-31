@@ -1,4 +1,4 @@
-import {createFilm,compose} from '../paris/paris.js?v=v44-studio-2';
+import {createFilm,compose} from '../paris/paris.js?v=scroll-2';
 import {createStudio as createEditions} from '../studio/studio.js?v=v44-1';
 import {createStudio} from '../scene16/director.js?v=16-4';
 (() => {
@@ -23,10 +23,20 @@ import {createStudio} from '../scene16/director.js?v=16-4';
   const preload=new IntersectionObserver(([entry])=>{
    if(!entry.isIntersecting)return;
    preload.disconnect();
-   for(const image of reader.querySelectorAll('img')){
-    image.loading='eager';
-    image.decode?.().catch(()=>{});
+   // Decode one original at a time. The studio reuses several copies
+   // of each picture for its masks and handles direct links separately.
+   const seen=new Set();
+   async function prepare(){
+    for(const image of reader.querySelectorAll('img')){
+     image.loading='eager';
+     const src=image.currentSrc||image.src;
+     if(seen.has(src))continue;
+     seen.add(src);
+     try{await image.decode?.()}catch{/* Let the native loader retry. */}
+     await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
    }
+   prepare();
   },{rootMargin:'2400px 0px'});
   preload.observe(section);
  }
@@ -45,7 +55,7 @@ import {createStudio} from '../scene16/director.js?v=16-4';
  function frame(p){
   const t=p*distance();
   const art=tail?(t-140)*100/tail:0;
-  reader.classList.toggle('p-bound',!!trigger&&t>=67&&p<1);
+  reader.classList.toggle('p-bound',!!trigger&&!portrait&&t>=67&&p<1);
   const index=t<17?0:t<40?1:t<67.8?2:t<91?3:t<108.5?4:art<7?5:art<39?6:art<69?7:art<92?8:9;
   const changed=index!==step;
   if(changed){
@@ -135,6 +145,13 @@ import {createStudio} from '../scene16/director.js?v=16-4';
    .from('.w-toc li',{opacity:0,y:9,duration:4.6,stagger:.6},41)
    .to('.w-prints figure',{xPercent:phone?0:-22,yPercent:phone?-12:0,opacity:0,stagger:.44,duration:6.5},60.5)
    .to('.w-toc',{opacity:0,y:-14,duration:5},61.5);
+   // Drop covered paper and grain layers once the next leaf is opaque.
+   // The timeline restores each layer before its reverse dissolve begins.
+   if(phone){
+    tl.set('.w-cover',{visibility:'hidden'},19.1)
+      .set('.w-proof',{visibility:'hidden'},44.1)
+      .set('.w-contents',{visibility:'hidden'},67.6);
+   }
    const cleanup=compose(tl,reader,phone);
    // Reserve the second part of the same pinned reader. Keep every existing
    // camera cue at its original absolute scroll position.

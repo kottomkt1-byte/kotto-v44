@@ -70,7 +70,7 @@ function frameWindow(buffer, notify, fallback, handheld) {
     try {
       // Decode one AVC group in order before a reverse swipe crosses its
       // boundary. Waiting for output callbacks mid-group stalls the last frame.
-      const limit = handheld && direction < 0 ? 9 : shown >= 0 && Math.abs(wanted-shown)>5 ? 2 : 5;
+      const limit = handheld && (direction < 0 || Math.abs(wanted-shown)>2) ? 9 : shown >= 0 && Math.abs(wanted-shown)>5 ? 2 : 5;
       // A reversal may straddle a keyframe (notably 278 -> 279). Keep
       // both neighbours, even when the closest integer is in the next group.
       const start = interpolate && wanted >= 184 && wanted <= 312 ? wanted-direction : wanted;
@@ -154,6 +154,14 @@ export function seaFrames(video, notify, handheld, rewind) {
   let decoded = -1, seeking = false, target = 0, visible = false;
   let pending = 0, usingVideo = false;
   let preview = null, resting = 0;
+  let lastPose = null, position = -1, direction = 0, settle = 0;
+  function resetPose() {
+    clearTimeout(settle);
+    settle = 0;
+    lastPose = null;
+    position = -1;
+    direction = 0;
+  }
   function stopRush() {
     clearTimeout(resting);
     resting = 0;
@@ -187,6 +195,7 @@ export function seaFrames(video, notify, handheld, rewind) {
 
   function release() {
     stopRush();
+    resetPose();
     rewind?.clear();
     clearTimeout(pending);
     frames?.close();
@@ -278,6 +287,7 @@ export function seaFrames(video, notify, handheld, rewind) {
 
   function hide(immediate = false) {
     visible = false;
+    if (lastPose) resetPose();
     if (!variant) return;
     if (immediate) release();
     else if (!pending) pending = setTimeout(release, 30000);
@@ -299,6 +309,7 @@ export function seaFrames(video, notify, handheld, rewind) {
   // reverse exposure, including after a deep link or decoder eviction.
   function prepareReturn() {
     if (preview) stopRush();
+    if (lastPose) resetPose();
     visible = true;
     if (!url) return;
     target = stops[stops.length-1];
@@ -306,17 +317,50 @@ export function seaFrames(video, notify, handheld, rewind) {
     else seek(true);
   }
 
-  function sample(frame) {
-    const n = Math.round(frame);
-    const pose = rewind?.get(n);
-    const step = target-n;
-    if (pose && step >= 3) {
-      // A fast upward fling can pass several reference groups per paint.
-      // Select the exact source index immediately, without queuing old seeks.
-      clearTimeout(resting);
-      resting = setTimeout(() => { resting = 0; notify(); }, 75);
+  function sample(frame, swiping) {
+    if (!handheld) return movie(frame);
+    if (!visible || Math.abs(frame-position)>35) resetPose();
+    if (frame !== position) {
+      if (settle) { clearTimeout(settle); settle=0; }
+      direction = position < 0 ? 0 : Math.sign(frame-position);
+      position = frame;
     }
-    if (!resting && !preview) return movie(frame);
+    const next = pick(frame, swiping);
+    const index = next.frame + (next.blend || 0);
+    // A decoded frame can be behind the finger when the swipe reverses.
+    // Keep the *painted* texture rather than flashing a later cached pose.
+    // Never retain a VideoFrame owned by the decoder's moving window.
+    if (lastPose && direction && (index < 0 || (index-lastPose.index)*direction < -.01)) {
+      if (!settle && !swiping) settle = setTimeout(() => {
+        settle = direction = 0;
+        notify();
+      }, 125);
+      return lastPose.source;
+    }
+    if (settle) { clearTimeout(settle); settle = 0; }
+    if (index >= 0 && (next.fresh || next.page)) {
+      const source = next.page ? {...next,hold:false}
+        : {reuse:true,frame:next.frame,blend:next.blend};
+      lastPose = {index,source};
+    }
+    return next;
+  }
+
+  function pick(frame, swiping) {
+    const n = Math.round(frame);
+    if (n < 78) {
+      if (preview) stopRush();
+      return movie(frame);
+    }
+    const step = target-n;
+    const pose = rewind?.get(n,direction>0);
+    if (pose && (Math.abs(step)>=3 || (preview && step))) {
+      // Use the same light frames on both sides of a fast reversal.
+      // Keep the preview until the requested frame is decoded.
+      clearTimeout(resting);
+      resting = swiping ? 0 : setTimeout(() => { resting = 0; notify(); }, 130);
+    }
+    if (!resting && !preview && (!swiping || Math.abs(step)<3)) return movie(frame);
     if (!pose) {
       const source = movie(frame);
       // A slow connection can leave a hole between sheets. Do not flash
@@ -330,9 +374,10 @@ export function seaFrames(video, notify, handheld, rewind) {
     }
     preview = pose;
 
-    // Resume full detail before leaving the cached range or changing direction.
-    // Keep showing the requested pose until the movie reaches it.
-    if (step < 0 || !resting || !rewind.get(n-24)) {
+    // Prime the group just before the first sheet while returning. The
+    // spray and the film can both hold that sheet until the decoder arrives.
+    if (step > 0 && n < 112 && swiping && frames) frames.sample(77);
+    if (!resting && !swiping) {
       const source = movie(frame);
       if (source.fresh && Math.round(source.frame+(source.blend||0)) === n) {
         stopRush();

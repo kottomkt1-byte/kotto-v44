@@ -35,6 +35,8 @@ cafeComparison.watch((index,choice,animate)=>{
 });
 items.forEach((btn,n)=>btn.onclick=()=>cafeComparison.choose(n));
 let waiting,holding=false,lastY=scrollY,wheel=false;
+const coarse=matchMedia('(pointer:coarse)');
+const touchScroll=()=>coarse.matches&&!wheel;
 let origin=Math.round(indexAt(scrollY)),furthest=0;
 // Count native travel only. Returning to a snap point must not erase a
 // deliberate series of short swipes, or count the tween as another swipe.
@@ -114,6 +116,7 @@ function paint(q){
 // cues over several frames. New input replaces the target, never queues a tween.
 function follow(now){
  followFrame=0;
+ if(touchScroll()){paint(goal);return}
  const dt=clamp((now-lastFrame)/1000,0,.065);
  lastFrame=now;
  const gap=goal-position;
@@ -158,7 +161,9 @@ function visit(n,quick=false,settling=false){
  }
  const start=position,startY=scrollY;
  const seconds=typography.lengths[Math.ceil(Math.max(start,to))];
- const duration=settling?.21+Math.min(1,distance)*1.46:Math.max(.28,distance*seconds);
+ const duration=settling
+   ? .21+Math.min(1,distance)*(touchScroll()?.64:1.46)
+   : Math.max(.28,distance*seconds);
  // Keep native scroll moving from its actual location during catch-up.
  // Chapter buttons still use the full, authored timeline and its margins.
  const clock={value:start};
@@ -181,13 +186,13 @@ function settle(){
   const raw=indexAt(scrollY),delta=raw-origin,distance=Math.abs(delta);
   // Commit on distance, independent of the speed of the last input event.
   // A deliberate reversal or overshoot settles at the closest stop.
-  const threshold=Math.min(.28,(wheel?96:260)/height);
+  const threshold=touchScroll()?Math.min(.14,110/height):Math.min(.28,(wheel?96:260)/height);
   const repeated=travel*delta>0&&Math.abs(travel)>=threshold*height;
   const advance=(distance>=threshold||repeated)&&distance<.5&&furthest-distance<.065;
   const target=advance?origin+Math.sign(delta):Math.round(raw);
   // Without animation keep even small native offsets. Never rewind a
   // reduced-motion user's scroll just because they lifted their finger.
-  if(low&&target===origin){furthest=distance;return}
+  if(target===origin&&(low||(touchScroll()&&distance<threshold))){furthest=distance;return}
   if(raw===target&&!followFrame&&position===target){
    origin=target;furthest=0;wheel=false;return
   }

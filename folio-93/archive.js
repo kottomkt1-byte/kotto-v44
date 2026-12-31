@@ -709,6 +709,9 @@ void main(){
   const cut=pages.findIndex(p=>p[2]<6.24);
   const back=mesh(compact?4:5,compact?7:8,pages.slice(0,cut));
   const front=mesh(compact?9:12,compact?14:19,pages.slice(cut),cut);
+  // Same instances, wind and anchors, fewer subdivisions in motion.
+  const movingBack=compact?mesh(2,4,pages.slice(0,cut)):back;
+  const movingFront=compact?mesh(5,8,pages.slice(cut),cut):front;
   const tex=gl.TEXTURE_2D;
   function texture(unit,img,depth=false){
     gl.activeTexture(gl.TEXTURE0+unit);
@@ -739,9 +742,10 @@ void main(){
   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow target incomplete');
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   let W=0,H=0,cssW=0,cssH=0;
-  function resize(){
+  function resize(moving){
     const w=cssW=canvas.clientWidth,h=cssH=canvas.clientHeight;
-    const scale=Math.min(2.25,Math.max(devicePixelRatio||1,1.14),Math.sqrt(Math.min(2140000,pixelBudget)/(w*h)));
+    const budget=moving?Math.min(pixelBudget,420000):pixelBudget;
+    const scale=Math.min(2.25,Math.max(devicePixelRatio||1,1.14),Math.sqrt(budget/(w*h)));
     W=canvas.width=Math.max(1,Math.round(w*scale));H=canvas.height=Math.max(1,Math.round(h*scale));
     gl.viewport(0,0,W,H);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
@@ -799,7 +803,8 @@ void main(){
       anchors.set(pin,4*j);
     }
   }
-  function draw(k,t,point,accent){
+  let shadowTime=-1,shadowAspect=0;
+  function draw(k,t,point,accent,moving){
     const turn=1;
     const a=W/H,m=smooth((1.47-a)/.98);
     const f=1.134-.326*m;
@@ -827,10 +832,15 @@ void main(){
       }
     }
     // Depth-only pass. No screen-space shadow pasted on the sea or the sky.
-    gl.bindFramebuffer(gl.FRAMEBUFFER,projector);
-    gl.viewport(0,0,shadowSize,shadowSize);
-    gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-    gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);proxy(pages.length);
+    // The light is in world space. The camera can move between shadow
+    // updates, but a change of aspect or a stationary view needs a fresh map.
+    if(!moving||a!==shadowAspect||t-shadowTime>=.08){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,projector);
+      gl.viewport(0,0,shadowSize,shadowSize);
+      gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);proxy(pages.length);
+      shadowTime=t;shadowAspect=a;
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,W,H);
     gl.disable(gl.DEPTH_TEST);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -838,7 +848,9 @@ void main(){
     gl.enable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
     use(figure);actor(1);
     gl.depthMask(false);use(wire);threads(count);gl.depthMask(true);
-    use(sheet);back(Math.min(count,cut));if(count>cut)front(count-cut);
+    use(sheet);
+    (moving?movingBack:back)(Math.min(count,cut));
+    if(count>cut)(moving?movingFront:front)(count-cut);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     gl.activeTexture(gl.TEXTURE3);gl.generateMipmap(tex);
     use(film);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -850,19 +862,20 @@ let size='',previous=0,clock=0,rendered='',last=-100;
 return {
  count:scene.count,anchors:scene.anchors,
  clear(){if(inView){inView=brushing=false;previous=0;brush.cancel();scene.gusts.clear();rendered=''}},
- paint({k,now,left,top,scale,key,point}){
+ paint({k,now,left,top,scale,key,point,moving=false}){
    brushing=true;
    inView=true;viewLeft=left;viewTop=top;viewScale=scale;
-   if(size!==key){scene.resize();size=key;rendered=''}
+   const raster=moving?key+'/drag':key;
+   if(size!==raster){scene.resize(moving);size=raster;rendered=''}
    const age=point?Math.max(0,now-point.t):2000;
    const accent=1-smooth((age-145)/660);
-   const signature=k.toFixed(5)+(accent>0?'/'+point.x.toFixed(3)+'/'+point.y.toFixed(3)+'/'+Math.round(36*accent):'');
+   const signature=(moving?'moving':'still')+k.toFixed(5)+(accent>0?'/'+point.x.toFixed(3)+'/'+point.y.toFixed(3)+'/'+Math.round(36*accent):'');
    if(signature===rendered&&!scene.gusts.moving)return accent>0;
-   if(now-last<(signature===rendered?28:12))return true;
+   if(rendered&&now-last<(signature===rendered?28:12))return true;
    last=now;
    clock+=previous?Math.max(.004,Math.min((now-previous)/1000,.06)):0;
    previous=now;
-   scene.draw(k,clock,point,accent);
+   scene.draw(k,clock,point,accent,moving);
    rendered=signature;
    return scene.gusts.moving||accent>0;
  }

@@ -1,5 +1,5 @@
-import { layout } from './panels.js';
-import { createReel } from './reel.js';
+import { layout } from './panels.js?v=scroll-2';
+import { createReel } from './reel.js?v=scroll-2';
 import { bindArchive } from '../archive/binding.js?v=18-3';
 
 // The camera, the letterpress and the six pools of light all use a single
@@ -7,11 +7,11 @@ import { bindArchive } from '../archive/binding.js?v=18-3';
 function compose(stage, panels, reel) {
  const [first,index,roles,last]=panels.scenes;
  const pick=(root,selector)=>Array.from(root.querySelectorAll(selector));
- const camera={...panels.cameras[0],frame:1};
+ const camera={shot:0,frame:1};
  const tl=gsap.timeline({paused:true,defaults:{ease:'sine.inOut'}});
  const shot=(n,frame,start,end)=>{
   tl.to(camera,{frame,duration:end-start,ease:'none'},start)
-    .to(camera,{...panels.cameras[n],duration:end-start},start);
+    .to(camera,{shot:n,duration:end-start},start);
  };
  const reveal=(node,from,to)=>tl.fromTo(node,{autoAlpha:0},{autoAlpha:1,duration:to-from},from);
  const leave=(node,from,to)=>tl.to(node,{autoAlpha:0,duration:to-from},from);
@@ -48,7 +48,12 @@ function compose(stage, panels, reel) {
  tl.to({},{duration:1},99);
 
  return {
-  draw(t){tl.time(t);reel.set(camera)},
+  draw(t){
+   tl.time(t);
+   const i=Math.floor(camera.shot),a=panels.cameras[i],b=panels.cameras[i+1]||a;
+   const mix=k=>a[k]+(b[k]-a[k])*(camera.shot-i);
+   reel.set({x:mix('x'),y:mix('y'),scale:mix('scale'),frame:camera.frame});
+  },
   destroy(){tl.kill()}
  };
 }
@@ -89,11 +94,21 @@ function mount(section, stage, portrait) {
   }
  }
 
- // Build the DOM only when the viewport or font metrics change.
+ let lastWidth=0,lastHeight=0;
+ // A toolbar resize must not rebuild scenes, reset focus or replay the text.
  function rebuild(){
   layoutFrame=0;
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h)return;
+  if(portrait&&w===lastWidth){
+   if(h===lastHeight)return;
+   lastHeight=h;
+   reader.fitHeight(h);
+   draw((st?.progress||0)*100);
+   binding?.refresh();
+   return;
+  }
+  lastWidth=w;lastHeight=h;
   score?.destroy();
   reader=layout(section,w,h,portrait);
   score=compose(stage,reader,reel);

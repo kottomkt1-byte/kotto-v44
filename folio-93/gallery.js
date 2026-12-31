@@ -1,7 +1,7 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
 import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.14';
-import {touchFilm} from './touch-film.js?v=44.2';
+import {exhibit} from './horizon.js?v=44.15';
+import {touchFilm} from './touch-film.js?v=44.15';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
 // Opening a scene link should not play the whole scroll from the top.
@@ -19,6 +19,7 @@ let recentTime=0,cooling=0,lastReflection=-Infinity;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const state={active:!reduce.matches,w:0,h:0,scroll:0,point:null,metrics:{},intro:1,restore:loadWall};
 let render=null,raf=0,entered=-1,lastY=-1,glide=null,drawn=0;
+let wallMoving=true;
 let lens=null;
 const limit=(x,l,h)=>Math.min(h,Math.max(l,x));
 function queue(){
@@ -36,7 +37,7 @@ function measure(){
   // In reading mode they have their own height before the contact section.
   sceneRange={width:state.w,stops:[0,studio,bio,archive,el('#optics').offsetTop,
     state.active?services-state.h:services,end,span]};
-  lastY=-1;queue();
+  lastY=-1;wallMoving=true;queue();
 }
 function pointer(x,y,touch=false){
   if(!state.active||document.querySelector('dialog[open]'))return;
@@ -50,7 +51,7 @@ function tick(now){
   if(document.hidden)return;
   // Advance the document and its pinned scenes in the same frame.
   const y=limit(glide?advanceWheel(now):scrollY,0,state.metrics.span);
-  state.scroll=film?film.sample(y,now,active):y;
+  state.scroll=y;
   // On high refresh displays the small water loop is already composited
   // independently. Only rate-limit a stationary tower highlight, never scroll.
   if(active&&y>state.metrics.services-h*2.01&&y<=state.metrics.services-h){
@@ -89,10 +90,13 @@ function tick(now){
   // scenes independent of finger travel during a native scroll.
   if(lens&&(y>=h*1.25||(!lens.held&&now-lens.t>1400)))lens=null;
   const focus=lens||point;
+  // A decoder callback or a settling lens does not change the plaster.
+  if(film&&active&&!wallMoving&&!focus&&intro===1&&y<state.metrics.services&&state.lastDrawY===state.scroll)return;
   const throttle=focus&&now-focus.t<280?15:27;
   if(active&&now-drawn<throttle&&state.lastDrawY===state.scroll){queue();return}
   state.lastDrawY=state.scroll;drawn=now;
   const more=render?.(now,focus);
+  wallMoving=more||intro<1;
   if(more||(state.active&&intro<1))queue();
 }
 function setMotion(on){

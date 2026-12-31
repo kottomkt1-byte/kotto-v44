@@ -15,6 +15,7 @@
  const theme=find('meta[name=theme-color]'), topbar=find('body>.mast');
  const tall=matchMedia('(max-aspect-ratio:9/10)');
  const room=matchMedia('(min-height:540px) and (min-width:310px) and (max-aspect-ratio: 23/10)');
+ const touch=matchMedia('(pointer:coarse)');
  const canMove=()=>room.matches&&!root.classList.contains('quiet');
  const clip=()=>new URL('visit-'+(tall.matches?'m':'w')+'.mp4',directory).href;
  const directory=new URL('.',document.currentScript.src);
@@ -32,9 +33,34 @@
  // A webp from the exact encoded frame keeps each stop sharp when a browser
  // suspends its video layer. Leave the source pictures in flow in reading mode.
  const plates=[reel.querySelector('picture'),...views.map(el=>el.querySelector('picture'))];
- function showPlate(index){
-  plates.forEach((el,i)=>el.hidden=index!==i);
-  reel.classList.remove('exposed');
+ // Keep the last painted frame behind the incoming plate. A late decode
+ // must not change the picture after the next stop or a change of mode.
+ let plate=0, plateRequest=0, dissolve;
+ function showPlate(index,blend=false){
+  const id=++plateRequest, next=plates[index], img=next.querySelector('img');
+  function reveal(){
+   if(!live||id!==plateRequest)return;
+   const previous=plates[plate], fromVideo=reel.classList.contains('exposed');
+   const finish=()=>{
+    plates.forEach(el=>el.hidden=el!==next);
+    reel.classList.remove('exposed');
+    dissolve=null;
+   };
+   plate=index;
+   next.hidden=false;
+   if(blend&&touch.matches&&next.animate&&(next!==previous||fromVideo)){
+    // The outgoing layer stays opaque throughout, even if the video is paused.
+    dissolve=next.animate([{opacity:0,zIndex:1},{opacity:1,zIndex:1}],
+     {duration:190,easing:'ease-out'});
+    dissolve.onfinish=finish;
+   }else finish();
+  }
+  if(!warmed||!active||!img.decode||!touch.matches){reveal();return}
+  img.decode().then(reveal,()=>{
+   if(id!==plateRequest||!live)return;
+   if(img.complete){if(img.naturalWidth)reveal()}
+   else img.addEventListener('load',reveal,{once:true});
+  });
  }
  // Cache this short cut as a Blob so exact seeking also works when a
  // server or a service worker responds to a Range request with the whole file.
@@ -66,6 +92,13 @@
   video.dataset.port=url;
  }
  function cancel(){
+  if(dissolve){
+   const finish=dissolve.onfinish;
+   dissolve.onfinish=null;
+   dissolve.cancel();
+   finish();
+  }
+  plateRequest++;
   ticket++;
   clearTimeout(waiting);
   if(video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(callback);
@@ -73,9 +106,9 @@
   target=-1;
   video.pause();
  }
- function still(index){
+ function still(index,blend=false){
   cancel();
-  showPlate(index);
+  showPlate(index,blend);
  }
  function animateShot(index,delay){
   cancel();
@@ -170,6 +203,9 @@
    .fromTo(heading.querySelectorAll('span,strong'),{opacity:0,y:14},{opacity:1,y:0,stagger:.12,duration:.51,ease:'power2.out'},1.06)
    .fromTo(lead,{opacity:0,y:10},{opacity:1,y:0,duration:.46,ease:'power2.out'},1.34)
    .fromTo(tools,{autoAlpha:0},{autoAlpha:1,duration:.32},1.48);
+  h.eventCallback('onReverseComplete',()=>{
+   if(returning&&active)leave(false);
+  });
   h.eventCallback('onUpdate',()=>{
    if(active&&!current)shine(h.time()<.95);
   });
@@ -224,14 +260,14 @@
   const opening=prev===0;
   if(!index){
    open.timeScale(1.35).reverse();
-   still(0);
+   still(0,true);
   }else if(opening){
    open.timeScale(1).play();
   }else open.pause().progress(1);
   if(index>prev){
    if(target>=0)still(prev);
    animateShot(index,opening&&!tall.matches?485:0);
-  }else if(index)still(index);
+  }else if(index)still(index,true);
   // Leave the long walk and the cut to the optician at their recorded speed.
   const arrival=[0,.29,.25,.91,.29,2.5,3.39,1.98];
   const wait=opening&&!tall.matches ? .63 : target===index ? arrival[index] : .25;
@@ -276,7 +312,10 @@
    handoff.timeScale(1).restart();
   }
  }
+ let returning=false;
  function leave(below){
+  returning=false;
+  stage.style.transform='';
   active=false;
   body.classList.remove('on-visit','visit-light');
   opt.inert=false;
@@ -294,9 +333,34 @@
   if(!live||!stride)return;
   const offset=window.scrollY-start;
   if(offset>=-height*1.2&&offset<travel+height-1)warm();
-  if(offset< -1||offset>=travel+height-1){
+  // Keep the sticky stage aligned while the top of its section moves
+  // down. Small scroll jitter must not replay the entire hinge reveal.
+  const mobile=touch.matches;
+  if(mobile&&active&&offset<0&&offset>= -height*.62){
+   stage.style.transform='translateY('+offset+'px)';
+   if(offset< -Math.min(24,height*.026)){
+    if(!returning){
+     if(current)setSection(0,true);
+     returning=true;
+     if(handoff.time()===0){leave(false);return}
+     handoff.timeScale(1.85).reverse();
+    }
+    // A fast return must clear the light sheet before the hinge itself
+    // starts to leave. Slow strokes still use the original easing.
+    const ceiling=clamp(0,1,1+(offset+height*.12)/(height*.5));
+    if(handoff.progress()>ceiling)handoff.progress(ceiling);
+    return;
+   }
+   if(returning)return;
+  }else if(stage.style.transform)stage.style.transform='';
+  const top=mobile&&active?-height*.62:-1;
+  if(offset<top||offset>=travel+height-1){
    if(active)leave(offset>0);
    return;
+  }
+  if(returning){
+   returning=false;
+   handoff.timeScale(1).play();
   }
   if(!held()&&offset>travel&&section.getBoundingClientRect().bottom<topbar.offsetHeight)shine(false);
   const position=offset/stride;
@@ -352,7 +416,8 @@
    if(!turned&&!resize){
     // A phone's address bar can move during a shot. Resizing the mask must
     // not interrupt playback, skip a sentence or restart the hinge glint.
-    if(was===0&&inTime<1.8)handoff.play(inTime);
+    if(returning)handoff.time(inTime).timeScale(1.85).reverse();
+    else if(was===0&&inTime<handoff.duration())handoff.play(inTime);
     else{
      handoff.pause().progress(1);
      open.progress(openTime);
