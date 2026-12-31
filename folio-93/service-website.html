@@ -289,10 +289,11 @@ addEventListener('pagereveal',pageChange);
    </div>
    <div class="visit-portrait" aria-hidden="true"></div>
    <div class="visit-window" aria-hidden="true">
+    <!-- Paint the selected still in the same frame that hides the video. -->
     <div class="visit-reel">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m0.webp">
-      <img width="2240" height="960" src="optics/02c/visit/w0.webp" decoding="async" fetchpriority="low" alt="">
+      <img width="2240" height="960" src="optics/02c/visit/w0.webp" decoding="sync" fetchpriority="low" alt="">
      </picture>
      <video id="visitFilm" muted playsinline preload="none" disablepictureinpicture></video>
     </div>
@@ -302,49 +303,49 @@ addEventListener('pagereveal',pageChange);
     <figure class="visit-view" data-stop="42">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m1.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w1.webp" alt="고객의 휴대폰 속에서 렌즈를 살피는 안경사">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w1.webp" alt="고객의 휴대폰 속에서 렌즈를 살피는 안경사">
      </picture>
      <figcaption><p><span>고객이 첫 화면에서</span> <strong>무엇을 보게 할 것인지</strong></p></figcaption>
     </figure>
     <figure class="visit-view" data-stop="48">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m2.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w2.webp" alt="유리창 너머 원형 조명이 켜진 안경원">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w2.webp" alt="유리창 너머 원형 조명이 켜진 안경원">
      </picture>
      <figcaption><p><span>어떤 순서로</span> <strong>전문성을 설명할 것인지</strong></p></figcaption>
     </figure>
     <figure class="visit-view" data-stop="84">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m3.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w3.webp" alt="휴대폰에서 시선을 드는 고객">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w3.webp" alt="휴대폰에서 시선을 드는 고객">
      </picture>
      <figcaption><p><span>고객이 가지고 있는 의문을</span> <strong>어떻게 해소할 것인지</strong></p></figcaption>
     </figure>
     <figure class="visit-view" data-stop="102">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m4.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w4.webp" alt="살짝 미소 짓는 고객">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w4.webp" alt="살짝 미소 짓는 고객">
      </picture>
      <figcaption><p><span>어느 순간에</span> <strong>상담을 제안할 것인지</strong></p></figcaption>
     </figure>
     <figure class="visit-view" data-stop="206">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m5.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w5.webp" alt="안경원 유리문을 열려고 손을 뻗는 고객">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w5.webp" alt="안경원 유리문을 열려고 손을 뻗는 고객">
      </picture>
      <figcaption><p><span>전화·카카오톡·길찾기를</span> <strong>어디에 배치할 것인지</strong></p></figcaption>
     </figure>
     <figure class="visit-view" data-stop="309">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m6.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w6.webp" alt="고객과 눈이 마주친 안경사">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w6.webp" alt="고객과 눈이 마주친 안경사">
      </picture>
      <figcaption><p><span>이 모든 것을</span> <strong>마케팅 관점에서 설계합니다.</strong></p></figcaption>
     </figure>
     <figure class="visit-view" data-stop="383">
      <picture>
       <source media="(max-aspect-ratio:9/10)" srcset="optics/02c/visit/m7.webp">
-      <img width="2240" height="960" loading="lazy" decoding="async" src="optics/02c/visit/w7.webp" alt="투명한 렌즈 가장자리에 맺힌 빛">
+      <img width="2240" height="960" loading="lazy" decoding="sync" src="optics/02c/visit/w7.webp" alt="투명한 렌즈 가장자리에 맺힌 빛">
      </picture>
      <figcaption><blockquote><span>고객이 안경원을 발견하는 순간부터,</span> <strong>방문을 결정하는 순간까지 생각합니다.</strong></blockquote></figcaption>
     </figure>
