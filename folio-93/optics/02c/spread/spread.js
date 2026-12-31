@@ -395,7 +395,11 @@
  document.addEventListener('kotto:motion',configure);
  window.addEventListener('pageshow',track);
  window.addEventListener('hashchange',anchor);
- window.addEventListener('load',()=>{if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')anchor()},{once:true});
+ // Resolve the fragment once the chapter layout exists. Waiting on the
+ // last photo would rewind a visitor who has already started scrolling.
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')anchor();
+ },{once:true});
  space.addEventListener('change',configure);
  configure();
 })();
