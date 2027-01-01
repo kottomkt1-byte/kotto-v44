@@ -1,0 +1,86 @@
+/* Only use the canvas when a matching plate and mask have both decoded.
+   DOM paragraphs still provide the reading order, fallback and reduced motion. */
+#marketing .cinema208:not(.composed212) .plate212 {display:none!important}
+.visit-live #marketing .composed212 .plate212 {
+ display:block;position:absolute;inset:0;z-index:3;width:100%;height:100%;
+ object-fit:fill;pointer-events:none;
+}
+.visit-live #marketing .composed212:is(.cinema208):before,
+.visit-live #marketing .composed212:is(.cinema208):after,
+.visit-live #marketing .composed212 :is(.rush211,img) {visibility:hidden}
+.visit-live #marketing .layered212 .passage208.chosen211 .question211 {opacity:0}
+.visit-live #marketing .scanning211 .list211 {
+ background:linear-gradient(22deg,#020912fa 5%,#010813e3 44%,#010b157d 91%);
+}
+.visit-live #marketing .scanning211 .list211 button {color:white}
+@media (max-aspect-ratio:11/10){
+ .visit-live #marketing .scanning211 .list211 {background:linear-gradient(#02091544 8%,#020b16be 42%,#020a14fa 82%)}
+}
+@media (max-height:480px) {
+ .visit-live #marketing .scanning211 .list211 {padding-bottom:36px}
+}
+@media(forced-colors:active){
+ .visit-live #marketing .layered212 .passage208.chosen211 .question211 {opacity:1}
+ .visit-live #marketing .composed212 .plate212 {display:none}
+}
+
+/* The first half is written on the eyeline and the second half stays
+   locked to its baseline. Buttons never animate under a moving finger. */
+.visit-live #marketing .scanning211 .list211{
+ --ink:#f4f8fb;
+ font-family:VisitWanted,sans-serif;
+ background:linear-gradient(13deg,#020915fc 3%,#020b16ea 37%,#020b1694 74%,#03111f35);
+}
+.visit-live #marketing .scanning211 .list211 button{
+ position:relative;display:block;max-width:100%;width:fit-content;
+ padding:0;letter-spacing:-.046em;font-weight:506;color:#e9edf0;line-height:1.22;
+}
+.visit-live #marketing .scanning211 .list211 button b{
+ font-weight:785;color:var(--ink)
+}
+.visit-live #marketing .scanning211 .list211 button[aria-current=step]{
+ color:white
+}
+.visit-live #marketing .scanning211 .list211 button[aria-current=step] b{color:#bae4f5}
+.visit-live #marketing .scanning211 .list211 button[aria-current=step]::before{
+ width:.48em;left:-.85em;top:50%;background:#c3e7f4;
+ height:2px;margin-top:-1px;
+}
+.visit-live #marketing .scanning211 .list211 button:hover b{color:#bce3f2}
+@media(min-aspect-ratio:11/10) {
+ .visit-live #marketing .scanning211 .list211{gap:1cqh;padding-bottom:11cqh}
+ .visit-live #marketing .scanning211 .list211 button{
+  font-size:min(3.14cqw,5.25cqh);min-height:7.25cqh;
+ }
+}
+@media(max-aspect-ratio:11/10){
+ .visit-live #marketing .scanning211 .list211{
+  padding:0 6.7cqw max(10.7cqh,56px) 8.1cqw;gap:1.65cqh;
+  background:linear-gradient(180deg,#040b182b,#030c173b 11%,#040b18d4 37%,#030b18f0 69%,#050b15);
+ }
+ .visit-live #marketing .scanning211 .list211 button{
+  font:480 min(5.5cqw,2.75cqh,29px)/1.23 VisitWanted,sans-serif;
+  min-height:6.75cqh;letter-spacing:-.042em;width:100%;
+ }
+ .visit-live #marketing .scanning211 .list211 .part{
+  display:block;color:#c8d4de;font-size:.9em;line-height:1.29;
+  letter-spacing:-.036em;margin-bottom:.075em
+ }
+ .visit-live #marketing .scanning211 .list211 button[aria-current=step]::before{
+  top:auto;bottom:.54em;left:-.9em;width:.54em
+ }
+ .visit-live #marketing .scanning211 .list211 button[aria-current=step] .part{color:#f3fbff}
+ .visit-live #marketing .scanning211 .list211 button b{font-weight:765}
+ .visit-live #marketing .scanning211 .list211 button[aria-current=step] b{font-weight:815}
+}
+@media(max-height:620px) and (max-aspect-ratio:11/10){
+ .visit-live #marketing .scanning211 .list211 button{font-size:min(5.6cqw,3.1cqh);min-height:44px}
+}
+@media (max-height:490px) and (min-aspect-ratio:11/10){
+ .visit-live #marketing .scanning211 .list211 button{font-size:min(3.2cqw,5.6cqh);min-height:max(36px,8cqh)}
+ .visit-live #marketing .scanning211 .list211{padding-bottom:max(38px,9cqh);gap:.65cqh}
+}
+@media (prefers-contrast:more){
+ .visit-live #marketing .scanning211 .list211{background:#020914fb}
+ .visit-live #marketing .scanning211 .list211 button .part{color:white}
+}
