@@ -239,7 +239,7 @@ export function layout(section,w,h,portrait){
   }};
 }
 
-import { createReel } from '../step22-8/reel.js?v=film-2';
+import { createReel } from '../step22-8/reel.js?v=film-3';
 import { bindArchive, initCatalogue } from '../edition/counter.js?v=film-1';
 
 // The camera, the letterpress and the six pools of light all use a single

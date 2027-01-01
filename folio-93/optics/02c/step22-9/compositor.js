@@ -429,11 +429,24 @@ function connect(send,local){
   // one at a time while the question is still, stopping on new input.
   for(let n=109;n<=115&&current===hold;n++)await image(n,true);
  }
- function prepare(t){
+ // Allocate both surfaces and draw the first masked pose while the
+ // previous clip is still playing. Never put this warm-up on the UI thread.
+ let primed=false;
+ async function primeCut({width,height,phone,ratio,cover}){
+  if(primed||disposed||local||current||!width||!height)return;
+  primed=true;
+  await Promise.all([image(76),image(76,true)]);
+  if(current||disposed||!photos.has(76)||!matte.has(76))return;
+  const [,,,x,y]=source.masks[76];
+  drawComposite(surface,{image:photos.get(76),mask:matte.get(76),x,y},76,phone,width,height,ratio,cover);
+ }
+ function prepare(request){
+  const {t}=request;
   if(t<-.04||t>.81)return;
   if(t<.772)ahead(0);
-  if(t>=.22&&t<.77)ahead(1);
-  if(t>.28&&t<.45)ahead(2);
+  if(t>=.11&&t<.77)ahead(1);
+  if(t>.11&&t<.45)ahead(2);
+  if(t>.11&&t<.39)primeCut(request).catch(()=>{});
   if(t>.445&&t<.61)ahead(3);
   if(t>.52&&t<.669)ahead(4);
   if(t>.575&&t<.737)ahead(5);
@@ -567,7 +580,7 @@ function connect(send,local){
    case 'init':
     base=msg.base;index=msg.index;
     compact=msg.phone&&typeof DecompressionStream==='function';break;
-   case 'prepare':prepare(msg.t);break;
+   case 'prepare':prepare(msg);break;
    case 'partial':
     if(bytes||local||index.native)break;
     if(!partial){partial=new Uint8Array(index.size);low=msg.at}

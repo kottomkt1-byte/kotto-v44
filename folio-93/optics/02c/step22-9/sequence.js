@@ -289,7 +289,7 @@ function createStage212(host,holder){
  const view=document.createElement('canvas');
  view.setAttribute('aria-hidden','true');view.className='plate212';host.append(view);
  const sink=view.getContext('bitmaprenderer'),pixels=sink?null:view.getContext('2d',{alpha:false});
- const url=new URL('../step22-9/compositor.js?v=film-2',baseURL).href;
+ const url=new URL('../step22-9/compositor.js?v=film-3',baseURL).href;
  const native=new URLSearchParams(location.search).has('native');
  let local=native||!window.Worker||!window.VideoDecoder||!window.OffscreenCanvas||!window.createImageBitmap;
  let send,worker,master,script,backing,actor=0,lastWarm=-1,lastReq='',size='',id=0;
@@ -369,7 +369,7 @@ function createStage212(host,holder){
   if(t<-.125||t>.805||disabledHere())return;
   clearTimeout(disposeTimeout);init();
   if(lastWarm<0||Math.abs(t-lastWarm)>.036){
-   lastWarm=t;send?.({type:'prepare',t})
+   lastWarm=t;send?.({type:'prepare',t,width,height,phone:phone.matches,ratio:devicePixelRatio||1,cover:window.v44Viewport?.cover||0})
   }
  }
  function submit(allowFallback=false){

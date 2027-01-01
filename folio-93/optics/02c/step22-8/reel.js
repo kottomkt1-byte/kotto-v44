@@ -14,18 +14,19 @@ export function createReel(projection, portrait) {
  function edge(className, fraction) {
   const strip=document.createElement('canvas');
   strip.className=className;
-  strip.width=width;
-  strip.height=Math.round(height*fraction);
+  const band=Math.round(height*fraction);
+  strip.width=portrait?720:1440;
+  strip.height=Math.ceil(band*strip.width/width);
   const trim=document.createElement('div');
   trim.className=className+' still-trim';
-  trim.style.backgroundSize='100% '+(100*height/strip.height)+'%';
+  trim.style.backgroundSize='100% '+(100*height/band)+'%';
   trim.style.backgroundPosition=className==='wall-end'?'top':'bottom';
   projection.prepend(strip,trim);
   const ctx=strip.getContext('2d',{alpha:false});
-  return {strip,trim,draw(src,y){
+  return {strip,trim,band,draw(src,y){
    const w=src.videoWidth||src.naturalWidth||src.width;
    const ratio=(src.videoHeight||src.naturalHeight||src.height)/height;
-   ctx?.drawImage(src,0,y*ratio,w,strip.height*ratio,0,0,width,strip.height);
+   ctx?.drawImage(src,0,y*ratio,w,band*ratio,0,0,strip.width,strip.height);
   }};
  }
  const top=edge('wall-end',.043),bottom=edge('floor-end',.023);
@@ -57,6 +58,12 @@ export function createReel(projection, portrait) {
   document.addEventListener('touchcancel',up,{passive:true});
  }
 
+ function drawEdges(source,n){
+  if(wall)top.draw(source,0);
+  if(floor)bottom.draw(source,height-bottom.band);
+  edges=n;
+ }
+
  function showPlate() {
   if(disposed)return;
   const best = stills.reduce((prev, item) =>
@@ -77,14 +84,8 @@ export function createReel(projection, portrait) {
    image = best;
    projection.style.setProperty('--still', 'url("'+best.href+'")');
   }
-  const source = visible ? (plane || video) : image?.ready ? image.img : null;
-  const stamp = visible ? displayed : source;
   if(!visible)edges=null;
-  if(visible && source && stamp!==edges){
-   edges=stamp;
-   if(wall)top.draw(source,0);
-   if(floor)bottom.draw(source,height-bottom.strip.height);
-  }
+  else if(displayed!==edges)drawEdges(plane||video,displayed);
   if(live!==Boolean(visible))projection.classList.toggle('live',Boolean(visible));
  }
 
@@ -168,6 +169,9 @@ export function createReel(projection, portrait) {
      return;
     }
     try{
+     // A read from the displayed canvas can force WebKit to wait for
+     // the compositor. Sample only the visible strips before transfer.
+     drawEdges(raster,n);
      surface.transferFromImageBitmap(raster);
      displayed=n;plane.dataset.n=n;deadline();
      task.postMessage({ack:true,displayed});
