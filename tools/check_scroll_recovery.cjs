@@ -72,6 +72,19 @@ async function check(browser,mobile){
    await page.waitForFunction(y=>Math.abs(scrollY-y)<2,y);
   }
   assert.deepEqual(await page.evaluate(()=>cancelled),Array(6).fill(false));
+  // Resizing only the height used to push the reader several shots ahead.
+  for(const [id,offset] of [['archive',.3],['optics',3]]){
+   await page.evaluate(([id,offset])=>{
+    scrollTo({top:document.getElementById(id).offsetTop+offset*innerHeight,behavior:'instant'});
+   },[id,offset]);
+   await page.waitForFunction(([id,offset])=>Math.abs(document.getElementById(id).getBoundingClientRect().top+offset*innerHeight)<2,[id,offset]);
+   await page.waitForTimeout(500);
+   for(const height of [790,900]){
+    await page.setViewportSize({width:1440,height});
+    await page.waitForFunction(([id,offset,height])=>innerHeight===height&&
+     Math.abs(document.getElementById(id).getBoundingClientRect().top+offset*height)<2,[id,offset,height]);
+   }
+  }
  }
  await page.evaluate(()=>scrollTo({top:document.querySelector('#archive').offsetTop+60,behavior:'instant'}));
  const paper=page.locator('.memory canvas');

@@ -155,6 +155,9 @@
   frame=requestAnimationFrame(()=>{
    frame=requestAnimationFrame(()=>{
     if(ticket!==serial||!mark)return;
+    // Compact layouts and motion preferences may remove the triggers
+    // between the resize event and this frame.
+    if(!enabled()||document.fullscreenElement){cancel();return}
     if(view.w!==innerWidth||view.frame!==window.v44Viewport?.frame||Math.abs(stage('writing').start-top('writing'))>1||Math.abs(stage('archive').start-top('archive'))>1)ScrollTrigger.refresh();
     settle(ticket,false);
    });

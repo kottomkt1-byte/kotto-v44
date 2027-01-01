@@ -38,6 +38,7 @@ export function layout(section,w,h,portrait){
   return {pane,button,img};
  });
  let backing,original,cutter;
+ const lifetime=new AbortController();
  // The portrait set never exceeds 2.4 viewport widths. Retain one
  // physical pixel per displayed pixel and keep the original 9:16 crop.
  const pixels=portrait?Math.min(3240,Math.ceil(w*2.4*devicePixelRatio/9)*9):0;
@@ -55,12 +56,18 @@ export function layout(section,w,h,portrait){
   }
  }
  function split(blob){
+  let cancel;
   return new Promise((resolve,reject)=>{
    cutter=new Worker(new URL('../step22-8/room-worker.js?v=scroll-3',import.meta.url));
+   cancel=()=>resolve(null);
+   lifetime.signal.addEventListener('abort',cancel,{once:true});
    cutter.onmessage=({data})=>data.failed?reject():resolve(data);
    cutter.onerror=e=>{e.preventDefault();reject()};
    cutter.postMessage({image:blob,options});
-  }).finally(()=>{cutter?.terminate();cutter=null});
+  }).finally(()=>{
+   lifetime.signal.removeEventListener('abort',cancel);
+   cutter?.terminate();cutter=null;
+  });
  }
  async function whole(blob){
   const bitmap=await (options?createImageBitmap(blob,options):createImageBitmap(blob));
@@ -70,7 +77,7 @@ export function layout(section,w,h,portrait){
   if(backing||original||disposed||navigator.connection?.saveData||devicePixelRatio<1.2&&w<=1500&&!portrait)return;
   // Fetch the photograph once at low priority. Decompression waits until
   // the cut to the room and never competes with the running film.
-  original=fetch(media(format+'80.webp'),{priority:'low'}).then(r=>r.ok?r.blob():null).catch(()=>null);
+  original=fetch(media(format+'80.webp'),{priority:'low',signal:lifetime.signal}).then(r=>r.ok?r.blob():null).catch(()=>null);
  }
  let index=-1,scale=1,y=0,centers=[],x=0,started=false,disposed=false,shown=false;
  function load(){
@@ -225,7 +232,11 @@ export function layout(section,w,h,portrait){
  }
  measure(h);
  return {...planView,receive,load,select,fitHeight(height){planView.fitHeight(height);measure(height)},
-  destroy(){disposed=true;cutter?.terminate();if(backing)for(const tile of backing){tile.remove();tile.width=tile.height=0}transition?.kill();gsap.killTweensOf(pan)}};
+  destroy(){
+   disposed=true;lifetime.abort();cutter?.terminate();
+   if(backing)for(const tile of backing){tile.remove();tile.width=tile.height=0}
+   transition?.kill();gsap.killTweensOf(pan);
+  }};
 }
 
 import { createReel } from '../step22-8/reel.js';
@@ -355,9 +366,10 @@ function mount(section, stage, portrait) {
  function rebuild(){
   layoutFrame=0;
   const w=stage.clientWidth,h=stage.clientHeight;
-  if(!w||!h)return;
+  // Fonts and the initial ResizeObserver can both fire after mount.
+  // Keep the decoded room and live timeline when the box is unchanged.
+  if(!w||!h||(w===lastWidth&&h===lastHeight))return;
   if(portrait&&w===lastWidth){
-   if(h===lastHeight)return;
    lastHeight=h;
    reader.fitHeight(h);
    draw((st?.progress||0)*100);

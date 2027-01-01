@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
 import {startWall} from '../pair-93/wall.js?v=44.16';
-import {exhibit} from './horizon.js?v=44.16';
+import {exhibit} from './horizon.js?v=44.17';
 import {touchFilm} from './touch-film.js?v=44.15';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -15,7 +15,8 @@ const el=s=>document.querySelector(s);
 const menu=el('#navigation'),channels=el('#channels'),motion=el('#motion');
 const show=exhibit(queue,!!film);
 const marker=el('.journey i'),contact=el('#contact button');
-let settle=0,recentTime=0,cooling=0,lastReflection=-Infinity;
+const endCard=el('#contact .end'),identity=el('.identity');
+let settle=0,settleFrame=0,recentTime=0,cooling=0,lastReflection=-Infinity;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const state={active:!reduce.matches,moving:false,w:0,h:0,scroll:0,point:null,metrics:{},intro:1,restore:loadWall};
 let render=null,raf=0,entered=-1,lastY=-1,drawn=0;
@@ -35,7 +36,7 @@ function measure(){
   const {studio,bio,archive,services,end,span}=state.metrics;
   // In motion the offers occupy the last viewport of the optics track.
   // In reading mode they have their own height before the contact section.
-  sceneRange={width:state.w,stops:[0,studio,bio,archive,el('#optics').offsetTop,
+  sceneRange={width:state.w,height:state.h,stops:[0,studio,bio,archive,el('#optics').offsetTop,
     state.active?services-state.h:services,end,span]};
   lastY=-1;wallMoving=true;queue();
 }
@@ -79,9 +80,10 @@ function tick(now){
   }
   state.swiping=!!film?.moving;
   const covered=show.draw(state,now);
-  const end=el('#contact .end');
-  end.inert=active&&Number(end.style.opacity||1)<.35;
-  el('.identity').inert=active&&y>h*.93;
+  const hideEnd=active&&Number(endCard.style.opacity||1)<.35;
+  const hideIdentity=active&&y>h*.93;
+  if(endCard.inert!==hideEnd)endCard.inert=hideEnd;
+  if(identity.inert!==hideIdentity)identity.inert=hideIdentity;
   if(menu.open)return;
   if(covered)return;
   // Preserve scroll updates but avoid sending identical pointer poses at 144 Hz.
@@ -90,11 +92,11 @@ function tick(now){
   if(lens&&(y>=h*1.25||(!lens.held&&now-lens.t>1400)))lens=null;
   const focus=lens||point;
   // A decoder callback or a settling lens does not change the plaster.
-  if(active&&!wallMoving&&!focus&&intro===1&&y<state.metrics.services&&
+  if(active&&!wallMoving&&!lens&&focus===state.lastFocus&&intro===1&&y<state.metrics.services&&
      state.lastDrawY===y&&state.lastMoving===state.moving)return;
   const throttle=focus&&now-focus.t<280?15:27;
   if(active&&now-drawn<throttle&&state.lastDrawY===state.scroll){queue();return}
-  state.lastMoving=state.moving;state.lastDrawY=y;drawn=now;
+  state.lastFocus=focus;state.lastMoving=state.moving;state.lastDrawY=y;drawn=now;
   const more=render?.(now,focus);
   wallMoving=more||intro<1;
   if(more||(state.active&&intro<1))queue();
@@ -205,16 +207,26 @@ bindWorkLinks();
 
 // A short pause between wheel notches or flicks should not resize every
 // canvas twice. The video playhead still settles on its own shorter clock.
+function cancelSettle(){
+  clearTimeout(settle);cancelAnimationFrame(settleFrame);
+  settle=settleFrame=0;
+}
 function finishScroll(){
-  clearTimeout(settle);settle=0;
+  cancelSettle();
   state.moving=false;
   queue();
 }
 addEventListener('scroll',()=>{
   if(state.active){
     state.moving=true;
-    clearTimeout(settle);
-    settle=setTimeout(finishScroll,480);
+    cancelSettle();
+    // A busy renderer can delay the next scroll event past the timeout.
+    // Give native input a paint to cancel before reallocating full buffers.
+    settle=setTimeout(()=>{
+      settleFrame=requestAnimationFrame(()=>{
+        settleFrame=requestAnimationFrame(finishScroll);
+      });
+    },480);
   }
   queue();
 },{passive:true});
@@ -274,12 +286,15 @@ function resize(){
   if(film&&!film.fit()&&state.active){queue();return}
   const prev=sceneRange,from=lastY;
   measure();
-  if(!prev||prev.width===innerWidth||from<0)return;
+  // A desktop window can change only its height. All tracks scale with it.
+  // fit() above already filtered mobile toolbar and zoom changes.
+  if(!prev||from<0||(prev.width===state.w&&prev.height===state.h))return;
   const hi=prev.stops.findIndex(y=>y>=from && y>0);
   if(hi<1)return;
   const lo=hi-1,stops=sceneRange.stops;
   const fraction=limit((from-prev.stops[lo])/(prev.stops[hi]-prev.stops[lo]),0,1);
-  scrollTo({top:stops[lo]+fraction*(stops[hi]-stops[lo]),behavior:'instant'});
+  const target=stops[lo]+fraction*(stops[hi]-stops[lo]);
+  if(Math.abs(scrollY-target)>.5)scrollTo({top:target,behavior:'instant'});
 }
 addEventListener('resize',resize);
 let bodyWidth=0,bodyHeight=0;

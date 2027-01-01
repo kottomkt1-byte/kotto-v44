@@ -839,7 +839,11 @@ function readBar(){
  body.classList.toggle('spread-reading',box.top<55&&box.bottom>75);
 }
 function configure(){
- const enabled=space.matches&&!root.classList.contains('quiet');
+ // A landscape browser bar can cross 340px while all the pinned frames
+ // keep their original height. Keep the visit and search in the same mode.
+ const vp=window.v44Viewport;
+ const fits=vp?innerWidth>=310&&vp.frame>=340:space.matches;
+ const enabled=fits&&!root.classList.contains('quiet');
  if(enabled){window.removeEventListener('scroll',readBar);body.classList.remove('spread-reading')}
  else window.addEventListener('scroll',readBar,{passive:true});
  if(enabled===live){readBar();return}
@@ -872,7 +876,9 @@ window.addEventListener('hashchange',anchor);
 document.addEventListener('DOMContentLoaded',()=>{
  if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')anchor();
 },{once:true});
-space.addEventListener('change',configure);configure();
+if(window.v44Viewport)document.addEventListener('v44:viewport',()=>requestAnimationFrame(configure));
+else space.addEventListener('change',configure);
+configure();
 
 
 })();

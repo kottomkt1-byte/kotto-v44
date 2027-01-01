@@ -93,9 +93,13 @@ async function check(browser,width,height){
    assert.ok(Math.abs(state.y-start)<2,'Toolbar moved the page');
    assert.ok(state.offset<2&&state.drift<.001,'Stale channel bounds '+JSON.stringify(state));
   }
-  for(const viewport of [{width:height,height:width},{width,height}]){
+  // Landscape browser chrome can temporarily cross the 340px visit
+  // breakpoint even though the sticky shot and its scroll span are unchanged.
+  for(const viewport of [{width:height,height:width},{width:height,height:320},{width,height}]){
    await page.setViewportSize(viewport);
    await page.waitForTimeout(900);
+   assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('visit-live')),
+    'Toolbar dismantled the visit film');
    const fraction=await page.evaluate(()=>{
     const top=id=>document.getElementById(id).getBoundingClientRect().top+scrollY;
     return (scrollY-top('channels'))/(top('archive')-top('channels'));

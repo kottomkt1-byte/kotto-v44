@@ -675,7 +675,40 @@ void main(){
   const gusts=makeWake(pages),dynamic=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);
   gl.bufferData(gl.ARRAY_BUFFER,gusts.wave,gl.DYNAMIC_DRAW);
-  function mesh(cols,rows,instances,first=0){
+  // Keep every sheet in the light pass, the wire pass and hit testing.
+  // For the camera, reject only sheets whose entire swept volume lies
+  // outside the frustum. Front and back retain their original draw order.
+  function bank(start,end){
+    const buffer=gl.createBuffer(),data=new Float32Array((end-start)*12);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+    function visible(eye,lens,narrow,count){
+      const [x,y,z,f]=eye,[aspect,horizon,shift]=lens;
+      const scale=aspect/f,ratio=scale*.596;
+      const side=scale*(.5+Math.abs(shift)),up=horizon/f,down=(1-horizon)/f;
+      const shrink=1-.325*narrow;
+      let offset=0;
+      for(let i=start;i<Math.min(count,end);i++){
+        const page=pages[i],h=page[3]*shrink;
+        // A strip can bend by at most its length, plus width, roll,
+        // displacement and brush. Portrait pushes the banks farther out.
+        const reach=2.2*h,far=page[2]-z+reach;
+        if(far<=0||Math.abs(page[0]*ratio-x)>side*far+reach)continue;
+        const dy=page[1]-y;
+        if(dy>up*far+1.4*h||dy< -down*far-1.4*h-.14*narrow)continue;
+        data.set(page,offset);
+        for(let j=0;j<4;j++)data[offset+8+j]=gusts.wave[4*i+j];
+        offset+=12;
+      }
+      if(offset){
+        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,offset);
+      }
+      return offset/12;
+    }
+    return {buffer,visible};
+  }
+  function mesh(cols,rows,instances){
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     const verts=new Float32Array((rows+1)*(cols+1)*2),idx=new Uint16Array(rows*cols*6);
     let v=0,z=0;
@@ -693,27 +726,31 @@ void main(){
     buffer(verts);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(0);
     buffer(idx,gl.ELEMENT_ARRAY_BUFFER);
     if(instances){
-      buffer(new Float32Array(instances.flat()));
-      for(let i=1;i<=2;i++){
-        gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,(i-1)*16);
+      const packed=instances.buffer;
+      if(packed)gl.bindBuffer(gl.ARRAY_BUFFER,packed);
+      else buffer(new Float32Array(instances.flat()));
+      const attribute=(i,stride,offset)=>{
+        gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride,offset);
         gl.enableVertexAttribArray(i);gl.vertexAttribDivisor(i,1);
-      }
+      };
+      const stride=packed?48:32;
+      attribute(1,stride,0);attribute(2,stride,16);
+      if(packed)attribute(3,stride,32);
+      else{
         gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);
-        gl.vertexAttribPointer(3,4,gl.FLOAT,false,0,first*16);
-        gl.enableVertexAttribArray(3);gl.vertexAttribDivisor(3,1);
+        attribute(3,0,0);
+      }
     }
     gl.bindVertexArray(null);
-    return n=>{gl.bindVertexArray(vao);gl.drawElementsInstanced(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0,n);gl.bindVertexArray(null)};
+    return n=>{if(!n)return;gl.bindVertexArray(vao);gl.drawElementsInstanced(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0,n);gl.bindVertexArray(null)};
   }
   const threads=mesh(1,1,pages),proxy=mesh(2,4,pages),actor=mesh(128,88);
-  // The front ranks get the fine grid. The lower-resolution, distant
-  // ranks and the light proxy share the very same bends and wind vectors.
   const cut=pages.findIndex(p=>p[2]<6.24);
-  const back=mesh(compact?4:5,compact?7:8,pages.slice(0,cut));
-  const front=mesh(compact?9:12,compact?14:19,pages.slice(cut),cut);
-  // Same instances, wind and anchors, fewer subdivisions in motion.
-  const movingBack=mesh(2,4,pages.slice(0,cut));
-  const movingFront=mesh(compact?4:5,compact?6:8,pages.slice(cut),cut);
+  const farBank=bank(0,cut),nearBank=bank(cut,pages.length);
+  const back=mesh(compact?4:5,compact?7:8,farBank);
+  const front=mesh(compact?9:12,compact?14:19,nearBank);
+  const movingBack=mesh(2,4,farBank);
+  const movingFront=mesh(compact?4:5,compact?6:8,nearBank);
   const tex=gl.TEXTURE_2D;
   function texture(unit,img,depth=false){
     gl.activeTexture(gl.TEXTURE0+unit);
@@ -860,8 +897,8 @@ void main(){
     use(figure);actor(1);
     gl.depthMask(false);use(wire);threads(count);gl.depthMask(true);
     use(sheet);
-    (moving?movingBack:back)(Math.min(count,cut));
-    if(count>cut)(moving?movingFront:front)(count-cut);
+    (moving?movingBack:back)(farBank.visible(e,l,m,count));
+    (moving?movingFront:front)(nearBank.visible(e,l,m,count));
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     gl.activeTexture(gl.TEXTURE3);gl.generateMipmap(tex);
     use(film);gl.drawArrays(gl.TRIANGLES,0,3);

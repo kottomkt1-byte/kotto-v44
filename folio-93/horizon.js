@@ -118,7 +118,7 @@ export function exhibit(queue,handheld=false){
     if(!cloudStarted){cloudStarted=true;prepareCloud()}
     const job=paperJob=new AbortController();
     try{
-      const {mount}=await import('./archive.js?v=44.16');
+      const {mount}=await import('./archive.js?v=44.17');
       if(job.signal.aborted)return;
       const scene=await mount(paper,job.signal);
       if(job.signal.aborted)return;
@@ -472,7 +472,7 @@ export function exhibit(queue,handheld=false){
     const blocked=document.hidden||!!document.querySelector('dialog[open]');
     // Header and footer cross the edge of the full-height print at different times.
     const offset=scroll-archive.top;
-    const viewport=handheld?h:innerHeight;
+    const viewport=handheld?h:state.h;
     const inset=Math.min(54,viewport*.065);
     const exit=sat(1-(optics.top-scroll)/(h*1.52));
     if(reduced||exit<=.26||exit>=.89)ungrade();
@@ -584,7 +584,7 @@ export function exhibit(queue,handheld=false){
     }
     root.classList.toggle('over-gate',atLens&&shot.pass>=(phone?.805:.697)&&scroll<=optics.top+optics.len+h*.32);
     if(covered!==lastPhase){root.classList.toggle('cinema',covered);lastPhase=covered}
-    return covered&&(handheld||Math.abs(h-innerHeight)<3);
+    return covered&&(handheld||Math.abs(h-viewport)<3);
   }
   function place(){
     if(!w||!scrollY)return null;
