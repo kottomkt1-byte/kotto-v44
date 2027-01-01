@@ -291,10 +291,14 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       const fw=Math.max(w,minHeight*ratio),fh=fw/ratio;
       // Crop extra width symmetrically, never the feet in a wide browser.
       const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
-      // The same gesture budget covers the lens, the film and the tower.
-      const budget=motionBudget(gl,swiping,1990000,handheld?405000:930000,178000);
-      const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(budget/(w*h)));
+      // Use the same raster for a gesture and its final pose. Reallocating
+      // it during a drag softens the foam and the thin edges of both towers.
+      const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(1990000/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
+      // Only the number of airborne droplets adapts under load. Include
+      // it in the key so the last scroll pose can regain the full spray.
+      const density=road[3]>.005&&road[3]<.469
+        ?motionBudget(gl,swiping,1990000,handheld?405000:930000,178000):0;
       // During the full-screen film, redraw for a decoded frame or a change in
       // reflection. A 120 Hz display does not need five copies of a 24 Hz frame.
       const onlyFilm=road[3]>=.469&&cross===0;
@@ -303,7 +307,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       const frameTime=onlyFilm&&frameId>=0?Math.min(1,delivered/192):progress;
       const key=onlyFilm?[width,height,...film,frameId,!!direct,frameId<0?road[0]:0,road[3]>1.067?road[3]:0,source?.blend,
         frameTime>.58?angle[0]:0,frameTime>.58?angle[1]:0].join('/'):
-        [width,height,...circle,...box,...angle,...road,...film,...accent,frameId,!!direct,cross,source?.blend].join('/');
+        [width,height,...circle,...box,...angle,...road,...film,...accent,frameId,!!direct,cross,source?.blend,density].join('/');
       if(key===previous)return true;
       previous=key;
       if(width!==canvas.width||height!==canvas.height){
@@ -329,7 +333,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       const moving=driftReady && source?.blend && tile>=0 && tile<128;
       gl.uniform2f(params[9],moving?tile%16:-1,moving?Math.floor(tile/16):0);
       gl.drawArrays(gl.TRIANGLES,0,3);
-      spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat,id,budget);
+      if(density)spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat,id,density);
       return true;
     }catch(error){
       // Older WebGL implementations may only support a video element.

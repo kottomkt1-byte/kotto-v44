@@ -1,8 +1,8 @@
-import {finishLens,matchCut} from '../pair-93/atelier.js?v=44.26';
-import {glassView} from './sea-glass.js?v=44.26';
+import {finishLens,matchCut} from '../pair-93/atelier.js?v=44.27';
+import {glassView} from './sea-glass.js?v=44.27';
 import {graphite} from './graphite.js?v=44.26';
 import {station,camera,captions,ripples} from './reflection.js?v=44.10';
-import {seaFrames} from './swell.js?v=44.16';
+import {seaFrames} from './swell.js?v=44.27';
 const $=s=>document.querySelector(s);
 const sat=x=>Math.max(0,Math.min(1,x));
 const lerp=(a,b,p)=>a+(b-a)*p;
@@ -246,7 +246,7 @@ export function exhibit(queue,handheld=false){
       lerp(1.+(phone?0:.025)*(1.-draw),phone?2.289:2.422,away));
     origin=[face.left,face.top,ivy.sw*face.scale,ivy.sh*face.scale];
     const norm=(el,p)=>[p.left/w,p.top/h,el.sw*p.scale/w,el.sh*p.scale/h];
-    const showing=t>.265&&cut<1&&match(w,h,norm(coast,air),norm(ivy,face),cut,moving);
+    const showing=t>.265&&cut<1&&match(w,h,norm(coast,air),norm(ivy,face),cut);
     put(junction,'visibility',showing?'visible':'hidden');
     opacity(ivy,showing?0:cut);
     if(cut>.7){

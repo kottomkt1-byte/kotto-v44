@@ -1,4 +1,3 @@
-import {motionBudget} from '../folio-93/motion-budget.js?v=44.26';
 // Registration in original photo pixels, well inside the acetate's inner bevel.
 // Keep the two moving optical windows independent of the specular strokes.
 const wide={
@@ -148,7 +147,7 @@ export function matchCut(canvas,scene,product,refresh){
   canvas.addEventListener('webglcontextrestored',()=>{gl=undefined;last='';refresh()});
   product.addEventListener('load',framePlate);if(product.complete)queueMicrotask(framePlate);
   scene.addEventListener('load',refresh);
-  return function paint(w,h,a,b,t,moving=false){
+  return function paint(w,h,a,b,t){
     if(failed||!product.complete||!product.naturalWidth||!scene.naturalWidth)return false;
     try{
       if(gl===undefined&&!init())return false;
@@ -160,7 +159,7 @@ export function matchCut(canvas,scene,product,refresh){
         maps[i].src=img.currentSrc;last='';
       }
       if(t<=0||t>=1)return false;
-      const scale=Math.min(devicePixelRatio,1.42,Math.sqrt(motionBudget(gl,moving,1350000,660000,170000)/(w*h)));
+      const scale=Math.min(devicePixelRatio,1.42,Math.sqrt(1350000/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
       const key=[width,height,t,...a,...b].join('/');
       if(last===key)return true;

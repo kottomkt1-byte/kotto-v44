@@ -164,13 +164,14 @@ export function seaFrames(video, notify, handheld, rewind) {
   let native = !globalThis.VideoDecoder || !globalThis.EncodedVideoChunk;
   let decoded = -1, seeking = false, target = 0, visible = false;
   let pending = 0, usingVideo = false;
-  let preview = null, resting = 0;
+  let preview = null, resting = 0, lastStep = 0;
   let lastPose = null, position = -1, direction = 0, settle = 0;
   function resetPose() {
     clearTimeout(settle);
     settle = 0;
     lastPose = null;
     position = -1;
+    lastStep = 0;
     direction = 0;
   }
   function stopRush() {
@@ -369,7 +370,11 @@ export function seaFrames(video, notify, handheld, rewind) {
     // A decoded frame can be behind the finger when the swipe reverses.
     // Keep the *painted* texture rather than flashing a later cached pose.
     // Never retain a VideoFrame owned by the decoder's moving window.
-    if (lastPose && direction && (index < 0 || (index-lastPose.index)*direction < -.01)) {
+    // A sheet uses whole frames. Let the full-resolution blend replace
+    // that same frame even when rounding put the sheet half a frame ahead.
+    const upgrade = lastPose?.source.page && next.fresh && index >= 0 &&
+      Math.round(index) === lastPose.index && lastPose.index === Math.round(frame);
+    if (!upgrade && lastPose && direction && (index < 0 || (index-lastPose.index)*direction < -.01)) {
       if (!settle && !swiping) settle = setTimeout(() => {
         settle = direction = 0;
         notify();
@@ -393,13 +398,19 @@ export function seaFrames(video, notify, handheld, rewind) {
     }
     const step = target-n;
     const pose = rewind?.get(n,direction>0);
-    if (pose && (Math.abs(step)>=3 || (preview && step))) {
-      // Use the same light frames on both sides of a fast reversal.
-      // Keep the preview until the requested frame is decoded.
-      clearTimeout(resting);
-      resting = swiping ? 0 : setTimeout(() => { resting = 0; notify(); }, 130);
+    if (step) {
+      // Three frames in one refresh can be a fling or a slow, expensive
+      // paint. Only use the small sheets if the playhead is moving fast.
+      const now = performance.now(), elapsed = Math.min(64, now-lastStep);
+      lastStep = now;
+      if (pose && Math.abs(step) >= Math.max(3, elapsed * .12)) {
+        clearTimeout(resting);
+        // Restart the decoder even if the finger stays on the glass. A
+        // one-frame step must not keep extending the preview indefinitely.
+        resting = setTimeout(() => { resting = 0; notify(); }, 90);
+      }
     }
-    if (!resting && !preview && (!swiping || Math.abs(step)<3)) return movie(frame);
+    if (!resting && !preview) return movie(frame);
     if (!pose) {
       const source = movie(frame);
       // A slow connection can leave a hole between sheets. Do not flash
@@ -416,7 +427,7 @@ export function seaFrames(video, notify, handheld, rewind) {
     // Prime the group just before the first sheet while returning. The
     // spray and the film can both hold that sheet until the decoder arrives.
     if (step > 0 && n < 112 && swiping && frames) frames.sample(77);
-    if (!resting && !swiping) {
+    if (!resting) {
       const source = movie(frame);
       if (source.fresh && Math.round(source.frame+(source.blend||0)) === n) {
         stopRush();

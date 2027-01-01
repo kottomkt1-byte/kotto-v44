@@ -183,14 +183,17 @@ export async function startWall(canvas, state, schedule){
     const held=point?.held;
     const dt=Math.max(1,Math.min(75,now-last));last=now;
     const resize=width!==w||height!==h;
-    const pixels=motionBudget(gl,state.moving,1880000,w<h?375000:630000,144000);
+    // The engraved surface is the artwork on the opening screen. Keep its
+    // settled resolution until the studio photograph covers the entire wall.
+    const background=scroll>=metrics.studio+h;
+    const pixels=motionBudget(gl,state.moving&&background,1880000,w<h?375000:630000,144000);
     if(resize||moving!==state.moving||pixels!==draw.pixels){
       draw.pixels=pixels;
       width=w;height=h;moving=state.moving;
       // Keep the plaster and pressure map in their original coordinates
       // when the moving buffer is smaller. Preserve the live finger trail.
       const full=Math.min(1.35,devicePixelRatio,Math.sqrt(1880000/(w*h)));
-      const scale=moving?Math.min(full,Math.sqrt(pixels/(w*h))):full;
+      const scale=Math.min(full,Math.sqrt(pixels/(w*h)));
       const W=Math.ceil(w*scale),H=Math.ceil(h*scale);
       if(canvas.width!==W||canvas.height!==H){
         canvas.width=W;canvas.height=H;
