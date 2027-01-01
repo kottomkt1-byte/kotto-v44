@@ -1,0 +1,35 @@
+/* Keep the sprite's transform separate from the feathered aperture. */
+.has-print #optical .hinge-window{contain:paint}
+.has-print #optical .hinge-window img{will-change:transform}
+/* Exactly the same 1920 x 1080 or 1080 x 1920 camera and edge extensions. */
+#channels .projection.decoded canvas.salon-frame{inset:0;width:100%;height:100%;transform:none;opacity:0}
+#channels .projection.decoded.live canvas.salon-frame{opacity:1}
+#channels .projection.decoded video{display:none}
+#channels .salon{contain:paint}
+#channels .threshold{will-change:opacity}
+#channels .salon .showcase .set{will-change:transform}
+#channels .salon .showcase .set>picture{contain:paint}
+#channels .salon .showcase .pane{contain:paint}
+
+#optical .pad-focus.developed{background:none;filter:none}
+#optical .pad-focus.developed img{visibility:hidden}
+#optical .pad-focus.developed canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#optical .pad-visual[data-sweep="day"] .pad-dusk,
+#optical .pad-scene:not(.missing-night) .pad-visual[data-sweep="night"] .pad-day{visibility:hidden}
+/* The lens photograph already has the press grayscale + brightness pass.
+   Its white light and the neutral value of the ivory hairline can travel
+   independently without filtering every pixel of the whole stage twice. */
+#optical .print-scene .print-field{filter:none;isolation:isolate}
+#optical .print-scene .print-field .print-lens{filter:none}
+#optical .print-field .lens-edge{stroke:#fafafa}
+#optical .print-field .light-mask{isolation:isolate}
+#optical .pad-dusk,#optical .pad-focus,#optical .rim-flash,#optical .rim-dark{contain:paint}
+@media(max-aspect-ratio:9/10){
+ #channels .salon .showcase .set:has(>picture canvas)>picture img{visibility:hidden}
+}
+#channels .projection .still-trim{
+ position:absolute;left:0;width:100%;transform:scaleY(-1);
+ background-image:var(--still);background-repeat:no-repeat
+}
+#channels .projection.live .still-trim,
+#channels .projection:not(.live) canvas:is(.wall-end,.floor-end){visibility:hidden}
