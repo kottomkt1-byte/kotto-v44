@@ -7,6 +7,7 @@ const base=new URL(process.argv[2]||'http://127.0.0.1:8000/folio-93/');
 async function check(browser,mobile,native){
  const context=await browser.newContext({
   viewport:mobile?{width:390,height:720}:{width:1366,height:768},
+  ...(mobile&&native?{screen:{width:390,height:844}}:{}),
   deviceScaleFactor:mobile?2:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference'
  });
  const page=await context.newPage(),errors=[];
@@ -33,9 +34,9 @@ async function check(browser,mobile,native){
   const visit=t=>go(x+t*travel),film=t=>go(writing+t*scale);
   await visit(.04);
   await visitFrame(8);
-  await visit(.15);
+  await visit(.258);
   await visitFrame(47);
-  await visit(.28);
+  await visit(.3875);
   await visitFrame(75);
   assert.equal(await page.locator('.cinema208').getAttribute('data-decoder'),native?'native':'codec');
 
@@ -48,30 +49,51 @@ async function check(browser,mobile,native){
   assert.equal(await page.locator('.list211,.guide211,.contents211,.scanning211').count(),0);
   await visit(.55);
   await visitFrame(103);
+  if(mobile&&native){
+   // A custom tab reserves 124px for browser UI. The caption must stay
+   // clear of it without following every toolbar movement during a swipe.
+   const pose=()=>page.evaluate(()=>{
+    const box=document.querySelector('.rush211').getBoundingClientRect();
+    return [scrollY,+document.querySelector('.cinema208').dataset.frame,box.top,box.height];
+   });
+   const initial=await pose();
+   assert.ok(initial[2]+.89*initial[3]<720,'caption covered by browser toolbar');
+   for(const height of [844,720]){
+    await page.setViewportSize({width:390,height});
+    await page.waitForTimeout(260);
+    assert.deepEqual(await pose(),initial,'toolbar shifted the visit');
+   }
+  }
   await page.locator('.cinema208').evaluate(el=>el.click());
   await see(()=>document.querySelector('#visit-theatre').open);
   assert.match(await page.locator('#visit-theatre video').getAttribute('src'),/\/visit\/visit-[mw]\.mp4$/);
   await page.locator('#visit-theatre').evaluate(el=>el.close());
   await page.waitForTimeout(600);
-  await visit(.587+7.4*.045/45);
+  await visit(.55+7*.102/65);
   await visitFrame(110);
-  await visit(.587+8.4*.045/45);
+  await visit(.55+8*.102/65);
   await visitFrame(111);
   await visit(.647);
-  await see(()=>{
-   const {state,frame,aim}=document.querySelector('.cinema208').dataset;
-   return state==='read'&&aim===frame;
-  });
+  await visitFrame(165);
+  await page.waitForTimeout(450);
   const settled=await page.locator('.cinema208').evaluate(el=>[+el.dataset.aim,+el.dataset.frame]);
-  assert.ok(settled[0]>152&&settled[0]===settled[1],'visit rewound after a pause '+settled);
+  assert.deepEqual(settled,[165,165],'visit moved after a pause');
   // A backwards presentation timestamp can silently stall some decoders.
   // Verify displayed frames, not just the requested scroll positions.
   for(const n of [273,262,256,251,233,232,245]){
-   await visit(.731+(n+.45-205)*.044/73);
+   await visit(.717+(n-205)*.079/73);
    await visitFrame(n);
   }
-  await visit(.9);
+  await visit(.978);
   await visitFrame(383);
+  // Reversing through the last and first shots used to restart autoplay.
+  // Each shot must stay on the selected frame until the user scrolls.
+  for(const [t,n] of [[.929,359],[.83,301],[.717,205],[.55,103],[.392,76],[.262,48],[.131,16],[.04,8]]){
+   await visit(t);
+   await visitFrame(n);
+   await page.waitForTimeout(180);
+   assert.equal(+await page.locator('.cinema208').getAttribute('data-frame'),n);
+  }
 
   // The finger remains down until the scrub tests finish. No autoplay
   // timer should compete with these single-frame forward/reverse seeks.

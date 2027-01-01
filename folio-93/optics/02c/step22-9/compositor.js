@@ -601,7 +601,10 @@ function connect(send,local){
  }
 }
 
-if(typeof document!=='undefined')self.V44Ink=connect;
+// The build uses the same camera, letter outlines and occlusion maps as
+// the original interactive renderer. Browsers do not load it for new cuts.
+if(typeof module!=='undefined'&&module.exports)module.exports={drawComposite,source,lensCamera};
+else if(typeof document!=='undefined')self.V44Ink=connect;
 else{
  const receive=connect((msg,xfer)=>postMessage(msg,xfer||[]),false);
  self.onmessage=e=>receive(e.data)

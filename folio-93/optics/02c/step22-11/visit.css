@@ -1,0 +1,9 @@
+/* The inline film contains the original camera pan and the silhouettes.
+   Both kinds of shot use the same surface, including the two cut points. */
+.visit-live #marketing .cinema208 .rush211 {
+ height:100%;object-fit:fill;object-position:center;
+}
+.visit-live #marketing .cinema208.inked::before,
+.visit-live #marketing .cinema208.inked::after {visibility:hidden}
+.visit-live #marketing .cinema208.running img {visibility:hidden}
+.visit-live #marketing #marketing-consultation {--mark:.55}
