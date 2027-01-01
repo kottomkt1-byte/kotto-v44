@@ -1,0 +1,32 @@
+/* Keep the original chapter lengths when the URL bar moves. The two
+   overlapping pages of #search cancel the variable height above #writing. */
+@media screen {
+ .fixed-travel.visit-live .optical-visit{--travel:calc(460 * var(--travel-unit))}
+ .fixed-travel.visit-live #marketing{--journey:calc(592 * var(--travel-unit))}
+ .fixed-travel.search-live.visit-live #search{
+  height:calc(2 * var(--travel-screen) + 228 * var(--travel-unit))
+ }
+ .fixed-travel.writing-live #writing{
+  --run:calc(320 * var(--travel-unit));
+  --manuscript:calc(658 * var(--travel-unit));
+  height:calc(var(--manuscript) + var(--run) + 100dvh)
+ }
+ .fixed-travel.writing-live #studio{top:calc(var(--manuscript) + var(--run) * .22)}
+ .fixed-travel.writing-live #refraction{top:calc(var(--manuscript) + var(--run) * .82)}
+ .fixed-travel.writing-live #writing-proof{top:calc(136.3 * var(--travel-unit))}
+ .fixed-travel.writing-live #writing-quote{top:calc(376 * var(--travel-unit))}
+ .fixed-travel.writing-live #writing-lens{top:calc(467.65 * var(--travel-unit))}
+ .fixed-travel.writing-live #paris-film{top:calc(559.3 * var(--travel-unit))}
+ .fixed-travel.has-print #fitting{top:calc(var(--screen) + 84 * var(--travel-unit))}
+ .fixed-travel.has-print #rim{top:calc(var(--screen) + 186 * var(--travel-unit))}
+ .fixed-travel.has-print :is(#hinge,#craft){top:calc(var(--screen) + 296 * var(--travel-unit))}
+ .fixed-travel.mirrors-live #channels{--travel:calc(940 * var(--travel-unit))}
+ .fixed-travel.archive-live{--binding:calc(152 * var(--travel-unit))}
+}
+@media screen and (max-aspect-ratio:9/10){
+ .fixed-travel.writing-live #writing{--run:calc(270 * var(--travel-unit))}
+ .fixed-travel.mirrors-live #channels{--travel:calc(710 * var(--travel-unit))}
+}
+@media screen and (max-aspect-ratio:9/10),screen and (max-width:740px){
+ .fixed-travel.archive-live{--binding:calc(108 * var(--travel-unit))}
+}

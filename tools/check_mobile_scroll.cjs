@@ -26,6 +26,13 @@ async function check(browser,width,height){
  await page.waitForFunction(()=>window.ScrollTrigger?.getById('02c-channels'));
  const top=await page.locator('#marketing').evaluate(el=>Math.ceil(el.getBoundingClientRect().top+scrollY));
  const sheet=()=>page.locator('.visit-sheet').evaluate(el=>Number(getComputedStyle(el).opacity));
+ await jump(top+Math.round(height*3.26));
+ const visitY=await page.evaluate(()=>scrollY);
+ for(const h of [height-80,height]){
+  await page.setViewportSize({width,height:h});
+  await page.waitForTimeout(320);
+  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-visitY)<2,'Visit jumped on toolbar resize');
+ }
  await jump(top+3);
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.visit-sheet')).opacity==='1');
  for(const offset of [-1,-2,-1,-5,1]){
@@ -39,18 +46,39 @@ async function check(browser,width,height){
  await jump(top+5);
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.visit-sheet')).opacity==='1');
 
- // Preserve the salon text layer as the mobile browser toolbar changes height.
- const start=await page.evaluate(()=>{
-  const {start,end}=ScrollTrigger.getById('02c-channels');
-  return Math.round(start+(end-start)*.36);
- });
- await jump(start);
- const scene=await page.locator('.salon .plate-index').elementHandle();
- for(const change of [-20,-40,-60,-40,-20,0]){
-  await page.setViewportSize({width,height:height+change});
-  await page.waitForTimeout(200);
-  assert.ok(await scene.evaluate(el=>el.isConnected),'Salon replaced its text layer');
+ // Toolbar changes must preserve both the scene and its scroll coordinates.
+ async function checkToolbar(){
+  const start=await page.evaluate(()=>{
+   const {start,end}=ScrollTrigger.getById('02c-channels');
+   return Math.round(start+(end-start)*.36);
+  });
+  await jump(start);
+  const scene=await page.locator('.salon .plate-index').elementHandle();
+  for(const change of [-20,-40,-80,-40,-20,0]){
+   await page.setViewportSize({width,height:height+change});
+   await page.waitForTimeout(220);
+   assert.ok(await scene.evaluate(el=>el.isConnected),'Salon replaced its text layer');
+   const state=await page.evaluate(()=>{
+    const top=id=>document.getElementById(id).getBoundingClientRect().top+scrollY;
+    const {start,end,progress}=ScrollTrigger.getById('02c-channels');
+    const a=top('channels'),b=top('archive');
+    return {y:scrollY,offset:Math.max(Math.abs(a-start),Math.abs(b-end)),
+     drift:Math.abs(progress-(scrollY-a)/(b-a))};
+   });
+   assert.ok(Math.abs(state.y-start)<2,'Toolbar moved the page');
+   assert.ok(state.offset<2&&state.drift<.001,'Stale channel bounds '+JSON.stringify(state));
+  }
+  for(const viewport of [{width:height,height:width},{width,height}]){
+   await page.setViewportSize(viewport);
+   await page.waitForTimeout(900);
+   const fraction=await page.evaluate(()=>{
+    const top=id=>document.getElementById(id).getBoundingClientRect().top+scrollY;
+    return (scrollY-top('channels'))/(top('archive')-top('channels'));
+   });
+   assert.ok(Math.abs(fraction-.36)<.002,'Rotation lost the channel position '+fraction);
+  }
  }
+ await checkToolbar();
  await page.waitForFunction(()=>document.querySelector('#channels .salon').clientHeight===innerHeight);
  const stops=await page.evaluate(()=>{
   const t=ScrollTrigger.getById('02c-writing');
@@ -68,6 +96,10 @@ async function check(browser,width,height){
  await page.waitForFunction(()=>!document.documentElement.classList.contains('mirrors-live'));
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.waitForFunction(()=>document.documentElement.classList.contains('mirrors-live'));
+
+ await load('service-website-22-9.html');
+ await page.waitForFunction(()=>window.ScrollTrigger?.getById('02c-channels'));
+ await checkToolbar();
 
  await load('service-hpblog.html');
  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollSnapType),'none');

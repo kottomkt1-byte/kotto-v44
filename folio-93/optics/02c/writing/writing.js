@@ -198,24 +198,33 @@ import {createStudio} from '../scene16/director.js?v=16-4';
   chapter=null;
   // The writing header stays active into the first part of the portfolio.
   // Resolve this overlap by the centre of the viewport, not the header.
-  if(trigger&&scrollY<trigger.end-1)return;
+  const y=scrollY;
+  if(trigger&&y<trigger.end-1)return;
   const bound=ScrollTrigger.getById('02c-archive');
-  if(bound&&scrollY>=bound.start){
+  if(bound&&y>=bound.start){
    const rest=root.scrollHeight-innerHeight-bound.end;
-   chapter={node:bound.trigger,pin:bound.progress,
-     after:Math.max(0,(scrollY-bound.end)/Math.max(1,rest)),end:rest>0&&scrollY+innerHeight>=root.scrollHeight-1};
+   chapter={node:bound.trigger,pin:Math.min(1,(y-bound.start)/Math.max(1,bound.end-bound.start)),
+     after:Math.max(0,(y-bound.end)/Math.max(1,rest)),end:rest>0&&y+innerHeight>=root.scrollHeight-1};
+   return;
+  }
+  // The salon shares its bottom with the archive. The fraction of the
+  // entire element changes in landscape, while the channel cue must not.
+  const salon=ScrollTrigger.getById('02c-channels');
+  if(salon&&y>=salon.start&&y<salon.end){
+   chapter={node:salon.trigger,channel:(y-salon.start)/(salon.end-salon.start)};
    return;
   }
   const middle=innerHeight/2;
   for(const node of chapters){
    const r=node.getBoundingClientRect();
    if(r.top<=middle&&r.bottom>middle){
-    chapter={node,fraction:(middle-r.top)/r.height,end:scrollY+innerHeight>=root.scrollHeight-1};
+    chapter={node,fraction:(middle-r.top)/r.height,end:y+innerHeight>=root.scrollHeight-1};
     break;
    }
   }
  }
- window.addEventListener('scroll',rememberChapter,{passive:true});
+ // Capture the geometry before the normal scroll listeners write styles.
+ window.addEventListener('scroll',rememberChapter,{capture:true,passive:true});
  window.addEventListener('pageshow',rememberChapter);
  function remember(){
   if(resizeFrame||chapter||bookmark!==null)return;
@@ -282,7 +291,10 @@ import {createStudio} from '../scene16/director.js?v=16-4';
     const r=anchor.node.getBoundingClientRect();
     let top;
     if(anchor.end)top=root.scrollHeight;
-    else if(anchor.pin!=null){
+    else if(anchor.channel!=null){
+     const end=document.getElementById('archive').getBoundingClientRect().top;
+     top=scrollY+r.top+(end-r.top)*anchor.channel;
+    }else if(anchor.pin!=null){
      const length=anchor.node.offsetHeight-anchor.node.querySelector('.a-sheet').offsetHeight;
      top=scrollY+r.top+length*anchor.pin+Math.max(0,r.height-length-innerHeight)*anchor.after;
     }else top=scrollY+r.top+r.height*anchor.fraction-innerHeight/2;

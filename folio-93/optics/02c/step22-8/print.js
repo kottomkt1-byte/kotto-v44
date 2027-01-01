@@ -489,8 +489,8 @@
  measurePaper();
  const paperSizes=new ResizeObserver(measurePaper);
  paperSizes.observe(stage);paperSizes.observe(mast);
- function update(){
-  const h=lastHeight,y=scrollY-top;
+ function update(self){
+  const h=lastHeight,y=(self?.scroll?.()??control?.scroll()??scrollY)-top;
   if(!inFrame&&y>passageHeight){document.body.classList.remove('on-paper');return}
   const threshold=h*.28;
   const enter=y>(reading?threshold*.52:threshold);

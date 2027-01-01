@@ -363,20 +363,34 @@
  document.addEventListener('visibilitychange',resume);
  new MutationObserver(resume).observe(menu,{attributes:true,attributeFilter:['open']});
  let lastWidth=deck.clientWidth,lastHeight=deck.clientHeight;
- function update(){
-  const h=deck.clientHeight,y=-stage.getBoundingClientRect().top;
-  // On rotation, let the observer move the active anchor before interpreting
-  // the old scroll offset in the new, much shorter or taller viewport.
-  if(deck.clientWidth!==lastWidth&&h!==lastHeight)return;
+ // The sticky sheet stops at the marketing section. Its parent stays
+ // in the document flow even when a refresh occurs mid-transition.
+ const origin=stage.closest('.optical-visit')||stage;
+ let top,passageHeight,mastHeight;
+ function measurePaper(){
+  top=origin.getBoundingClientRect().top+scrollY;
+  passageHeight=stage.offsetHeight;
+  mastHeight=mast.offsetHeight;
+ }
+ function refreshPaper(){
+  measurePaper();
+  if(deck.clientWidth===lastWidth||deck.clientHeight===lastHeight)update();
+ }
+ measurePaper();
+ const paperSizes=new ResizeObserver(measurePaper);
+ paperSizes.observe(stage);paperSizes.observe(mast);
+ function update(self){
+  // ScrollTrigger already sampled the offset before applying GSAP styles.
+  const h=lastHeight,y=(self?.scroll?.()??control?.scroll()??scrollY)-top;
   const threshold=Math.min(48,h*.055);
   const enter=y>(reading?threshold*.52:threshold);
   // Use the actual travel available to a sticky deck. Browser chrome changes
   // the visible height on touch devices without changing the scroll anchors.
-  const unit=(stage.offsetHeight-h)/4.6;
+  const unit=(passageHeight-h)/4.6;
   const near=y>h+unit*(atPad ? .014 : .105);
   const bevel=y>h+unit*(atRim ? 1 : 1.124);
   const joint=y>h+unit*(atHinge ? 2.05 : 2.195);
-  const inPassage=y<=stage.offsetHeight-h*.85&&!document.body.classList.contains('on-visit');
+  const inPassage=y<=passageHeight-h*.85&&!document.body.classList.contains('on-visit');
   const restoring=y>h*1.33||(enter&&location.hash==='#knowledge'&&y>h*.6);
   if(enter!==reading)switchTo(enter,restoring||near||atPad);
   if(!enter&&shot.time()>0&&!atPad){shot.pause().progress(0);meter()}
@@ -394,11 +408,11 @@
    else if(!inFrame&&atPad)shot.pause().progress(1);
    else resume();
   }
-  document.body.classList.toggle('on-paper',reading&&y<stage.offsetHeight-mast.offsetHeight);
+  document.body.classList.toggle('on-paper',reading&&y<passageHeight-mastHeight);
  }
  sequence=build();
  control=ScrollTrigger.create({
-  trigger:stage,start:'top top',end:'bottom top',onUpdate:update,onRefresh:update,
+  trigger:origin,start:'top top',end:()=>'+='+stage.offsetHeight,onUpdate:update,onRefresh:refreshPaper,
   onLeave:update,onEnterBack:update,onLeaveBack:update
  });
  again.addEventListener('click',()=>{

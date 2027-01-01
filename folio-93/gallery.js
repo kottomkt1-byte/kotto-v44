@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
-import {startWall} from '../pair-93/wall.js?v=39.3';
-import {exhibit} from './horizon.js?v=44.15';
+import {startWall} from '../pair-93/wall.js?v=44.16';
+import {exhibit} from './horizon.js?v=44.16';
 import {touchFilm} from './touch-film.js?v=44.15';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -15,10 +15,10 @@ const el=s=>document.querySelector(s);
 const menu=el('#navigation'),channels=el('#channels'),motion=el('#motion');
 const show=exhibit(queue,!!film);
 const marker=el('.journey i'),contact=el('#contact button');
-let recentTime=0,cooling=0,lastReflection=-Infinity;
+let settle=0,recentTime=0,cooling=0,lastReflection=-Infinity;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const state={active:!reduce.matches,w:0,h:0,scroll:0,point:null,metrics:{},intro:1,restore:loadWall};
-let render=null,raf=0,entered=-1,lastY=-1,glide=null,drawn=0;
+const state={active:!reduce.matches,moving:false,w:0,h:0,scroll:0,point:null,metrics:{},intro:1,restore:loadWall};
+let render=null,raf=0,entered=-1,lastY=-1,drawn=0;
 let wallMoving=true;
 let lens=null;
 const limit=(x,l,h)=>Math.min(h,Math.max(l,x));
@@ -49,8 +49,8 @@ function tick(now){
   raf=0;
   const {h,point,active}=state;
   if(document.hidden)return;
-  // Advance the document and its pinned scenes in the same frame.
-  const y=limit(glide?advanceWheel(now):scrollY,0,state.metrics.span);
+  // Mouse, trackpad and touch share the native scroll position.
+  const y=limit(scrollY,0,state.metrics.span);
   state.scroll=y;
   // On high refresh displays the small water loop is already composited
   // independently. Only rate-limit a stationary tower highlight, never scroll.
@@ -79,7 +79,6 @@ function tick(now){
   }
   state.swiping=!!film?.moving;
   const covered=show.draw(state,now);
-  if(glide)queue();
   const end=el('#contact .end');
   end.inert=active&&Number(end.style.opacity||1)<.35;
   el('.identity').inert=active&&y>h*.93;
@@ -91,10 +90,11 @@ function tick(now){
   if(lens&&(y>=h*1.25||(!lens.held&&now-lens.t>1400)))lens=null;
   const focus=lens||point;
   // A decoder callback or a settling lens does not change the plaster.
-  if(film&&active&&!wallMoving&&!focus&&intro===1&&y<state.metrics.services&&state.lastDrawY===state.scroll)return;
+  if(active&&!wallMoving&&!focus&&intro===1&&y<state.metrics.services&&
+     state.lastDrawY===y&&state.lastMoving===state.moving)return;
   const throttle=focus&&now-focus.t<280?15:27;
   if(active&&now-drawn<throttle&&state.lastDrawY===state.scroll){queue();return}
-  state.lastDrawY=state.scroll;drawn=now;
+  state.lastMoving=state.moving;state.lastDrawY=y;drawn=now;
   const more=render?.(now,focus);
   wallMoving=more||intro<1;
   if(more||(state.active&&intro<1))queue();
@@ -106,52 +106,10 @@ function setMotion(on){
   motion.setAttribute('aria-pressed',String(!on));
   motion.title=on?'화면 움직임 끄기':'화면 움직임 켜기';
   root.classList.toggle('paused',!on);
-  film?.reset();stopWheel();show.restore(place);measure();
-}
-function stopWheel(){glide=null}
-function easeWheel(e){
-  const mode=e.deltaMode;
-  if(film||!state.active||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||
-     e.defaultPrevented||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||
-     e.target.closest?.('#work-links')||document.querySelector('dialog[open]'))return stopWheel();
-  const pixels=e.deltaY*(mode===1?34:mode===2?state.h:1);
-  const y=scrollY,span=state.metrics.span;
-  if((pixels<0&&y<=0)||(pixels>0&&y>=span))return stopWheel();
-  e.preventDefault();
-  // Each notch extends the destination without restarting the acceleration.
-  // Reverse immediately. Fine pixel gestures already have some OS momentum.
-  const time=performance.now();
-  if(!glide||Math.abs(y-glide.y)>1||pixels*(glide.target-glide.y)<=0){
-    const fine=mode===0&&(Math.abs(pixels)<36||!Number.isInteger(pixels));
-    glide={y,target:y,speed:0,time,tau:fine?28:88};
-  }
-  glide.input=time;
-  glide.target=limit(glide.target+pixels,0,span);
-  queue();
-}
-function advanceWheel(now){
-  const g=glide;
-  if(Math.abs(scrollY-g.y)>1){stopWheel();return scrollY}
-  // Exact critical damping in elapsed time. Catch up over a few paints
-  // after a long stall, so the whole scroll never lands in a single jump.
-  const dt=limit(now-g.time,0,120);
-  g.time+=dt;
-  const gap=g.target-g.y;
-  const slope=g.speed-gap/g.tau;
-  const decay=Math.exp(-dt/g.tau);
-  g.y=g.target-(gap-slope*dt)*decay;
-  g.speed=(g.speed-slope*dt/g.tau)*decay;
-  // Keep fractional deltas across consecutive fine trackpad samples.
-  if(Math.abs(g.target-g.y)<.5&&now-g.input>50){
-    scrollTo({top:g.target,behavior:'instant'});
-    stopWheel();
-    return scrollY;
-  }
-  scrollTo({top:g.y,behavior:'instant'});
-  return g.y;
+  film?.reset();finishScroll();show.restore(place);measure();
 }
 function openDialog(dialog){
-  stopWheel();state.point=lens=null;
+  state.point=lens=null;
   dialog.showModal();queue();
 }
 let hover=false,held=false;
@@ -174,7 +132,7 @@ trigger.onclick=()=>{if(!menu.open)openDialog(menu)};
 // to its layout position, never to its temporarily translated paint box.
 menu.querySelector('a[href="#services"]').addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-  e.preventDefault();stopWheel();
+  e.preventDefault();
   if(location.hash!=='#services')history.pushState(null,'','#services');
   const dest=el('#services');
   dest.scrollIntoView({behavior:'instant',block:'start'});
@@ -199,7 +157,7 @@ for(const d of [channels,menu]){
 const directory=mountDirectory(menu,()=>openDialog(menu));
 contact.onclick=()=>directory.showContact();
 for(const button of document.querySelectorAll('[data-work]'))button.onclick=()=>directory.showWork(!!button.closest('#services'));
-addEventListener('pagehide',()=>{show.hide();stopWheel()});
+addEventListener('pagehide',()=>{show.hide()});
 if(location.protocol==='file:'){
   for(const a of document.querySelectorAll('.main-links a'))a.href='dist/folio-93/'+a.getAttribute('href');
 }
@@ -212,7 +170,7 @@ function bindWorkLinks(){
     if(panel.hidden===!open)return;
     panel.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
-    if(open){stopWheel();panel.scrollTop=0}
+    if(open)panel.scrollTop=0
   }
   group.addEventListener('pointerenter',e=>{
     if(e.pointerType==='mouse')setOpen(true);
@@ -245,9 +203,21 @@ function bindWorkLinks(){
 }
 bindWorkLinks();
 
-addEventListener('scroll',queue,{passive:true});
-addEventListener('wheel',easeWheel,{passive:false});
-for(const event of ['pointerdown','keydown','touchstart','blur','hashchange'])addEventListener(event,stopWheel,{passive:true});
+// A short pause between wheel notches or flicks should not resize every
+// canvas twice. The video playhead still settles on its own shorter clock.
+function finishScroll(){
+  clearTimeout(settle);settle=0;
+  state.moving=false;
+  queue();
+}
+addEventListener('scroll',()=>{
+  if(state.active){
+    state.moving=true;
+    clearTimeout(settle);
+    settle=setTimeout(finishScroll,480);
+  }
+  queue();
+},{passive:true});
 // The opening lens observes touches passively, even when the browser
 // cancels pointer events to pan. Later chapters still accept taps only.
 for(const event of ['pointermove','pointerdown'])addEventListener(event,e=>{
@@ -302,7 +272,6 @@ for(const event of ['touchcancel','pagehide','blur','orientationchange'])addEven
 let sceneRange;
 function resize(){
   if(film&&!film.fit()&&state.active){queue();return}
-  stopWheel();
   const prev=sceneRange,from=lastY;
   measure();
   if(!prev||prev.width===innerWidth||from<0)return;
@@ -322,13 +291,13 @@ new ResizeObserver(([entry])=>{
  measure()
 }).observe(document.body);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){show.hide();cancelAnimationFrame(raf);raf=0;stopWheel();state.point=lens=null}
+  if(document.hidden){finishScroll();show.hide();cancelAnimationFrame(raf);raf=0;state.point=lens=null}
   else measure();
 });
 async function loadWall(){
   try{
     render=await startWall(el('#wall'),state,queue);
-    if(render){entered=performance.now();queue()}else stillWall();
+    if(render){wallMoving=true;entered=performance.now();queue()}else stillWall();
   }catch(err){stillWall();console.warn('Using still plaster background.',err)}
 }
 function stillWall(){

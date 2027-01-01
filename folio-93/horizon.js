@@ -2,7 +2,7 @@ import {finishLens,matchCut} from '../pair-93/atelier.js';
 import {glassView} from './sea-glass.js?v=44.15';
 import {graphite} from './graphite.js?v=39.2';
 import {station,camera,captions,ripples} from './reflection.js?v=44.10';
-import {seaFrames} from './swell.js?v=44.15';
+import {seaFrames} from './swell.js?v=44.16';
 const $=s=>document.querySelector(s);
 const sat=x=>Math.max(0,Math.min(1,x));
 const lerp=(a,b,p)=>a+(b-a)*p;
@@ -95,7 +95,7 @@ export function exhibit(queue,handheld=false){
   let paintCloud=null,opening=null,cloudTime=0,ring=[0,0,0];
   async function prepareCloud(){
     try{
-      const {illuminate,aperture}=await import('./folio.js?v=44.15');
+      const {illuminate,aperture}=await import('./folio.js?v=44.16');
       opening=aperture;
       paintCloud=await illuminate(cloud,restore=>{
         if(restore)prepareCloud();
@@ -111,21 +111,36 @@ export function exhibit(queue,handheld=false){
   const saveData=!!navigator.connection?.saveData;
   // Create just one WebGL drawing surface for the corridor, irrespective of how
   // many times the viewer passes it. Its poster remains behind the live canvas.
+  let paperJob,cloudStarted=false;
   async function warm(){
     if(started||saveData||!window.WebGL2RenderingContext)return;
     started=true;
-    prepareCloud();
+    if(!cloudStarted){cloudStarted=true;prepareCloud()}
+    const job=paperJob=new AbortController();
     try{
-      const {mount}=await import('./archive.js?v=44.15');
-      stage=await mount(paper);
+      const {mount}=await import('./archive.js?v=44.16');
+      if(job.signal.aborted)return;
+      const scene=await mount(paper,job.signal);
+      if(job.signal.aborted)return;
+      stage=scene;
       paper.dataset.pages=stage.count;
       queue();
-    }catch(e){console.warn('Paper still active instead of 3D',e)}
+    }catch(e){
+      if(!job.signal.aborted)console.warn('Paper still active instead of 3D',e);
+      job.abort();
+    }
   }
   paper.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();stage?.clear();stage=null;passage.classList.remove('ready');
+    e.preventDefault();
+    paperJob?.abort();stage?.clear();stage=null;
+    passage.classList.remove('ready');queue();
   });
-  let settleTimer=0,lastMotionY=-1,lastPoint=-1,swiping=false;
+  paper.addEventListener('webglcontextrestored',()=>{
+    // Recreate the lost resources on the next visible frame, including
+    // restoration while a dialog is open or another chapter is active.
+    started=false;queue();
+  });
+  let settleTimer=0,lastMotionY=-1,lastPoint=-1,swiping=false,moving=false;
   function breeze(on,scroll,point){
     if(!on){
       if(!water)return;
@@ -312,12 +327,12 @@ export function exhibit(queue,handheld=false){
     put(poster,'transform',!stage&&k>0?'scale('+(1+.48*k).toFixed(5)+')':'none');
     if(stage&&!stop){
       try{
-        const busy=stage.paint({k,now,key:cacheKey,point,moving:swiping,...origin});
+        const busy=stage.paint({k,now,key:cacheKey,point,moving,...origin});
         passage.classList.add('ready');
         if(busy)queue();
       }catch(e){
         console.warn('Paper poster fallback',e);
-        stage.clear();stage=null;passage.classList.remove('ready');
+        paperJob?.abort();stage.clear();stage=null;passage.classList.remove('ready');
       }
     }else stage?.clear();
     const dark=ease(.0,.366,g);
@@ -419,7 +434,7 @@ export function exhibit(queue,handheld=false){
     // and reflected water continue independently without another full draw.
     const travel=Math.min(1.174,progress-.088*(1-exit)+Math.max(0,phase-.7));
     const ray=leave<.76&&glass(w,h,[cx,cy,radius],gateBox,
-      [light,vertical,strength],[pass,leave,phone?1:0,travel],source,[Math.min(1,frame/192),cross],[lights[0],lights[1],exit,0],swiping);
+      [light,vertical,strength],[pass,leave,phone?1:0,travel],source,[Math.min(1,frame/192),cross],[lights[0],lights[1],exit,0],moving);
     if(source)sea.seek(ray || !source.image?.displayWidth,source.hold);
     current.draw({phase,pass},gateBox,w,h,phone,leave);
     const noGlass=!ray&&source&&exit>0;
@@ -475,6 +490,7 @@ export function exhibit(queue,handheld=false){
       writing.classList.toggle('at-desk',!reduced&&atDesk&&offset>=-h&&offset<0);
     }
     swiping=state.swiping;
+    moving=state.moving||swiping;
     // The still and video share the first crop. Avoid starting a decoder
     // while the user is flinging through the first screen.
     breeze(!reduced&&atCoast&&!blocked&&!saveData&&phase(studio)<.341&&
@@ -559,7 +575,7 @@ export function exhibit(queue,handheld=false){
     if(atLens)covered=lens(shot,light,lift,exit,leave,lights)||covered;
     else current.stop();
     if(atDesk&&cloudTime>0&&exit<.65){
-      const live=paintCloud?.paint(w,h,cloudTime,exit,numberBox,point,now,ring,stage?.anchors,swiping);
+      const live=paintCloud?.paint(w,h,cloudTime,exit,numberBox,point,now,ring,stage?.anchors,swiping,moving);
       print.classList.toggle('has-cloud',!!live);
       opacity(cloud,live?1:0);
     }else{

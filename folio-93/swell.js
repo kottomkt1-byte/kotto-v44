@@ -30,7 +30,7 @@ function readFilm(buffer) {
 
 // Keep the source compressed. Decode directly into a small moving window
 // instead of waiting for a new video seek and a paint for every wheel tick.
-function frameWindow(buffer, notify, fallback, handheld) {
+function frameWindow(buffer, notify, fallback, handheld, available = buffer.byteLength) {
   const {samples, config} = readFilm(buffer);
   const cache = new Map(), pending = new Set();
   const last = samples.length - 1;
@@ -65,8 +65,19 @@ function frameWindow(buffer, notify, fallback, handheld) {
     } else frame.close();
     feed();
   }
+  // A partial response contains the entire index. Only submit complete
+  // samples, including the reference frames needed for a reverse seek.
+  function received(i) {
+    const bytes = samples[i];
+    return bytes && bytes.byteOffset + bytes.byteLength <= available;
+  }
+  function advance(length) {
+    const waiting = wanted >= 0 && !received(wanted);
+    available = length;
+    if (waiting && received(wanted)) feed();
+  }
   function feed() {
-    if (closed) return;
+    if (closed || wanted < 0 || !received(wanted)) return;
     try {
       // Decode one AVC group in order before a reverse swipe crosses its
       // boundary. Waiting for output callbacks mid-group stalls the last frame.
@@ -76,7 +87,7 @@ function frameWindow(buffer, notify, fallback, handheld) {
       const start = interpolate && wanted >= 184 && wanted <= 312 ? wanted-direction : wanted;
       const end = direction > 0 ? high : low;
       for (let i=start; (end-i)*direction>=0 && pending.size<limit; i+=direction) {
-        if (cache.has(i) || pending.has(i)) continue;
+        if (!received(i) || cache.has(i) || pending.has(i)) continue;
         const key = i - i%9;
         if (cursor < key || cursor > i) cursor = key;
         // Never omit a reference frame when restarting a group mid-seek.
@@ -94,7 +105,7 @@ function frameWindow(buffer, notify, fallback, handheld) {
         timer = 0;
         // A full decoder pool waiting on speculative frames is fine while
         // parked on the towers. Only abandon it if the requested frame stalls.
-        if (!handheld || !cache.has(wanted)) fail();
+        if (received(wanted) && (!handheld || !cache.has(wanted))) fail();
       }, 1200);
     } catch { fail(); }
   }
@@ -124,7 +135,7 @@ function frameWindow(buffer, notify, fallback, handheld) {
       high = Math.min(last, n + (direction > 0 ? 7 : 1));
       feed();
     }
-    if (closed || !cache.size) return null;
+    if (closed || !received(n) || !cache.size) return null;
     const a = Math.floor(position), b = a+1;
     let best = shown;
     for (const i of cache.keys()) {
@@ -141,7 +152,7 @@ function frameWindow(buffer, notify, fallback, handheld) {
     return best < 0 ? null : {image:cache.get(best), frame:best, fresh:true};
   }
   try { decoder.configure(config); } catch (error) { close(); throw error; }
-  return {sample,close};
+  return {sample,close,advance};
 }
 
 // Use the native player for browsers without WebCodecs or WebGL.
@@ -149,7 +160,7 @@ export function seaFrames(video, notify, handheld, rewind) {
   const poster = new Map();
   const constrained = navigator.connection?.saveData ||
     /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
-  let controller, url, variant, frames, failed = false;
+  let controller, url, variant, frames, film, failed = false;
   let native = !globalThis.VideoDecoder || !globalThis.EncodedVideoChunk;
   let decoded = -1, seeking = false, target = 0, visible = false;
   let pending = 0, usingVideo = false;
@@ -199,7 +210,7 @@ export function seaFrames(video, notify, handheld, rewind) {
     rewind?.clear();
     clearTimeout(pending);
     frames?.close();
-    frames = null;
+    frames = film = null;
     controller?.abort();
     controller = null;
     if (url) {
@@ -217,11 +228,34 @@ export function seaFrames(video, notify, handheld, rewind) {
   // The offline build stores the selected movie inline. Parsing a multi-MB
   // data URL through fetch can stall scroll. Decode aligned base64 blocks in
   // short turns and keep the remote build on its low priority fetch path.
-  async function filmBlob(input,signal) {
+  async function readSource(input,signal) {
     if(typeof input!=='string'||!input.startsWith('data:video/mp4;base64,')){
       const response=await fetch(input,{signal,priority:'low'});
       if(!response.ok)throw Error('Film unavailable');
-      return response.blob();
+      // The two exports have a front-loaded index. Stream into the same
+      // buffer used by the decoder. Keep the Blob path for other servers,
+      // unsupported browsers and data saved by the offline build.
+      const size=Number(response.headers.get('content-length'));
+      if(native||!response.body?.getReader||response.headers.has('content-encoding')||
+          !Number.isInteger(size)||size<4096||size>32*1024*1024)return response.blob();
+      const reader=response.body.getReader(),bytes=new Uint8Array(size);
+      let offset=0;
+      while(!signal.aborted){
+        const {value,done}=await reader.read();
+        if(signal.aborted)return;
+        if(done)break;
+        bytes.set(value,offset);
+        offset+=value.length;
+        if(frames)frames.advance(offset);
+        else if(!native&&offset>=4096){
+          try{
+            frames=frameWindow(bytes.buffer,notify,useVideo,handheld,offset);
+            if(visible)notify();
+          }catch{native=true}
+        }
+      }
+      if(offset!==size)throw Error('Incomplete film');
+      return bytes.buffer;
     }
     const blocks=[],step=262144;
     const yieldTurn=()=>globalThis.scheduler?.yield?.()||new Promise(r=>setTimeout(r,0));
@@ -243,7 +277,11 @@ export function seaFrames(video, notify, handheld, rewind) {
   function useVideo() {
     native = true;
     frames = null;
-    if (!url || video.hasAttribute('src')) return;
+    // If decoding failed mid-download, finish receiving the same movie
+    // before handing it to the native player. Never fetch it a second time.
+    if (!film || video.hasAttribute('src')) return;
+    url = URL.createObjectURL(film instanceof Blob ? film : new Blob([film],{type:'video/mp4'}));
+    film = null;
     video.muted = true;
     video.src = url;
     video.preload = 'auto';
@@ -256,14 +294,15 @@ export function seaFrames(video, notify, handheld, rewind) {
     controller = request;
     variant = name;
     try {
-      const blob=await filmBlob(new URL('current-' + name + '.mp4', import.meta.url),request.signal);
+      const source=await readSource(new URL('current-' + name + '.mp4', import.meta.url),request.signal);
       if (request.signal.aborted) return;
-      url = URL.createObjectURL(blob);
-      if (!native) {
+      film=source;
+      if (!native && !frames) {
         try {
-          const bytes = await blob.arrayBuffer();
+          const bytes = source instanceof Blob ? await source.arrayBuffer() : source;
           if (request.signal.aborted) return;
-          if (!native) frames = frameWindow(bytes, notify, useVideo, handheld);
+          film=bytes;
+          frames = frameWindow(bytes, notify, useVideo, handheld);
         } catch { if (request.signal.aborted) return; }
       }
       if (!frames) useVideo();
@@ -311,7 +350,7 @@ export function seaFrames(video, notify, handheld, rewind) {
     if (preview) stopRush();
     if (lastPose) resetPose();
     visible = true;
-    if (!url) return;
+    if (!frames && !url) return;
     target = stops[stops.length-1];
     if (frames) frames.sample(target);
     else seek(true);

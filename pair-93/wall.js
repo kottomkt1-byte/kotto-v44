@@ -172,7 +172,7 @@ export async function startWall(canvas, state, schedule){
     gl.uniform1i(u(name),i);
     return tex;
   });
-  let width=0,height=0,x=-1,y=-1,last=0,stamp=0,alive=false,hx=0,hy=0;
+  let width=0,height=0,moving=false,x=-1,y=-1,last=0,stamp=0,alive=false,hx=0,hy=0;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.classList.remove('ready');document.documentElement.classList.remove('live-art')},{once:true});
   canvas.addEventListener('webglcontextrestored',state.restore,{once:true});
   function draw(now,point=state.point){
@@ -181,12 +181,21 @@ export async function startWall(canvas, state, schedule){
     const {w,h,scroll,metrics,active}=state;
     const held=point?.held;
     const dt=Math.max(1,Math.min(75,now-last));last=now;
-    if(width!==w||height!==h){
-      width=w;height=h;
-      const scale=Math.min(1.35,devicePixelRatio,Math.sqrt(1880000/(w*h)));
-      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
-      gl.viewport(0,0,canvas.width,canvas.height);
-      gl.uniform2f(size,canvas.width,canvas.height);
+    const resize=width!==w||height!==h;
+    if(resize||moving!==state.moving){
+      width=w;height=h;moving=state.moving;
+      // Keep the plaster and pressure map in their original coordinates
+      // when the moving buffer is smaller. Preserve the live finger trail.
+      const full=Math.min(1.35,devicePixelRatio,Math.sqrt(1880000/(w*h)));
+      const scale=moving?Math.min(full,Math.sqrt((w<h?375000:630000)/(w*h))):full;
+      const W=Math.ceil(w*scale),H=Math.ceil(h*scale);
+      if(canvas.width!==W||canvas.height!==H){
+        canvas.width=W;canvas.height=H;
+        gl.viewport(0,0,W,H);
+      }
+      gl.uniform2f(size,Math.ceil(w*full),Math.ceil(h*full));
+    }
+    if(resize){
       pad.width=Math.ceil(w/6);pad.height=Math.ceil(h/6);
       dirty=true;ctx.fillStyle="#000";ctx.fillRect(0,0,pad.width,pad.height);x=-1;
     }

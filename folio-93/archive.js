@@ -4,23 +4,24 @@ const yieldRender=()=>new Promise(resolve=>setTimeout(resolve,0));
 const split=matchMedia('(max-aspect-ratio: 1/1)');
 const clamp=x=>Math.min(1,Math.max(0,x));
 const decode=async name=>{const img=new Image();img.src='../assets/'+name+'.webp';await img.decode();return img};
-async function finishLink(gl,program){
+async function finishLink(gl,program,signal){
  const ext=gl.getExtension('KHR_parallel_shader_compile');
  gl.linkProgram(program);
  if(ext){
    gl.flush();
    while(!gl.getProgramParameter(program,ext.COMPLETION_STATUS_KHR)){
-     if(gl.isContextLost())throw Error('Lost graphics context');
+     if(signal?.aborted||gl.isContextLost())throw Error('Lost graphics context');
      await new Promise(resolve=>setTimeout(resolve,12))
    }
  }else await yieldRender();
+ if(signal?.aborted)throw Error('Lost graphics context');
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program)||'Shader link failed');
 }
-// Only reduce the backing store on devices that advertise a tight budget.
+// Restore the full device budget when the scroll settles.
 const lean=navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4||!!navigator.connection?.saveData;
 const compact=matchMedia('(pointer:coarse)').matches||lean;
 const pixelBudget=lean?660000:compact?900000:1460000;
-export async function mount(canvas){
+export async function mount(canvas,signal){
 let inView=false,brushing=false,viewLeft=0,viewTop=0,viewScale=1;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -161,7 +162,7 @@ function makeBrush(){
     if(strokes.length>=32)strokes.shift();
     strokes.push({x:before.x,y:before.y,dx,dy,len,touch,power:weight*intensity,soft:touch?1-smooth(speed/.66):0});
   }
-  const passive={passive:true};
+  const passive={passive:true,signal};
   const allowed=e=>brushing&&inView&&!document.querySelector('dialog[open]')&&!document.hidden&&!reduce.matches&&
     !e.target.closest?.('button,input,dialog,header,footer');
   addEventListener('pointermove',e=>{
@@ -188,9 +189,9 @@ function makeBrush(){
   },passive);
   addEventListener('touchmove',finger,passive);
   for(const type of ['touchend','touchcancel'])addEventListener(type,forget,passive);
-  for(const type of ['blur','orientationchange','pagehide'])addEventListener(type,cancel);
-  document.addEventListener('visibilitychange',cancel);
-  reduce.addEventListener('change',cancel);
+  for(const type of ['blur','orientationchange','pagehide'])addEventListener(type,cancel,passive);
+  document.addEventListener('visibilitychange',cancel,passive);
+  reduce.addEventListener('change',cancel,passive);
   return {strokes,sample,forget,cancel};
 }
 const brush=makeBrush();
@@ -448,7 +449,7 @@ void main(){
     gl.attachShader(pr,vert);gl.attachShader(pr,frag);
     gl.deleteShader(vert);gl.deleteShader(frag);
     const material={pr};
-    pending.push(finishLink(gl,pr).then(()=>{
+    pending.push(finishLink(gl,pr,signal).then(()=>{
       gl.useProgram(pr);
       for(const [unit,n] of ['tide','writer','stock','picture','zbuffer','shadowMap'].entries()){
         gl.uniform1i(gl.getUniformLocation(pr,n),unit);
@@ -670,6 +671,7 @@ void main(){
 }`);
   const [[sea,author,stock]]=await Promise.all([sheets,Promise.all(pending)]);
   await yieldRender();
+  if(signal?.aborted){stock.close?.();return}
   const gusts=makeWake(pages),dynamic=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);
   gl.bufferData(gl.ARRAY_BUFFER,gusts.wave,gl.DYNAMIC_DRAW);
@@ -710,8 +712,8 @@ void main(){
   const back=mesh(compact?4:5,compact?7:8,pages.slice(0,cut));
   const front=mesh(compact?9:12,compact?14:19,pages.slice(cut),cut);
   // Same instances, wind and anchors, fewer subdivisions in motion.
-  const movingBack=compact?mesh(2,4,pages.slice(0,cut)):back;
-  const movingFront=compact?mesh(5,8,pages.slice(cut),cut):front;
+  const movingBack=mesh(2,4,pages.slice(0,cut));
+  const movingFront=mesh(compact?4:5,compact?6:8,pages.slice(cut),cut);
   const tex=gl.TEXTURE_2D;
   function texture(unit,img,depth=false){
     gl.activeTexture(gl.TEXTURE0+unit);
@@ -727,7 +729,14 @@ void main(){
     }
     return e;
   }
-  await yieldRender();texture(0,sea);await yieldRender();texture(1,author);await yieldRender();const materialTexture=texture(2,stock);stock.close?.();
+  let materialTexture;
+  try{
+    for(const [unit,image] of [sea,author,stock].entries()){
+      await yieldRender();
+      if(signal?.aborted)return;
+      materialTexture=texture(unit,image);
+    }
+  }finally{stock.close?.()}
   const rgb=texture(3),depth=texture(4,null,true),fb=gl.createFramebuffer();
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(tex,materialTexture);
   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(tex,k,gl.MIRRORED_REPEAT);
@@ -744,15 +753,17 @@ void main(){
   let W=0,H=0,cssW=0,cssH=0;
   function resize(moving){
     const w=cssW=canvas.clientWidth,h=cssH=canvas.clientHeight;
-    const budget=moving?Math.min(pixelBudget,420000):pixelBudget;
+    const budget=moving?(compact?365000:595000):pixelBudget;
     const scale=Math.min(2.25,Math.max(devicePixelRatio||1,1.14),Math.sqrt(budget/(w*h)));
-    W=canvas.width=Math.max(1,Math.round(w*scale));H=canvas.height=Math.max(1,Math.round(h*scale));
+    const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+    if(width===W&&height===H)return;
+    W=canvas.width=width;H=canvas.height=height;
     gl.viewport(0,0,W,H);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
     gl.activeTexture(gl.TEXTURE3);
     gl.texImage2D(tex,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
     gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(tex,gl.TEXTURE_MAX_LEVEL,Math.max(0,Math.min(6,Math.floor(Math.log2(Math.max(W,H))))));
+    gl.texParameteri(tex,gl.TEXTURE_MAX_LEVEL,Math.max(0,Math.min(5,Math.floor(Math.log2(Math.max(W,H))))));
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,tex,rgb,0);
     gl.activeTexture(gl.TEXTURE4);
     gl.texImage2D(tex,0,gl.DEPTH_COMPONENT24,W,H,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
@@ -858,6 +869,7 @@ void main(){
   return {draw,resize,count:pages.length,gusts,anchors};
 }
 const scene=await makeScene();
+if(signal?.aborted)return;
 let size='',previous=0,clock=0,rendered='',last=-100;
 return {
  count:scene.count,anchors:scene.anchors,

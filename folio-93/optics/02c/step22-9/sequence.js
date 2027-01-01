@@ -780,11 +780,11 @@ function paint(t){
  const finish=range(t,.978,.999);
  lens.style.visibility=finish>0?'visible':'hidden';lens.style.opacity=finish;
 }
-function track(){
+function track(self){
  // Size changes are already observed. Reading the sticky area on every
  // scroll after a movie write would synchronously flush the whole document.
  if(!live||!travel)return;
- const y=scrollY-at,t=y/travel;
+ const y=(self?.scroll?.()??scrollY)-at,t=y/travel;
  if(t>-.39&&t<1.3)warm();
  if(t<=-.091||y>travel+height*.99){
   if(active)leave();

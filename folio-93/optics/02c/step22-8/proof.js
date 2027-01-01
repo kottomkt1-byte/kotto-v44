@@ -52,7 +52,7 @@ pick(1);
 
 // Measured in the manuscript's existing GSAP time units. Reversing the
 // scroll undraws each mark. A static reader sees the finished ink.
-let raf=0,last='';
+let raf=0,last='',y=scrollY,height=innerHeight;
 function sync(){
  raf=0;
  const track=window.ScrollTrigger?.getById('02c-writing');
@@ -63,7 +63,7 @@ function sync(){
   const s=Math.max(0,Math.min(1,(t-a)/(b-a)));
   return (1-s*s*(3-2*s)).toFixed(4);
  };
- const loop=anim&&t===0?Math.max(0,Math.min(1,(track.start-scrollY)/(innerHeight*.36))).toFixed(4):'0',line=reveal(21.5,26);
+ const loop=anim&&t===0?Math.max(0,Math.min(1,(track.start-y)/(height*.36))).toFixed(4):'0',line=reveal(21.5,26);
  const live=t===null||t>45&&t<62;
  const key=loop+line+live;
  if(key===last)return;
@@ -75,17 +75,20 @@ function sync(){
 // The reader's trigger starts at its document top. A scroll readback
 // from the animated DOM here would force layout across unrelated chapters.
 function queue(e){
+ // Snapshot before the GSAP scroll handlers write this frame's film styles.
+ if(e?.type==='scroll')y=scrollY;
+ else if(e?.type==='resize'||e?.type==='pageshow'){height=innerHeight;y=scrollY}
  if(raf)return;
  if(e?.type==='scroll'&&last){
   const track=window.ScrollTrigger?.getById('02c-writing');
   // Only the first 62 units of the manuscript draw marks. Do not read
   // the window after a film or studio style update just to rediscover that.
   if(track&&last==='00.0000false'&&track.animation?.time()>62)return;
-  if(track&&last==='1.00001.0000false'&&!track.progress&&scrollY<track.start-innerHeight)return;
+  if(track&&last==='1.00001.0000false'&&!track.progress&&y<track.start-height)return;
  }
  raf=requestAnimationFrame(sync)
 }
-addEventListener('scroll',queue,{passive:true});
+addEventListener('scroll',queue,{capture:true,passive:true});
 addEventListener('resize',queue);
 addEventListener('pageshow',queue);
 window.ScrollTrigger?.addEventListener('refresh',queue);

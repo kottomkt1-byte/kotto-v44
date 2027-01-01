@@ -22,7 +22,7 @@
  const fps=24, stops=[0,...views.map(view=>Number(view.dataset.stop))], last=stops.length-1;
  const clamp=gsap.utils.clamp;
  let active=false, current=0, live=false, readingPosition=null, trigger, handoff, open, words;
- let width,height, travel, stride, start, previousTall;
+ let width,height, travel, stride, start, previousTall, headerExit;
  let waiting, ticket=0, callback=0, target=-1, warmed=false;
  const held=()=>!live||!active||body.classList.contains('on-search')||document.hidden||menu.open||theatre.open;
  const shine=white=>{
@@ -329,9 +329,9 @@
   words?.kill();
   still(0);
  }
- function track(){
+ function track(self){
   if(!live||!stride)return;
-  const offset=window.scrollY-start;
+  const offset=(self?.scroll?.()??window.scrollY)-start;
   if(offset>=-height*1.2&&offset<travel+height-1)warm();
   // Keep the sticky stage aligned while the top of its section moves
   // down. Small scroll jitter must not replay the entire hinge reveal.
@@ -362,7 +362,7 @@
    returning=false;
    handoff.timeScale(1).play();
   }
-  if(!held()&&offset>travel&&section.getBoundingClientRect().bottom<topbar.offsetHeight)shine(false);
+  if(!held()&&offset>travel&&offset>headerExit)shine(false);
   const position=offset/stride;
   let index=clamp(0,last,Math.floor(position+.5));
   if(active&&Math.abs(position-current)<.535)index=current;
@@ -376,6 +376,7 @@
   // The extra sticky page is shared with the search aperture. It does
   // not change the scroll positions of any of the eight original stops.
   travel=section.offsetHeight-height*(root.classList.contains('search-live')?2:1);
+  headerExit=section.offsetHeight-topbar.offsetHeight;
   stride=travel/(last+1);
   previousTall=tall.matches;
  }

@@ -17,7 +17,7 @@ async function negative({src,width,height,k,x,y,sw,sh}){
  }finally{image.close()}
 }
 // A JPEG or WebP can be much larger than the physical display. Cut the
-// original into independently owned, unscaled bitmaps away from scrolling.
+// photograph into independently owned bitmaps away from scrolling.
 // Overlap six source pixels at each join for fractional CSS positioning.
 onmessage=async({data:blob})=>{
  if(blob.negative){
@@ -27,7 +27,8 @@ onmessage=async({data:blob})=>{
  let source;
  const parts=[];
  try{
-  source=await createImageBitmap(blob);
+  // Earlier editions send a bare Blob and use the full source size.
+  source=await (blob.options?createImageBitmap(blob.image,blob.options):createImageBitmap(blob.image||blob));
   const W=source.width,H=source.height;
   // The first band contains the complete view on most phones. The
   // lower band is retained for narrow windows and toolbar changes.

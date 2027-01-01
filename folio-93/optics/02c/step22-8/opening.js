@@ -50,7 +50,7 @@
  function onTurn(){
   if(!complete&&scrollY>=8){complete=true;reveal(125)}
  }
- window.addEventListener('scroll',onTurn,{passive:true});
+ window.addEventListener('scroll',onTurn,{capture:true,passive:true});
  function paint(time){
   lastTime=time;
   const f=1+30*time;
@@ -183,7 +183,7 @@
   onPaper=e.detail.active;
   headerMode();refresh();
  });
- const headerMode=()=>document.body.classList.toggle('on-film',!onPaper && (scrollY<24 || root.classList.contains('has-print')));
+ const headerMode=()=>document.body.classList.toggle('on-film',!onPaper && (root.classList.contains('has-print') || scrollY<24));
  window.addEventListener('scroll',headerMode,{passive:true});
  headerMode();
  if(reduced)still();

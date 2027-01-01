@@ -269,10 +269,10 @@ export async function illuminate(canvas,refresh){
  let w,h,H,X,Y,amount=0,narrow,scale,px,area,quality=1,slow=0,lastInput=0;
  let lookX=0,lookY=0,penX=-9999,penY=-9999,power=0,index=0,frame=null,timer=0;
  let tick=0,clock=0,live=false;
- function resize(swiping){
+ function resize(scrolling){
     const density=narrow?Math.min(78500,Math.max(29200,H*145)):Math.min(110000,Math.max(51200,H*228));
     amount=Math.round(density*quality*(modest?.79:1));
-    const dpr=Math.min(swiping?1.15:narrow?1.8:1.9,Math.max(devicePixelRatio,1.24),Math.sqrt((modest?1370000:2810000)*quality/(w*h)));
+    const dpr=Math.min(scrolling?1.15:narrow?1.8:1.9,Math.max(devicePixelRatio,1.24),Math.sqrt((modest?1370000:2810000)*quality/(w*h)));
     const width=Math.round(w*dpr),height=Math.round(h*dpr);
     if(canvas.width!==width||canvas.height!==height){
       canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
@@ -329,7 +329,7 @@ export async function illuminate(canvas,refresh){
    gl.uniform4f(uniforms.screen,w,h,px,scale*Math.sqrt(amount/count));
    gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
  }
- function paint(width,height,t,leave,box,point,now,ring,anchors,swiping=false){
+ function paint(width,height,t,leave,box,point,now,ring,anchors,swiping=false,scrolling=swiping){
    if(gl.isContextLost())return false;
    const [left,top,rw,rh]=box;
    const moving=frame&&(frame.t!==t||frame.leave!==leave);
@@ -340,13 +340,15 @@ export async function illuminate(canvas,refresh){
    lastInput=now;
    const lighter=slow>=9&&quality>.65;
    if(lighter){quality*=.81;slow=0}
-   const changed=w!==width||h!==height||!live||lighter||frame?.swiping!==swiping||H!==rh*height;
+   // The lighter backing can outlast a swipe. Keep the original particle
+   // density, hover response and ambient loop whenever the finger lets go.
+   const changed=w!==width||h!==height||!live||lighter||frame?.scrolling!==scrolling||H!==rh*height;
    if(changed){
      w=width;h=height;H=rh*h;X=(left+rw*.5)*w;Y=(top+rh*.5)*h;narrow=w/h<=1.1;
-     resize(swiping);
+     resize(scrolling);
    }
    if(anchors&&t<.366)gl.uniform4fv(uniforms['hooks[0]'],anchors);
-   frame={t,leave,point,ring,swiping};live=true;
+   frame={t,leave,point,ring,swiping,scrolling};live=true;
    // On 144/240 Hz panels coalesce adjacent poses. A larger scroll jump
    // or a geometry change is painted immediately to keep the lens registered.
    if(!tick||jump||changed||now-tick>=(moving?10.8:14.5))render(now);

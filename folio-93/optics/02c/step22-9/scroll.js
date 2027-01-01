@@ -38,8 +38,10 @@ export function layout(section,w,h,portrait){
   return {pane,button,img};
  });
  let backing,original,cutter;
- // The full-resolution photograph is larger than the visible room. Keep
- // all native pixels but only submit intersecting strips to the compositor.
+ // The portrait set never exceeds 2.4 viewport widths. Retain one
+ // physical pixel per displayed pixel and keep the original 9:16 crop.
+ const pixels=portrait?Math.min(3240,Math.ceil(w*2.4*devicePixelRatio/9)*9):0;
+ const options=pixels&&pixels<3240?{resizeWidth:pixels,resizeHeight:pixels/9*16,resizeQuality:'high'}:null;
  const bounds=new WeakMap();
  function expose(){
   if(!portrait||!backing)return;
@@ -54,14 +56,14 @@ export function layout(section,w,h,portrait){
  }
  function split(blob){
   return new Promise((resolve,reject)=>{
-   cutter=new Worker(new URL('../step22-8/room-worker.js',import.meta.url));
+   cutter=new Worker(new URL('../step22-8/room-worker.js?v=scroll-3',import.meta.url));
    cutter.onmessage=({data})=>data.failed?reject():resolve(data);
    cutter.onerror=e=>{e.preventDefault();reject()};
-   cutter.postMessage(blob);
+   cutter.postMessage({image:blob,options});
   }).finally(()=>{cutter?.terminate();cutter=null});
  }
  async function whole(blob){
-  const bitmap=await createImageBitmap(blob);
+  const bitmap=await (options?createImageBitmap(blob,options):createImageBitmap(blob));
   return {W:bitmap.width,H:bitmap.height,parts:[{x:0,y:0,bitmap}]};
  }
  function receive(){
@@ -89,7 +91,7 @@ export function layout(section,w,h,portrait){
   })();
   if(navigator.connection?.saveData||devicePixelRatio<1.2&&w<=1500&&!portrait)return;
   // A return swipe may otherwise synchronously decompress the 18.7MP
-  // room on the first visible frame. Keep its exact native pixels resident.
+  // room on the first visible frame. Keep the display-sized tiles resident.
   const source=media(format+'80.webp');
   const useImage=()=>{
    if(disposed)return;
@@ -104,12 +106,14 @@ export function layout(section,w,h,portrait){
    if(disposed)return;
    if(!blob)throw Error('Mirror image unavailable');
    const cut=portrait&&window.Worker&&window.OffscreenCanvas;
-   const {W,H,parts}=await (cut?split(blob).catch(()=>disposed?null:whole(blob)):whole(blob));
-   original=null;
+   const decoded=await (cut?split(blob).catch(()=>disposed?null:whole(blob)):whole(blob));
+   if(!decoded)return;
+   const {W,H,parts}=decoded;
    const batch=document.createDocumentFragment(),tiles=[];
    const lost=()=>{
+    if(disposed||backing!==tiles)return;
     backing=null;
-    for(const item of tiles)item.remove();
+    for(const item of tiles){item.remove();item.width=item.height=0}
     if(!disposed)useImage();
    };
    try{
@@ -129,7 +133,7 @@ export function layout(section,w,h,portrait){
     backing=tiles;expose();
     bg.after(batch);
    }finally{for(const part of parts)part.bitmap.close()}
-  }).catch(useImage);
+  }).catch(useImage).finally(()=>{original=null});
  }
  let current=-1,transition;
  // The whole set travels over the same solid umber backing. Each

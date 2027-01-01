@@ -198,7 +198,7 @@
   if(!body.classList.contains('on-visit'))theme.content=on?'#f3efe6':'#f2f5ee';
  }
  function render(dist){
-  if(!live||!timeline||height!==stage.offsetHeight||width!==stage.offsetWidth)return;
+  if(!live||!timeline)return;
   const released=height+3*unit;
   const t=dist<height?dist/height:dist<released?1+(dist-height)/unit:4+(dist-released)/height;
   const visible=t>0&&t<5;
@@ -252,7 +252,8 @@
   const position=timeline.time(),turn=width!==stage.offsetWidth,oldUnit=unit;
   compose();
   trigger.refresh();
-  if(position>0&&position<4&&(turn||Math.abs(oldUnit-unit)>2))restoreStep(position);
+  // Moving browser chrome changes the aperture, not the reader's scroll.
+  if(position>0&&position<4&&(turn||(!root.classList.contains('fixed-travel')&&Math.abs(oldUnit-unit)>2)))restoreStep(position);
   else render(trigger.progress*distance);
  });
  function start(){
