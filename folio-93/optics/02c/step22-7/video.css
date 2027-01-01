@@ -1,0 +1,80 @@
+/* Keep the exact same aperture, crop, film resolution and optical overlay. */
+.p-lens .p-motion {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:var(--framing,50%) center;visibility:hidden;pointer-events:none
+}
+.p-buffered .p-motion{visibility:visible}
+.p-buffered #paris{opacity:0}
+.visit-live #marketing .cinema208{contain:paint}
+.visit-live #marketing .cinema208 .rush211,
+.visit-live #marketing .cinema208 .plate212 {backface-visibility:hidden}
+
+.w-join.p-hold-end .p-end{visibility:visible}
+
+/* The two sticky sections overlap by one viewport. The compositor can
+   scroll past their shared edge before the next ScrollTrigger update.
+   Hold the outgoing surface behind the room during that frame. Neither
+   section height nor the coordinates of the two timelines change. */
+@media screen {
+ .mirrors-live.writing-live #writing .w-reader{margin-bottom:calc(-100dvh - 2px)}
+}
+
+/* The open aperture has equal and opposite translations on phones.
+   Keep the moving polygon until the reveal has actually ended. */
+@media screen and (max-aspect-ratio:9/10) {
+ .writing-live #writing .p-screen :is(.p-rim,.p-window){transform:translate3d(0,0,0)!important}
+ .writing-live #writing .p-live .p-lens{contain:paint}
+}
+@media screen {
+ .writing-live #writing .w-reader:is([data-spread="1"],[data-spread="2"],[data-spread="3"]) .w-join:not(:fullscreen){opacity:0!important}
+ .writing-live #writing .w-reader:is([data-spread="2"],[data-spread="3"]) .f-layout,
+ .writing-live #writing .w-reader[data-spread="3"] .f-campaign {visibility:hidden}
+ .writing-live #writing .folio16[data-frame="1"] :is(.f-plate,.f-vector),
+ .writing-live #writing .folio16:is([data-frame="0"],[data-frame="1"]) :is(.f-contact img,.f-still img),
+ .writing-live .w-join.p-fold :is(.p-projection,.p-binding){will-change:transform}
+ .writing-live #writing .p-buffered .p-lens{contain:paint}
+}
+
+@media screen and (max-aspect-ratio:9/10) {
+ #channels .salon .showcase .set>picture {will-change:transform;isolation:isolate}
+ #channels .salon .showcase .set>picture canvas {will-change:transform;backface-visibility:hidden}
+}
+
+/* Isolate the film from the progress bar, epigraph and typography. Leave
+   the original film's alpha, crop, frame dimensions and colour untouched. */
+@media screen{
+ .writing-live .p-buffered .p-motion{will-change:transform}
+ .search-live #search .search-iris picture{will-change:transform}
+ .search-live #search .search-iris{will-change:opacity,clip-path}
+ .search-live #search .search-plate{contain:paint}
+ .writing-live #writing .w-leaf.w-current .w-jacket{will-change:transform}
+ .writing-live #writing .w-leaf.w-current .w-prints{will-change:opacity}
+ .writing-live .p-buffered .p-start,.writing-live .p-buffered .p-cue,
+ .writing-live .p-settled .p-start{visibility:hidden}
+ .writing-live .p-screen .p-controls{contain:layout style}
+ .writing-live .p-screen :is(.p-light,.p-shade){will-change:opacity}
+ .writing-live .p-screen #showtitle :is(span,strong){will-change:opacity,transform}
+ .writing-live #writing .p-fold .p-binding{will-change:opacity,transform}
+ .writing-live .p-screen:not(.p-settled) .p-track i{will-change:transform}
+ .writing-live #writing .p-fold :is(.p-rim,.p-window){will-change:transform}
+ .writing-live .w-join.p-fold .p-pledge{will-change:transform,opacity}
+ .writing-live .w-join.p-fold .p-mask{will-change:clip-path}
+ .writing-live #writing .f-page,.writing-live #writing .f-doors{contain:paint}
+ .writing-live #writing .f-layout .f-print:after{will-change:opacity}
+ .writing-live #writing .f-doors{will-change:opacity}
+ .writing-live #writing .folio16[data-frame="0"] :is(.f-still,.f-campaign),
+ .writing-live #writing .folio16[data-frame="1"] :is(.f-contact,.f-campaign){will-change:clip-path}
+ .writing-live #writing .folio16:is([data-frame="0"],[data-frame="1"]) .f-portrait{will-change:transform,opacity}
+ .writing-live #writing .folio16:is([data-frame="2"],[data-frame="3"]) .f-door{contain:paint;will-change:clip-path}
+ .writing-live #writing .folio16:is([data-frame="2"],[data-frame="3"]) .f-door i{will-change:opacity}
+}
+
+@media screen and (max-aspect-ratio:9/10){
+ #channels .showcase .room-matte{
+  position:absolute;inset:0;contain:paint;isolation:isolate;
+  mask-image:linear-gradient(#0000,#000 18%,#000 97%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  mask-composite:intersect;mask-repeat:no-repeat
+ }
+ #channels .showcase .room-matte .set{mask:none}
+}
+
