@@ -1,0 +1,635 @@
+// The rim was measured at 1/64-width intervals on frame 34 of the portrait master.
+const rim=[683,672,661,648,636,624,614,597,585,571,558,545,533,523,513,504,
+ 495,487,479,472,465,459,453,448,442,437,433,428,424,421,417,414,411,
+ 408,406,404,402,401,400,398,397,396,396,396,396,397,398,399,400,401,
+ 403,405,406,408,410,414,417,420,425,428,434,438,444,449,455];
+// Keep the final arch for five more scroll units. No change to the master
+// or the film-to-frame mapping, including direct playback and reverse seeks.
+export const filmEnd=205;
+const first=85,focus=97,release=102,screen=115;
+const fps=24,reflection=34/fps;
+const clamp=x=>Math.min(1,Math.max(0,x));
+
+// Re-evaluate object-fit:cover in the actual sticky area, including browser chrome.
+function aperture(stage,phone){
+ const {clientWidth:w,clientHeight:h}=stage;
+ const px=n=>Math.round(n*devicePixelRatio)/devicePixelRatio;
+ if(!phone){
+  // Keep the paper boundary between the first two words on both lines.
+  const factor=Math.min(1,h/w*1.797);
+  const edge=8.35+17.2*factor;
+  return {
+   x:px(w*.16),y:0,
+   masks:['ellipse(38% 68% at 143% 50%)','ellipse(63% 91.6% at '+(edge+63)+'% 45.5%)','ellipse(112% 120% at 96% 52%)']
+  };
+ }
+ const s=Math.max(w/1080,h/1920);
+ const dx=(w-1080*s)/2,dy=(h-1920*s)/2;
+ const y=px(Math.max(h*.1575,h*.36-(396*s+dy)));
+ const contour=()=>{
+  const points=rim.map((v,i)=>{
+   const x=(i/64*1080*s+dx)*100/w;
+   const top=(y+(v+2)*s+dy)*100/h;
+   return x.toFixed(4)+'% '+top.toFixed(4)+'%';
+  });
+  return 'polygon('+points.join(',')+',100% 200%,0% 200%)';
+ };
+ return {x:0,y,contour:contour()};
+}
+
+export function compose(tl,stage,phone){
+ let geo=aperture(stage,phone);
+ // References are shared by all three keyframes, refreshed only on resize.
+ tl.addLabel('letter',80).addLabel('open',first).addLabel('reflection',focus)
+  .addLabel('release',release).addLabel('cinema',screen)
+  .from('.w-colophon',{autoAlpha:0,duration:4.5},63)
+  .from('.p-head .p-chapter',{opacity:0,duration:3.3},63.6)
+  .from('.p-head p',{opacity:0,y:22,duration:3.6},63.6)
+  .from('.p-pledge',{opacity:0,y:22,duration:5.8},66.7)
+  .to('.p-binding',{xPercent:phone?0:-12,yPercent:phone?-15:0,opacity:0,duration:10.2},'open+=.96')
+  .to('.p-projection',{xPercent:phone?-8:-23,yPercent:phone?-16:0,opacity:.75,duration:15.12},'open')
+  .to('.p-head',{opacity:0,yPercent:-21,duration:7.56},'open')
+  .to('.p-pledge',{y:()=>-(phone? .2035:.142)*stage.clientHeight,scale:phone?1:1.37,
+   transformOrigin:'0% 50%','--a':phone?0:.53,'--b':phone?0:.245,duration:12},'open')
+  .set('.p-lens',{x:()=>geo.x,y:()=>geo.y},0);
+ // Translate the fixed contour and compensate its contents. Keep all 65
+ // measured points, without recalculating an inherited polygon every frame.
+ if(phone){
+  tl.set('.p-rim',{'--lens-edge':()=>geo.contour,yPercent:85},0)
+   .set('.p-window',{yPercent:-85},0)
+   .to('.p-rim',{yPercent:0,duration:12},'open')
+   .to('.p-window',{yPercent:0,duration:12},'open')
+   .to('.p-rim',{yPercent:-85,duration:13},'release')
+   .to('.p-window',{yPercent:85,duration:13},'release');
+ }else{
+  tl.fromTo('.p-mask',{clipPath:()=>geo.masks[0]},{clipPath:()=>geo.masks[1],duration:12},'open')
+   .to('.p-mask',{clipPath:()=>geo.masks[2],duration:13},'release');
+ }
+ tl.to('.p-lens',{x:0,y:0,duration:8.4,ease:'power1.inOut'},'release')
+  .to('.p-pledge',{opacity:0,y:()=>-(phone? .25:.2)*stage.clientHeight,duration:7.08},'release')
+  .set('.w-colophon',{visibility:'hidden'},'cinema')
+  .set('.w-join',{autoAlpha:1},filmEnd);
+ const measure=()=>{geo=aperture(stage,phone)};
+ ScrollTrigger.addEventListener('refreshInit',measure);
+ return ()=>ScrollTrigger.removeEventListener('refreshInit',measure);
+}
+
+export function createFilm(section,tall){
+ const shell=section.querySelector('.w-join');
+ const find=s=>shell.querySelector(s);
+ const video=find('#paris'),link=find('.p-original'),surface=find('.p-surface');
+ const menu=document.getElementById('navigation'),toggle=find('.p-toggle'),wide=find('.p-wide');
+ const range=find('input'),line=find('.p-track i'),shade=find('.p-shade');
+ const inverse=section.querySelector('.p-letter').cloneNode(true);
+ inverse.classList.add('p-reverse');
+ inverse.setAttribute('aria-hidden','true');
+ const windowPlane=document.createElement('div');
+ windowPlane.className='p-plane p-window';
+ windowPlane.append(find('.p-lens'),inverse);
+ find('.p-mask').append(windowPlane);
+ if(!window.gsap||!window.ScrollTrigger){
+  link.href=tall.matches?video.dataset.tall:video.dataset.wide;
+  return;
+ }
+ const heading=gsap.timeline({paused:true,defaults:{ease:'power2.out'}})
+  .fromTo(find('.p-light'),{opacity:0},{opacity:1,duration:.8},0)
+  .fromTo([...shell.querySelectorAll('.p-chapter,#showtitle span,#showtitle strong')],
+    {opacity:0,yPercent:35},{opacity:1,yPercent:0,stagger:.08,duration:.74},.07);
+ let covered=false,live=false,visible=false,ended=true,playingZone=false,wantsPlay=false;
+ let frameHandle=0,sequence=0,scrubTime=0,hasIntro=false,pendingTime=0;
+ let loading=false,pausedByUser=false,clock=0,previewing=false;
+ // Positions follow the actual cuts in both 24 fps masters. The extra
+ // distance belongs to the film only, keeping the letter and lens registered.
+ const shots=['lens','gold','portrait','macro','window'];
+ const cuts=[[115,34],[125,42],[141,90],[167,200],[175,212],[186,250],[198,299]];
+ const plates=[...shell.querySelectorAll('.p-cue')];
+ const imageStage=find('.p-lens');
+ const shotAt=t=>t<42/fps?0:t<90/fps?1:t<200/fps?2:t<250/fps?3:4;
+ function frameAt(pos){
+  for(let i=1;i<cuts.length;i++){
+   const [b,y]=cuts[i], [a,x]=cuts[i-1];
+   if(pos<b)return Math.floor(x+(pos-a)*(y-x)/(b-a));
+  }
+  return 299;
+ }
+ let lastPos=null,idle=0,following=false,queued=-1;
+ let handoff=null;
+ // Use the same bytes for the full-resolution scroll surface and the player.
+ // Only the player owns timed playback, pause, replay and native fullscreen.
+ const plane=document.createElement('canvas');
+ plane.className='p-motion';
+ plane.setAttribute('aria-hidden','true');
+ const sink=plane.getContext('bitmaprenderer');
+ video.after(plane);
+ let canBuffer=!!(sink&&window.Worker&&window.VideoDecoder&&window.VideoFrame?.prototype.copyTo&&window.createImageBitmap)
+   &&!new URLSearchParams(location.search).has('native');
+ let pathLoaded='',blob=null,objectURL='',downloading=null,reader=null;
+ let aim=-1,shown=-1,turn=0,lastDir=0,expiry=0,guard=0,seekTimer=0,nextSeek=0;
+ const showing=()=>shell.classList.contains('p-buffered');
+ function asleep(){
+  clearTimeout(guard);guard=0;clearTimeout(expiry);
+  reader?.terminate();reader=null;
+ }
+ function releasePlane(){
+  turn++;aim=shown=-1;lastDir=0;
+  shell.classList.remove('p-buffered');
+  clearTimeout(guard);guard=0;
+  clearTimeout(expiry);
+  if(reader)expiry=setTimeout(asleep,3500);
+ }
+ function abandon(){
+  canBuffer=false;
+  asleep();
+  if(following)resolveSeek();
+  else if(previewing)scrub();
+ }
+ function stopBuffer(){
+  clearTimeout(seekTimer);nextSeek=0;
+  downloading?.abort();downloading=null;
+  asleep();releasePlane();
+  if(objectURL)URL.revokeObjectURL(objectURL);
+  objectURL='';blob=null;pathLoaded='';
+ }
+ function setMedia(path){
+  stopBuffer();
+  pathLoaded=path;
+  if(video.hasAttribute('src'))video.removeAttribute('src');
+  if(!canBuffer||navigator.connection?.saveData||!live){
+   video.src=path;return;
+  }
+  const fetcher=downloading=new AbortController();
+  fetch(path,{signal:fetcher.signal}).then(r=>{
+   if(!r.ok)throw Error('film unavailable');
+   return r.blob();
+  }).then(file=>{
+   if(fetcher!==downloading)return;
+   downloading=null;
+   blob=file;
+   objectURL=URL.createObjectURL(file);
+   video.src=objectURL;
+   if(live&&visible&&!covered&&!wantsPlay&&!ended&&aim!==-1)send(aim);
+  }).catch(()=>{
+   if(fetcher!==downloading)return;
+   downloading=null;canBuffer=false;
+   video.src=path;
+  });
+ }
+ function send(n){
+  if(!canBuffer||!blob||document.hidden||covered)return;
+  clearTimeout(expiry);
+  try{
+   const message={n,rev:turn,displayed:shown};
+   if(!reader){
+    const task=reader=new Worker(new URL('./paris-worker.js',import.meta.url));
+    message.blob=blob;message.format=tall.matches?'Mobile':'PC';
+    task.onerror=e=>{e.preventDefault();if(reader===task)abandon()};
+    task.onmessage=({data})=>{
+     if(reader!==task){data.raster?.close();return}
+     if(data.fallback){abandon();return}
+     const {n,raster,rev}=data;
+     // Frame zero is intentionally warmed off screen. It is already
+     // proof of a working decoder, even while the letter covers the lens.
+     clearTimeout(guard);guard=0;
+     const valid=live&&visible&&!covered&&!ended&&!wantsPlay&&rev===turn&&aim>=0&&
+       (following||previewing)&&
+       (shown<0||Math.abs(n-aim)<Math.abs(shown-aim))&&Math.abs(n-aim)<=16;
+     if(valid){
+      try{
+       if(plane.width!==raster.width||plane.height!==raster.height){
+        plane.width=raster.width;plane.height=raster.height;
+       }
+       sink.transferFromImageBitmap(raster);
+       shown=n;plane.dataset.n=n;
+       shell.classList.remove('p-hold-end');
+       shell.classList.add('p-buffered','p-decoded');
+       frameCrop(n/fps);
+       clearTimeout(guard);guard=0;
+      }catch{abandon();return}
+     }else raster.close();
+     // A stale message must not be resubmitted after a reversal.
+     task.postMessage({ack:true,displayed:valid?shown:n});
+    };
+   }
+   reader.postMessage(message);
+   if(!guard&&shown<0&&(following||previewing))guard=setTimeout(abandon,2000);
+   if(!following&&!previewing)expiry=setTimeout(()=>{if(!showing()){asleep();aim=-1}},10000);
+  }catch{abandon()}
+ }
+ function buffer(t){
+  if(!canBuffer||!pathLoaded)return false;
+  const n=Math.max(0,Math.min(299,Math.floor(t*fps+.001)));
+  if(n!==aim||blob&&!reader){
+   const d=Math.sign(n-aim);
+   if(lastDir!==d)turn++;
+   lastDir=d;aim=n;
+   send(n);
+  }
+  return true;
+ }
+ function scrubNative(t){
+  if(video.readyState<1||video.seeking||Math.abs(video.currentTime-t)<=.5/fps)return;
+  const now=performance.now();
+  clearTimeout(seekTimer);
+  if(nextSeek>now){
+   seekTimer=setTimeout(()=>{if(following)resolveSeek();else if(previewing)scrub()},nextSeek-now+1);
+   return;
+  }
+  nextSeek=now+72;
+  seek(t);
+ }
+ function frameCrop(t){
+  if(!tall.matches)return;
+  const pan=clamp((t-8)/1.08);
+  const x=t<3.75?50:100-50*pan*pan*(3-2*pan);
+  const pos=x.toFixed(2)+'%';
+  if(imageStage.style.getPropertyValue('--framing')!==pos)imageStage.style.setProperty('--framing',pos);
+ }
+
+ function releaseScroll(){
+  clearTimeout(seekTimer);
+  handoff=null;
+  clearTimeout(idle);
+  following=false;
+  queued=-1;
+ }
+ function fallback(i){
+  if(shell.dataset.cue!==shots[i])shell.dataset.cue=shots[i];
+  if(showing()||shell.classList.contains('p-decoded'))return;
+  const img=plates[i-1]?.querySelector('img');
+  if(img&&(!img.complete||!img.naturalWidth)){
+   if(img.loading==='lazy')img.loading='eager';
+   if(!img.dataset.queued){
+    img.dataset.queued='1';
+    img.decode().then(()=>{
+     delete img.dataset.queued;
+     if(shell.dataset.cue===shots[i]&&img.naturalWidth)fallback(i);
+    }).catch(()=>{});
+   }
+   return;
+  }
+  plates.forEach((el,k)=>{const hide=k!==i-1;if(el.hidden!==hide)el.hidden=hide});
+ }
+ function paintFrame(t){
+  if(aim>=0||showing())releasePlane();
+  shell.classList.remove('p-hold-end');
+  const i=shotAt(t);
+  fallback(i);
+  shell.classList.add('p-decoded');
+  showTime(t);
+ }
+ function resolveSeek(){
+  if(!following||!playingZone||ended||queued<0)return;
+  if(buffer(queued))return;
+  if(video.readyState>=2&&!video.seeking){
+   shell.classList.add('p-decoded');
+   if(showing())releasePlane();
+   if(shotAt(video.currentTime)===shotAt(queued))shell.classList.remove('p-hold-end');
+   frameCrop(video.currentTime);
+  }
+  scrubNative(queued);
+ }
+ function follow(pos){
+  if(lastPos!==null&&Math.abs(lastPos-pos)<.001)return;
+  const entering=!playingZone;
+  const previous=lastPos;
+  const f=frameAt(pos);
+  const direct=entering&&!hasIntro&&pos<125;
+  let time=direct?0:f===299?duration():(f+.01)/fps;
+  lastPos=pos;
+  // A slight reverse wheel tick or the rebound of a finger must not
+  // rewind a film that has been playing for several seconds on its own.
+  if(entering)handoff=null;
+  if(!entering&&!following&&(wantsPlay||ended||pausedByUser)&&clock>time){
+   if(!handoff)handoff={pos:previous??pos,waiting:true};
+   if(handoff.waiting){
+    handoff.pos=Math.max(handoff.pos,pos);
+    const slack=Math.min(2.6,(handoff.pos-screen)*.44);
+    if(pos>handoff.pos-slack)return;
+    handoff={pos:handoff.pos-slack,time:clock};
+   }
+  }
+  if(handoff?.waiting)handoff=null;
+  if(handoff){
+   const a=handoff;
+   // Meet the original registration at both ends of the scrub range.
+   const q=pos<a.pos?(a.pos-pos)/Math.max(.001,a.pos-screen)
+     :(pos-a.pos)/Math.max(.001,198-a.pos);
+   const target=pos<a.pos?reflection:duration();
+   time=a.time+(target-a.time)*clamp(q);
+   if(pos>=198)handoff=null;
+  }
+  if(entering||!following){
+   pause();
+   playingZone=true;
+   wantsPlay=false;
+   following=true;
+   if(!video.error&&visible&&!navigator.connection?.saveData)load(time);
+  }
+  const i=shotAt(time);
+  // Keep the last complete exposure visible until its replacement is ready.
+  fallback(i);
+  const wasEnded=ended;
+  if(wasEnded&&playingZone&&shell.classList.contains('p-settled')&&time<duration())shell.classList.add('p-hold-end');
+  ended=time>=duration();
+  if(entering||wasEnded!==ended)state();
+  showTime(time);
+  queued=pendingTime=ended?duration()-1/fps:time;
+  if(ended){
+   clearTimeout(seekTimer);
+   if(!wasEnded||showing())releasePlane();
+  }else resolveSeek();
+  clearTimeout(idle);
+  if(ended||pausedByUser||navigator.connection?.saveData||video.error)return;
+  idle=setTimeout(()=>{
+   if(!following||!live||!playingZone||covered||pausedByUser||ended)return;
+   const time=queued;
+   releaseScroll();
+   wantsPlay=true;
+   if(Math.abs(time-video.currentTime)>.5/fps)seek(time);
+   sync();
+  },280);
+ }
+
+ const canPlay=()=>!covered&&playingZone&&(visible||document.fullscreenElement===shell)&&!menu.open&&!document.hidden;
+ const source=()=>tall.matches?video.dataset.tall:video.dataset.wide;
+ const duration=()=>Number.isFinite(video.duration)?video.duration:12.5;
+ const showTime=t=>{
+  clock=t;
+  const total=duration();
+  const progress=clamp(t/total);
+  if(!range.matches(':active'))range.value=String(t);
+  line.style.transform='scaleX('+progress+')';
+  range.setAttribute('aria-valuetext',t.toFixed(1)+'초 / '+total.toFixed(1)+'초');
+  if(!showing()&&(!following||!shell.classList.contains('p-decoded')))frameCrop(t);
+  const cue=live?clamp((t-11.05)/.78):Number(ended);
+  heading.progress(cue);
+  shade.style.opacity=playingZone?1-cue:0;
+ };
+ function state(){
+  const playing=!video.paused&&!ended;
+  const label=ended?'브랜드 필름 다시 재생':playing?'브랜드 필름 일시 정지':'브랜드 필름 재생';
+  toggle.setAttribute('aria-label',label);
+  surface.setAttribute('aria-label',label);
+  shell.classList.toggle('p-playing',playing);
+  shell.classList.toggle('p-settled',ended);
+  shell.classList.toggle('p-screen',playingZone);
+  shell.classList.toggle('p-fold',live&&!playingZone);
+  document.body.classList.toggle('p-running',!covered&&playingZone&&!ended&&visible);
+  if(ended&&find('.p-controls').contains(document.activeElement))surface.focus({preventScroll:true});
+ }
+ function stopTick(){
+  if(!frameHandle)return;
+  if(video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameHandle);
+  else cancelAnimationFrame(frameHandle);
+  frameHandle=0;
+ }
+ function tick(){
+  if(frameHandle||video.paused||!canPlay())return;
+  const draw=(now,frame)=>{
+   frameHandle=0;
+   if(!canPlay()||video.paused)return;
+   if(!video.seeking)paintFrame(frame?.mediaTime??video.currentTime);
+   tick();
+  };
+  frameHandle=video.requestVideoFrameCallback?video.requestVideoFrameCallback(draw):requestAnimationFrame(draw);
+ }
+ function pause(){
+  sequence++;
+  loading=false;
+  stopTick();
+  video.pause();
+ }
+ function load(time){
+  const path=source();
+  link.href=path;
+  if(pathLoaded===path&&!video.error)return false;
+  pause();
+  shell.classList.remove('p-decoded','p-failed');
+  video.muted=true;
+  pendingTime=time;
+  video.preload='auto';
+  setMedia(path);
+  return true;
+ }
+ function seek(t){
+  pendingTime=t;
+  if(video.readyState>=1&&Math.abs(t-video.currentTime)>.001)video.currentTime=t;
+ }
+ function resume(){
+  if(!wantsPlay||!canPlay()||loading||!video.paused||ended)return;
+  load(pendingTime);
+  if(downloading)return;
+  const id=++sequence;
+  loading=true;
+  video.play().catch(()=>{
+   if(id!==sequence)return;
+   wantsPlay=false;
+   // Low power mode and autoplay policies leave a real play button available.
+   state();
+  }).finally(()=>{if(sequence===id)loading=false});
+ }
+ function sync(){
+  if(!canPlay()){
+   pause();
+   if(reader&&(!visible||document.hidden)){
+    clearTimeout(expiry);expiry=setTimeout(asleep,1500);
+   }
+  }
+  else resume();
+  state();
+ }
+ function toggleFilm(){
+  const land=following?queued:-1;
+  releaseScroll();
+  if(land>=0&&!ended)seek(land);
+  if(!playingZone)return;
+  if(!video.paused&&!ended){
+   wantsPlay=false;pausedByUser=true;pause();
+  }else{
+   if(ended||video.error){load(0);seek(0);showTime(0)}
+   ended=false;wantsPlay=true;pausedByUser=false;
+   resume();
+  }
+  state();
+ }
+ // Only seek one frame at a time. The video continues from the matching
+ // reflection when the lens fills the viewport. A direct film link starts at zero.
+ function scrub(){
+  if(!playingZone&&!buffer(scrubTime))scrubNative(scrubTime);
+ }
+ function update(t){
+  if(!live)return;
+  // A fragment can land before the first observer callback. During a
+  // refresh this playhead can also be transiently active off screen.
+  if(t>0&&t<=filmEnd&&!visible)measureVisibility();
+  if(t>32&&t<screen&&visible&&pathLoaded!==source()&&!navigator.connection?.saveData){
+   load(0);
+   for(const i of [find('.p-lens img'),find('.p-end img')])if(i){i.loading='eager';i.decode().catch(()=>{})}
+   if(canBuffer&&t<first)buffer(0);
+  }
+  if(t<screen){
+   shell.classList.remove('p-hold-end');
+   if(playingZone){releaseScroll();lastPos=null;fallback(0)}
+   if(playingZone){
+    pause();
+    wantsPlay=pausedByUser=playingZone=ended=false;
+    state();
+    showTime(0);
+   }
+   if(t>60&&t<first&&visible&&blob&&!reader&&aim<0)buffer(0);
+   hasIntro=t>=first;
+   scrubTime=Math.round(34*clamp((t-first)/(focus-first)))/fps;
+   previewing=hasIntro&&t<focus-.2&&!video.error;
+   if(visible&&previewing&&!navigator.connection?.saveData){
+    if(pathLoaded!==source())load(scrubTime);
+    scrub();
+    if(!canBuffer&&video.readyState>=2&&!video.seeking)shell.classList.add('p-decoded');
+   }else{
+    if(showing()||aim>0||aim===0&&t<30)releasePlane();
+    shell.classList.remove('p-decoded');
+   }
+   return;
+  }
+  follow(t);
+ }
+ function configure(enabled){
+  if(live===enabled&&shell.classList.contains('p-live'))return;
+  pause();
+  releaseScroll();lastPos=null;fallback(0);
+  if(!enabled||pathLoaded!==source())stopBuffer();
+  shell.classList.remove('p-hold-end');
+  live=enabled;
+  wantsPlay=pausedByUser=hasIntro=false;
+  ended=playingZone=!live;
+  shell.classList.add('p-live');
+  shell.classList.remove('p-decoded');
+  state();
+  showTime(ended?duration():0);
+ }
+ video.addEventListener('loadedmetadata',()=>{
+  range.max=String(duration());
+  if(!canBuffer||(!following&&playingZone&&!ended))seek(playingZone?pendingTime:scrubTime);
+  if(wantsPlay)resume();
+ });
+ video.addEventListener('seeked',()=>{
+  if(!playingZone){
+   if(previewing&&!canBuffer&&video.readyState>=2){
+    releasePlane();shell.classList.add('p-decoded');scrub();
+   }
+   return;
+  }
+  if(following){resolveSeek();return}
+  if(!ended&&!video.seeking&&(!wantsPlay||!video.requestVideoFrameCallback))paintFrame(video.currentTime);
+ });
+ video.addEventListener('playing',()=>{
+  if(!canPlay()||!wantsPlay){pause();return}
+  if(!video.seeking&&(!showing()||!video.requestVideoFrameCallback))paintFrame(video.currentTime);
+  state();tick();
+ });
+ video.addEventListener('pause',()=>{stopTick();state()});
+ video.addEventListener('ended',()=>{
+  if(!playingZone||following||!video.ended)return;
+  stopTick();
+  fallback(4);
+  wantsPlay=false;ended=true;
+  showTime(duration());state();
+ });
+ video.addEventListener('error',()=>{
+  releasePlane();wantsPlay=false;pause();
+  if(playingZone){
+   ended=true;
+   showTime(duration());
+  }
+  shell.classList.remove('p-decoded');
+  shell.classList.add('p-failed');
+  state();
+ });
+ range.addEventListener('input',()=>{
+  releaseScroll();
+  const t=range.valueAsNumber;
+  if(ended){ended=false;state()}
+  load(t);seek(t);showTime(t);
+ });
+ find('.p-restart').addEventListener('click',replay);
+ toggle.addEventListener('click',toggleFilm);
+ surface.addEventListener('click',toggleFilm);
+ wide.hidden=!(shell.requestFullscreen||video.webkitEnterFullscreen);
+ wide.addEventListener('click',async()=>{
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else if(shell.requestFullscreen)await shell.requestFullscreen();
+   else video.webkitEnterFullscreen();
+  }catch{if(video.webkitEnterFullscreen)video.webkitEnterFullscreen()}
+ });
+ document.addEventListener('fullscreenchange',()=>{
+  const on=document.fullscreenElement===shell;
+  wide.classList.toggle('p-exit',on);
+  wide.setAttribute('aria-label',on?'전체 화면 종료':'전체 화면');
+ });
+ function measureVisibility(){
+  const rect=shell.getBoundingClientRect();
+  const height=Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0);
+  visible=height>0&&height>=Math.min(innerHeight,shell.offsetHeight)*.49;
+  sync();
+ }
+ new IntersectionObserver(measureVisibility,{threshold:[0,.5]}).observe(shell);
+ new MutationObserver(sync).observe(menu,{attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&aim>=0&&!wantsPlay)send(aim);
+  sync();
+ });
+ window.addEventListener('pagehide',pause);
+ window.addEventListener('pageshow',sync);
+ tall.addEventListener('change',()=>{
+  link.href=source();
+  if(live||!video.hasAttribute('src'))return;
+  const t=playingZone?video.currentTime:scrubTime;
+  load(t);
+  if(!ended&&!pausedByUser)resume();
+ });
+ function snapshot(){
+  return playingZone?{time:clock,wantsPlay:wantsPlay||(following&&!pausedByUser&&!ended),ended}:null;
+ }
+ function restore(saved){
+  if(!playingZone)return;
+  pause();
+  releaseScroll();
+  ended=saved.ended;
+  fallback(shotAt(saved.time));
+  wantsPlay=saved.wantsPlay;
+  pausedByUser=!ended&&!wantsPlay;
+  load(saved.time);
+  seek(saved.time);
+  showTime(saved.time);
+  sync();
+ }
+ // The reader stays on screen while its next spread covers the film.
+ // An intersection observer alone cannot tell when this surface is hidden.
+ function cover(value){
+  if(covered===value)return;
+  if(value&&live){
+   releaseScroll();
+   releasePlane();lastPos=filmEnd;
+   playingZone=ended=true;
+   pausedByUser=wantsPlay=false;
+   fallback(4);
+   showTime(duration());
+  }
+  covered=value;
+  shell.inert=value;
+  sync();
+ }
+ function replay(){
+  shell.classList.remove('p-hold-end');
+  if(!playingZone)return;
+  pause();
+  releaseScroll();
+  ended=pausedByUser=false;
+  fallback(0);
+  releasePlane();shell.classList.remove("p-decoded");
+  wantsPlay=true;
+  load(0);seek(0);showTime(0);
+  measureVisibility();
+ }
+ return {configure,update,snapshot,restore,measureVisibility,cover,replay};
+}

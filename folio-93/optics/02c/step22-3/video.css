@@ -1,0 +1,12 @@
+/* Keep the exact same aperture, crop, film resolution and optical overlay. */
+.p-lens .p-motion {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:var(--framing,50%) center;visibility:hidden;pointer-events:none
+}
+.p-buffered .p-motion{visibility:visible}
+.p-buffered #paris{opacity:0}
+.visit-live #marketing .cinema208{contain:paint}
+.visit-live #marketing .cinema208 .rush211,
+.visit-live #marketing .cinema208 .plate212 {backface-visibility:hidden}
+
+.w-join.p-hold-end .p-end{visibility:visible}
