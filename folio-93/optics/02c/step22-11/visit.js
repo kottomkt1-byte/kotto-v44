@@ -3,6 +3,7 @@
 (()=>{
 'use strict';
 const baseURL=document.currentScript.src;
+const clips=new URL('../step22-12/',baseURL);
 const root=document.documentElement,body=document.body,el=s=>document.querySelector(s);
 const section=el('#marketing'),optical=el('#optical'),stage=el('.visit-stage'),paper=el('.folio208');
 const film=el('.cinema208'),screen=el('.rush211'),poster=film.querySelector('img'),lens=el('.visit-reel');
@@ -35,6 +36,21 @@ gsap.registerPlugin(ScrollTrigger);
 // than before, without lengthening the page or moving the following search.
 const frames=[[-.04,0],[.04,8],[.131,16],[.262,48],[.392,76],[.522,96],
  [.55,103],[.652,168],[.717,205],[.796,278],[.879,334],[.978,383]];
+// End frame (exclusive), exposures per original frame. The build reads
+// this table too. Keep the two real edits at 48 and 289 as hard cuts.
+const exposures=[[16,10],[47,4],[48,1],[76,5],[96,6],[103,4],[205,2],[278,1],[288,2],[289,1],[383,2]];
+const first=[0],times=[];
+for(const [end,count] of exposures){
+ for(let n=first.length-1;n<end;n++){
+  for(let j=0;j<count;j++)times.push(n+j/count);
+  first.push(times.length);
+ }
+}
+times.push(383);
+function sampleAt(n){
+ const i=Math.floor(n);
+ return i>=383?first[383]:first[i]+Math.round((n-i)*(first[i+1]-first[i]));
+}
 function position(t){
  for(let i=1;i<frames.length;i++){
   const [a,x]=frames[i-1],[b,y]=frames[i];
@@ -76,10 +92,11 @@ function still(i){
  film.classList.remove('inked','running');paper.classList.remove('layered212');
  typography?.progress(1);
 }
-function commit(n,decoder){
+function commit(sample,decoder){
  // Commit the caption, shading, and image in the same paint, only when
  // the corresponding frame is on screen. Never show the next poster first.
- shown=n;
+ shown=sample;
+ const n=times[sample];
  const i=pageFor(n);
  chapter(i);
  clearToolbar(n);
@@ -88,7 +105,8 @@ function commit(n,decoder){
  film.classList.toggle('inked',layered(i));
  paper.classList.toggle('layered212',layered(i));
  if(film.dataset.decoder!==decoder)film.dataset.decoder=decoder;
- film.dataset.frame=n;
+ film.dataset.sample=sample;
+ film.dataset.frame=Math.round(n);
  if(lastTime===1)section.dataset.visit='lens';
 }
 const sink=window.createImageBitmap&&screen.getContext('bitmaprenderer',{alpha:false});
@@ -122,7 +140,7 @@ function fit(){
  const x=Math.max(1,Math.min(1.072,factor)),y=Math.max(1,Math.min(1.16,1/factor));
  Object.assign(screen.style,{width:x*100+'%',height:y*100+'%',left:50*(1-x)+'%',top:70*(1-y)+'%'});
  captionLift=Math.max(0,(window.v44Viewport?.cover||0)-.04*height);
- clearToolbar(shown);
+ clearToolbar(times[shown]??0);
  if(profile&&profile!==name)release();
  profile=name;
 }
@@ -147,7 +165,7 @@ function showBitmap(image,n,mode){
  else {ctx.drawImage(image,0,0);image.close()}
  commit(n,mode)
 }
-// A browser without WebCodecs seeks the very same all-keyframe track.
+// A browser without WebCodecs seeks the same short-GOP track.
 // Consume one completed seek at a time, without queuing intermediate events.
 function nativeSeek(){
  if(!video||video.readyState<1||video.seeking||seeking>=0||blocked()||goal<0||goal===shown)return;
@@ -182,14 +200,14 @@ function useNative(){
   failed=true;video=null;seeking=-1;
   if(active)still(pageAt(lastTime))
  };
- v.src=new URL(profile+'.mp4',baseURL).href;
+ v.src=new URL(profile+'.mp4',clips).href;
 }
 function warm(){
  if(!live||reader||video||failed||staticOnly()||!profile)return;
  clearTimeout(parkTimer);
  if(nativeOnly){useNative();return}
  try{
-  const worker=reader=new Worker(new URL('visit-worker.js',baseURL));
+  const worker=reader=new Worker(new URL('visit-worker.js?v=44.23',baseURL));
   worker.onerror=e=>{e.preventDefault();if(reader===worker)useNative()};
   worker.onmessage=({data})=>{
    const {n,image}=data;
@@ -201,17 +219,18 @@ function warm(){
    }else image.close();
    worker.postMessage({ack:true,shown});
   };
-  worker.postMessage({name:profile});
+  worker.postMessage({name:new URL(profile,clips).href,count:times.length});
  }catch{useNative()}
 }
 function request(n){
  if(!active)return;
- goal=Math.max(0,Math.min(383,Math.round(n)));
- if(+film.dataset.aim!==goal)film.dataset.aim=goal;
+ goal=sampleAt(n);
+ const frame=Math.round(times[goal]);
+ if(+film.dataset.aim!==frame)film.dataset.aim=frame;
  if(blocked())return;
- if(failed||staticOnly()){still(pageFor(goal));return}
+ if(failed||staticOnly()){still(pageFor(times[goal]));return}
  warm();
- if(shown<0&&!film.classList.contains('running'))still(pageFor(goal));
+ if(shown<0&&!film.classList.contains('running'))still(pageFor(times[goal]));
  if(video)nativeSeek();
  else if(reader&&sent!==goal){reader.postMessage({n:goal});sent=goal}
 }

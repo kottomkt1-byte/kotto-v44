@@ -1,17 +1,20 @@
-// node tools/render_visit.cjs [profile ...] · FFmpeg, ffprobe and @napi-rs/canvas
+// Run prepare_visit.py first. VISIT_MASTER=/tmp/visit-master node tools/render_visit.cjs [profile ...] · FFmpeg, ffprobe and @napi-rs/canvas
 // Render the existing Visit artwork once per framing instead of compositing
 // 97 masks, glyph paths and the film on the phone during a scroll.
 'use strict';
-const {createCanvas,ImageData,Path2D,loadImage}=require('@napi-rs/canvas');
+const {createCanvas,ImageData,Path2D}=require('@napi-rs/canvas');
 const {spawn,execFileSync}=require('node:child_process');
 const {once}=require('node:events');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'../folio-93/optics/02c');
-const output=path.join(root,'step22-11');
+const output=path.join(root,'step22-12');
+const master=process.env.VISIT_MASTER;
+if(!master)throw Error('Set VISIT_MASTER to the directory produced by prepare_visit.py');
+const {positions,masks}=JSON.parse(fs.readFileSync(path.join(master,'times.json')));
+const masked=new Set(masks);
 global.OffscreenCanvas=createCanvas;
 global.Path2D=Path2D;
-const {source,drawComposite,lensCamera}=require(path.join(root,'step22-9/compositor.js'));
-const blocks=source.groups.map(name=>fs.readFileSync(path.join(root,'visit-20-12-6',name+'.bin')));
+const {drawComposite,lensCamera}=require(path.join(root,'step22-9/compositor.js'));
 const legacy=fs.readFileSync(path.join(root,'step22-9/sequence.js'),'utf8');
 const offsets=JSON.parse(legacy.match(/const portraitOffsets=(\[[^\]]+\])/)[1]);
 const profiles={
@@ -19,10 +22,6 @@ const profiles={
  tablet:[810,1080,true], compact:[1152,864,false], wide:[1728,810,false],
  square:[912,960,true]
 };
-async function image(record){
- const [group,start,len]=record;
- return loadImage(blocks[group].subarray(start,start+len));
-}
 // Match the CSS framing of the opening, handset, store and final lens.
 function expose(ctx,src,n,w,h,m){
  const pan=(a,b,i,j)=>{
@@ -37,7 +36,9 @@ function expose(ctx,src,n,w,h,m){
   else if(i>=334)x=m?pan(57,50,334,348):50;
   const height=m?(i<48?pan(.76,.8,8,16):pan(.8,1,318,334)):1;
   const sw=m?1280:2240,k=Math.max(W/sw,height);
-  return [(m?offsets[i]:0)+(sw-W/k)*x/100,k,(height-k)*960*y/100];
+  const a=Math.floor(i),b=Math.ceil(i);
+  const offset=offsets[a]+(offsets[b]-offsets[a])*(i-a);
+  return [(m?offset:0)+(sw-W/k)*x/100,k,(height-k)*960*y/100];
  };
  // The type changes at 76 and 278, but the underlying camera does not
  // cut there. Keep its framing continuous until the real cut at 289.
@@ -61,54 +62,74 @@ function index(name,w,h){
  const hex=s.extradata.trim().split('\n').map(row=>row.split(': ')[1].split('  ')[0]).join('').replaceAll(' ','');
  const cfg=Array.from(Buffer.from(hex,'hex'));
  const frames=probe('packet','pts_time,pos,size,flags').packets.map((p,n)=>{
-  if(!p.flags.includes('K')||Math.round(p.pts_time*24)!==n)throw Error('Non-independent frame '+n);
-  return [n,+p.pos,+p.size,1];
+  if(Math.round(p.pts_time*24)!==n)throw Error('Out-of-order frame '+n);
+  return [positions[n],+p.pos,+p.size,+p.flags.includes('K')];
  });
- if(frames.length!==384||s.r_frame_rate!=='24/1')throw Error('Visit length changed');
+ let key=-3;
+ for(let n=0;n<frames.length;n++){
+  if(frames[n][3])key=n;
+  if(n-key>(name.endsWith('-light')?5:2))throw Error('Seek requires too many dependencies');
+ }
+ if(frames.length!==positions.length||s.r_frame_rate!=='24/1')throw Error('Visit length changed');
  const size=fs.statSync(file).size;
  fs.writeFileSync(path.join(output,name+'.json'),JSON.stringify({width:w,height:h,codec:'avc1.'+hex.slice(2,8),cfg,frames,size})+'\n');
  console.log(name,w,h,frames.length,size);
+}
+const edits=[48,289].map(n=>positions.indexOf(n)/24).join(',');
+async function lightweight(name){
+ // Low bandwidth alternative. Keep the same crops and sample coordinates.
+ const [w,h]=({phone:[468,832],tall:[396,858],laptop:[896,504],compact:[768,576],
+  tablet:[594,792],wide:[960,450],square:[646,680]})[name];
+ const input=path.join(output,name+'.mp4'),file=path.join(output,name+'-light.mp4');
+ const process=spawn('ffmpeg',['-loglevel','error','-y','-threads','2','-i',input,
+  '-vf','scale='+w+':'+h+':flags=lanczos','-c:v','libx264','-threads','3','-preset','veryfast',
+  '-crf','23','-g','6','-bf','0','-refs','1','-force_key_frames',edits,'-movflags','+faststart',file],
+  {stdio:['ignore','ignore','inherit']});
+ if((await once(process,'exit'))[0]!==0)throw Error('Incomplete lightweight film '+name);
+ index(name+'-light',w,h);
 }
 async function render(name){
  const [w,h,m]=profiles[name],canvas=createCanvas(w,h);
  const surface={view:canvas,ink:createCanvas(w,h)},ctx=canvas.getContext('2d',{alpha:false});
  const src=createCanvas(2240,960),sourceContext=src.getContext('2d',{alpha:false});
  const raw=new Uint8ClampedArray(2240*960*4);
- const decoder=spawn('ffmpeg',['-loglevel','error','-threads','2','-i',path.join(root,'visit/visit-w.mp4'),
-  '-threads','1','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{stdio:['ignore','pipe','inherit']});
+ const matte=createCanvas(2240,960),alpha=matte.getContext('2d');
+ const input=fs.openSync(path.join(master,'master.rgba'),'r');
+ if(fs.fstatSync(input).size!==raw.length*positions.length)throw Error('Incomplete master');
  const encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-r','24','-i','pipe:0',
-  '-c:v','libx264','-threads','3','-pix_fmt','yuv420p','-preset','veryfast','-crf','21','-g','1','-bf','0',
+  '-c:v','libx264','-threads','3','-pix_fmt','yuv420p','-preset','veryfast','-crf','20','-g','3','-bf','0',
+  '-refs','1','-force_key_frames',edits,
   '-movflags','+faststart',path.join(output,name+'.mp4')],{stdio:['pipe','ignore','inherit']});
- const finished=Promise.all([once(decoder,'exit'),once(encoder,'exit')]);
- let n=0,at=0;
- for await(const chunk of decoder.stdout){
-  let start=0;
-  while(start<chunk.length){
-   const length=Math.min(raw.length-at,chunk.length-start);
-   raw.set(chunk.subarray(start,start+length),at);at+=length;start+=length;
-   if(at!==raw.length)continue;
-   at=0;
-   sourceContext.putImageData(new ImageData(raw,2240,960),0,0);
-   if(n>=76&&n<278){
-    const mask=source.masks[n];
-    const item={image:source.rgb[n]?await image(source.rgb[n]):src};
-    if(mask){item.mask=await image(mask);item.x=mask[3];item.y=mask[4]}
-    drawComposite(surface,item,n,m,w,h,1);
-   }else{
-    ctx.resetTransform();
-    expose(ctx,src,n,w,h,m);
-   }
-   if(!encoder.stdin.write(canvas.data()))await once(encoder.stdin,'drain');
-   n++;
+ const finished=once(encoder,'exit');
+ for(let i=0;i<positions.length;i++){
+  const n=positions[i];
+  if(fs.readSync(input,raw)!==raw.length)throw Error('Incomplete frame '+i);
+  const item={image:src};
+  if(masked.has(i)){
+   alpha.putImageData(new ImageData(raw,2240,960),0,0);
+   item.mask=matte;item.x=item.y=0;
+   for(let p=3;p<raw.length;p+=4)raw[p]=255;
   }
+  sourceContext.putImageData(new ImageData(raw,2240,960),0,0);
+  if(n>=76&&n<278)drawComposite(surface,item,n,m,w,h,1);
+  else{
+   ctx.resetTransform();
+   expose(ctx,src,n,w,h,m);
+  }
+  if(!encoder.stdin.write(canvas.data()))await once(encoder.stdin,'drain');
  }
+ fs.closeSync(input);
  encoder.stdin.end();
- if((await finished).some(([code])=>code)||n!==384||at)throw Error('Incomplete output '+name);
+ if((await finished)[0]!==0)throw Error('Incomplete output '+name);
  index(name,w,h);
 }
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
  for(const name of process.argv.length>2?process.argv.slice(2):Object.keys(profiles)){
-  if(process.env.INDEX_ONLY)index(name,...profiles[name]);else await render(name);
+  if(process.env.INDEX_ONLY)index(name,...profiles[name]);
+  else{
+   if(!process.env.LIGHT_ONLY)await render(name);
+   await lightweight(name);
+  }
  }
 })().catch(e=>{console.error(e);process.exit(1)});

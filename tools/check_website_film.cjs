@@ -15,6 +15,7 @@ async function check(browser,mobile,native){
  const go=y=>page.evaluate(top=>scrollTo({top,behavior:'instant'}),y);
  const see=async (test,n)=>page.waitForFunction(test,n,{timeout:10000});
  const visitFrame=n=>see(target=>Number(document.querySelector('.cinema208').dataset.frame)===target,n);
+ const visitSample=n=>see(target=>Number(document.querySelector('.cinema208').dataset.sample)===target,n);
  const exposed=n=>see(target=>document.querySelector('.w-join').classList.contains('p-buffered')&&
   Number(document.querySelector('.p-motion').dataset.n)===target,n);
  try{
@@ -34,6 +35,13 @@ async function check(browser,mobile,native){
   const visit=t=>go(x+t*travel),film=t=>go(writing+t*scale);
   await visit(.04);
   await visitFrame(8);
+  // The old player held a single optician image for ~53 CSS pixels.
+  // Check actual subframes in both directions, including a group boundary.
+  for(const i of [0,1,2,3,4,3,2,1,0]){
+   await visit(.04+.091*i/80);
+   await visitSample(80+i);
+   assert.equal(+await page.locator('.cinema208').getAttribute('data-frame'),8);
+  }
   await visit(.258);
   await visitFrame(47);
   await visit(.3875);
@@ -86,6 +94,7 @@ async function check(browser,mobile,native){
   }
   await visit(.978);
   await visitFrame(383);
+  await visitSample(1059);
   // Reversing through the last and first shots used to restart autoplay.
   // Each shot must stay on the selected frame until the user scrolls.
   for(const [t,n] of [[.929,359],[.83,301],[.717,205],[.55,103],[.392,76],[.262,48],[.131,16],[.04,8]]){

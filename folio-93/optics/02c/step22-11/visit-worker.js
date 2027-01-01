@@ -1,14 +1,18 @@
 'use strict';
-// All 384 samples are independent, including the typography and matte.
-// Keep only the latest scroll request, one decode and one transferred bitmap.
+// Each group has at most three samples in presentation order. Only its
+// requested exposure crosses to the main thread, even during a fling.
 let index,source,bytes,received=0,decoder,job,drain,serial=0;
-let target=-1,shown=-1,waiting=false,failed=false;
+let target=-1,shown=-1,decoded=-1,waiting=false,failed=false;
 let urgent,timer,rangeStart=0,rangeEnd=0;
 
 function closeDecoder(){
  clearTimeout(drain);
  if(decoder&&decoder.state!=='closed')decoder.close();
- decoder=null;job=null;
+ decoder=null;job=null;decoded=-1;
+}
+function keyAt(n){
+ while(n>0&&!index.frames[n][3])n--;
+ return n;
 }
 function fail(){
  if(failed)return;
@@ -22,9 +26,9 @@ function fail(){
 async function fetchTarget(){
  timer=0;
  if(failed||urgent||!index||target<0||received===bytes.length)return;
- const first=Math.max(0,target-12),last=Math.min(383,target+32);
+ const first=keyAt(Math.max(0,target-32)),last=Math.min(index.frames.length-1,target+80);
  const start=index.frames[first][1],end=index.frames[last][1]+index.frames[last][2];
- if(start<=received)return;
+ if(start-received<512*1024)return;
  const controller=urgent=new AbortController();
  try{
   const reply=await fetch(source,{headers:{Range:'bytes='+start+'-'+(end-1)},signal:controller.signal});
@@ -44,9 +48,10 @@ function useful(n){
 }
 async function deliver(frame){
  const owner=job;
+ if(!owner||frame.timestamp!==owner.stamp){frame.close();return}
  clearTimeout(drain);
  try{
-  if(!owner||!useful(owner.n))return;
+  if(!useful(owner.n))return;
   const image=await createImageBitmap(frame);
   if(job!==owner||!useful(owner.n)){image.close();return}
   waiting=true;
@@ -60,8 +65,8 @@ async function deliver(frame){
 
 function pump(){
  if(!index||failed||waiting||job||target<0||target===shown)return;
- const [,pos,length]=index.frames[target];
- if(received<pos+length&&(pos<rangeStart||pos+length>rangeEnd)){
+ const [,pos,length]=index.frames[target],key=keyAt(target);
+ if(received<pos+length&&(index.frames[key][1]<rangeStart||pos+length>rangeEnd)){
   if(!timer&&!urgent)timer=setTimeout(fetchTarget,250);
   return
  }
@@ -73,38 +78,67 @@ function pump(){
    decoder.configure({codec:index.codec,description:new Uint8Array(index.cfg),
     codedWidth:index.width,codedHeight:index.height,optimizeForLatency:true});
   }
-  // Decoder timestamps always increase. Scroll direction is independent.
+  // Continue forward inside a group without re-decoding its key. For
+  // backwards or distant seeks only replay this target's dependencies.
   const owner=decoder;
-  decoder.decode(new EncodedVideoChunk({type:'key',timestamp:Math.round(serial++*1e6/24),
-   data:bytes.subarray(pos,pos+length)}));
+  const start=decoded>=key&&decoded<target?decoded+1:key;
+  for(let i=start;i<=target;i++){
+   const [,offset,len,intra]=index.frames[i];
+   request.stamp=Math.round(serial++*1e6/24);
+   decoder.decode(new EncodedVideoChunk({type:intra?'key':'delta',timestamp:request.stamp,
+    data:bytes.subarray(offset,offset+len)}));
+  }
+  decoded=target;
   drain=setTimeout(()=>{
    if(job!==request)return;
    drain=setTimeout(()=>{if(job===request)fail()},800);
+   decoded=-1; // WebCodecs requires a new key frame after flush().
    owner.flush().catch(()=>{if(owner===decoder)fail()});
   },32);
  }catch{fail()}
 }
 
-async function load(name){
+async function load(name,count,light=false){
  source=name+'.mp4';
  const [meta,film]=await Promise.all([fetch(name+'.json'),fetch(source)]);
  if(!meta.ok||!film.ok)throw Error('Visit unavailable');
- index=await meta.json();bytes=new Uint8Array(index.size);
+ const info=await meta.json();
+ if(count&&count!==info.frames.length)throw Error('Visit timing mismatch');
+ received=0;
  if(film.body?.getReader){
   const reader=film.body.getReader();
+  bytes=new Uint8Array(info.size);
+  let start,initial;
   while(!failed){
    const {done,value}=await reader.read();
    if(done)break;
-   bytes.set(value,received);received+=value.byteLength;pump();
+   bytes.set(value,received);received+=value.byteLength;
+   if(!index){
+    // Measure delivery after the first packet, excluding connection setup.
+    // Pick once, before painting: no quality changes mid-drag and no need
+    // to fetch both full tracks on a constrained mobile connection.
+    if(start===undefined){start=performance.now();initial=received}
+    const dt=performance.now()-start;
+    if(!light&&count&&received<info.size){
+     if(dt<170&&received<512*1024)continue;
+     if(dt>=80&&(received-initial)*5300<dt*info.size){
+      await reader.cancel();
+      return load(name+'-light',count,true);
+     }
+    }
+    index=info;
+   }
+   pump();
   }
  }else{
   bytes=new Uint8Array(await film.arrayBuffer());received=bytes.length;
  }
+ index=info;
  if(received!==index.size)throw Error('Incomplete visit');
  urgent?.abort();pump();
 }
 onmessage=({data})=>{
- if(data.name){load(data.name).catch(fail);return}
+ if(data.name){load(data.name,data.count).catch(fail);return}
  if(data.idle){target=-1;clearTimeout(timer);timer=0;urgent?.abort();closeDecoder();return}
  if(data.ack){waiting=false;shown=data.shown}
  if(data.n!==undefined)target=data.n;
