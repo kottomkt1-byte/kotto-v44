@@ -240,7 +240,7 @@ export function layout(section,w,h,portrait){
 }
 
 import { createReel } from '../step22-8/reel.js';
-import { bindArchive, initCatalogue } from '../edition/counter.js?v=19-8-1';
+import { bindArchive, initCatalogue } from '../edition/counter.js?v=film-1';
 
 // The camera, the letterpress and the six pools of light all use a single
 // 0–100 scroll score. Nothing advances on a timer while a passage is read.
@@ -342,10 +342,14 @@ function mount(section, stage, portrait) {
   if(stage.classList.contains('is-open')!==shown)stage.classList.toggle('is-open',shown);
 
   const scene=t<22?0:t<45?1:t<78?2:3;
-  group=Math.min(count-1,Math.max(0,Math.floor((t-45)*count/33)));
+  const position=(t-45)*count/33;
+  const next=Math.min(count-1,Math.max(0,Math.floor(position)));
+  const stepSize=st?(st.end-st.start)*.33/count:0;
+  // A few pixels of finger recoil must not restart a full-width pan.
+  // Use the same accepted group for the picture, label and arrow keys.
+  if(!stepSize||Math.abs(next-group)!==1||Math.abs(position-Math.max(next,group))*stepSize>=9)group=next;
   // Skip the pan when less than one transition fits per channel.
   const speed=Math.abs(st?.getVelocity()||0);
-  const stepSize=st?(st.end-st.start)*.33/count:0;
   reader.select(group,scene===2,speed*.28>stepSize);
   score.draw(t,lastHeight);
   if(page!==scene){

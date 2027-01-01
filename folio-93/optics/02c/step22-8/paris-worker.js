@@ -8,8 +8,7 @@ const shot=n=>cuts.findLastIndex(k=>k<=n);
 const group=n=>groups.findLastIndex(k=>k<=n);
 const anchors=new Set([0,18,34,39,42,54,69,84,90,108,126,144,162,180,198,200,210,212,226,240,249,250,267,282,299]);
 for(const n of [6,24,48,75,117,153,189,219,233,258,290])anchors.add(n);
-const keep=new Set(anchors);
-let denseSince=0,enabled=false,armed=false;
+let ahead=15,behind=5,enabled=false,armed=false;
  // One immediately presentable exposure near each outgoing cut. These
  // originate in the same native-size YUV samples as the regular scrub.
  const returning=[290,249,210,198,84,39],advancing=[42,90,117,144,171,200];
@@ -49,10 +48,40 @@ let denseSince=0,enabled=false,armed=false;
    }
   })();
  }
-const pool=new Map(),done=new Set();
+const pool=new Map();
 let index,bytes,available=0,config,failed=false,reading=false,compact=false;
 let rushing=false,canPredict=false;
-let wanted=-1,seed=0,shown=-1,dir=1,rev=0,inFlight=false,session=0;
+let wanted=-1,seed=0,shown=-1,dir=1,rev=0,inFlight=false;
+// Keep the original crossing frames for long jumps. Spend the remaining
+// YUV budget on consecutive frames near the playhead, in either direction.
+// A full film in memory would take nearly a gigabyte at this resolution.
+function nearby(n){
+ const d=(n-seed)*dir;
+ // A reverse pass needs the beginning of the preceding group too.
+ // Keep the rest of an opened group so we never decode its keyframe
+ // repeatedly just to obtain a few more dependent pictures.
+ return d>=-behind&&(d<=ahead||group(n)===group(Math.max(0,Math.min(299,seed+ahead*dir))));
+}
+function trimWindow(){
+ // Keep the tail of the previous shot for an immediate reversal,
+ // especially the short, final group of the window sequence.
+ if(pool.size<anchors.size+ahead+behind+14)return;
+ for(const [n,frame] of pool){
+  if(!anchors.has(n)&&!nearby(n)&&Math.abs(n-seed)>behind+(seed>270?18:0)){
+   pool.delete(n);frame.close();
+  }
+ }
+}
+function missing(){
+ // Decode a closed group only when the playhead approaches the end of
+ // its loaded run. Leave room to reverse without reopening a decoder.
+ for(let step=0;step<=ahead;step++){
+  const n=seed+step*dir;
+  if(n<0||n>299)break;
+  if(!pool.has(n)&&ready(group(n)))return group(n);
+ }
+ return -1;
+}
 function fail(){
  if(failed)return;
  failed=true;for(const p of pool.values())p.close();pool.clear();bytes=null;
@@ -62,7 +91,7 @@ function nearest(){
  let winner=-1,dist=17;
  for(const n of pool.keys()){
   if(shot(n)!==shot(wanted))continue;
-  if(shown>=0&&(n-shown)*dir<0)continue;
+  if((shown>=0&&(n-shown)*dir<0)||(n-wanted)*dir>0)continue;
   const d=Math.abs(n-wanted);
   if(d<dist){winner=n;dist=d}
  }
@@ -122,7 +151,7 @@ async function store(frame,n){
   if(!format||size>displayWidth*displayHeight*2)throw Error('Unsupported pixel format');
   const data=new Uint8Array(size);
   const layout=await frame.copyTo(data);
-  if(failed||compact&&!anchors.has(n))return;
+  if(failed||!anchors.has(n)&&(compact||!nearby(n)))return;
   // Release decoder-owned surfaces immediately. Keep one immutable YUV
   // frame per sample, with its original layout and colour metadata. Reusing
   // it avoids rebuilding a full HD frame on each change of direction.
@@ -148,19 +177,14 @@ async function pump(){
  const copies=[];
  try{
   while(!failed&&!compact){
-   const focus=group(wanted<0?seed:wanted);
-   const order=groups.slice(0,-1).map((_,i)=>i).filter(i=>!done.has(i)&&ready(i));
-   if(!order.length)break;
-   // Prepare the long portrait in playback order before the next room
-   // starts warming. A reverse request immediately changes priority.
-   const orderIn=[0,1,2,3,4,5,6],orderOut=[4,3,6,5,1,0,2];
-   const cost=g=>wanted<0?(seed>=185?orderOut:orderIn)[g]:
-    Math.abs(g-focus)+((g-focus)*dir<0?1.5:0);
-   const g=order.sort((a,b)=>cost(a)-cost(b))[0],pass=session;
+   // Only decode groups on the current path. Decoding all 300 frames
+   // up front competes with the opening aperture on mobile devices.
+   const g=missing();
+   if(g<0)break;
    if(!decoder){
     decoder=new VideoDecoder({output(frame){
      const n=Math.round(frame.timestamp*24/1e6);
-     if(failed||pool.has(n)||!keep.has(n)||compact){frame.close();return}
+     if(failed||pool.has(n)||compact||!anchors.has(n)&&!nearby(n)){frame.close();return}
      copies.push(store(frame,n).catch(fail));
     },error:fail});
     decoder.configure(config);
@@ -168,17 +192,20 @@ async function pump(){
    // A closed group may end as soon as its last retained presentation
    // has arrived. Do not submit unused trailing pictures to the decoder.
    let end=groups[g+1];
-   while(end>groups[g]+1&&!keep.has(index.packets[end-1][0]))end--;
+   while(end>groups[g]+1){
+    const n=index.packets[end-1][0];
+    if(anchors.has(n)||nearby(n))break;
+    end--;
+   }
    for(let k=groups[g];k<end&&!failed;k++){
     const [n,at,len,key]=index.packets[k];
     decoder.decode(new EncodedVideoChunk({type:key?'key':'delta',
      timestamp:Math.round(n*1e6/24),data:bytes.subarray(at,at+len)}));
-    if(decoder.decodeQueueSize>6)await new Promise(resolve=>setTimeout(resolve,4));
+    while(!failed&&decoder.decodeQueueSize>6)await new Promise(resolve=>setTimeout(resolve,4));
    }
    await decoder.flush();
    await Promise.all(copies.splice(0));
-   if(session===pass)done.add(g);
-   if(wanted<0&&!armed)await new Promise(ok=>setTimeout(ok,42));
+   trimWindow();
    draw();
   }
  }catch{fail()}
@@ -190,16 +217,7 @@ async function pump(){
 async function init({format,blob,edge,limited,medium,url,defer}){
  enabled=!defer;canPredict=medium||!limited;
  index=streams[format];seed=edge;dir=seed?-1:1;
- // Retain more exposures on the long portrait shot. Capacity stays bounded
- // independently of the number of passes and the direction of travel.
- for(const n of [6,12,24,30,36,48,60,75,80,99,117,135,153,171,189,206,219,233,245,258,274,290])keep.add(n);
- // Reserve more of the original portrait and hinge exposures when
- // there is room. Leave the small-device budget unchanged.
- if(limited&&medium)for(const n of [35,37,38,40,41,45,63,87,94,103,112,130,148,166,184,193,202,204,208,222,254,278])keep.add(n);
- if(!limited)for(const n of [35,37,38,40,41,202,204,208,45,51,63,66,72,87,94,103,112,121,130,139,148,157,166,175,184,193,216,222,230,237,254,262,271,278,286,295])keep.add(n);
- // The last 49 frames now span a longer scroll. Keep additional
- // real samples for the arch on capable devices, including the reverse.
- if(medium||!limited)for(const n of [262,271,286,295,297])keep.add(n);
+ if(medium||!limited){ahead=limited?18:22;behind=limited?8:12}
  const {codec,description,width,height,size}=index;
  bytes=new Uint8Array(size);
  const opts={codec,description:new Uint8Array(description),codedWidth:width,codedHeight:height,optimizeForLatency:true};
@@ -254,25 +272,22 @@ onmessage=({data})=>{
  }
  if(data.trim){
   cancelLook();batch++;sent.clear();armed=false;
-  if(wanted>=0||available<index.size||!done.size)return;
-  compact=true;session++;done.clear();
+  if(wanted>=0||!pool.size)return;
+  compact=true;
   for(const [n,p] of pool)if(!anchors.has(n)){p.close();pool.delete(n)}
   return;
  }
  if(data.edge!=null){
-  seed=data.edge;dir=seed?-1:1;pump();return;
+  seed=data.edge;dir=seed?-1:1;compact=false;trimWindow();pump();return;
  }
- if(data.n<0){cancelLook();rev=data.rev;shown=wanted=-1;denseSince=0;return}
+ if(data.n<0){cancelLook();rev=data.rev;shown=wanted=-1;return}
  enabled=true;
  rushing=wanted>=0&&Math.abs(data.n-wanted)>4;
  if(data.rev!==rev)cancelLook();
- if(wanted!==data.n)dir=data.n>(wanted<0?seed:wanted)?1:-1;
+ if(seed!==data.n)dir=data.n>seed?1:-1;
  wanted=seed=data.n;rev=data.rev;shown=data.displayed;
- if(compact){
-  const now=performance.now();
-  if(!denseSince)denseSince=now;
-  if(now-denseSince>1100)compact=false;
- }
+ compact=false;
+ trimWindow();
  draw();pump();
 };
 

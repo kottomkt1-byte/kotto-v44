@@ -331,31 +331,9 @@ function connect(send,local){
  const surface={view:canvas(1,1),ink:canvas(1,1)};
  const motion=new Map(),photos=new Map(),matte=new Map(),blocks=new Map(),pending=new Set();
  let current=null,index,bytes,base,video,url,decoder,batch=null,serial=0;
- let preload=null,queue=null,reclaim,previousGoal=-1,lastChange=0;
- // When a swipe spans many frames in a fraction of a second, reserve a
- // handful of full-resolution frames across its path. These are decoded
- // directly from the shared media buffer, never fetched over the network.
- const staged=new Map();
- const getMotion=n=>motion.get(n)||staged.get(n);
- function forgetQueue(){
-  queue=null;for(const v of staged.values())close(v);staged.clear()
- }
- function reserve(n){
-  if(local||!bytes||index.native||!self.VideoDecoder||!self.EncodedVideoChunk||current.fast)return;
-  const end=({103:149,148:204,205:277})[n];if(!end||queue?.start===n)return;
-  forgetQueue();
-  const selected=new Set();
-  for(let j=n+2;j<=end;j+=(n===205||n===148&&j<168?4:n===148&&j<194?2:3))selected.add(j);
-  queue={start:n,end,selected};
-  cancelBatch();preload=n+2;
-  ensure(n+2,true)
- }
- function cover(n){
-  return queue&&n>=queue.start&&n<=queue.end&&(
-    (batch?.reserve&&batch.last<n&&batch.start<=n)||
-    (staged.size&&[...staged.keys()].some(j=>Math.abs(j-n)<=4))
-  )
- }
+ // Keep consecutive source frames around the requested exposure. A
+ // sparse preview must never suppress the exact frame on a slow drag.
+ let preload=null;
  let last='',visible=-1,dir=1,disposed=false,scheduled=false,waiting=false,decodeFailed=false;
  const readAt=({scene,n})=>scene===3?95:scene===4?(n>128?148:103):205;
  const inScene=n=>n>=76&&n<278&&(n<96?3:n<168?4:5)===current?.scene;
@@ -395,12 +373,20 @@ function connect(send,local){
   try{
    const [i,start,len]=record,blob=await block(i);
    if(!blob||disposed)return;
-   if(alpha&&current&&Math.abs(n-current.n)>12&&n!==76&&n!==189&&!staged.has(n))return;
+   if(alpha&&current&&Math.abs(n-current.n)>12&&n!==76&&n!==189)return;
    const bit=await createImageBitmap(blob.slice(start,start+len,alpha?'image/webp':'image/jpeg'));
    if(disposed){close(bit);return}
-   dst.set(n,bit);evict(dst,alpha?21:5,current?.n??n);
+   dst.set(n,bit);evict(dst,alpha?10:5,current?.n??n);
    if(current&&inScene(n))drawSoon();
-  }catch{}finally{pending.delete(token)}
+  }catch{}finally{
+   pending.delete(token);
+   if(alpha&&current?.allowFallback&&current.n===n&&!matte.has(n))drawSoon();
+  }
+ }
+ async function prepareMasks(hold){
+  // The first large silhouette arrives six frames after the hold. Decode
+  // one at a time while the question is still, stopping on new input.
+  for(let n=109;n<=115&&current===hold;n++)await image(n,true);
  }
  function prepare(t){
   if(t<-.04||t>.81)return;
@@ -457,7 +443,7 @@ function connect(send,local){
   index.native=true;if(current)nativeFrame(current.n)
  }
  function ensure(n,leading=false){
-  if(disposed||!bytes||current?.fast||!leading&&(getMotion(n)||!inScene(n)))return;
+  if(disposed||!bytes||current?.fast||!leading&&(motion.get(n)||!inScene(n)))return;
   if(source.rgb[n]&&photos.has(n))return;
   if(index.native||!self.VideoDecoder||!self.EncodedVideoChunk){nativeFrame(n);return}
   const frames=index.frames,reverse=!leading&&dir<0;
@@ -469,26 +455,17 @@ function connect(send,local){
   }
   cancelBatch();
   const ticket=serial;
-  batch={start:a,last:a-1,next:a,reverse,closed:false,reserve:leading&&queue?.start+2===n?queue:null};
+  batch={start:a,last:a-1,next:a,reverse,closed:false};
   const fault=()=>{if(ticket===serial&&!disposed)fallback()};
   try{
    decoder=new VideoDecoder({output:f=>{
     if(disposed||serial!==ticket||!current&&!preload){f.close();return}
     const j=Math.round(f.timestamp*.000024),diff=j-(current?.n??preload);
     batch.last=j;
-    if(batch.reserve&&batch.reserve===queue&&queue.selected.has(j)){
-     if(!staged.has(j)){
-      staged.set(j,f);
-      if(maskNeeded(j,current?.m))image(j,true);
-      if(Math.abs(diff)<8)drawSoon()
-     }else f.close();
-     return
-    }
-    if(batch.reserve&&Math.abs(diff)>4){f.close();return}
     const near=preload!==null&&j>=preload-1&&j<=preload+12;
     if((!near&&(!inScene(j)||diff*dir < -10||diff*dir>20))||motion.has(j)){f.close();return}
     motion.set(j,f);
-    evict(motion,staged.size>6?8:16,near?preload+4:current.n+dir*5);
+    evict(motion,16,near?preload+4:current.n+dir*5);
     if(!current)return;
     if(Math.abs(diff)<8||near){
      if(maskNeeded(j,current.m)&&Math.abs(diff)<5)image(j,true);
@@ -505,7 +482,7 @@ function connect(send,local){
  function feed(n){
   if(!batch||!decoder||batch.closed||decoder.state!=='configured')return;
   const ticket=serial,dec=decoder,packets=index.frames;
-  const end=batch.reserve?batch.reserve.end+5:Math.min(289,n+(batch.reverse?6:13));
+  const end=Math.min(289,n+(batch.reverse?6:13));
   try{
    while(batch.next<end){
     const [no,at,len,key]=packets[batch.next++];
@@ -518,10 +495,12 @@ function connect(send,local){
     dec.flush().then(()=>{
      if(serial!==ticket||disposed)return;
      cancelBatch();
-     if(current&&!current.fast&&!getMotion(current.n)&&!photos.has(current.n)&&current.n!==n&&!cover(current.n))ensure(current.n)
+     if(current&&!current.fast&&!motion.has(current.n)&&!photos.has(current.n)&&current.n!==n)ensure(current.n)
     }).catch(()=>{if(serial===ticket)fallback()})
    };
-   if(batch.reverse||end===289||batch.reserve)drain();else batch.drain=setTimeout(drain,155);
+   // Keep the prediction chain across a reading hold. Flushing it on
+   // every short pause forces another seek to the preceding keyframe.
+   if(batch.reverse||end===289)drain();else batch.drain=setTimeout(drain,6000);
   }catch{if(ticket===serial)fallback()}
  }
  function drawSoon(){
@@ -531,11 +510,12 @@ function connect(send,local){
  function draw(){
   const r=current;
   if(!r||waiting||disposed)return;
-  const full=readAt(r),ready=v=>(photos.has(v)||getMotion(v))&&(r.fast||!maskNeeded(v,r.m)||matte.has(v));
+  const full=readAt(r),ready=v=>(photos.has(v)||motion.has(v))&&
+   (r.fast||!maskNeeded(v,r.m)||matte.has(v)||(v===r.n&&r.allowFallback&&!pending.has('a'+v)));
   let n=r.n;
   if(!ready(n)){
    if(!r.fast){
-    const options=[...motion.keys(),...staged.keys(),...photos.keys()].filter(v=>inScene(v)&&ready(v)&&(inScene(visible)?
+    const options=[...motion.keys(),...photos.keys()].filter(v=>inScene(v)&&ready(v)&&(inScene(visible)?
       (n>=visible?v>=visible&&v<=n:v<=visible&&v>=n):((n-v)*dir>=0&&Math.abs(n-v)<10)));
     n=options.sort((a,b)=>Math.abs(a-r.n)-Math.abs(b-r.n))[0]
    }
@@ -544,9 +524,9 @@ function connect(send,local){
     else return
    }
   }
-  const photo=photos.get(n),key=[r.id,n,r.size,r.fast,!!photo].join('/');
+  const photo=photos.get(n),key=[r.id,n,r.size,r.fast,!!photo,matte.has(n)].join('/');
   if(last===key)return;
-  const item={image:photo||getMotion(n),mask:null};
+  const item={image:photo||motion.get(n),mask:null};
   if(!r.fast&&maskNeeded(n,r.m)){
    const info=source.masks[n];
    item.mask=matte.get(n);item.x=info[3];item.y=info[4]
@@ -559,39 +539,38 @@ function connect(send,local){
    via:photo?'photo':video?'native':'master'},local?[]:[bitmap]);
  }
  function request(r){
-  clearTimeout(reclaim);dir=r.dir;current=r;
-  const now=performance.now();
-  const slow=previousGoal>0&&Math.abs(r.n-previousGoal)<=1&&now-lastChange>62;
-  if(previousGoal!==r.n){lastChange=now;previousGoal=r.n}
+  dir=r.dir;current=r;
   if(preload!==null&&(r.n>=preload+3||r.n<preload-2||dir<0))preload=null;
   image(readAt(r));
-  if(r.fast){if(batch)cancelBatch();forgetQueue();drawSoon();return}
+  if(r.fast){if(batch)cancelBatch();drawSoon();return}
   if(source.rgb[r.n])image(r.n);
   if(maskNeeded(r.n,r.m))image(r.n,true);
-  if(queue&&(r.n<queue.start-7||r.n>queue.end+10))forgetQueue();
-  const covered=cover(r.n)&&!r.allowFallback&&(!slow||batch?.reserve);
-  if(!covered&&(!source.rgb[r.n]||r.allowFallback||!blocks.has(source.rgb[r.n][0])))ensure(r.n);
+  if(r.read&&r.n===103&&r.m&&!local)prepareMasks(r);
+  if(!source.rgb[r.n]||r.allowFallback||!blocks.has(source.rgb[r.n][0]))ensure(r.n);
   if(!r.read){
    if(batch&&!batch.reverse&&dir===1&&batch.next-r.n<10)feed(r.n);
-   if(!covered&&!batch&&dir===-1&&motion.has(r.n)&&inScene(r.n-4)&&!motion.has(r.n-4))ensure(r.n-4);
+   // After a long stop, reopen the next missing run while the current
+   // one is still visible. Do not wait until its last image is on screen.
+   if(!local&&!batch&&dir===1&&motion.has(r.n)){
+    for(let ahead=r.n+1;ahead<=r.n+12&&inScene(ahead);ahead++){
+     if(!motion.has(ahead)&&!photos.has(ahead)){ensure(ahead);break}
+    }
+   }
+   if(!batch&&dir===-1&&motion.has(r.n)&&inScene(r.n-4)&&!motion.has(r.n-4))ensure(r.n-4);
    for(let k=1;k<=3;k++){
     const next=r.n+k*dir;
     if(inScene(next)&&maskNeeded(next,r.m))image(next,true)
    }
   }
-  if(!local&&dir>0&&r.n===95)prime(97);
-  if(!local&&dir>0&&[103,148,205].includes(r.n))reserve(r.n);
-  if(!covered&&!r.fast&&source.rgb[r.n]&&r.read===false&&!batch&&!index.native){
+  if(!local&&dir>0&&[95,103,148,205].includes(r.n))prime(r.n===95?97:r.n+1);
+  if(!local&&source.rgb[r.n]&&!r.read&&!batch&&!index.native){
    const next=r.n+dir;
    if(inScene(next))ensure(next)
   }
   drawSoon();
  }
  function idle(){
-  // A short reversal over the threshold reuses the same stills.
-  clearTimeout(reclaim);
-  if(!disposed&&queue?.start===205)reclaim=setTimeout(forgetQueue,2400);else forgetQueue();
-  current=null;preload=null;previousGoal=-1;last='';visible=-1;cancelBatch();
+  current=null;preload=null;last='';visible=-1;cancelBatch();
   for(const f of motion.values())close(f);motion.clear();
   for(const f of matte.values())close(f);matte.clear()
  }
@@ -601,7 +580,9 @@ function connect(send,local){
    case 'prepare':prepare(msg.t);break;
    case 'source':bytes=msg.bytes;if(current)request(current);break;
    case 'goal':request(msg);break;
-   case 'ack':waiting=false;drawSoon();break;
+   case 'ack':
+    if(msg.visible!==visible){visible=msg.visible;last=''}
+    waiting=false;drawSoon();break;
    case 'idle':idle();break;
    case 'close':
     disposed=true;idle();blocks.clear();

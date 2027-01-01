@@ -188,7 +188,7 @@ export function createFilm(section,tall){
   if(lastDir<0){
    if(segment(shown)===key)return;
    for(const q of junctions.values()){
-    if(segment(q.n)===key&&Math.abs(q.n-n)<=16&&(!match||Math.abs(q.n-n)<Math.abs(match.n-n)))match=q;
+    if(segment(q.n)===key&&q.n>=n&&q.n-n<=16&&(!match||q.n<match.n))match=q;
    }
   }else if(key!==segment(shown)||key===3&&n-shown>=6){
    // The first frame of gold, portrait and macro is ready before the
@@ -208,8 +208,20 @@ export function createFilm(section,tall){
  // cut. Bridge only a wrong cut, with the original lossless, full-size
  // plate already included in the page. Never cover a correct film frame.
  const bridges=[find('.p-start img'),...plates.map(p=>p.querySelector('img')),find('.p-end img')];
- function bridge(i){
+ let bridgeTimer=0,bridgeShot=-1;
+ function bridge(i,immediate=false){
   if(!playingZone||!following||ended||!visible||covered)return;
+  // A warm decoder normally crosses the cut on the next refresh. A
+  // start-of-shot photograph flashed here would jump backwards on return.
+  if(!immediate&&(showing()||shell.classList.contains('p-decoded'))){
+   if(bridgeTimer&&bridgeShot===i)return;
+   clearTimeout(bridgeTimer);bridgeShot=i;
+   bridgeTimer=setTimeout(()=>{
+    bridgeTimer=0;
+    if(queued>=0&&shotAt(queued)===i)bridge(i,true);
+   },95);
+   return;
+  }
   // At the end of the macro the window fills the frame. During a cold
   // reverse, the start-of-shot still would flash a wide black rim before
   // the close-up is ready. Retain the matching window until the first
@@ -241,11 +253,10 @@ export function createFilm(section,tall){
   if(!reader)return;
   // Away from the film, release the dense cache first. The compressed
   // master belongs to the player and is reusable after a long absence.
-  // The first return from the archive takes longer than ten seconds.
-  // Hold the same bounded pool for that round trip, without decoding it
-  // again. Backgrounding the tab still tears down the worker immediately.
+  // Keep the cut anchors on return without retaining an entire group
+  // once the next chapter has started painting its own surfaces.
   trim=setTimeout(()=>{releaseJunctions();reader?.postMessage({trim:true})},
-   (navigator.deviceMemory||4)<=2?11000:29000);
+   tall.matches?3800:11000);
   expiry=setTimeout(()=>{if(!downloading&&sent<0)asleep()},45000);
  }
  function releasePlane(){
@@ -272,7 +283,7 @@ export function createFilm(section,tall){
  function wake(edge){
   if(!canBuffer||reader||document.hidden||!live)return;
   try{
-   const task=reader=new Worker(new URL('./paris-worker.js',import.meta.url));
+   const task=reader=new Worker(new URL('./paris-worker.js?v=film-1',import.meta.url));
    task.onerror=e=>{e.preventDefault();if(reader===task)abandon()};
    task.onmessage=({data})=>{
     if(reader!==task){data.raster?.close();return}
@@ -310,10 +321,9 @@ export function createFilm(section,tall){
     task.postMessage({ack:true,rev,displayed:shown});
    };
    task.postMessage({format:tall.matches?'Mobile':'PC',edge,blob,
-    // On a wide viewport this request starts over six screens away.
-    // Receive the MP4 now, then use the reader's existing prepareFilm
-    // signal to start decode. Direct seeks still enable it immediately.
-    defer:!tall.matches&&!edge&&!visible,
+    // Preload bytes without competing with the visit or search for
+    // decoder surfaces. The writing timeline starts the first group.
+    defer:!edge&&!visible,
     url:blob?null:new URL(pathLoaded,document.baseURI).href,
     medium:tall.matches&&navigator.deviceMemory>=4,limited:tall.matches||(navigator.deviceMemory||8)<6});
   }catch{abandon()}
@@ -382,8 +392,8 @@ export function createFilm(section,tall){
    seekTimer=setTimeout(()=>{if(following)resolveSeek();else if(previewing)scrub()},nextSeek-now+1);
    return;
   }
-  nextSeek=now+72;
-  seek(t);
+  nextSeek=now+1000/fps;
+  seek((Math.floor(t*fps+.001)+.25)/fps);
  }
  function frameCrop(t){
   if(!tall.matches)return;
@@ -400,6 +410,7 @@ export function createFilm(section,tall){
  }
  function releaseScroll(){
   cancelCrossing();
+  clearTimeout(bridgeTimer);bridgeTimer=0;
   clearTimeout(seekTimer);
   handoff=null;
   clearTimeout(idle);cancelAnimationFrame(settle);
@@ -480,7 +491,7 @@ export function createFilm(section,tall){
    if(!handoff)handoff={pos:previous??pos,waiting:true};
    if(handoff.waiting){
     handoff.pos=Math.max(handoff.pos,pos);
-    const slack=Math.min(2.6,(handoff.pos-screen)*.44);
+    const slack=Math.max(.32,Math.min(2.6,(handoff.pos-screen)*.44));
     if(pos>handoff.pos-slack)return;
     handoff={pos:handoff.pos-slack,time:clock};
    }
@@ -684,13 +695,18 @@ export function createFilm(section,tall){
    if(canBuffer&&t<first)buffer(0);
   }
   if(t>0)prepareFilm(t);
+  // A few CSS pixels of touch recoil at the open lens must not reset
+  // playback to the reflection, or toggle the video and poster each tick.
+  if(playingZone&&t<screen&&t>screen-.32)return;
   if(t<screen){
    if(shell.dataset.bridge)delete shell.dataset.bridge;
    shell.classList.remove('p-hold-end');
-   if(playingZone){releaseScroll();lastPos=null;fallback(0)}
    if(playingZone){
+    releaseScroll();lastPos=null;
     pause();
     wantsPlay=pausedByUser=playingZone=ended=false;
+    if(showing()||aim>=0)releasePlane();
+    shell.classList.remove('p-decoded');fallback(0);
     state();
     showTime(0);
    }

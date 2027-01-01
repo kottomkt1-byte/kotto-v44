@@ -17,7 +17,7 @@ class Reel{
   this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:false});
   this.canvas.width=index.width;this.canvas.height=index.height;
   this.src=bytes;this.idx=index;this.out=onPresent;
-  this.config={codec:index.codec,description:new Uint8Array(index.cfg),codedWidth:index.width,codedHeight:index.height,hardwareAcceleration:'no-preference'};
+  this.config={codec:index.codec,description:new Uint8Array(index.cfg),codedWidth:index.width,codedHeight:index.height,hardwareAcceleration:'no-preference',optimizeForLatency:true};
   this.stamp=0;this.queue=[];this.cue=-1;this.last=-1;this.clock=0;this.alive=true;this.paused=false;
   this.mode=window.VideoDecoder&&window.EncodedVideoChunk&&!new URLSearchParams(location.search).has('native')?'codec':'native';
   if(this.mode==='native')this.native();
@@ -105,20 +105,62 @@ class Reel{
   if(this.decoder?.state==='configured')this.decoder.close();
   this.decoder=null;
   for(const f of this.queue)f.close();this.queue=[];
-  this.video?.pause();
+  this.stopVideo();
+  this.want=-1;
  }
  close(){this.loader?.terminate();if(this.dialogURL)URL.revokeObjectURL(this.dialogURL);this.alive=false;for(const f of this.firsts?.values()||[])f.close();this.cancel();if(this.video){this.video.removeAttribute('src');this.video.load();URL.revokeObjectURL(this.url)}}
  native(){
   this.mode='native';const v=this.video=document.createElement('video');
   this.url=master===this.src?URL.createObjectURL(new Blob([this.src],{type:'video/mp4'})):filmURL('w');
   v.muted=v.defaultMuted=v.playsInline=true;v.preload='auto';v.src=this.url;
+  this.useClock=!!v.requestVideoFrameCallback;
   const read=()=>{
-    const n=Math.round(v.currentTime*24-.12);
-    if(!this.alive||v.readyState<2||v.seeking||this.want!==n)return;
-    this.present(v,n);this.schedule();
+    if(!this.alive||this.cue<0||v.readyState<2||v.seeking)return;
+    if(this.want<0){if(!this.useClock)this.schedule();return}
+    const n=Math.floor(v.currentTime*24);
+    if(this.want===n)this.present(v,n);
+    this.schedule();
   };
   v.addEventListener('seeked',read);v.addEventListener('loadeddata',()=>{if(this.cue>=0)this.tick()});
   v.addEventListener('error',()=>{if(this.alive)document.body.dataset.failure='codec'});
+ }
+ stopVideo(){
+  if(!this.video)return;
+  clearTimeout(this.stall);
+  if(this.callback)this.video.cancelVideoFrameCallback(this.callback);
+  this.callback=0;this.video.pause();
+ }
+ playVideo(){
+  // A timed shot needs only one seek. Let the native decoder advance
+  // between cuts and crop the actual presented frame, even at 120 Hz.
+  const v=this.video,gen=this.stamp;
+  const valid=()=>this.alive&&gen===this.stamp&&this.cue>=0&&!this.paused;
+  const fallback=()=>{
+   if(!valid())return;
+   this.stopVideo();this.useClock=false;this.tick();
+  };
+  const next=()=>{
+   clearTimeout(this.stall);
+   this.stall=setTimeout(fallback,650);
+   this.callback=v.requestVideoFrameCallback((_,meta)=>{
+    this.callback=0;
+    if(!valid())return;
+    const n=Math.round(meta.mediaTime*24);
+    if(v.seeking||v.readyState<2){next();return}
+    if(n>=this.end){
+     this.stopVideo();this.want=this.end-1;v.currentTime=(this.want+.25)/24;return;
+    }
+    if(n>=this.floor)this.present(v,n);
+    if(this.lastInCue>=this.end-1){this.stopVideo();return}
+    if(this.floor>n+3)v.currentTime=(this.floor+.25)/24;
+    if(v.playbackRate!==this.rate)v.playbackRate=this.rate;
+    next();
+   });
+  };
+  this.want=-1;
+  v.currentTime=(Math.max(this.floor,this.lastInCue)+.25)/24;
+  v.playbackRate=this.rate;
+  next();v.play().catch(fallback);
  }
  fail(gen){
   if(this.stamp!==gen||!this.alive)return;
@@ -135,6 +177,11 @@ class Reel{
     if(this.stamp!==gen){frame.close();return}
     this.inflight--;
     const n=Math.round(frame.timestamp*.000024);
+    // A cached first exposure can precede the next decoder output by
+    // several frames. Do not spend the shot's clock waiting for startup.
+    if(n===this.a+1&&this.lastInCue===this.a&&this.rate===1&&!this.paused){
+     this.clock=Math.max(this.clock,performance.now()-1000/24);
+    }
     if(n<target||n>=this.end||n<=this.lastInCue){frame.close()}
     else this.queue.push(frame);
     if(this.first===null||this.queue.length===1)this.tick();if(gen===this.stamp)this.feed();
@@ -184,6 +231,10 @@ class Reel{
  }
  tick(){
   if(!this.alive||this.cue<0||this.paused&&this.first!==null)return;
+  if(this.mode==='native'&&this.useClock&&!this.paused){
+   if(this.video.readyState>=1&&!this.callback&&this.lastInCue<this.end-1)this.playVideo();
+   return;
+  }
   // Let the reader see the expression before the subject rises.
   let elapsed=this.first===null?0:Math.max(0,performance.now()-this.clock)*this.rate;
   if(this.cue===4&&elapsed>305)elapsed-=Math.min(640,elapsed-305);
@@ -212,7 +263,7 @@ class Reel{
  freeze(flag){
   if(flag===this.paused)return;
   this.paused=flag;
-  if(flag){this.frozen=performance.now();cancelAnimationFrame(this.raf);this.raf=0}
+  if(flag){this.frozen=performance.now();cancelAnimationFrame(this.raf);this.raf=0;this.stopVideo()}
   else{if(this.first!==null)this.clock+=performance.now()-Math.max(this.frozen,this.first);this.tick()}
  }
 }
@@ -234,7 +285,7 @@ function createStage212(host,holder){
  const view=document.createElement('canvas');
  view.setAttribute('aria-hidden','true');view.className='plate212';host.append(view);
  const sink=view.getContext('bitmaprenderer'),pixels=sink?null:view.getContext('2d',{alpha:false});
- const url=new URL('../step22-9/compositor.js',baseURL).href;
+ const url=new URL('../step22-9/compositor.js?v=film-1',baseURL).href;
  const native=new URLSearchParams(location.search).has('native');
  let local=native||!window.Worker||!window.VideoDecoder||!window.OffscreenCanvas||!window.createImageBitmap;
  let send,worker,master,script,backing,actor=0,lastWarm=-1,lastReq='',size='',id=0;
@@ -262,7 +313,7 @@ function createStage212(host,holder){
    host.classList.remove('running');host.classList.add('composed212');holder.classList.add('layered212');
   }finally{
    if(!transferred)bitmap?.close?.();
-   if(worker)send({type:'ack'})
+   if(worker)send({type:'ack',visible:last})
   }
  }
  function init(){
@@ -337,7 +388,10 @@ function createStage212(host,holder){
  function rest(){
   if(!active||frozen)return;
   const token=++serial;
-  const to=scene===3?95:scene===4?(goal<=108||dir<0&&goal<128?103:148):goal<=213?205:goal<=221?222:goal;
+  const restFrame=scene===3?95:scene===4?(goal<=108||dir<0&&goal<128?103:148):goal<=213?205:goal<=221?222:goal;
+  // Settle towards the reading frame without rewinding a shot that
+  // has already passed it, even on a short pause between wheel ticks.
+  const to=(restFrame-goal)*dir<0?goal:restFrame;
   const from=goal;
   const land=()=>{
    if(!active||serial!==token)return;
@@ -368,7 +422,9 @@ function createStage212(host,holder){
     },550)
    }
   }else if(move&&tween){
-   carry={t:lastT,n:goal,delta:goal-normal};stop()
+   // A wheel tick may arrive before the first easing tick. A zero
+   // correction would clamp every later forward frame to this one.
+   carry=goal===normal?null:{t:lastT,n:goal,delta:goal-normal};stop()
   }
   w=width;h=height;m=phone;fast=scanning;
   size=[w,h,devicePixelRatio||1].join('-');
@@ -388,7 +444,7 @@ function createStage212(host,holder){
   lastT=t;normal=next;
   if(host.dataset.state!=='scrub')host.dataset.state='scrub';
   if(+host.dataset.raw!==next)host.dataset.raw=next;
-  frame(draw);clearTimeout(timer);timer=setTimeout(rest,120)
+  frame(draw);clearTimeout(timer);timer=setTimeout(rest,200)
  }
  function scanning(flag){
   if(fast===flag||!active)return;
@@ -397,28 +453,30 @@ function createStage212(host,holder){
  function hide(){
   host.classList.remove('composed212');holder.classList.remove('layered212')
  }
- function leave(){
+ function leave(hold=false){
   if(!active)return;
   clearTimeout(bridgeTimer);clearTimeout(requestLimit);stop();
   active=false;scene=0;lastT=-1;last=goal=-1;carry=null;fast=false;
-  send?.({type:'idle'});hide();
+  send?.({type:'idle'});if(!hold)hide();
   for(const k of ['aim','state','opacity','mask','raw','via'])delete host.dataset[k]
  }
  function freeze(flag){
   if(flag===frozen)return;
   frozen=flag;
-  if(flag){clearTimeout(timer);tween?.pause()}
-  else if(active){if(tween)tween.resume();else timer=setTimeout(rest,120);lastReq='';submit()}
+  if(flag){
+   clearTimeout(timer);clearTimeout(requestLimit);tween?.pause();
+   if(active)send?.({type:'idle'});
+  }else if(active){if(tween)tween.resume();else timer=setTimeout(rest,200);lastReq='';submit()}
  }
  function release(){
-  leave();clearTimeout(disposeTimeout);
+  leave();hide();clearTimeout(disposeTimeout);
   disposeTimeout=setTimeout(()=>{
    if(active)return;
    destroy();view.width=view.height=1;
    if(backing)backing.width=backing.height=1;
-  },(navigator.deviceMemory||4)<=2?6000:21500)
+  },phone.matches?1250:6500)
  }
- return {source,update,scanning,leave,freeze,release,warm};
+ return {source,update,scanning,leave,hide,freeze,release,warm};
 }
 
 // V44 20-12-6. Scroll owns the chapter. Its presented frame owns the type.
@@ -518,7 +576,7 @@ function releaseSoon(){
    reel?.firsts?.delete(n);
   }
   deepSleep=setTimeout(()=>{if(!active&&!near)unload()},55000);
- },(navigator.deviceMemory||4)<=2?14000:22000);
+ },phone.matches?1800:8000);
 }
 const approach=new IntersectionObserver(entries=>{
  const entry=entries.at(-1);
@@ -631,13 +689,16 @@ function typeset(i){
 }
 function present(n,i,decoder){
  if(!live||i!==current||layered(i))return;
+ if(film.classList.contains('composed212'))plates.hide();
  camera(n);
  film.classList.add('running');film.dataset.frame=n;film.dataset.decoder=decoder;
  if(typography)typography.progress(by((n-CUTS[i])/(CUTS[i+1]-CUTS[i]-1)));
 }
 function select(i){
  if(i===current)return;
- if(!layered(i))plates.leave();
+ // Retain the composite until the first exposure of the next shot.
+ // A cold cut must not reveal the poster underneath for a single paint.
+ if(!layered(i))plates.leave(primed&&!!master);
  if(layered(i)&&reel&&reel.cue!==-1){reel.cancel();reel.cue=-1}
  current=i;chosenFrame=-1;
  pages.forEach((p,n)=>p.classList.toggle('chosen211',n===i));
@@ -723,7 +784,8 @@ function readSpeed(t,now){
   return span>=80&&((swipe&&delta>.080&&delta>.000252*span)||(delta>.108&&delta>.00033*span)||(delta>.181&&delta>.00028*span))
  });
  if(rushed||flick)quickRead(now);
- else if(mode==='fast')scheduleDismiss(now)
+ // Slow movement after a flick must not keep renewing the still
+ // overview. Only a new fast gesture extends its original timeout.
 }
 list.addEventListener('focusin',()=>{if(mode==='fast')overview('fixed')});
 list.addEventListener('pointerdown',()=>{if(mode==='fast')overview('fixed')},{passive:true});
@@ -762,7 +824,7 @@ function paint(t){
   // Keep fractional wheel and rubber-band ticks from replaying a cut.
  const candidate=pageAt(t);
  const boundary=starts[Math.max(candidate,current)];
- const i=Math.abs(candidate-current)===1&&current>=0&&Math.abs(t-boundary)*travel<4?current:candidate;
+ const i=Math.abs(candidate-current)===1&&current>=0&&Math.abs(t-boundary)*travel<9?current:candidate;
  select(i);readSpeed(t,performance.now());
  plates.update(i,t,width,height,phone.matches,!!mode);
  pages[0].style.opacity=range(t,-.027,.018);

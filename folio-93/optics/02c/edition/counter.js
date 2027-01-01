@@ -81,7 +81,7 @@ export function bindArchive(section,stage,reel,cameraAtRest,portrait){
  // actual loaded glyphs for both lines and keep positioning independent of DPR.
  function setType({w,h,bar,m,margin}){
   const pen=document.createElement('canvas').getContext('2d');
-  pen.font='980 100px KottoGrotesk, Optic, sans-serif';
+  pen.font='980 100px WebsiteWanted, KottoGrotesk, Optic, sans-serif';
   // Arrange by the painted edges of each syllable, including the
   // sidebearings in 자산 and the two long horizontal strokes of 으로.
   const ink=parts[2].split(' ').map(line=>Array.from(line,t=>pen.measureText(t)));

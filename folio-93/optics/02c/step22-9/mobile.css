@@ -1,3 +1,13 @@
+/* Same Wanted Sans outlines and variable weights, limited to this page's
+   text. Share one face across the visit, film and catalogue. */
+@font-face{font-family:WebsiteWanted;src:url(../../../place/assets/wanted-website.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--typeface:WebsiteWanted,Optic,Optics,sans-serif}
+#channels,#archive{--grotesk:var(--typeface)}
+#content #marketing{--family:WebsiteWanted,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#visit-theatre .screening details,
+.visit-live #marketing .scanning211 .list211,
+.visit-live #marketing .scanning211 .list211 button{font-family:WebsiteWanted,sans-serif}
+
 /* No delayed JS counter-translation on a moving scroll layer. The sticky
    surface starts just before the first visible pixel of the hinge wipe. */
 html.stable-phone,.stable-phone body{overflow-anchor:none}
