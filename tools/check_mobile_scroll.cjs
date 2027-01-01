@@ -25,7 +25,9 @@ async function check(browser,width,height){
  await load('service-website.html');
  await page.waitForFunction(()=>window.ScrollTrigger?.getById('02c-channels'));
  const top=await page.locator('#marketing').evaluate(el=>Math.ceil(el.getBoundingClientRect().top+scrollY));
- const sheet=()=>page.locator('.visit-sheet').evaluate(el=>Number(getComputedStyle(el).opacity));
+ // The 22-9 reveal wipes the folio over the hinge during the final 9.1% of a visit's travel.
+ const travel=await page.locator('#marketing').evaluate(el=>el.offsetHeight-2*el.querySelector('.visit-stage').offsetHeight);
+ const revealed=()=>getComputedStyle(document.querySelector('.visit-stage .folio208')).clipPath==='none';
  await jump(top+Math.round(height*3.26));
  const visitY=await page.evaluate(()=>scrollY);
  for(const h of [height-80,height]){
@@ -34,17 +36,40 @@ async function check(browser,width,height){
   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-visitY)<2,'Visit jumped on toolbar resize');
  }
  await jump(top+3);
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('.visit-sheet')).opacity==='1');
+ await page.waitForFunction(revealed);
  for(const offset of [-1,-2,-1,-5,1]){
   await jump(top+offset);
   assert.ok(await visible('.visit-stage'),'Visit stage hidden on a tiny reversal');
-  assert.equal(await sheet(),1,'Hinge animation restarted on a tiny reversal');
+  assert.ok(await page.evaluate(revealed),'Hinge animation restarted on a tiny reversal');
  }
- await jump(top-70);
+ await jump(top-Math.ceil(travel*.1));
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.visit-stage')).visibility==='hidden');
  assert.ok(await visible('.hinge-plate'),'Reverse reveal did not return to the hinge');
  await jump(top+5);
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('.visit-sheet')).opacity==='1');
+ await page.waitForFunction(revealed);
+
+ // Reach GEO through the published route. The backdrop must survive fast re-entry
+ // with a dark base under the lens, including before the photograph is decoded.
+ const geo=await page.locator('#search').evaluate(el=>{
+  const h=el.querySelector('.search-stage').offsetHeight;
+  return scrollY+el.getBoundingClientRect().top+h+(el.offsetHeight-2*h)*2.2/3;
+ });
+ for(const y of [top,await page.locator('#writing').evaluate(el=>el.getBoundingClientRect().top+scrollY)]){
+  await jump(y);
+  await jump(geo);
+  await page.waitForFunction(()=>document.querySelector('#search').dataset.focus==='GEO');
+  const state=await page.locator('#search').evaluate(el=>{
+   const bg=el.querySelector('.search-negative');
+   const active=el.querySelector('button[aria-pressed="true"]').closest('dt');
+   return {background:getComputedStyle(bg).backgroundColor,
+    photo:bg.firstElementChild&&getComputedStyle(bg.firstElementChild).backgroundImage,
+    label:active.textContent.trim(),opacity:getComputedStyle(active.nextElementSibling).opacity};
+  });
+  assert.equal(state.background,'rgb(2, 7, 9)');
+  assert.match(state.photo,/m7\.webp/);
+  assert.equal(state.label,'GEO');
+  assert.equal(state.opacity,'1');
+ }
 
  // Toolbar changes must preserve both the scene and its scroll coordinates.
  async function checkToolbar(){
@@ -82,7 +107,7 @@ async function check(browser,width,height){
  await page.waitForFunction(()=>document.querySelector('#channels .salon').clientHeight===innerHeight);
  const stops=await page.evaluate(()=>{
   const t=ScrollTrigger.getById('02c-writing');
-  return [80,91,98,106,118].map(p=>t.start+p/(140+270/4.7)*(t.end-t.start));
+  return [80,91,98,106,118,151,203.7].map(p=>t.start+p/(205+270/4.7)*(t.end-t.start));
  });
  for(const y of [...stops,...stops.slice().reverse()]){
   await jump(y);
