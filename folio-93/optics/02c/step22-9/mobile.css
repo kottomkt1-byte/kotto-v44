@@ -1,0 +1,31 @@
+/* No delayed JS counter-translation on a moving scroll layer. The sticky
+   surface starts just before the first visible pixel of the hinge wipe. */
+html.stable-phone,.stable-phone body{overflow-anchor:none}
+.stable-phone.visit-live #marketing{display:flow-root}
+.stable-phone.visit-live #marketing .visit-stage{margin-top:calc(-.092 * var(--journey))}
+
+/* Keep the frame full bleed. Give the caption and its controls the same
+   stable lower edge, even when the URL bar is expanded. */
+@media screen and (max-aspect-ratio:9/10){
+ .stable-phone #optical .opening .foot,
+ .stable-phone #optical :is(.print-foot,.pad-foot,.rim-foot,.hinge-foot),
+ .stable-phone.visit-live #marketing .contents211,
+ .stable-phone.search-live #search :is(.search-tools,.search-terms),
+ .stable-phone.writing-live #writing :is(.w-steps,.f-play),
+ .stable-phone.writing-live #writing .w-join:not(:fullscreen) .p-controls,
+ .stable-phone.mirrors-live #channels .salon .arrows{
+  margin-bottom:var(--v44-cover,0px)
+ }
+ .stable-phone #optical :is(#fit-title,#rim-title,.hinge-copy){
+  margin-top:calc(-.7 * var(--v44-cover,0px))
+ }
+ .stable-phone.visit-live #marketing :is(.opening208,.plan208,.question211),
+ .stable-phone.writing-live #writing :is(.p-closing,.f-portrait),
+ .stable-phone.mirrors-live #channels .salon .united .content{
+  margin-bottom:calc(.84 * var(--v44-cover,0px))
+ }
+ .stable-phone.visit-live #marketing .scanning211 .list211{
+  padding-bottom:calc(11cqh + var(--v44-cover,0px))
+ }
+ .stable-phone #channels .salon .showcase .feature{margin-bottom:calc(.63 * var(--v44-cover,0px))}
+}
