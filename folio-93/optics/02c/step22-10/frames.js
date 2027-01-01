@@ -5,8 +5,21 @@ importScripts('media.js');
 let clip,bytes,received=0,mirror=false,enabled=false,failed=false;
 let target=-1,shown=-1,turn=0,waiting=false,decoder,job=null,serial=0,drain;
 const offset=()=>mirror?1:0;
+// Only look one source frame ahead, after consecutive single-frame moves.
+// This never advances the scroll position or emits a speculative exposure.
+let next=null,expiry=0,step=0,previousStep=0,changed=0;
+function discard(){
+ clearTimeout(expiry);
+ next?.raster.close();
+ next=null;
+}
+function post(n,rev,raster){
+ waiting=true;
+ postMessage({n,rev,raster},[raster]);
+}
 
 function release(){
+ discard();step=previousStep=0;
  clearTimeout(drain);
  if(decoder&&decoder.state!=='closed')decoder.close();
  decoder=null;job=null;
@@ -19,12 +32,21 @@ function fail(){
 }
 
 function pump(){
- if(failed||job||waiting||!enabled||target===shown)return;
- const packet=clip.frames[target-offset()];
+ if(failed||job||waiting||!enabled||target<offset())return;
+ const ahead=target===shown;
+ if(ahead&&(!step||next||performance.now()-changed>55))return;
+ if(next?.n===target&&next.rev===turn){
+  const {raster}=next;
+  clearTimeout(expiry);next=null;
+  post(target,turn,raster);
+  return;
+ }
+ const n=ahead?target+step:target;
+ const packet=clip.frames[n-offset()];
  if(!packet)return;
  const [,start,length]=packet;
  if(start+length>received)return;
- const sample=job={n:target,rev:turn};
+ const sample=job={n,rev:turn,ahead};
  try{
   if(!decoder){
    decoder=new VideoDecoder({output:deliver,error:fail});
@@ -46,15 +68,18 @@ function pump(){
 
 async function deliver(frame){
  clearTimeout(drain);
- const owner=decoder,{rev,n}=job;
+ if(!job){frame.close();return}
+ const owner=decoder,{rev,n,ahead}=job;
+ const wanted=()=>owner===decoder&&enabled&&rev===turn&&target>=offset()&&(
+   ahead?(target===n||target===shown&&target+step===n):target!==shown);
  try{
-  if(!enabled||rev!==turn||target<0||target===shown)return;
+  if(!wanted())return;
   const raster=await createImageBitmap(frame);
-  if(decoder!==owner||!enabled||target<0||rev!==turn||target===shown){
-   raster.close();return;
-  }
-  waiting=true;
-  postMessage({n,rev,raster},[raster]);
+  if(!wanted()){raster.close();return}
+  if(ahead&&target!==n){
+   next={n,rev,raster};
+   expiry=setTimeout(discard,220);
+  }else post(n,rev,raster);
  }catch{if(decoder===owner)fail()}
  finally{
   frame.close();
@@ -106,8 +131,14 @@ onmessage=({data})=>{
  if(data.begin)enabled=true;
  if(data.ack){waiting=false;shown=data.displayed}
  if(data.n!==undefined){
+  if(data.n!==target){
+   const delta=data.n-target,now=performance.now();
+   step=Math.abs(delta)===1&&previousStep===delta&&now-changed<180?delta:0;
+   previousStep=delta;changed=now;
+  }
   target=data.n;
   if(!mirror){turn=data.rev;shown=data.displayed??-1}
+  if(next&&(next.n!==target||next.rev!==turn))discard();
  }
  pump();
 };

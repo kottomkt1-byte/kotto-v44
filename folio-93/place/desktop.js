@@ -175,7 +175,8 @@ function evening(p,night,reading){
     setPlaceTime(stamp);
     previousTime=stamp;
    }
-   fibers.setAttribute('stroke-dashoffset',1-s(p,1.672,1.801));
+   const mark=1-s(p,1.672,1.801);
+   if(evening.mark!==mark){fibers.setAttribute('stroke-dashoffset',mark);evening.mark=mark}
    textBlock('browse',s(p,1.661,1.773)*(1-s(reading,.08,.47)),H*(.03*(1-night)-.035*reading));
    textBlock('explain',s(reading,.46,.93),.04*H*(1-reading));
  }
@@ -187,6 +188,8 @@ function listingFor(i){
  id('reason').innerHTML=photos[i].detail;
 }
 function markThumbnail(i){
+ if(markThumbnail.selected===i)return;
+ markThumbnail.selected=i;
  thumbs.forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
 }
 function screenLayout(open,reading,showIndex){
@@ -207,8 +210,11 @@ function screenLayout(open,reading,showIndex){
    id('album').inert=pan>.49;
    id('story').style.transform='translateX('+(100-100*pan)+'%)';
    id('story').inert=pan<.5;
-   tabs[0].setAttribute('aria-pressed',String(pan<.5));
-   tabs[1].setAttribute('aria-pressed',String(pan>=.5));
+   if(screenLayout.first!==(pan<.5)){
+    screenLayout.first=pan<.5;
+    tabs[0].setAttribute('aria-pressed',String(pan<.5));
+    tabs[1].setAttribute('aria-pressed',String(pan>=.5));
+   }
    bar.style.transform='translateX('+(pan*100)+'%)';
    markThumbnail(showIndex);
  }
@@ -232,7 +238,7 @@ function paint(){
  if(progress>=stops.news && locked())goToResult();
  if(district.update(progress,Math.max(0,choice),W,H,compact)) {
    if(wasChoosing)resetTouches();
-   mode='town';stage.dataset.state=mode;return;
+   mode='town';if(stage.dataset.state!==mode)stage.dataset.state=mode;return;
  }
  const raw=reduce.matches?(progress<.32?0:progress<.66?.355:.62):Math.min(.62,progress*.677);
  // Complete the last few degrees of the fan even if the wheel stops.
@@ -261,7 +267,7 @@ function paint(){
  const night=s(p,1.414,1.753),reading=s(p,1.91,2.235);
  const profile=s(p,1.531,1.755);
  if(!locked())mode=p>2.07?'news':p>=1.55?'night':riding?'result':t>=chooseAt?'choose':'intro';
- stage.dataset.state=mode;
+ if(stage.dataset.state!==mode)stage.dataset.state=mode;
  const ready=mode==='choose';
  if(wasChoosing&&!ready)resetTouches();
  const base=pose(W/2,H/2,scale,0,origin);
@@ -292,7 +298,7 @@ function paint(){
  place(phone,palm);
  visible(id('streetView'),t<.307||closing);
  const lead=s(t,.01,.108)*(1-s(p,1.438,1.622));
- id('route').setAttribute('stroke-dashoffset',1-lead);id('origin').style.opacity=lead;
+ if(paint.route!==lead){id('route').setAttribute('stroke-dashoffset',1-lead);paint.route=lead}id('origin').style.opacity=lead;
  const fade0=s(t,.014,.111),in1=s(t,.284,.331),out1=s(t,.392,.445),in2=s(t,chooseAt,.531),in3=s(q,2.70,3.12)*(1-s(p,1.405,1.492));
  textBlock('opening',1-fade0,-fade0*H*.1);
  textBlock('arrival',in1*(1-out1),H*.043*(1-in1)-out1*H*.085);

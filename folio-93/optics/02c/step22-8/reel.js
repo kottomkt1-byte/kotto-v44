@@ -154,7 +154,7 @@ export function createReel(projection, portrait) {
    const surface=plane.getContext('bitmaprenderer',{alpha:false});
    if(!surface)return useVideo();
    plane.addEventListener('contextlost',useVideo,{once:true});
-   const task=reader=new Worker(new URL('../step22-10/frames.js',import.meta.url));
+   const task=reader=new Worker(new URL('../step22-10/frames.js?v=44.26',import.meta.url));
    task.onerror=e=>{e.preventDefault();useVideo()};
    task.onmessage=({data})=>{
     if(disposed||reader!==task){data.raster?.close();return}

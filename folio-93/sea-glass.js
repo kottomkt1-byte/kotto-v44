@@ -1,5 +1,6 @@
+import {motionBudget} from './motion-budget.js?v=44.26';
 import {createRewind} from './rewind.js?v=44.15';
-import {shared,exposure,linkSpray,makeSpray} from './tide.js?v=44.15';
+import {shared,exposure,linkSpray,makeSpray} from './tide.js?v=44.26';
 // The registered photograph, moving reflection, and opening to the field
 // share a single canvas and camera, in CSS pixel coordinates.
 const vertex=`#version 300 es
@@ -214,38 +215,6 @@ export function glassView(canvas,img,notify,windowImage,handheld){
   img.addEventListener('load',notify);
   windowImage.addEventListener('load',notify);
   let failed=false;
-  // Limit the moving raster only if the device falls behind. Once scrolling
-  // stops, render the same pose at full resolution, including on high-DPI phones.
-  let lastPose=-1,probe=0,slow=0,restore=0,light=false;
-  function pixelBudget(position){
-    if(position!==lastPose){
-      lastPose=position;
-      clearTimeout(restore);
-      // Only lower resolution on a new pose, never on a stationary image.
-      light=position>=0&&slow>=2;
-      if(position<0){
-        cancelAnimationFrame(probe);
-        probe=slow=0;
-      }else{
-        // Measure a paint interval, not the time between two wheel events.
-        if(!probe){
-          const start=performance.now();
-          probe=requestAnimationFrame(()=>{
-            probe=0;
-            const elapsed=performance.now()-start;
-            if(slow<2)slow=elapsed>90?2:elapsed>34?slow+1:0;
-            // Count idle time from the paint, even when it took longer
-            // than the settling delay to render the moving spray.
-            restore=setTimeout(()=>{
-              slow=0;
-              if(light){light=false;notify()}
-            },380);
-          });
-        }
-      }
-    }
-    return light?540000:1990000;
-  }
   function portalTexture(){
     if(!windowImage.complete||!windowImage.naturalWidth)return false;
     if(portalSrc!==windowImage.currentSrc){
@@ -322,15 +291,8 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       const fw=Math.max(w,minHeight*ratio),fh=fw/ratio;
       // Crop extra width symmetrically, never the feet in a wide browser.
       const film=[(w-fw)*.5,(h-fh)*.884,fw,fh];
-      // Include the moving lens and spray in the same slow-frame check as
-      // the film. The initial lens pose can be slightly below zero.
-      // Include the tower zoom and dissolve in the moving-frame budget on
-      // touch screens. Dropping the cost probe here forced full resolution
-      // at the most expensive point of a reverse swipe.
-      // One stable backing size per touch gesture. Bouncing between the
-      // adaptive and full resolution buffers also invalidates every layer.
-      const budget=handheld&&w<=600 ? (swiping?405000:1990000)
-        : pixelBudget(cross&&!handheld ? -1 : 1+road[3]+progress+road[0]+road[1]);
+      // The same gesture budget covers the lens, the film and the tower.
+      const budget=motionBudget(gl,swiping,1990000,handheld?405000:930000,178000);
       const scale=Math.min(devicePixelRatio,1.85,Math.sqrt(budget/(w*h)));
       const width=Math.round(w*scale),height=Math.round(h*scale);
       // During the full-screen film, redraw for a decoded frame or a change in
@@ -367,7 +329,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       const moving=driftReady && source?.blend && tile>=0 && tile<128;
       gl.uniform2f(params[9],moving?tile%16:-1,moving?Math.floor(tile/16):0);
       gl.drawArrays(gl.TRIANGLES,0,3);
-      spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat,id);
+      spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat,id,budget);
       return true;
     }catch(error){
       // Older WebGL implementations may only support a video element.

@@ -1,3 +1,4 @@
+import {motionBudget} from './motion-budget.js?v=44.26';
 import {portrait,landscape} from './graphite-data.js';
 
 // A reversible transfer in one point draw. All positions are functions of travel
@@ -138,9 +139,9 @@ export function graphite(canvas,queue){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();last='';queue()});
   canvas.addEventListener('webglcontextrestored',()=>{variant=-1;gl=buffer=null;failed=false;queue()});
   function hide(){canvas.hidden=true;last=''}
-  function draw(p,w,h,phone,plate,type,x){
+  function draw(p,w,h,phone,plate,type,x,moving=false){
     if(!prep(phone)){hide();return false}
-    const scale=Math.min(1.85,Math.max(1.45,devicePixelRatio),Math.sqrt(2950000/(w*h)));
+    const scale=Math.min(1.85,Math.max(1.45,devicePixelRatio),Math.sqrt(motionBudget(gl,moving,2950000,1120000,385000)/(w*h)));
     const ww=Math.round(w*scale),hh=Math.round(h*scale);
     const key=[w,h,ww,hh,p,...plate,...type,x].join('/');
     canvas.hidden=false;

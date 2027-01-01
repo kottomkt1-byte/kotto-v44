@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
-import {startWall} from '../pair-93/wall.js?v=44.16';
-import {exhibit} from './horizon.js?v=44.17';
+import {startWall} from '../pair-93/wall.js?v=44.26';
+import {exhibit} from './horizon.js?v=44.26';
 import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -98,7 +98,7 @@ function tick(now){
   if(active&&!wallMoving&&!lens&&focus===state.lastFocus&&intro===1&&y<state.metrics.services&&
      state.lastDrawY===y&&state.lastMoving===state.moving)return;
   const throttle=focus&&now-focus.t<280?15:27;
-  if(active&&now-drawn<throttle&&state.lastDrawY===state.scroll){queue();return}
+  if(active&&state.lastMoving===state.moving&&now-drawn<throttle&&state.lastDrawY===state.scroll){queue();return}
   state.lastFocus=focus;state.lastMoving=state.moving;state.lastDrawY=y;drawn=now;
   const more=render?.(now,focus);
   wallMoving=more||intro<1;
@@ -229,7 +229,7 @@ addEventListener('scroll',()=>{
       settleFrame=requestAnimationFrame(()=>{
         settleFrame=requestAnimationFrame(finishScroll);
       });
-    },480);
+    },310);
   }
   queue();
 },{passive:true});
@@ -290,7 +290,9 @@ function resize(){
     film.keepEnd(lastY,state.metrics.span);
     queue();return;
   }
-  const prev=sceneRange,from=lastY;
+  // ResizeObserver can invalidate lastY between two resize events, before
+  // the next paint. Keep the previous pose for the second projection.
+  const prev=sceneRange,from=lastY<0?state.scroll:lastY;
   measure();
   // A desktop window can change only its height. All tracks scale with it.
   // fit() above already filtered mobile toolbar and zoom changes.
@@ -301,6 +303,7 @@ function resize(){
   const fraction=limit((from-prev.stops[lo])/(prev.stops[hi]-prev.stops[lo]),0,1);
   const target=stops[lo]+fraction*(stops[hi]-stops[lo]);
   if(Math.abs(scrollY-target)>.5)scrollTo({top:target,behavior:'instant'});
+  state.scroll=target;
 }
 addEventListener('resize',resize);
 let bodyWidth=0,bodyHeight=0;

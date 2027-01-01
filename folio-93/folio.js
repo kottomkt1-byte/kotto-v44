@@ -1,3 +1,4 @@
+import {motionBudget} from './motion-budget.js?v=44.26';
 // V31 · C — Anamorphic silver. One static seed buffer and one GL_POINTS draw.
 // The CSS proof, the animated rings and the live optical scene share a cap box.
 export const aperture={x:1.945/2.082,y:.832,r:.104/2.082};
@@ -266,13 +267,13 @@ export async function illuminate(canvas,refresh){
 
  createBuffer();
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- let w,h,H,X,Y,amount=0,narrow,scale,px,area,quality=1,slow=0,lastInput=0;
+ let w,h,H,X,Y,amount=0,narrow,scale,px,area,pixels=0;
  let lookX=0,lookY=0,penX=-9999,penY=-9999,power=0,index=0,frame=null,timer=0;
  let tick=0,clock=0,live=false;
  function resize(scrolling){
     const density=narrow?Math.min(78500,Math.max(29200,H*145)):Math.min(110000,Math.max(51200,H*228));
-    amount=Math.round(density*quality*(modest?.79:1));
-    const dpr=Math.min(scrolling?1.15:narrow?1.8:1.9,Math.max(devicePixelRatio,1.24),Math.sqrt((modest?1370000:2810000)*quality/(w*h)));
+    amount=Math.round(density*(modest?.79:1));
+    const dpr=Math.min(scrolling?1.15:narrow?1.8:1.9,Math.max(devicePixelRatio,1.24),Math.sqrt(pixels/(w*h)));
     const width=Math.round(w*dpr),height=Math.round(h*dpr);
     if(canvas.width!==width||canvas.height!==height){
       canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
@@ -284,7 +285,7 @@ export async function illuminate(canvas,refresh){
  function sleep(){
    if(!live)return;
    live=false;cancelAnimationFrame(index);clearTimeout(timer);index=timer=0;
-   tick=lastInput=slow=0;power=lookX=lookY=0;frame=null;
+   tick=0;power=lookX=lookY=0;frame=null;
  }
  // On a stationary page only repaint this canvas. Do not wake the archive,
  // wall, video decoder or lens for the ambient light passing through the grains.
@@ -294,7 +295,7 @@ export async function illuminate(canvas,refresh){
  function ambient(now){
    index=0;
    if(!live||document.hidden||gl.isContextLost()){sleep();return}
-   if(frame.swiping)return;
+   if(frame.scrolling)return;
    const recent=frame.point&&now-frame.point.t<420;
    const wait=recent?14.5:modest?39:30;
    const remain=wait-(now-tick);
@@ -325,7 +326,8 @@ export async function illuminate(canvas,refresh){
    gl.uniform2f(uniforms.gaze,lookX,lookY);
    // Keep the same progressive sample order and compensate for fewer
    // grains during a drag by increasing each point’s coverage.
-   const count=frame.swiping?Math.round(amount*.72):amount;
+   const fraction=pixels<=320000?.36:pixels<=680000?.59:.76;
+   const count=frame.scrolling?Math.round(amount*fraction):amount;
    gl.uniform4f(uniforms.screen,w,h,px,scale*Math.sqrt(amount/count));
    gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
  }
@@ -334,15 +336,9 @@ export async function illuminate(canvas,refresh){
    const [left,top,rw,rh]=box;
    const moving=frame&&(frame.t!==t||frame.leave!==leave);
    const jump=frame&&(Math.abs(frame.t-t)>.032||Math.abs(frame.leave-leave)>.023);
-   const gap=now-lastInput;
-   if(moving&&gap>36&&gap<90)slow++;
-   else if(gap<26)slow=Math.max(0,slow-1);
-   lastInput=now;
-   const lighter=slow>=9&&quality>.65;
-   if(lighter){quality*=.81;slow=0}
-   // The lighter backing can outlast a swipe. Keep the original particle
-   // density, hover response and ambient loop whenever the finger lets go.
-   const changed=w!==width||h!==height||!live||lighter||frame?.scrolling!==scrolling||H!==rh*height;
+   const next=motionBudget(gl,scrolling,modest?1370000:2810000,modest?740000:1250000,314000);
+   const changed=w!==width||h!==height||!live||next!==pixels||H!==rh*height;
+   pixels=next;
    if(changed){
      w=width;h=height;H=rh*h;X=(left+rw*.5)*w;Y=(top+rh*.5)*h;narrow=w/h<=1.1;
      resize(scrolling);
@@ -352,7 +348,7 @@ export async function illuminate(canvas,refresh){
    // On 144/240 Hz panels coalesce adjacent poses. A larger scroll jump
    // or a geometry change is painted immediately to keep the lens registered.
    if(!tick||jump||changed||now-tick>=(moving?10.8:14.5))render(now);
-   if(!swiping)request();
+   if(!scrolling)request();
    return true;
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();sleep();refresh()},{once:true});

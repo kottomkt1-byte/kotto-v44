@@ -1,6 +1,6 @@
-import {finishLens,matchCut} from '../pair-93/atelier.js';
-import {glassView} from './sea-glass.js?v=44.15';
-import {graphite} from './graphite.js?v=39.2';
+import {finishLens,matchCut} from '../pair-93/atelier.js?v=44.26';
+import {glassView} from './sea-glass.js?v=44.26';
+import {graphite} from './graphite.js?v=44.26';
 import {station,camera,captions,ripples} from './reflection.js?v=44.10';
 import {seaFrames} from './swell.js?v=44.16';
 const $=s=>document.querySelector(s);
@@ -95,7 +95,7 @@ export function exhibit(queue,handheld=false){
   let paintCloud=null,opening=null,cloudTime=0,ring=[0,0,0];
   async function prepareCloud(){
     try{
-      const {illuminate,aperture}=await import('./folio.js?v=44.16');
+      const {illuminate,aperture}=await import('./folio.js?v=44.26');
       opening=aperture;
       paintCloud=await illuminate(cloud,restore=>{
         if(restore)prepareCloud();
@@ -118,7 +118,7 @@ export function exhibit(queue,handheld=false){
     if(!cloudStarted){cloudStarted=true;prepareCloud()}
     const job=paperJob=new AbortController();
     try{
-      const {mount}=await import('./archive.js?v=44.17');
+      const {mount}=await import('./archive.js?v=44.26');
       if(job.signal.aborted)return;
       const scene=await mount(paper,job.signal);
       if(job.signal.aborted)return;
@@ -246,7 +246,7 @@ export function exhibit(queue,handheld=false){
       lerp(1.+(phone?0:.025)*(1.-draw),phone?2.289:2.422,away));
     origin=[face.left,face.top,ivy.sw*face.scale,ivy.sh*face.scale];
     const norm=(el,p)=>[p.left/w,p.top/h,el.sw*p.scale/w,el.sh*p.scale/h];
-    const showing=t>.265&&cut<1&&match(w,h,norm(coast,air),norm(ivy,face),cut);
+    const showing=t>.265&&cut<1&&match(w,h,norm(coast,air),norm(ivy,face),cut,moving);
     put(junction,'visibility',showing?'visible':'hidden');
     opacity(ivy,showing?0:cut);
     if(cut>.7){
@@ -259,7 +259,7 @@ export function exhibit(queue,handheld=false){
   }
   function lettering(p){
     flowing=true;
-    const running=p<.998&&dust.draw(p,w,h,phone,origin,type,tilt);
+    const running=p<.998&&dust.draw(p,w,h,phone,origin,type,tilt,moving);
     const show=running?.012+.988*ease(.006,.154,p):0;
     if(!running)dust.hide();
     const out=running?ease(.014,.15,p):ease(.116,.406,p);
@@ -552,7 +552,7 @@ export function exhibit(queue,handheld=false){
     if(poised){
       opacity(grains,.012);opacity(studio.frame,.994);
       if(primed!==cacheKey||grains.hidden){
-        primed=cacheKey;dust.draw(0,w,h,phone,origin,type,0);
+        primed=cacheKey;dust.draw(0,w,h,phone,origin,type,0,moving);
       }
     }else if(stroke<0||stroke>=1){dust.hide();opacity(studio.frame,1)}
     if(atDesk)covered=records(phase(archive),now,scroll,exit,point)||covered;

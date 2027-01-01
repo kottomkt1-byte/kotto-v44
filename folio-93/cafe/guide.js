@@ -70,7 +70,7 @@ function controls(q){
  if(part)visible(route,1-ramp(Math.abs(q-part),.08,.36))
 }
 function activate(node,on){
- node.inert=!on;
+ if(node.inert===on)node.inert=!on;
  node.classList.toggle('active',on)
 }
 // Keep text on a linear clock. The turning glass and the light use their own
@@ -86,8 +86,8 @@ function paint(q){
  turnPage(at>=.5?1:0);
  if(state.p!==clamp(at)){
   progress(clamp(at));
-  // A direct jump can land just before the scheduled animation frame.
-  if((at===0||at===1)&&!low&&raf){
+  // Paint the lens in the same tick as the copy instead of trailing by one pose.
+  if(raf){
    cancelAnimationFrame(raf);raf=0;render()
   }
  }

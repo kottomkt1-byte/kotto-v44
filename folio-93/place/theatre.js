@@ -115,11 +115,14 @@ function makeDistrict({photos,stops,go,reduce,ring}){
  }
  function mount(box,visibility=1){
    const p=photos[chosen],[x,y,w,h,angle]=box;
-   const k=w/p.crop;
-   print.style.width=px(w);print.style.height=px(h);
-   print.style.transform='translate3d('+px(x-w/2)+','+px(y-h/2)+',0) rotate('+angle+'deg)';
+   // Keep the print in its original 202px coordinate system. The crop
+   // changes shape only on the short hand-off from the phone.
+   const scale=w/202,k=202/p.crop;
+   const height=now>=stops.town-.003?206:h/scale;
+   print.style.height=px(height);
+   print.style.transform='translate3d('+px(x-101)+','+px(y-height/2)+',0) rotate('+angle+'deg) scale('+scale+')';
    img.style.width=px(k*p.size[0]);img.style.height=px(k*p.size[1]);
-   img.style.left=px(w/2-k*p.anchor[0]);img.style.top=px(h/2-k*p.anchor[1]);
+   img.style.left=px(101-k*p.anchor[0]);img.style.top=px(height/2-k*p.anchor[1]);
    patina.style.opacity=ramp(now,2.4,2.685);
    show(print,visibility);
  }
@@ -146,7 +149,8 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    return {x,y,z:zoom,h,w};
  }
  function update(progress,pic,w,h,small){
-    start.hidden=progress>=stops.town-.003;
+    const behind=progress>=stops.town-.003;
+    if(start.hidden!==behind)start.hidden=behind;
     if(progress<=stops.news){
       hideProof(true);
       if(first){
@@ -172,7 +176,8 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     const enter=ramp(now,stops.news,2.66),out=ramp(now,2.316,2.568);
     start.style.opacity=1-out;start.style.visibility=out>.998?'hidden':'';
     start.style.transform='scale('+(1-.105*out)+')';
-    start.inert=out>.28;town.inert=enter<.84;
+    if(start.inert!==(out>.28))start.inert=out>.28;
+    if(town.inert!==(enter<.84))town.inert=enter<.84;
     show($('hills'),ramp(now,2.319,2.555));
     const unit=names.reduce((a,id,i)=>a+clamp((now-stops[chapters[i]])/(stops[id]-stops[chapters[i]])),0);
     period=unit;
@@ -205,8 +210,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     show($('topline'),newsky);
     floors.forEach((f,i)=>{
        const center=y+cent[i]*z+bodyIn;
-       f.button.style.left=px(x+z*844);
-       f.button.style.top=px(center);
+       f.button.style.transform='translate3d('+px(x+z*844)+',calc('+px(center)+' - 50%),0)';
        const showMe=ramp(now,2.48+.04*i,2.64+.04*i)*(1-ramp(unit,.03,.44));
        f.button.style.opacity=showMe;
        f.button.style.translate=px((1-showMe)*22)+' 0';
@@ -230,7 +234,8 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     const route=clamp((now-stops.end)/(stops.map-stops.end));
     optics.paint(ending,cam,route);
     $('vellum').style.opacity=.044*enter;
-    town.dataset.floor=route>.2?'map':chapters[Math.round(unit)+(ending>.16?1:0)];
+    const floor=route>.2?'map':chapters[Math.round(unit)+(ending>.16?1:0)];
+    if(town.dataset.floor!==floor)town.dataset.floor=floor;
     return now>stops.town-.003;
  }
  // Open an actual sample from the phone in a lit room. The owner choice is

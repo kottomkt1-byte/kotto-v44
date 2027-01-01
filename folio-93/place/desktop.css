@@ -195,7 +195,7 @@ button svg{width:1.04em;height:1.04em;transition:translate .25s}
 #timepiece g+g use:first-child{animation:tick 2.7s ease-in-out infinite alternate-reverse}
 .filmTitle{display:block;white-space:nowrap;color:#fff2df}
 #directory{position:absolute;inset:0}
-#directory button{position:absolute;display:flex;align-items:center;justify-content:flex-start;transform:translateY(-50%);gap:calc(1.14 * var(--p));color:#ffefd6;padding:1.16em 0;width:max-content;text-align:left;font-size:calc(1.27 * var(--p));transition:color .28s;white-space:nowrap}
+#directory button{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:flex-start;transform:translateY(-50%);gap:calc(1.14 * var(--p));color:#ffefd6;padding:1.16em 0;width:max-content;text-align:left;font-size:calc(1.27 * var(--p));transition:color .28s;white-space:nowrap}
 #directory .tie{position:relative;width:calc(4.74 * var(--p));height:1px;background:linear-gradient(90deg,#ffd891ad,#ffda922e);margin-right:.09em;transform-origin:0 50%}
 .tie:before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd794;top:-2px;left:-2px;box-shadow:0 0 10px #ffba51}
 #directory .floor{font:560 clamp(13px,calc(1.18 * var(--p)),23px)/1.35 var(--sans);color:#ffc986;letter-spacing:-.02em;min-width:1.66em}

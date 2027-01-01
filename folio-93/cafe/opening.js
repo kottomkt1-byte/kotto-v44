@@ -99,6 +99,36 @@ function flatGlass(p,cx,cy,rad,turn,slant,open){
  beam.addColorStop(0,'#cce6ff00');beam.addColorStop(.48,'#cce6ff11');beam.addColorStop(.51,'#edf5ff33');beam.addColorStop(1,'#cce6ff00');
  g.fillStyle=beam;g.fillRect(0,0,W,H);g.restore()
 }
+// Keep the visible canvas stable through a swipe and browser toolbar changes.
+// Only the lens shader uses the smaller buffer. Text stays at native resolution.
+let scratch=null,restoreGlass=0,travel=false;
+function prepareGlass(w,h){
+ if(!ready)return;
+ if(scratch){
+  gl.deleteFramebuffer(scratch.frame);
+  gl.deleteRenderbuffer(scratch.color);
+  scratch=null;
+ }
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');
+ const software=ext&&/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+ const pixels=software?175000:wide?790000:450000;
+ const scale=Math.sqrt(pixels/(w*h));
+ if(scale>=1)return;
+ const width=Math.round(w*scale),height=Math.round(h*scale);
+ const frame=gl.createFramebuffer(),color=gl.createRenderbuffer();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,color);
+ gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,width,height);
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,color);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){
+  scratch={frame,color,width,height};
+ }else{
+  gl.deleteFramebuffer(frame);
+  gl.deleteRenderbuffer(color);
+ }
+ gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
 function compose(){
  const w=stage.clientWidth,h=stage.clientHeight;
  ar=w/h;wide=ar>1;
@@ -106,10 +136,7 @@ function compose(){
  const width=Math.round(w*ratio),height=Math.round(h*ratio);
  if(can.width!==width)can.width=width;
  if(can.height!==height)can.height=height;
- if(ready){
- gl.viewport(0,0,can.width,can.height);
- gl.uniform2f(locations.res,can.width,can.height);
- }
+ prepareGlass(width,height);
  for(let i=0;i<2;i++){
   const img=images[i],k=img.naturalWidth/img.naturalHeight;
   const hh=wide?Math.max(1,ar/k):i?.60:.846,ww=hh*k/ar;
@@ -152,7 +179,17 @@ function render(){
  one('reveal',open);
  one('fade',ramp(p,.427,.461));
  one('shine',state.ambient+(state.dy*.64+state.dx*.49)*follow+p*4.6);
+ const target=travel&&!low&&scratch;
+ const {width,height}=target||can;
+ if(target)gl.bindFramebuffer(gl.FRAMEBUFFER,target.frame);
+ gl.viewport(0,0,width,height);
+ gl.uniform2f(locations.res,width,height);
  gl.drawArrays(gl.TRIANGLES,0,3);
+ if(target){
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+  gl.blitFramebuffer(0,0,width,height,0,0,can.width,can.height,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+ }
 }
 function invalidate(){
  if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()});
@@ -165,6 +202,14 @@ enter.addLabel('surface',0)
 const film=gsap.timeline({paused:true,onUpdate:invalidate});
 film.to(state,{p:1,duration:1,ease:'none'},0);
 function progress(p){
+ if(scratch&&p!==state.p&&!low){
+  travel=true;
+  clearTimeout(restoreGlass);
+  restoreGlass=setTimeout(()=>{
+   travel=false;
+   render();
+  },300);
+ }
  film.progress(p);if(p>.025&&enter.progress()<1)enter.progress(1);
 }
 const maxScroll=()=>stage.offsetHeight;
@@ -232,7 +277,7 @@ window.addEventListener('pointermove',ev=>{
  qx(ev.clientX/innerWidth*2-1);qy(ev.clientY/innerHeight*2-1)
 },{passive:true});
 can.addEventListener('webglcontextlost',ev=>{
- ev.preventDefault();ready=false;document.documentElement.classList.remove('gl');render();
+ ev.preventDefault();scratch=null;ready=false;document.documentElement.classList.remove('gl');render();
 });
 can.addEventListener('webglcontextrestored',()=>{start()});
 function start(){

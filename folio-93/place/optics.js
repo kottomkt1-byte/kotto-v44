@@ -53,7 +53,7 @@ function makeOptics({photos,ring,mix,ramp,show}){
  const title=id('ending'),spot=id('lensSpot');
  const atlas=makePlaceMap({ramp,mix,show});
  const pos=(x,y)=>'translate3d('+x+'px,'+y+'px,0)';
- let photo,screen,layout,previous=-1,lastTip=-1;
+ let photo,screen,layout,previous=-1,lastTip=-1,lastWrite=-1;
 
  function select(index){
    photo=photos[index];
@@ -109,7 +109,7 @@ function makeOptics({photos,ring,mix,ramp,show}){
  function paint(t,cam,route=0){
    if(!t&&!previous)return;
    previous=t;
-   plane.hidden=!t;
+   if(plane.hidden!==!t)plane.hidden=!t;
    if(!t){
      stage.classList.remove('blueWall');
      show(title,0);atlas.paint(0);
@@ -170,7 +170,8 @@ function makeOptics({photos,ring,mix,ramp,show}){
    drop.style.fill='rgb('+[mix(15,224,release),mix(42,43,release),mix(58,24,release)].join(',')+')';
    const rim=r*mix(.986,1.095,lock)-r*.095*release;
    pencil.style.transform=center+' rotate('+(-6*lock*(1-release))+'deg) scale('+rim/260+')';
-   stroke.setAttribute('stroke-dashoffset',1-write);
+   // The stroke contains thousands of SVG segments shared by every pose.
+   if(lastWrite!==write){stroke.setAttribute('stroke-dashoffset',1-write);lastWrite=write}
    // A second pass keeps the pencil visible as it shrinks to the size of ㅇ.
    pressure.style.opacity=lock;
    show(pencil,ramp(t,.361,.378)*(1-ramp(route,.33,.532)));

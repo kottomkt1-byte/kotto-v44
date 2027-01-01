@@ -39,6 +39,7 @@
  Object.assign(backdrop.style,{
   position:'absolute',inset:'0',backgroundColor:'#102d3a',
   backgroundRepeat:'no-repeat',filter:'blur(3px) saturate(.89)',
+  transform:'translateZ(0)',
   // Original grade: (1 - 0x3d / 255) * .59, with the tint folded into
   // the opaque #020709 base. Even a white photo stays under the lettering.
   opacity:String((1-0x3d/255)*.59)
@@ -228,6 +229,10 @@
    find('#sh').focus({preventScroll:true});moveFocus=false;
   }
   timeline.time(t);
+  // Once the iris has dissolved, it no longer needs a full-size clip
+  // and photograph under the three terms. Restore on the same reverse tick.
+  const irisVisibility=t>=.9?'hidden':'';
+  if(iris.style.visibility!==irisVisibility)iris.style.visibility=irisVisibility;
   setTerm(t<1.65?0:t<2.65?1:2);
  }
  function run(){
@@ -298,7 +303,7 @@
  function stop(){
   live=false;observer.disconnect();
   negative.replaceChildren();
-  trigger.kill();timeline.revert();
+  trigger.kill();timeline.revert();iris.style.visibility='';
   ownHeader(false);
   body.classList.remove('search-unpin');
   stage.inert=false;

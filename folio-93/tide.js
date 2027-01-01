@@ -193,6 +193,7 @@ uniform vec2 beat;
 uniform vec4 road,film;
 uniform vec2 viewport;
 uniform vec3 lattice;
+uniform int spacing;
 uniform sampler2D swell,nextStill;
 uniform float dissolve;
 out vec4 drop;
@@ -202,12 +203,12 @@ uint hash(uint x){
   x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;
   return x;
 }
-float rand(uint k){return float(hash(uint(gl_VertexID)*11u+k)&65535u)/65535.;}
+float rand(uint k){return float(hash(uint(gl_VertexID*spacing)*11u+k)&65535u)/65535.;}
 void main(){
   float t=road.w,m=road.z,sz=lattice.z;
   float a=rand(0u),b=rand(1u),c=rand(2u),e=rand(3u),f=rand(4u);
   float g=rand(5u),j=rand(6u),k=rand(7u),l=rand(8u);
-  float id=float(gl_VertexID);
+  float id=float(gl_VertexID*spacing);
   vec2 grid=vec2(mod(id,lattice.x),floor(id/lattice.x));
   vec2 target=(grid+.5+(vec2(a,b)-.5)*1.2)/lattice.xy;
   vec2 grain=vec2(e+g-1.,c+j-1.);
@@ -354,23 +355,28 @@ export function makeSpray(gl,dots){
   const touch=matchMedia('(pointer:coarse)').matches;
   gl.uniform1i(loc('swell'),1);gl.uniform1i(loc('nextStill'),2);
   gl.uniform1i(loc('rewindPage'),5);
-  const cell=loc('rewindCell');
+  const cell=loc('rewindCell'),spacing=loc('spacing');
   const [vp,L,C,F,R,A,D,B]=['viewport','lens','control','film','road','lattice','dissolve','beat'].map(loc);
-  return function spray(w,h,circle,angle,film,road,scale,blend,beat,id){
+  return function spray(w,h,circle,angle,film,road,scale,blend,beat,id,budget){
     if(road[3]<=.005||road[3]>=.469)return;
     const ratio=w/h;
     // Keep one grid for the whole passage, including the moment a swipe
     // stops. Particle size below compensates for the lower phone density.
     const total=road[2]?(touch&&w<600?54000:82000):183000;
     const nx=Math.round(Math.sqrt(total*ratio)),ny=Math.round(total/nx);
-    const size=Math.sqrt(w*h/(nx*ny))*.433*scale;
+    // Stable subsampling keeps surviving droplets on the same trajectories.
+    // Avoid strides dividing nx so every column remains populated.
+    const strides=budget<=200000?[5,3,2,7]:budget<1000000&&total>100000?[3,2]:[];
+    const step=strides.find(n=>nx%n)||1;
+    const size=Math.sqrt(step*w*h/(nx*ny))*.433*scale;
     gl.useProgram(dots);
     gl.uniform2f(vp,w,h);gl.uniform3fv(L,circle);gl.uniform3fv(C,angle);
     gl.uniform4fv(F,film);gl.uniform4fv(R,road);gl.uniform3f(A,nx,ny,size);
     gl.uniform1f(D,blend);gl.uniform2fv(B,beat);
     gl.uniform2f(cell,id%4,Math.floor(id/4));
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawArrays(gl.POINTS,0,nx*ny);
+    gl.uniform1i(spacing,step);
+    gl.drawArrays(gl.POINTS,0,Math.ceil(nx*ny/step));
     gl.disable(gl.BLEND);
   }
 }

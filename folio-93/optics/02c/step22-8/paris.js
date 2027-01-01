@@ -223,7 +223,7 @@ export function createFilm(section,tall){
  function wake(edge){
   if(!canBuffer||reader||document.hidden||!live)return;
   try{
-   const task=reader=new Worker(new URL('../step22-10/frames.js',import.meta.url));
+   const task=reader=new Worker(new URL('../step22-10/frames.js?v=44.26',import.meta.url));
    task.onerror=e=>{e.preventDefault();if(reader===task)abandon()};
    task.onmessage=({data})=>{
     if(reader!==task){data.raster?.close();return}

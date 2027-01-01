@@ -1,3 +1,4 @@
+import {motionBudget} from '../folio-93/motion-budget.js?v=44.26';
 // A fixed plaster wall. The low-resolution mask holds pressure alone, never text.
 const vertex=`#version 300 es
 out vec2 uv;
@@ -182,12 +183,14 @@ export async function startWall(canvas, state, schedule){
     const held=point?.held;
     const dt=Math.max(1,Math.min(75,now-last));last=now;
     const resize=width!==w||height!==h;
-    if(resize||moving!==state.moving){
+    const pixels=motionBudget(gl,state.moving,1880000,w<h?375000:630000,144000);
+    if(resize||moving!==state.moving||pixels!==draw.pixels){
+      draw.pixels=pixels;
       width=w;height=h;moving=state.moving;
       // Keep the plaster and pressure map in their original coordinates
       // when the moving buffer is smaller. Preserve the live finger trail.
       const full=Math.min(1.35,devicePixelRatio,Math.sqrt(1880000/(w*h)));
-      const scale=moving?Math.min(full,Math.sqrt((w<h?375000:630000)/(w*h))):full;
+      const scale=moving?Math.min(full,Math.sqrt(pixels/(w*h))):full;
       const W=Math.ceil(w*scale),H=Math.ceil(h*scale);
       if(canvas.width!==W||canvas.height!==H){
         canvas.width=W;canvas.height=H;

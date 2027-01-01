@@ -1,3 +1,4 @@
+import {motionBudget} from './motion-budget.js?v=44.26';
 // Ivory stock for the Folio edition. Retain the established suspension
 // points, camera registration, and wind model of the original passage.
 const yieldRender=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -750,6 +751,10 @@ void main(){
   const back=mesh(compact?4:5,compact?7:8,farBank);
   const front=mesh(compact?9:12,compact?14:19,nearBank);
   const movingBack=mesh(2,4,farBank);
+  // Distant pages still use the same pins, wind, light and front/back order.
+  // At low pixel counts the smaller bends fall below the size of a pixel.
+  const distant=mesh(1,2,farBank),close=mesh(3,5,nearBank);
+  const movingActor=mesh(48,32),movingShadow=mesh(1,2,pages);
   const movingFront=mesh(compact?4:5,compact?6:8,nearBank);
   const tex=gl.TEXTURE_2D;
   function texture(unit,img,depth=false){
@@ -787,11 +792,14 @@ void main(){
   gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow target incomplete');
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  let W=0,H=0,cssW=0,cssH=0;
-  function resize(moving){
+  let W=0,H=0,cssW=0,cssH=0,coarse=false;
+  function budget(moving){
+    return motionBudget(gl,moving,pixelBudget,compact?365000:595000,165000);
+  }
+  function resize(pixels){
+    coarse=pixels<=180000;
     const w=cssW=canvas.clientWidth,h=cssH=canvas.clientHeight;
-    const budget=moving?(compact?365000:595000):pixelBudget;
-    const scale=Math.min(2.25,Math.max(devicePixelRatio||1,1.14),Math.sqrt(budget/(w*h)));
+    const scale=Math.min(2.25,Math.max(devicePixelRatio||1,1.14),Math.sqrt(pixels/(w*h)));
     const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
     if(width===W&&height===H)return;
     W=canvas.width=width;H=canvas.height=height;
@@ -854,7 +862,7 @@ void main(){
   let shadowTime=-1,shadowAspect=0;
   function draw(k,t,point,accent,moving){
     const turn=1;
-    const a=W/H,m=smooth((1.47-a)/.98);
+    const a=cssW/cssH,m=smooth((1.47-a)/.98);
     const f=1.134-.326*m;
     const finalDistance=Math.max(2.41,2.18*f/(a*1.36));
     const p=smooth(k*(1.245-.245*k));
@@ -882,11 +890,11 @@ void main(){
     // Depth-only pass. No screen-space shadow pasted on the sea or the sky.
     // The light is in world space. The camera can move between shadow
     // updates, but a change of aspect or a stationary view needs a fresh map.
-    if(!moving||a!==shadowAspect||t-shadowTime>=.08){
+    if(!moving||a!==shadowAspect||t-shadowTime>=(coarse?.16:.08)){
       gl.bindFramebuffer(gl.FRAMEBUFFER,projector);
       gl.viewport(0,0,shadowSize,shadowSize);
       gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-      gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);proxy(pages.length);
+      gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);(coarse?movingShadow:proxy)(pages.length);
       shadowTime=t;shadowAspect=a;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,W,H);
@@ -894,16 +902,16 @@ void main(){
     gl.clear(gl.DEPTH_BUFFER_BIT);
     use(backdrop);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.enable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
-    use(figure);actor(1);
+    use(figure);(moving?movingActor:actor)(1);
     gl.depthMask(false);use(wire);threads(count);gl.depthMask(true);
     use(sheet);
-    (moving?movingBack:back)(farBank.visible(e,l,m,count));
-    (moving?movingFront:front)(nearBank.visible(e,l,m,count));
+    (coarse?distant:moving?movingBack:back)(farBank.visible(e,l,m,count));
+    (coarse?close:moving?movingFront:front)(nearBank.visible(e,l,m,count));
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     gl.activeTexture(gl.TEXTURE3);gl.generateMipmap(tex);
     use(film);gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  return {draw,resize,count:pages.length,gusts,anchors};
+  return {draw,resize,budget,count:pages.length,gusts,anchors};
 }
 const scene=await makeScene();
 if(signal?.aborted)return;
@@ -914,8 +922,9 @@ return {
  paint({k,now,left,top,scale,key,point,moving=false}){
    brushing=true;
    inView=true;viewLeft=left;viewTop=top;viewScale=scale;
-   const raster=moving?key+'/drag':key;
-   if(size!==raster){scene.resize(moving);size=raster;rendered=''}
+   const pixels=scene.budget(moving);
+   const raster=key+'/'+pixels;
+   if(size!==raster){scene.resize(pixels);size=raster;rendered=''}
    const age=point?Math.max(0,now-point.t):2000;
    const accent=1-smooth((age-145)/660);
    const signature=(moving?'moving':'still')+k.toFixed(5)+(accent>0?'/'+point.x.toFixed(3)+'/'+point.y.toFixed(3)+'/'+Math.round(36*accent):'');
