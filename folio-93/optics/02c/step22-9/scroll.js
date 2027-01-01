@@ -239,7 +239,7 @@ export function layout(section,w,h,portrait){
   }};
 }
 
-import { createReel } from '../step22-8/reel.js';
+import { createReel } from '../step22-8/reel.js?v=film-2';
 import { bindArchive, initCatalogue } from '../edition/counter.js?v=film-1';
 
 // The camera, the letterpress and the six pools of light all use a single
@@ -325,19 +325,19 @@ function mount(section, stage, portrait) {
   }
  },{rootMargin:'0px 0px '+Math.round(innerHeight*(portrait?8.8:9.75))+'px'});
  preflight.observe(section);
- const mediaReady=early=>{
+ const mediaReady=()=>{
   if(!near){near=true;reel.load()}
-  // Do not populate six pane layers and an 18.7 MP backdrop on top of
-  // the optical typography. Transfer ahead, open them at the threshold.
-  if(!early)reader.load();
  };
 
+ const pace=window.v44Pace(at=>score.draw(at/4,lastHeight));
  function draw(t){
   if(!score)return;
   const shown=t>0;
   if(t>0&&t<100){
    if(!near)mediaReady();
-   else reader.load();
+   // Decode the room and its six pane photos in a still interval.
+   // During the opening camera move they compete with every video frame.
+   if(t>=14&&t<=22||t>=32.2&&t<78.3)reader.load();
   }
   if(stage.classList.contains('is-open')!==shown)stage.classList.toggle('is-open',shown);
 
@@ -351,7 +351,8 @@ function mount(section, stage, portrait) {
   // Skip the pan when less than one transition fits per channel.
   const speed=Math.abs(st?.getVelocity()||0);
   reader.select(group,scene===2,speed*.28>stepSize);
-  score.draw(t,lastHeight);
+  const moving=t>0&&t<14||t>22&&t<32.2||t>78.3&&t<91.8;
+  pace(t*4,!moving||scene!==page);
   if(page!==scene){
    page=scene;
    reader.scenes.forEach((el,i)=>{el.inert=i!==page});
@@ -381,10 +382,9 @@ function mount(section, stage, portrait) {
    return;
   }
   lastWidth=w;lastHeight=h;
-  score?.destroy();
+  pace.cancel();score?.destroy();
   reader?.destroy();
   reader=layout(section,w,h,portrait);
-  if(near&&st?.progress>0)reader.load();
   score=compose(stage,reader,reel);
   const names=reader.names;
   labels=['마케팅 채널 소개','여섯 채널',...names,'홈페이지가 필요한 이유'];
@@ -457,7 +457,7 @@ function mount(section, stage, portrait) {
  // Only the orientation in use is downloaded. Enter the scene with a still
  // if playback is unavailable, or if the user has enabled data saving.
  const upcoming=new IntersectionObserver(entries=>{
-  if(entries.some(e=>e.isIntersecting)){mediaReady(true);upcoming.disconnect()}
+  if(entries.some(e=>e.isIntersecting)){mediaReady();upcoming.disconnect()}
  },{rootMargin:'0px 0px '+Math.round(innerHeight*(portrait?2.14:1.12))+'px'});
  upcoming.observe(section);
  let mounted=true;
@@ -471,7 +471,7 @@ function mount(section, stage, portrait) {
   binding?.destroy();
   st.kill();
   dissolve?.scrollTrigger?.kill();dissolve?.revert();
-  score?.destroy();reader?.destroy();reel.release();
+  pace.cancel();score?.destroy();reader?.destroy();reel.release();
   stage.querySelector('.plates').replaceChildren();
   stage.style.removeProperty('--shade');
   stage.hidden=true;stage.classList.remove('is-open');

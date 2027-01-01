@@ -1,14 +1,14 @@
 'use strict';
 // Feed the first complete group of scenes to the visit while receiving
-// the rest. No per-chunk messages, and no copying the master on the UI thread.
-async function run({url,index,early,firsts,approach}){
+// the rest. Transfer the independently seekable cuts in bounded groups.
+async function run({url,index,early,firsts,approach,layerEnd=0}){
  const response=await fetch(url);
  if(!response.ok)throw Error('Visit unavailable');
  let bytes;
  if(response.body?.getReader){
   bytes=new Uint8Array(index.size);
   const stream=response.body.getReader();
-  let offset=0,started=false;
+  let offset=0,started=false,sent=early;
   for(;;){
    const {done,value}=await stream.read();
    if(done)break;
@@ -18,6 +18,14 @@ async function run({url,index,early,firsts,approach}){
     started=true;
     const head=bytes.slice(0,early);
     postMessage({head},[head.buffer]);
+   }
+   // A cold visit can reach the middle before the final shots arrive.
+   // Never send an incomplete packet to the compositor's decoder.
+   const end=Math.min(offset,layerEnd);
+   if(end>sent&&offset<bytes.length&&(end-sent>=384*1024||end===layerEnd)){
+    const part=bytes.slice(sent,end);
+    postMessage({part,at:sent},[part.buffer]);
+    sent=end;
    }
   }
   if(offset!==bytes.length)throw Error('Missing visit data');

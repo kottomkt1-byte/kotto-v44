@@ -8,7 +8,7 @@
  const menu=document.getElementById('navigation');
  const theme=document.querySelector('meta[name="theme-color"]');
  const portrait=matchMedia('(max-aspect-ratio:9/10)');
- const track=()=> 'optics/02c/'+(portrait.matches?'tall':'wide')+'.mp4';
+ const track=()=> 'optics/02c/step22-10/'+(portrait.matches?'tall':'wide')+'.mp4';
  const labels={playing:'오프닝 일시 정지',paused:'오프닝 이어 보기',ended:'오프닝 다시 보기',still:'오프닝 재생'};
  let reduced=!root.dataset.film;
  let wantsPlay=!reduced, visible=true;

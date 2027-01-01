@@ -22,6 +22,7 @@ async function check(browser,mobile,native){
   await see(()=>window.ScrollTrigger?.getById('02c-channels'));
   await page.evaluate(()=>document.fonts.ready);
   await page.waitForTimeout(650);
+  await see(()=>document.querySelector('#openingFilm').currentTime>0);
   const {x,travel,writing,scale,mirror,step}=await page.evaluate(()=>{
    const x=document.querySelector('#marketing').getBoundingClientRect().top+scrollY;
    const a=ScrollTrigger.getById('02c-writing'),b=ScrollTrigger.getById('02c-channels');
@@ -38,25 +39,18 @@ async function check(browser,mobile,native){
   await visitFrame(75);
   assert.equal(await page.locator('.cinema208').getAttribute('data-decoder'),native?'native':'codec');
 
-  // A long fling can show the five-item index. Ordinary movement must
-  // return to the film even when new scroll events keep arriving.
-  await page.evaluate(async ({x,travel})=>{
-   scrollTo({top:x+.29*travel,behavior:'instant'});
-   // The first sample after a long pause suppresses a 140 ms catch-up burst.
-   await new Promise(resolve=>setTimeout(resolve,230));
-   scrollTo({top:x+.53*travel,behavior:'instant'});
-  },{x,travel});
-  await see(()=>!document.querySelector('.list211').hidden);
-  await page.evaluate(async ({x,travel})=>{
-   for(let j=0;j<35;j++){
-    scrollTo({top:x+.54*travel+j,behavior:'instant'});
-    await new Promise(r=>setTimeout(r,90));
-   }
-  },{x,travel});
-  assert.equal(await page.locator('.list211').isVisible(),false,'visit overview stuck');
+  // A fast fling should only advance the film. The old automatic
+  // five-question screen and its trigger must never cover a scene.
+  await visit(.29);
+  await page.waitForTimeout(230);
+  await visit(.53);
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('.list211,.guide211,.contents211,.scanning211').count(),0);
+  await visit(.55);
   await visitFrame(103);
   await page.locator('.cinema208').evaluate(el=>el.click());
   await see(()=>document.querySelector('#visit-theatre').open);
+  assert.match(await page.locator('#visit-theatre video').getAttribute('src'),/\/visit\/visit-[mw]\.mp4$/);
   await page.locator('#visit-theatre').evaluate(el=>el.close());
   await page.waitForTimeout(600);
   await visit(.587+7.4*.045/45);
@@ -70,6 +64,12 @@ async function check(browser,mobile,native){
   });
   const settled=await page.locator('.cinema208').evaluate(el=>[+el.dataset.aim,+el.dataset.frame]);
   assert.ok(settled[0]>152&&settled[0]===settled[1],'visit rewound after a pause '+settled);
+  // A backwards presentation timestamp can silently stall some decoders.
+  // Verify displayed frames, not just the requested scroll positions.
+  for(const n of [273,262,256,251,233,232,245]){
+   await visit(.731+(n+.45-205)*.044/73);
+   await visitFrame(n);
+  }
   await visit(.9);
   await visitFrame(383);
 
@@ -120,6 +120,15 @@ async function check(browser,mobile,native){
   }
   await go(edge+35);
   await see(()=>document.querySelector('.showcase [aria-pressed=true]')?.dataset.ch==='3');
+  for(const n of [96,132,116,114,115]){
+   await go(mirror+(78.3+(n-80)*13.5/64)*step);
+   await see(({n,native})=>{
+    const scene=document.querySelector('.projection');
+    const video=scene.querySelector('video');
+    const shown=native?1+Math.floor(video.currentTime*24):+scene.querySelector('.salon-frame')?.dataset.n;
+    return scene.classList.contains('live')&&shown===n&&(!native||!video.seeking);
+   },{n,native});
+  }
   const fonts=await page.evaluate(()=>performance.getEntriesByType('resource')
    .map(r=>r.name.split('/').pop()).filter(n=>n.endsWith('.woff2')));
   assert.ok(fonts.includes('wanted-website.woff2')&&!fonts.includes('WantedSansVariable.woff2'),fonts.join(', '));

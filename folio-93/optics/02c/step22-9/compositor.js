@@ -255,9 +255,9 @@ function lowerThird(c,m,w){
  }
  c.restore();
 }
-function drawComposite(surface,item,f,m,w,h,fast,dpr,cover=0){
+function drawComposite(surface,item,f,m,w,h,dpr,cover=0){
  const {view,ink}=surface;
- const density=Math.min(dpr||1,3,Math.sqrt(8294400/(w*h)));
+ const density=Math.min(dpr||1,2,Math.sqrt(2073600/(w*h)));
  const pw=Math.round(w*density),ph=Math.round(h*density),scale=ph/960,W=pw/scale;
  for(const canvas of [view,ink]){
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
@@ -285,7 +285,7 @@ function drawComposite(surface,item,f,m,w,h,fast,dpr,cover=0){
  }
  // Keep the optical projection registered on the glass. Only the lower
  // type moves above the reserved toolbar space. Both buffers stay full size.
- if(!fast){
+ {
   const lift=m&&cover>0?960*cover/h*(f<168?.88:phase(f,205,222)*.88):0;
   if(lift){t.save();t.translate(0,-lift)}
   textPose(t,f,m,W,sx,k,top,scale);
@@ -293,7 +293,7 @@ function drawComposite(surface,item,f,m,w,h,fast,dpr,cover=0){
  }
  const exposure=f<96?1:f<168?(1-phase(f,m?158:153,m?167:162)):phase(f,168,m?171:173);
  let edge=m&&f<168?(f<96?1-phase(f,75,85):phase(f,108,114)*(1-phase(f,136,143))):1;
- if(fast||!item.mask)edge=0;
+ if(!item.mask)edge=0;
  if(edge>0){
   const x=(item.x-sx)*k,y=item.y*k+top,bw=item.mask.width*k,bh=item.mask.height*k;
   t.save();t.globalCompositeOperation='destination-out';
@@ -318,22 +318,28 @@ function drawComposite(surface,item,f,m,w,h,fast,dpr,cover=0){
    }
    t.clip();edge*=f<96?.34:f<168?.32:.4;t.globalAlpha=edge;
   }
-  t.drawImage(item.mask,x,y,bw,bh);
+  if(item.mask.alpha){
+   // Only expand the selected alpha plane. Reuse the same small backing
+   // surface across requests and keep all geometry in source coordinates.
+   const {w,h,alpha}=item.mask;
+   const layer=surface.mask??=canvas(432,320).getContext('2d');
+   const pixels=layer.createImageData(w,h);
+   for(let i=0;i<alpha.length;i++)pixels.data[i*4+3]=alpha[i];
+   layer.putImageData(pixels,0,0);
+   t.drawImage(layer.canvas,0,0,w,h,x,y,bw,bh);
+  }else t.drawImage(item.mask,x,y,bw,bh);
   t.restore();
  }
- c.save();c.globalAlpha=fast?0:exposure;c.drawImage(ink,0,0,W,960);c.restore();
+ c.save();c.globalAlpha=exposure;c.drawImage(ink,0,0,W,960);c.restore();
  return [edge,exposure];
 }
 
 // Background decoding and ink compositing. All frame numbers are presentation
-// timestamps from the existing 24 Hz V44 master. No additional video encode.
+// timestamps in the 24 Hz visit. Each scrollable sample is a keyframe.
 function connect(send,local){
  const surface={view:canvas(1,1),ink:canvas(1,1)};
  const motion=new Map(),photos=new Map(),matte=new Map(),blocks=new Map(),pending=new Set();
- let current=null,index,bytes,base,video,url,decoder,batch=null,serial=0;
- // Keep consecutive source frames around the requested exposure. A
- // sparse preview must never suppress the exact frame on a slow drag.
- let preload=null;
+ let current=null,index,bytes,partial,low,high,base,video,url,decoder,busy=false,drain,serial=0,requested;
  let last='',visible=-1,dir=1,disposed=false,scheduled=false,waiting=false,decodeFailed=false;
  const readAt=({scene,n})=>scene===3?95:scene===4?(n>128?148:103):205;
  const inScene=n=>n>=76&&n<278&&(n<96?3:n<168?4:5)===current?.scene;
@@ -352,7 +358,32 @@ function connect(send,local){
   }
   return blocks.get(i)
  }
- function ahead(i){if(!blocks.has(i))block(i)}
+ // Load each mobile mask group once. The original WebPs remain available
+ // for large screens, older browsers and interrupted transfers.
+ let compact=false;
+ const sheets=new Map(),planes=new Map();
+ function sheet(i){
+  if(sheets.has(i))return sheets.get(i);
+  const job=(async()=>{
+   const url=new URL('../step22-10/'+source.groups[i]+'.bin',base);
+   const response=await fetch(url);
+   if(!response.ok)throw Error('Missing alpha group');
+   const raw=await new Response(response.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+   const data=new DataView(raw);
+   for(let at=0;at<data.byteLength;){
+    const n=data.getUint16(at,true),width=data.getUint16(at+2,true),height=data.getUint16(at+4,true);
+    const w=data.getUint16(at+6,true),h=data.getUint16(at+8,true);
+    at+=10;
+    planes.set(n,{width,height,w,h,alpha:new Uint8Array(raw,at,w*h)});
+    at+=w*h;
+   }
+  })().catch(()=>{compact=false});
+  sheets.set(i,job);return job
+ }
+ function ahead(i){
+  if(i>=2&&compact)sheet(i);
+  else if(!blocks.has(i))block(i)
+ }
  function evict(store,limit,at){
   while(store.size>limit){
    let far=-1,d=-1;
@@ -371,7 +402,17 @@ function connect(send,local){
   if(!record||pending.has(token)||dst.has(n)||disposed)return;
   pending.add(token);
   try{
-   const [i,start,len]=record,blob=await block(i);
+   const [i,start,len]=record;
+   if(alpha&&compact){
+    if(!planes.has(n))await sheet(i);
+    if(disposed)return;
+    if(planes.has(n)){
+     dst.set(n,planes.get(n));evict(dst,10,current?.n??n);
+     if(current&&inScene(n))drawSoon();
+     return
+    }
+   }
+   const blob=await block(i);
    if(!blob||disposed)return;
    if(alpha&&current&&Math.abs(n-current.n)>12&&n!==76&&n!==189)return;
    const bit=await createImageBitmap(blob.slice(start,start+len,alpha?'image/webp':'image/jpeg'));
@@ -399,25 +440,14 @@ function connect(send,local){
   const n=t<.39?76:t>.455&&t<.522?96:t>.582&&t<.652?168:0;
   if(t>=.24&&n){image(n);if(n===76)image(n,true)}
   if(t<.39)image(95);
-  if(t>.298&&t<.39&&!current&&preload!==77){dir=1;prime(77)}
   if(t>.445&&t<.61)image(103);
   if(t>.55&&t<.65)image(148);
   if(t>.604&&t<.77)image(205);
  }
- // Warm the next motion while a reading photo is still on screen.
- // This includes the first movement of the next cut, which is often
- // separated from the current frame by a random access point.
- function prime(n){
-  if(!bytes||local||index.native||current?.fast||disposed||!self.VideoDecoder)return;
-  if(n<=76||n>=278||motion.has(n))return;
-  if(batch&&!batch.reverse&&batch.next>n&&batch.last<n)return;
-  preload=n;
-  ensure(n,true)
- }
- function cancelBatch(){
-  ++serial;clearTimeout(batch?.drain);
+ function releaseDecoder(){
+  clearTimeout(drain);
   if(decoder&&decoder.state!=='closed')decoder.close();
-  decoder=null;batch=null;
+  decoder=null;busy=false;
  }
  function nativeFrame(n){
   if(!local){if(!decodeFailed){decodeFailed=true;send({type:'native'})}return}
@@ -431,7 +461,7 @@ function connect(send,local){
     try{
      const b=await createImageBitmap(video);
      if(disposed||!current){close(b);return}
-     close(motion.get(f));motion.set(f,b);evict(motion,4,current.n);drawSoon();
+     close(motion.get(f));motion.set(f,b);evict(motion,2,current.n);drawSoon();
      if(!motion.has(current.n)&&!photos.has(current.n))ensure(current.n);
     }catch{}
    });return;
@@ -439,69 +469,45 @@ function connect(send,local){
   if(video.readyState>=1&&!video.seeking)video.currentTime=(n+.25)/24;
  }
  function fallback(){
-  cancelBatch();decodeFailed=false;
+  releaseDecoder();
   index.native=true;if(current)nativeFrame(current.n)
  }
- function ensure(n,leading=false){
-  if(disposed||!bytes||current?.fast||!leading&&(motion.get(n)||!inScene(n)))return;
-  if(source.rgb[n]&&photos.has(n))return;
+ // Only decode the latest position. A slow frame may still be used
+ // between the previous exposure and the new target, never past it.
+ function ensure(n){
+  if(disposed||!inScene(n)||motion.has(n)||photos.has(n)||busy)return;
+  const [,at,len]=index.frames[n];
+  if(!bytes&&(!partial||at<low||at+len>high||index.native))return;
   if(index.native||!self.VideoDecoder||!self.EncodedVideoChunk){nativeFrame(n);return}
-  const frames=index.frames,reverse=!leading&&dir<0;
-  let a=reverse?Math.max(76,n-11):n;
-  while(a>0&&!frames[a][3])--a;
-  if(batch&&batch.reverse===reverse&&n>=batch.start&&n>batch.last&&n<batch.next+(reverse?0:19)&&(!batch.closed||n<batch.next)){
-   if(!reverse)feed(n);
-   return
-  }
-  cancelBatch();
-  const ticket=serial;
-  batch={start:a,last:a-1,next:a,reverse,closed:false};
-  const fault=()=>{if(ticket===serial&&!disposed)fallback()};
   try{
-   decoder=new VideoDecoder({output:f=>{
-    if(disposed||serial!==ticket||!current&&!preload){f.close();return}
-    const j=Math.round(f.timestamp*.000024),diff=j-(current?.n??preload);
-    batch.last=j;
-    const near=preload!==null&&j>=preload-1&&j<=preload+12;
-    if((!near&&(!inScene(j)||diff*dir < -10||diff*dir>20))||motion.has(j)){f.close();return}
-    motion.set(j,f);
-    evict(motion,16,near?preload+4:current.n+dir*5);
-    if(!current)return;
-    if(Math.abs(diff)<8||near){
-     if(maskNeeded(j,current.m)&&Math.abs(diff)<5)image(j,true);
-     drawSoon()
-    }
-   },error:fault});
-   decoder.configure({codec:index.codec,description:new Uint8Array(index.cfg),
-     codedWidth:index.width,codedHeight:index.height,optimizeForLatency:true,hardwareAcceleration:'no-preference'});
-   feed(n);
-  }catch{fault()}
- }
- // Keep a decoder alive for a forward stroke. In reverse, work from
- // the preceding random-access point and retain the next few steps.
- function feed(n){
-  if(!batch||!decoder||batch.closed||decoder.state!=='configured')return;
-  const ticket=serial,dec=decoder,packets=index.frames;
-  const end=Math.min(289,n+(batch.reverse?6:13));
-  try{
-   while(batch.next<end){
-    const [no,at,len,key]=packets[batch.next++];
-    dec.decode(new EncodedVideoChunk({timestamp:Math.round(no*1e6/24),type:key?'key':'delta',data:bytes.subarray(at,at+len)}))
+   if(!decoder){
+    decoder=new VideoDecoder({output:f=>{
+     clearTimeout(drain);
+     busy=false;
+     if(disposed||!current){f.close();return}
+     const j=requested;
+     if(inScene(j)&&!motion.has(j)){
+      motion.set(j,f);
+      evict(motion,2,current.n);
+      drawSoon();
+     }else f.close();
+     if(j!==current.n)ensure(current.n)
+    },error:fallback});
+    decoder.configure({codec:index.codec,description:new Uint8Array(index.cfg),
+     codedWidth:index.width,codedHeight:index.height,optimizeForLatency:true});
    }
-   clearTimeout(batch.drain);
-   const drain=()=>{
-    if(serial!==ticket||!batch||batch.closed)return;
-    batch.closed=true;
-    dec.flush().then(()=>{
-     if(serial!==ticket||disposed)return;
-     cancelBatch();
-     if(current&&!current.fast&&!motion.has(current.n)&&!photos.has(current.n)&&current.n!==n)ensure(current.n)
-    }).catch(()=>{if(serial===ticket)fallback()})
-   };
-   // Keep the prediction chain across a reading hold. Flushing it on
-   // every short pause forces another seek to the preceding keyframe.
-   if(batch.reverse||end===289)drain();else batch.drain=setTimeout(drain,6000);
-  }catch{if(ticket===serial)fallback()}
+   busy=true;
+   // A reverse swipe still needs monotonically increasing decoder
+   // timestamps. The one in-flight request identifies its source frame.
+   requested=n;
+   const owner=decoder,stamp=++serial;
+   owner.decode(new EncodedVideoChunk({timestamp:Math.round(stamp*1e6/24),type:'key',data:(bytes||partial).subarray(at,at+len)}));
+   drain=setTimeout(()=>{
+    if(owner!==decoder||stamp!==serial)return;
+    drain=setTimeout(()=>{if(owner===decoder&&stamp===serial&&busy)fallback()},800);
+    owner.flush().catch(()=>{if(owner===decoder)fallback()});
+   },32);
+  }catch{fallback()}
  }
  function drawSoon(){
   if(scheduled||!current||waiting||disposed)return;
@@ -511,84 +517,73 @@ function connect(send,local){
   const r=current;
   if(!r||waiting||disposed)return;
   const full=readAt(r),ready=v=>(photos.has(v)||motion.has(v))&&
-   (r.fast||!maskNeeded(v,r.m)||matte.has(v)||(v===r.n&&r.allowFallback&&!pending.has('a'+v)));
+   (!maskNeeded(v,r.m)||matte.has(v)||(v===r.n&&r.allowFallback&&!pending.has('a'+v)));
   let n=r.n;
   if(!ready(n)){
-   if(!r.fast){
-    const options=[...motion.keys(),...photos.keys()].filter(v=>inScene(v)&&ready(v)&&(inScene(visible)?
+   const options=[...motion.keys(),...photos.keys()].filter(v=>inScene(v)&&ready(v)&&(inScene(visible)?
       (n>=visible?v>=visible&&v<=n:v<=visible&&v>=n):((n-v)*dir>=0&&Math.abs(n-v)<10)));
-    n=options.sort((a,b)=>Math.abs(a-r.n)-Math.abs(b-r.n))[0]
-   }
+   n=options.sort((a,b)=>Math.abs(a-r.n)-Math.abs(b-r.n))[0]
    if(n==null||!ready(n)){
-    if(ready(full)&&(r.fast||!bytes||!inScene(visible)&&r.allowFallback))n=full;
+    if(ready(full)&&(!inScene(visible)&&(!bytes||r.allowFallback)))n=full;
     else return
    }
   }
-  const photo=photos.get(n),key=[r.id,n,r.size,r.fast,!!photo,matte.has(n)].join('/');
+  const photo=photos.get(n),key=[r.id,n,r.size,!!photo,matte.has(n)].join('/');
   if(last===key)return;
   const item={image:photo||motion.get(n),mask:null};
-  if(!r.fast&&maskNeeded(n,r.m)){
+  if(maskNeeded(n,r.m)){
    const info=source.masks[n];
    item.mask=matte.get(n);item.x=info[3];item.y=info[4]
   }
-  const [mask,opacity]=drawComposite(surface,item,n,r.m,r.w,r.h,r.fast,r.ratio,r.cover);
+  const [mask,opacity]=drawComposite(surface,item,n,r.m,r.w,r.h,r.ratio,r.cover);
   last=key;visible=n;
   const bitmap=local?surface.view:surface.view.transferToImageBitmap();
   waiting=!local;
-  send({type:'paint',id:r.id,n,goal:r.n,size:r.size,fast:r.fast,mask,opacity,bitmap,
+  send({type:'paint',id:r.id,n,goal:r.n,size:r.size,mask,opacity,bitmap,
    via:photo?'photo':video?'native':'master'},local?[]:[bitmap]);
  }
  function request(r){
   dir=r.dir;current=r;
-  if(preload!==null&&(r.n>=preload+3||r.n<preload-2||dir<0))preload=null;
   image(readAt(r));
-  if(r.fast){if(batch)cancelBatch();drawSoon();return}
   if(source.rgb[r.n])image(r.n);
   if(maskNeeded(r.n,r.m))image(r.n,true);
   if(r.read&&r.n===103&&r.m&&!local)prepareMasks(r);
-  if(!source.rgb[r.n]||r.allowFallback||!blocks.has(source.rgb[r.n][0]))ensure(r.n);
+  ensure(r.n);
   if(!r.read){
-   if(batch&&!batch.reverse&&dir===1&&batch.next-r.n<10)feed(r.n);
-   // After a long stop, reopen the next missing run while the current
-   // one is still visible. Do not wait until its last image is on screen.
-   if(!local&&!batch&&dir===1&&motion.has(r.n)){
-    for(let ahead=r.n+1;ahead<=r.n+12&&inScene(ahead);ahead++){
-     if(!motion.has(ahead)&&!photos.has(ahead)){ensure(ahead);break}
-    }
-   }
-   if(!batch&&dir===-1&&motion.has(r.n)&&inScene(r.n-4)&&!motion.has(r.n-4))ensure(r.n-4);
-   for(let k=1;k<=3;k++){
+   for(let k=1;k<=2;k++){
     const next=r.n+k*dir;
     if(inScene(next)&&maskNeeded(next,r.m))image(next,true)
    }
   }
-  if(!local&&dir>0&&[95,103,148,205].includes(r.n))prime(r.n===95?97:r.n+1);
-  if(!local&&source.rgb[r.n]&&!r.read&&!batch&&!index.native){
-   const next=r.n+dir;
-   if(inScene(next))ensure(next)
-  }
   drawSoon();
  }
  function idle(){
-  current=null;preload=null;last='';visible=-1;cancelBatch();
+  current=null;last='';visible=-1;releaseDecoder();
   for(const f of motion.values())close(f);motion.clear();
   for(const f of matte.values())close(f);matte.clear()
  }
  return msg=>{
   switch(msg.type){
-   case 'init':base=msg.base;index=msg.index;break;
+   case 'init':
+    base=msg.base;index=msg.index;
+    compact=msg.phone&&typeof DecompressionStream==='function';break;
    case 'prepare':prepare(msg.t);break;
-   case 'source':bytes=msg.bytes;if(current)request(current);break;
+   case 'partial':
+    if(bytes||local||index.native)break;
+    if(!partial){partial=new Uint8Array(index.size);low=msg.at}
+    partial.set(msg.part,msg.at);high=msg.at+msg.part.length;
+    if(current)ensure(current.n);break;
+   case 'source':partial=null;bytes=msg.bytes;if(current)request(current);break;
    case 'goal':request(msg);break;
    case 'ack':
     if(msg.visible!==visible){visible=msg.visible;last=''}
     waiting=false;drawSoon();break;
    case 'idle':idle();break;
    case 'close':
-    disposed=true;idle();blocks.clear();
+    disposed=true;idle();blocks.clear();sheets.clear();planes.clear();
     for(const f of photos.values())close(f);photos.clear();
     if(video){video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
-    bytes=null;break;
+    partial=bytes=null;break;
   }
  }
 }

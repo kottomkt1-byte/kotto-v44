@@ -116,14 +116,14 @@ export function createFilm(section,tall){
  }
  let lastPos=null,idle=0,following=false,queued=-1;
  let handoff=null;
- // Use the same bytes for the full-resolution scroll surface and the player.
+ // Use the same bytes for the scroll surface and the player.
  // Only the player owns timed playback, pause, replay and native fullscreen.
  const plane=document.createElement('canvas');
  plane.className='p-motion';
  plane.setAttribute('aria-hidden','true');
  const sink=plane.getContext('bitmaprenderer',{alpha:false});
  video.after(plane);
- let canBuffer=!!(sink&&window.Worker&&window.VideoDecoder&&window.VideoFrame?.prototype.copyTo&&window.createImageBitmap)
+ let canBuffer=!!(sink&&window.Worker&&window.VideoDecoder&&window.createImageBitmap)
    &&!new URLSearchParams(location.search).has('native');
  let pathLoaded='',blob=null,objectURL='',downloading=false,reader=null;
  let aim=-1,shown=-1,turn=0,lastDir=0,expiry=0,trim=0,guard=0,seekTimer=0,nextSeek=0;
@@ -131,41 +131,7 @@ export function createFilm(section,tall){
  // Match the worker's reflection, editorial cuts and final still.
  // Across a cut the correct shot takes precedence over numerical distance.
  const segment=n=>n<34?0:n<42?1:n<90?2:n<200?3:n<212?4:n<250?5:n<299?6:7;
- // Ready bitmaps avoid a worker round trip on the first reverse frame of
- // each cut. Transfer consumes the bitmap. Keep at most six, never a queue.
- const junctions=new Map();
- let enabled=false,armed=false,fromEnd=false,back=false;
- const forwardKeys=[42,90,117,144,171,200],reverseKeys=[39,84,198,210,249,290];
- const nearWindow=[250,...reverseKeys.slice(1)];
- let reserved=forwardKeys;
- function reserve(reverse,tail){
-  const windowCut=reverse&&!ended&&lastDir>=0&&aim>=196&&aim<250;
-  const next=reverse?(windowCut?nearWindow:reverseKeys):forwardKeys;
-  if(next!==reserved||reverse!==back){
-   reserved=next;
-   back=reverse;
-   for(const [n,item] of junctions){
-    if(!reserved.includes(n)){
-     item.raster.close();junctions.delete(n);
-    }
-   }
-  }
-  reader.postMessage({enable:true,armed,tail,back,windowCut});
- }
- function releaseJunctions(){
-  for(const item of junctions.values())item.raster.close();
-  junctions.clear();armed=back=false;
- }
- function prepareFilm(t){
-  if(!reader||covered||document.hidden||!live)return;
-  const arm=t>=52,tail=t>=182,reverse=t>=172||back&&t>117;
-  if(!enabled||arm&&!armed||tail&&!fromEnd||armed&&reverse!==back){
-   enabled=true;armed=armed||arm;
-   reserve(reverse,tail);
-  }
-  if(tail)fromEnd=true;
-  else if(!ended)fromEnd=false;
- }
+ let fromEnd=false;
  function paint(n,raster){
   if(plane.width!==raster.width||plane.height!==raster.height){
    plane.width=raster.width;plane.height=raster.height;
@@ -180,30 +146,6 @@ export function createFilm(section,tall){
   frameCrop(n/fps);
   clearTimeout(guard);guard=0;
  }
- function showJunction(n){
-  // Rotate the same six native-size slots. Before the end, use three
-  // for the long portrait. Never step ahead of the requested position.
-  const key=segment(n);
-  let match;
-  if(lastDir<0){
-   if(segment(shown)===key)return;
-   for(const q of junctions.values()){
-    if(segment(q.n)===key&&q.n>=n&&q.n-n<=16&&(!match||q.n<match.n))match=q;
-   }
-  }else if(key!==segment(shown)||key===3&&n-shown>=6){
-   // The first frame of gold, portrait and macro is ready before the
-   // crossing. Do not toggle the fallback picture for a single refresh.
-   for(const k of (key===6?nearWindow:forwardKeys)){
-    if((key!==6||k===250)&&segment(k)===key&&k<=n&&k>shown&&n-k<=16&&junctions.has(k))match=junctions.get(k);
-   }
-  }
-  if(!match)return;
-  junctions.delete(match.n);
-  try{
-   paint(match.n,match.raster);
-   reader.postMessage({used:match.n});
-  }catch{match.raster.close()}
- }
  // On a cold seek the decoder may not yet have an exposure for this
  // cut. Bridge only a wrong cut, with the original lossless, full-size
  // plate already included in the page. Never cover a correct film frame.
@@ -211,6 +153,9 @@ export function createFilm(section,tall){
  let bridgeTimer=0,bridgeShot=-1;
  function bridge(i,immediate=false){
   if(!playingZone||!following||ended||!visible||covered)return;
+  // A ready decoder can cross the cut directly. Swapping to a still
+  // in between flickers and can also jump back to the start of the shot.
+  if(!downloading&&(showing()||shell.classList.contains('p-decoded')))return;
   // A warm decoder normally crosses the cut on the next refresh. A
   // start-of-shot photograph flashed here would jump backwards on return.
   if(!immediate&&(showing()||shell.classList.contains('p-decoded'))){
@@ -246,17 +191,12 @@ export function createFilm(section,tall){
  }
  function asleep(){
   keep();clearTimeout(guard);guard=0;
-  reader?.terminate();reader=null;sent=sentTurn=-1;enabled=fromEnd=false;releaseJunctions();
+  reader?.terminate();reader=null;sent=sentTurn=-1;fromEnd=false;
  }
  function park(){
   keep();
   if(!reader)return;
-  // Away from the film, release the dense cache first. The compressed
-  // master belongs to the player and is reusable after a long absence.
-  // Keep the cut anchors on return without retaining an entire group
-  // once the next chapter has started painting its own surfaces.
-  trim=setTimeout(()=>{releaseJunctions();reader?.postMessage({trim:true})},
-   tall.matches?3800:11000);
+  trim=setTimeout(()=>reader?.postMessage({trim:true}),tall.matches?3800:11000);
   expiry=setTimeout(()=>{if(!downloading&&sent<0)asleep()},45000);
  }
  function releasePlane(){
@@ -283,19 +223,11 @@ export function createFilm(section,tall){
  function wake(edge){
   if(!canBuffer||reader||document.hidden||!live)return;
   try{
-   const task=reader=new Worker(new URL('./paris-worker.js?v=film-1',import.meta.url));
+   const task=reader=new Worker(new URL('../step22-10/frames.js',import.meta.url));
    task.onerror=e=>{e.preventDefault();if(reader===task)abandon()};
    task.onmessage=({data})=>{
     if(reader!==task){data.raster?.close();return}
     if(data.fallback){abandon();return}
-    if(data.junction!=null){
-     if(!armed){data.raster.close();return}
-     const key=data.junction;
-     if(!reserved.includes(key)){data.raster.close();return}
-     junctions.get(key)?.raster.close();
-     junctions.set(key,{n:data.junction,raster:data.raster});
-     return;
-    }
     if(data.master){
      downloading=false;
      blob=data.master;
@@ -320,12 +252,7 @@ export function createFilm(section,tall){
     }
     task.postMessage({ack:true,rev,displayed:shown});
    };
-   task.postMessage({format:tall.matches?'Mobile':'PC',edge,blob,
-    // Preload bytes without competing with the visit or search for
-    // decoder surfaces. The writing timeline starts the first group.
-    defer:!edge&&!visible,
-    url:blob?null:new URL(pathLoaded,document.baseURI).href,
-    medium:tall.matches&&navigator.deviceMemory>=4,limited:tall.matches||(navigator.deviceMemory||8)<6});
+   task.postMessage({format:tall.matches?'Mobile':'PC',blob,url:pathLoaded});
   }catch{abandon()}
  }
  // No response-body reads or chunk clones on the UI thread. A change
@@ -347,7 +274,6 @@ export function createFilm(section,tall){
   keep();
   try{
    if(following&&!wantsPlay&&!ended){
-    showJunction(n);
     if(lastDir<0||shell.dataset.bridge||showing()&&shotAt(shown/fps)!==shotAt(n/fps))bridge(shotAt(n/fps));
    }
    if(sent!==n||sentTurn!==turn){
@@ -362,7 +288,6 @@ export function createFilm(section,tall){
   const n=Math.max(0,Math.min(299,Math.floor(t*fps+.001)));
   if(n===sent&&turn===sentTurn&&n===aim&&showing()&&reader)return true;
   if(n!==aim){
-   if(reader&&back&&reserved===nearWindow&&lastDir<0&&n<212)reserve(true,false);
    const d=aim<0&&fromEnd?-1:Math.sign(n-aim);
    if(lastDir!==d)turn++;
    lastDir=d;aim=n;
@@ -374,7 +299,7 @@ export function createFilm(section,tall){
   if(!live||!canBuffer||navigator.connection?.saveData||document.hidden||wantsPlay)return;
   if(pathLoaded!==source())load(0);
   if(!reader&&blob)wake(edge);
-  if(reader&&aim<0){reader.postMessage({edge});park()}
+  if(reader&&aim<0)park();
  }
  // Preflight from the writing chapter and again from the room below it.
  // No scroll listener and no geometry reads on each animation frame.
@@ -392,7 +317,7 @@ export function createFilm(section,tall){
    seekTimer=setTimeout(()=>{if(following)resolveSeek();else if(previewing)scrub()},nextSeek-now+1);
    return;
   }
-  nextSeek=now+1000/fps;
+  nextSeek=now+1000/60;
   seek((Math.floor(t*fps+.001)+.25)/fps);
  }
  function frameCrop(t){
@@ -403,13 +328,10 @@ export function createFilm(section,tall){
   if(imageStage.style.getPropertyValue('--framing')!==pos)imageStage.style.setProperty('--framing',pos);
  }
 
- let crossed=null;
- function cancelCrossing(){
-  if(crossed)cancelAnimationFrame(crossed.id);
-  crossed=null;
- }
+ // The archived 22-8 entry predates the pacing script.
+ const pace=window.v44Pace?.(follow)??Object.assign(follow,{cancel(){}});
  function releaseScroll(){
-  cancelCrossing();
+  pace.cancel();
   clearTimeout(bridgeTimer);bridgeTimer=0;
   clearTimeout(seekTimer);
   handoff=null;
@@ -457,26 +379,6 @@ export function createFilm(section,tall){
   scrubNative(queued);
  }
  function follow(pos){
-  // A single delayed scroll update can jump directly from the
-  // reflected lens to the portrait. In that case give the real hinge
-  // exposure one short presentation, without queuing skipped positions.
-  // Reversals, jumps into the next cut and player controls cancel it.
-  if(crossed){
-   if(pos>=crossed.to&&pos<164){crossed.to=pos;return}
-   cancelCrossing();
-  }
-  if(following&&!handoff&&lastPos>=screen&&lastPos<125&&
-     pos>=141&&pos<157&&visible&&canBuffer&&(junctions.has(42)||bridges[1]?.naturalWidth)){
-   const cut=crossed={to:pos,started:performance.now(),id:0};
-   const advance=()=>{
-    if(crossed!==cut)return;
-    if(performance.now()-cut.started<36){cut.id=requestAnimationFrame(advance);return}
-    crossed=null;
-    if(live&&following&&!covered&&visible&&!document.hidden)follow(cut.to);
-   };
-   cut.id=requestAnimationFrame(advance);
-   pos=125.1;
-  }
   if(lastPos!==null&&Math.abs(lastPos-pos)<.001)return;
   const entering=!playingZone;
   const previous=lastPos;
@@ -490,10 +392,13 @@ export function createFilm(section,tall){
   if(!entering&&!following&&(wantsPlay||ended||pausedByUser)&&clock>time){
    if(!handoff)handoff={pos:previous??pos,waiting:true};
    if(handoff.waiting){
-    handoff.pos=Math.max(handoff.pos,pos);
     const slack=Math.max(.32,Math.min(2.6,(handoff.pos-screen)*.44));
-    if(pos>handoff.pos-slack)return;
-    handoff={pos:handoff.pos-slack,time:clock};
+    const move=pos-handoff.pos;
+    if(Math.abs(move)<slack)return;
+    // Rejoin a forward drag at the frame actually on screen. Waiting
+    // for scroll position to catch up with autoplay can take seconds.
+    if(move>0&&ended){handoff.pos=pos;return}
+    handoff={pos:handoff.pos+Math.sign(move)*slack,time:clock};
    }
   }
   if(handoff?.waiting)handoff=null;
@@ -530,8 +435,7 @@ export function createFilm(section,tall){
    clearTimeout(seekTimer);
    if(!wasEnded||showing()){
     releasePlane();
-    // Prioritize the last groups immediately, including a direct jump.
-    if(reader){fromEnd=true;armed=enabled=true;reserve(true,true)}
+    fromEnd=true;
    }
   }else resolveSeek();
   schedulePlayback();
@@ -570,7 +474,9 @@ export function createFilm(section,tall){
   window.addEventListener(name,contact,{passive:true,capture:true});
 
  const canPlay=()=>!covered&&playingZone&&(visible||document.fullscreenElement===shell)&&!menu.open&&!document.hidden;
- const source=()=>tall.matches?video.dataset.tall:video.dataset.wide;
+ const original=()=>tall.matches?video.dataset.tall:video.dataset.wide;
+ const inline=new URL('../step22-10/',import.meta.url);
+ const source=()=>live?new URL(tall.matches?'Paris-Mobile.mp4':'Paris-PC.mp4',inline).href:original();
  const duration=()=>Number.isFinite(video.duration)?video.duration:12.5;
  let clockDrawn=-1,lengthDrawn=-1,titleProgress=-1,lightOpacity=-1;
  const showTime=t=>{
@@ -626,7 +532,7 @@ export function createFilm(section,tall){
  }
  function load(time){
   const path=source();
-  link.href=path;
+  link.href=original();
   if(pathLoaded===path&&!video.error)return false;
   pause();
   shell.classList.remove('p-decoded','p-failed');
@@ -694,7 +600,7 @@ export function createFilm(section,tall){
    for(const i of [find('.p-lens img'),find('.p-end img')])if(i){i.loading='eager';i.decode().catch(()=>{})}
    if(canBuffer&&t<first)buffer(0);
   }
-  if(t>0)prepareFilm(t);
+  if(t>=182)fromEnd=true;else if(!ended)fromEnd=false;
   // A few CSS pixels of touch recoil at the open lens must not reset
   // playback to the reflection, or toggle the video and poster each tick.
   if(playingZone&&t<screen&&t>screen-.32)return;
@@ -724,7 +630,7 @@ export function createFilm(section,tall){
    }
    return;
   }
-  follow(t);
+  pace(t,!playingZone||!following||!visible||covered||t>=archEnd);
  }
  function configure(enabled){
   if(live===enabled&&shell.classList.contains('p-live'))return;
@@ -818,7 +724,7 @@ export function createFilm(section,tall){
  window.addEventListener('pagehide',()=>{touching=false;pause()});
  window.addEventListener('pageshow',sync);
  tall.addEventListener('change',()=>{
-  link.href=source();
+  link.href=original();
   if(live||!video.hasAttribute('src'))return;
   const t=playingZone?video.currentTime:scrubTime;
   load(t);

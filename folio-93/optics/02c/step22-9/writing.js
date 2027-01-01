@@ -1,4 +1,4 @@
-import {createFilm,compose,filmEnd} from '../step22-8/paris.js?v=film-1';
+import {createFilm,compose,filmEnd} from '../step22-8/paris.js?v=film-2';
 import {createStudio as createEditions} from '../studio/studio.js?v=v44-1';
 import {createStudio} from '../step22-8/director.js';
 (() => {

@@ -1,4 +1,4 @@
-// The Blender frame numbers are one-based. Short GOPs and one outstanding
+// The Blender frame numbers are one-based. Independent frames and one outstanding
 // seek keep reverse scrubbing responsive, even if several events arrive at once.
 const marks = [1, 42, 80, 95, 144];
 const url = path => new URL('../mirrors/'+path, import.meta.url).href;
@@ -6,6 +6,7 @@ const url = path => new URL('../mirrors/'+path, import.meta.url).href;
 export function createReel(projection, portrait) {
  const video = projection.querySelector('video');
  const format = portrait ? 'Mobile' : 'PC';
+ const movie = new URL('../step22-10/salon-'+format+'.mp4',import.meta.url).href;
  const width = portrait ? 1080 : 1920;
  const height = portrait ? 1920 : 1080;
  // Extend only the outer wall and floor pixels of the current frame on
@@ -22,7 +23,9 @@ export function createReel(projection, portrait) {
   projection.prepend(strip,trim);
   const ctx=strip.getContext('2d',{alpha:false});
   return {strip,trim,draw(src,y){
-   ctx?.drawImage(src,0,y,width,strip.height,0,0,width,strip.height);
+   const w=src.videoWidth||src.naturalWidth||src.width;
+   const ratio=(src.videoHeight||src.naturalHeight||src.height)/height;
+   ctx?.drawImage(src,0,y*ratio,w,strip.height*ratio,0,0,width,strip.height);
   }};
  }
  const top=edge('wall-end',.043),bottom=edge('floor-end',.023);
@@ -131,7 +134,7 @@ export function createReel(projection, portrait) {
   video.addEventListener('seeked',presented);
   video.addEventListener('error',failed);
   video.preload='auto';
-  video.src=url('salon-'+format+'.mp4');
+  video.src=movie;
   video.load();
  }
  function requestFrame(){
@@ -141,7 +144,7 @@ export function createReel(projection, portrait) {
   else if(!watch)deadline();
  }
  function useDecoder(){
-  if(!window.Worker||!window.VideoDecoder||!window.createImageBitmap||!window.EncodedVideoChunk)return useVideo();
+  if(new URLSearchParams(location.search).has('native')||!window.Worker||!window.VideoDecoder||!window.createImageBitmap||!window.EncodedVideoChunk)return useVideo();
   try{
    plane=document.createElement('canvas');
    plane.className='salon-frame';
@@ -150,7 +153,7 @@ export function createReel(projection, portrait) {
    const surface=plane.getContext('bitmaprenderer',{alpha:false});
    if(!surface)return useVideo();
    plane.addEventListener('contextlost',useVideo,{once:true});
-   const task=reader=new Worker(new URL('./mirror-worker.js',import.meta.url));
+   const task=reader=new Worker(new URL('../step22-10/frames.js',import.meta.url));
    task.onerror=e=>{e.preventDefault();useVideo()};
    task.onmessage=({data})=>{
     if(disposed||reader!==task){data.raster?.close();return}
@@ -166,14 +169,14 @@ export function createReel(projection, portrait) {
     }
     try{
      surface.transferFromImageBitmap(raster);
-     displayed=n;deadline();
+     displayed=n;plane.dataset.n=n;deadline();
      task.postMessage({ack:true,displayed});
      showPlate();
     }catch{useVideo()}
    };
    projection.classList.add('decoded');
    projection.append(plane);
-   task.postMessage({url:url('salon-'+format+'.mp4'),width,height,format,n:requested,prefetch:preparing});
+   task.postMessage({url:movie,mirror:true,format,n:requested,prefetch:preparing});
    deadline();
   }catch{useVideo()}
  }
