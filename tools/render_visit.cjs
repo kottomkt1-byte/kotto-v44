@@ -1,16 +1,17 @@
-// Run prepare_visit.py first. VISIT_MASTER=/tmp/visit-master node tools/render_visit.cjs [profile ...] · FFmpeg, ffprobe and @napi-rs/canvas
+// Run prepare_visit.py first. VISIT_MASTER=/tmp/visit-master node tools/render_visit.cjs [profile ...] · Node 24, FFmpeg, ffprobe and @napi-rs/canvas
 // Render the existing Visit artwork once per framing instead of compositing
 // 97 masks, glyph paths and the film on the phone during a scroll.
 'use strict';
 const {createCanvas,ImageData,Path2D}=require('@napi-rs/canvas');
 const {spawn,execFileSync}=require('node:child_process');
 const {once}=require('node:events');
+const {zstdDecompressSync}=require('node:zlib');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'../folio-93/optics/02c');
 const output=path.join(root,'step22-12');
 const master=process.env.VISIT_MASTER;
 if(!master)throw Error('Set VISIT_MASTER to the directory produced by prepare_visit.py');
-const {positions,masks}=JSON.parse(fs.readFileSync(path.join(master,'times.json')));
+const {positions,masks,sizes}=JSON.parse(fs.readFileSync(path.join(master,'times.json')));
 const masked=new Set(masks);
 global.OffscreenCanvas=createCanvas;
 global.Path2D=Path2D;
@@ -53,6 +54,9 @@ function expose(ctx,src,n,w,h,m){
  ctx.fillStyle='#050c14';ctx.fillRect(0,0,w,h);
  ctx.drawImage(src,-sx*scale,top*h/960,2240*scale,960*scale);
 }
+// Keep a similar number of independent entry points per scroll distance
+// as the original 1,916-exposure reel despite the finer timeline.
+const keyInterval=light=>light?24:16;
 function index(name,w,h){
  const file=path.join(output,name+'.mp4');
  const probe=(section,entries,extra=[])=>JSON.parse(execFileSync('ffprobe',[
@@ -68,7 +72,7 @@ function index(name,w,h){
  let key=-Infinity;
  for(let n=0;n<frames.length;n++){
   if(frames[n][3])key=n;
-  if(n-key>(name.endsWith('-light')?8:4))throw Error('Seek requires too many dependencies');
+  if(n-key>=keyInterval(name.endsWith('-light')))throw Error('Seek requires too many dependencies');
  }
  if(frames.length!==positions.length||s.r_frame_rate!=='24/1')throw Error('Visit length changed');
  const size=fs.statSync(file).size;
@@ -82,7 +86,7 @@ const small={
 };
 function outputFlags(name,light){
  return ['-c:v','libx264','-threads','1','-pix_fmt','yuv420p','-preset','veryfast',
-  '-crf',light?'24':'21','-g',light?'9':'5','-bf','0','-refs','1',
+  '-crf',light?'26':'23','-g',String(keyInterval(light)),'-bf','0','-refs','1',
   '-force_key_frames',edits,'-movflags','+faststart',path.join(output,name+'.mp4')];
 }
 function framing(name){
@@ -116,20 +120,29 @@ function framing(name){
 async function render(names){
  const outputs=names.map(framing);
  const src=createCanvas(2240,960),sourceContext=src.getContext('2d',{alpha:false});
- const raw=new Uint8ClampedArray(2240*960*4);
+ const rgba=new Uint8Array(2240*960*4),raw=new Uint8ClampedArray(rgba.buffer);
  const matte=createCanvas(2240,960),alpha=matte.getContext('2d');
- const input=fs.openSync(path.join(master,'master.rgba'),'r');
- if(fs.fstatSync(input).size!==raw.length*positions.length)throw Error('Incomplete master');
+ const input=fs.openSync(path.join(master,'master.delta.zst'),'r');
+ const packet=Buffer.allocUnsafe(Math.max(...sizes));
+ if(sizes.length!==positions.length||fs.fstatSync(input).size!==sizes.reduce((a,b)=>a+b,0))throw Error('Incomplete master');
  for(let i=0;i<positions.length;i++){
   const n=positions[i];
-  if(fs.readSync(input,raw)!==raw.length)throw Error('Incomplete frame '+i);
+  if(fs.readSync(input,packet,0,sizes[i])!==sizes[i])throw Error('Incomplete frame '+i);
+  const delta=zstdDecompressSync(packet.subarray(0,sizes[i]),{chunkSize:rgba.length});
+  if(delta.length!==rgba.length)throw Error('Invalid delta '+i);
+  for(let p=0;p<rgba.length;p++)rgba[p]+=delta[p];
   const item={image:src};
+  // Keep the reconstructed matte for the next delta. Paint type from a
+  // separate opaque copy only on exposures where an occluder is present.
+  let opaque=raw;
   if(masked.has(i)){
    alpha.putImageData(new ImageData(raw,2240,960),0,0);
    item.mask=matte;item.x=item.y=0;
-   for(let p=3;p<raw.length;p+=4)raw[p]=255;
+   opaque=raw.slice();
+   for(let p=3;p<opaque.length;p+=4)opaque[p]=255;
   }
-  sourceContext.putImageData(new ImageData(raw,2240,960),0,0);
+  sourceContext.putImageData(new ImageData(opaque,2240,960),0,0);
+  if(i%400===0)console.log(names.join(','),i,'/',positions.length);
   await Promise.all(outputs.map(profile=>profile.write(item,n)));
  }
  fs.closeSync(input);
@@ -139,6 +152,6 @@ async function render(names){
  fs.mkdirSync(output,{recursive:true});
  const names=process.argv.length>2?process.argv.slice(2):['phone','tall','laptop','compact','tablet','wide','square'];
  for(const name of names)if(!profiles[name])throw Error('Unknown profile '+name);
- // Share each master read across up to three framings.
- for(let i=0;i<names.length;i+=3)await render(names.slice(i,i+3));
+ // Unpack the lossless master just once for all requested framings.
+ await render(names);
 })().catch(e=>{console.error(e);process.exit(1)});

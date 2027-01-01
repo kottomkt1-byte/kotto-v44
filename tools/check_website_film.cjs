@@ -26,34 +26,55 @@ async function check(browser,mobile,native){
   await page.waitForTimeout(650);
   await see(()=>document.querySelector('#openingFilm').currentTime>0);
   const {x,travel,writing,scale,mirror,step}=await page.evaluate(()=>{
-   const x=document.querySelector('#marketing').getBoundingClientRect().top+scrollY;
+   const section=document.querySelector('#marketing');
+   const x=section.getBoundingClientRect().top+scrollY;
    const a=ScrollTrigger.getById('02c-writing'),b=ScrollTrigger.getById('02c-channels');
-   return {x,travel:ScrollTrigger.getById('02c-search').start-x,
+   return {x,travel:section.offsetHeight-2*document.querySelector('.visit-stage').offsetHeight,
     writing:a.start,scale:(a.end-a.start)/a.animation.duration(),
     mirror:b.start,step:(b.end-b.start)/100};
   });
   const visit=t=>go(x+t*travel),film=t=>go(writing+t*scale);
   await visit(.04);
   await visitFrame(8);
-  // Check the optician's original frame 8 at increments of about 2.8 CSS
-  // pixels on a phone, including reverse seeks across group boundaries.
-  for(const i of [0,1,2,3,4,5,6,7,6,5,4,3,2,1,0]){
-   await visit(.04+.091*i/152);
-   await visitSample(152+i);
-   assert.equal(+await page.locator('.cinema208').getAttribute('data-frame'),8);
+  // At one CSS pixel per refresh, a close-up must not repeat the same
+  // exposure. Check actual displayed frames on both sides of each join.
+  async function onePixel(t,start,before,after,caption){
+   const anchor=x+travel*t;
+   // Approach quickly in both directions. A preview key on release must
+   // settle on the exact exposure, even without another scroll event.
+   for(const dir of [1,-1]){
+    await page.evaluate(async({y,dir})=>{
+     for(let i=5;i>=0;i--){
+      scrollTo({top:y-32*i*dir,behavior:'instant'});
+      await new Promise(requestAnimationFrame);
+     }
+    },{y:Math.round(anchor),dir});
+    const distance=await page.evaluate(()=>scrollY)-anchor;
+    await visitSample(start+Math.round(distance*(distance<0?before:after)/travel));
+   }
+   let prior;
+   for(const i of [-4,-3,-2,-1,0,1,2,3,4,3,2,1,0,-1,-2,-3,-4]){
+    await go(Math.round(anchor)+i);
+    const distance=await page.evaluate(()=>scrollY)-anchor;
+    const sample=start+Math.round(distance*(distance<0?before:after)/travel);
+    await visitSample(sample);
+    assert.notEqual(sample,prior);
+    prior=sample;
+    if(caption){
+     assert.equal(await page.locator('#marketing').getAttribute('data-visit'),sample<start?'04':'05');
+     assert.equal(await page.locator('.passage208.chosen211').count(),1);
+    }
+   }
   }
+  await onePixel(.04,512,512/.08,592/.091);
+  assert.equal(+await page.locator('.cinema208').getAttribute('data-frame'),8);
   await visit(.258);
   await visitFrame(47);
   await visit(.3875);
   await visitFrame(75);
   // Step over both matched joins; the old and new captions must never
   // appear together, and reversing must recover exactly the same exposure.
-  for(const i of [-2,-1,0,1,2,1,0,-1]){
-   await visit(.522+i*(i<0?.13/240:.028/56));
-   await visitSample(1045+i);
-   assert.equal(await page.locator('#marketing').getAttribute('data-visit'),i<0?'04':'05');
-   assert.equal(await page.locator('.passage208.chosen211').count(),1);
-  }
+  await onePixel(.522,3063,840/.13,182/.028,true);
   assert.equal(await page.locator('.cinema208').getAttribute('data-decoder'),native?'native':'codec');
 
   // A fast fling should only advance the film. The old automatic
@@ -100,13 +121,10 @@ async function check(browser,mobile,native){
    await visit(.717+(n-205)*.079/73);
    await visitFrame(n);
   }
-  for(const i of [-2,-1,0,1,2,1,0,-1]){
-   await visit(.796+(34+i/3)*.083/56);
-   await visitSample(1653+i);
-  }
+  await onePixel(.796+34*.083/56,4692,560/.083,560/.083);
   await visit(.978);
   await visitFrame(383);
-  await visitSample(1915);
+  await visitSample(5353);
   // Reversing through the last and first shots used to restart autoplay.
   // Each shot must stay on the selected frame until the user scrolls.
   for(const [t,n] of [[.929,359],[.83,301],[.717,205],[.55,103],[.392,76],[.262,48],[.131,16],[.04,8]]){

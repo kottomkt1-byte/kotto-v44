@@ -39,7 +39,9 @@ const frames=[[-.04,0],[.04,8],[.131,16],[.262,48],[.392,76],[.522,96],
  [.55,103],[.652,168],[.717,205],[.796,278],[.879,334],[.978,383]];
 // End frame (exclusive), exposures per original frame. The build reads
 // this table too. Keep the two real edits at 48 and 289 as hard cuts.
-const exposures=[[16,19],[47,8],[48,1],[76,9],[96,12],[103,8],[205,3],[278,2],[288,3],[289,1],[334,3],[383,4]];
+// For each long close-up, budget about one distinct exposure per CSS
+// pixel on a 1,000px-tall viewport. The scroll distances stay unchanged.
+const exposures=[[8,64],[16,74],[47,18],[48,1],[76,20],[96,42],[103,26],[168,7],[205,8],[278,5],[288,10],[289,1],[334,10],[383,9]];
 const first=[0],times=[];
 for(const [end,count] of exposures){
  for(let n=first.length-1;n<end;n++){
@@ -247,7 +249,7 @@ function park(){
 // Smooth coarse input in scroll coordinates. Keeping one response distance
 // across all shots avoids a different lag when a caption changes.
 // There is no independent playback clock. A reversal replaces the old goal.
-let cursor=null,destination=null,raf=0,previous=0,deadline=0;
+let cursor=null,destination=null,raf=0,previous=0,deadline=0,arrival=0;
 function cancel(){
  cancelAnimationFrame(raf);raf=0;cursor=destination=null;
 }
@@ -266,13 +268,20 @@ function seek(t){
  if(blocked())return;
  const next=t;
  if(next===destination)return;
+ const now=performance.now(),interval=now-arrival;
+ arrival=now;
  const delta=Math.abs(next-cursor)*travel;
  const reverse=cursor!==null&&(next-destination)*(destination-cursor)<0;
- if(cursor===null||reverse||delta<=6||delta>height*.55||t>=.978||t<=0){
+ // Some touch browsers coalesce two refreshes into a 2–6 px step.
+ // Fill those gaps with the same curve as a longer swipe. Keep direct
+ // tracking for single pixels and consecutive display-rate events.
+ const sparse=interval>22&&interval<85;
+ const direct=delta<=1.01||(delta<=6&&!sparse&&!raf);
+ if(cursor===null||reverse||direct||delta>height*.55||t>=.978||t<=0){
   cancel();cursor=destination=next;request(position(next));return
  }
  destination=next;
- const now=performance.now();deadline=now+85;
+ deadline=now+85;
  if(!raf){
   // Submit the first sample during this scroll update. Deferring the
   // first decode until another rendering cycle costs a frame on touch.

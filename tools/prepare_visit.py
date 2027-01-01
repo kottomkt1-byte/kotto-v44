@@ -1,9 +1,9 @@
 """Prepare the smooth Visit master once before rendering all viewport sizes.
 
-python3 tools/prepare_visit.py /tmp/visit-master     # numpy, opencv-python-headless
+python3 tools/prepare_visit.py /tmp/visit-master     # numpy, opencv-python-headless, zstandard
 VISIT_MASTER=/tmp/visit-master node tools/render_visit.cjs
 
-The uncompressed master is scratch space only. No optical flow runs on the phone.
+The lossless master is scratch space only. No optical flow runs on the phone.
 """
 import json
 import sys
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
+import zstandard as zstd
 
 ROOT = Path(__file__).resolve().parents[1] / 'folio-93/optics/02c'
 # Use the runtime's exposure counts and original camera cuts.
@@ -122,16 +123,24 @@ def main(dest):
     flow = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
     source = align_edits(read_source(), flow, pixels)
     left = next(source)
-    positions, masks = [], []
-    with (dest / 'master.rgba').open('wb') as stream:
+    positions, masks, sizes = [], [], []
+    # Store adjacent RGBA differences losslessly, including the matte.
+    # A raw master for the fine scrub would require over 45 GB.
+    previous = np.zeros_like(left[0])
+    compressor = zstd.ZstdCompressor(level=1)
+    with (dest / 'master.delta.zst').open('wb') as stream:
         def emit(n, pic, matte):
+            nonlocal previous
             if matte:
                 masks.append(len(positions))
             positions.append(round(n, 6))
             if not matte:
                 pic = pic.copy()
                 pic[:, :, 3] = 255
-            stream.write(pic.data)
+            packet = compressor.compress(np.subtract(pic, previous))
+            sizes.append(len(packet))
+            stream.write(packet)
+            previous = pic
 
         for n, right in enumerate(source):
             steps = next(count for end, count in STEPS if n < end)
@@ -141,12 +150,12 @@ def main(dest):
             for t, pic in motion_pair(left, right, steps, flow, grid, pixels):
                 emit(n+t, pic, left[2] or right[2])
             left = right
-            if n % 40 == 0:
-                print(n, len(positions), flush=True)
+            if n % 10 == 0:
+                print(n, len(positions), stream.tell(), flush=True)
         emit(383, left[0], False)
     if not set(range(384)).issubset(positions):
         raise ValueError('Source frame missing')
-    (dest / 'times.json').write_text(json.dumps(dict(positions=positions, masks=masks)))
+    (dest / 'times.json').write_text(json.dumps(dict(positions=positions, masks=masks, sizes=sizes)))
     print('Master exposures', len(positions))
 
 
