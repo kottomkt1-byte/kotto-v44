@@ -65,10 +65,10 @@ function index(name,w,h){
   if(Math.round(p.pts_time*24)!==n)throw Error('Out-of-order frame '+n);
   return [positions[n],+p.pos,+p.size,+p.flags.includes('K')];
  });
- let key=-3;
+ let key=-Infinity;
  for(let n=0;n<frames.length;n++){
   if(frames[n][3])key=n;
-  if(n-key>(name.endsWith('-light')?5:2))throw Error('Seek requires too many dependencies');
+  if(n-key>(name.endsWith('-light')?8:4))throw Error('Seek requires too many dependencies');
  }
  if(frames.length!==positions.length||s.r_frame_rate!=='24/1')throw Error('Visit length changed');
  const size=fs.statSync(file).size;
@@ -76,31 +76,50 @@ function index(name,w,h){
  console.log(name,w,h,frames.length,size);
 }
 const edits=[48,289].map(n=>positions.indexOf(n)/24).join(',');
-async function lightweight(name){
- // Low bandwidth alternative. Keep the same crops and sample coordinates.
- const [w,h]=({phone:[468,832],tall:[396,858],laptop:[896,504],compact:[768,576],
-  tablet:[594,792],wide:[960,450],square:[646,680]})[name];
- const input=path.join(output,name+'.mp4'),file=path.join(output,name+'-light.mp4');
- const process=spawn('ffmpeg',['-loglevel','error','-y','-threads','2','-i',input,
-  '-vf','scale='+w+':'+h+':flags=lanczos','-c:v','libx264','-threads','3','-preset','veryfast',
-  '-crf','23','-g','6','-bf','0','-refs','1','-force_key_frames',edits,'-movflags','+faststart',file],
-  {stdio:['ignore','ignore','inherit']});
- if((await once(process,'exit'))[0]!==0)throw Error('Incomplete lightweight film '+name);
- index(name+'-light',w,h);
+const small={
+ phone:[468,832],tall:[396,858],laptop:[896,504],compact:[768,576],
+ tablet:[594,792],wide:[960,450],square:[646,680]
+};
+function outputFlags(name,light){
+ return ['-c:v','libx264','-threads','1','-pix_fmt','yuv420p','-preset','veryfast',
+  '-crf',light?'24':'21','-g',light?'9':'5','-bf','0','-refs','1',
+  '-force_key_frames',edits,'-movflags','+faststart',path.join(output,name+'.mp4')];
 }
-async function render(name){
+function framing(name){
  const [w,h,m]=profiles[name],canvas=createCanvas(w,h);
  const surface={view:canvas,ink:createCanvas(w,h)},ctx=canvas.getContext('2d',{alpha:false});
+ const [sw,sh]=small[name];
+ // Encode both deliveries from the same uncompressed render. This keeps
+ // the short scroll groups in sync without compressing the captions twice.
+ const encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba',
+  '-s',w+'x'+h,'-r','24','-i','pipe:0','-filter_complex_threads','1','-filter_complex',
+  '[0:v]split=2[full][low];[low]scale='+sw+':'+sh+':flags=bicubic[light]',
+  '-map','[full]',...outputFlags(name,false),'-map','[light]',...outputFlags(name+'-light',true)],
+  {stdio:['pipe','ignore','inherit']});
+ const finished=once(encoder,'exit');
+ return {
+  write(item,n){
+   if(n>=76&&n<278)drawComposite(surface,item,n,m,w,h,1);
+   else{
+    ctx.resetTransform();
+    expose(ctx,item.image,n,w,h,m);
+   }
+   if(!encoder.stdin.write(canvas.data()))return once(encoder.stdin,'drain');
+  },
+  async close(){
+   encoder.stdin.end();
+   if((await finished)[0]!==0)throw Error('Incomplete output '+name);
+   index(name,w,h);index(name+'-light',sw,sh);
+  }
+ };
+}
+async function render(names){
+ const outputs=names.map(framing);
  const src=createCanvas(2240,960),sourceContext=src.getContext('2d',{alpha:false});
  const raw=new Uint8ClampedArray(2240*960*4);
  const matte=createCanvas(2240,960),alpha=matte.getContext('2d');
  const input=fs.openSync(path.join(master,'master.rgba'),'r');
  if(fs.fstatSync(input).size!==raw.length*positions.length)throw Error('Incomplete master');
- const encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-r','24','-i','pipe:0',
-  '-c:v','libx264','-threads','3','-pix_fmt','yuv420p','-preset','veryfast','-crf','20','-g','3','-bf','0',
-  '-refs','1','-force_key_frames',edits,
-  '-movflags','+faststart',path.join(output,name+'.mp4')],{stdio:['pipe','ignore','inherit']});
- const finished=once(encoder,'exit');
  for(let i=0;i<positions.length;i++){
   const n=positions[i];
   if(fs.readSync(input,raw)!==raw.length)throw Error('Incomplete frame '+i);
@@ -111,25 +130,15 @@ async function render(name){
    for(let p=3;p<raw.length;p+=4)raw[p]=255;
   }
   sourceContext.putImageData(new ImageData(raw,2240,960),0,0);
-  if(n>=76&&n<278)drawComposite(surface,item,n,m,w,h,1);
-  else{
-   ctx.resetTransform();
-   expose(ctx,src,n,w,h,m);
-  }
-  if(!encoder.stdin.write(canvas.data()))await once(encoder.stdin,'drain');
+  await Promise.all(outputs.map(profile=>profile.write(item,n)));
  }
  fs.closeSync(input);
- encoder.stdin.end();
- if((await finished)[0]!==0)throw Error('Incomplete output '+name);
- index(name,w,h);
+ await Promise.all(outputs.map(profile=>profile.close()));
 }
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
- for(const name of process.argv.length>2?process.argv.slice(2):Object.keys(profiles)){
-  if(process.env.INDEX_ONLY)index(name,...profiles[name]);
-  else{
-   if(!process.env.LIGHT_ONLY)await render(name);
-   await lightweight(name);
-  }
- }
+ const names=process.argv.length>2?process.argv.slice(2):['phone','tall','laptop','compact','tablet','wide','square'];
+ for(const name of names)if(!profiles[name])throw Error('Unknown profile '+name);
+ // Share each master read across up to three framings.
+ for(let i=0;i<names.length;i+=3)await render(names.slice(i,i+3));
 })().catch(e=>{console.error(e);process.exit(1)});

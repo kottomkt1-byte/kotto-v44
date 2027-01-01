@@ -3,6 +3,7 @@
 (()=>{
 'use strict';
 const baseURL=document.currentScript.src;
+const revision=new URL(baseURL).search;
 const clips=new URL('../step22-12/',baseURL);
 const root=document.documentElement,body=document.body,el=s=>document.querySelector(s);
 const section=el('#marketing'),optical=el('#optical'),stage=el('.visit-stage'),paper=el('.folio208');
@@ -38,7 +39,7 @@ const frames=[[-.04,0],[.04,8],[.131,16],[.262,48],[.392,76],[.522,96],
  [.55,103],[.652,168],[.717,205],[.796,278],[.879,334],[.978,383]];
 // End frame (exclusive), exposures per original frame. The build reads
 // this table too. Keep the two real edits at 48 and 289 as hard cuts.
-const exposures=[[16,10],[47,4],[48,1],[76,5],[96,6],[103,4],[205,2],[278,1],[288,2],[289,1],[383,2]];
+const exposures=[[16,19],[47,8],[48,1],[76,9],[96,12],[103,8],[205,3],[278,2],[288,3],[289,1],[334,3],[383,4]];
 const first=[0],times=[];
 for(const [end,count] of exposures){
  for(let n=first.length-1;n<end;n++){
@@ -200,14 +201,14 @@ function useNative(){
   failed=true;video=null;seeking=-1;
   if(active)still(pageAt(lastTime))
  };
- v.src=new URL(profile+'.mp4',clips).href;
+ v.src=new URL(profile+'.mp4'+revision,clips).href;
 }
 function warm(){
  if(!live||reader||video||failed||staticOnly()||!profile)return;
  clearTimeout(parkTimer);
  if(nativeOnly){useNative();return}
  try{
-  const worker=reader=new Worker(new URL('visit-worker.js?v=44.23',baseURL));
+  const worker=reader=new Worker(new URL('visit-worker.js'+revision,baseURL));
   worker.onerror=e=>{e.preventDefault();if(reader===worker)useNative()};
   worker.onmessage=({data})=>{
    const {n,image}=data;
@@ -243,7 +244,8 @@ function park(){
  clearTimeout(parkTimer);
  parkTimer=setTimeout(()=>{if(!active&&!near)release()},24000)
 }
-// Smooth coarse mouse wheels and touch samples in film coordinates only.
+// Smooth coarse input in scroll coordinates. Keeping one response distance
+// across all shots avoids a different lag when a caption changes.
 // There is no independent playback clock. A reversal replaces the old goal.
 let cursor=null,destination=null,raf=0,previous=0,deadline=0;
 function cancel(){
@@ -255,23 +257,28 @@ function tick(now){
  const dt=Math.max(0,now-previous);
  previous=now;
  const remaining=destination-cursor;
- cursor=now>=deadline||Math.abs(remaining)<.4?destination:
-  cursor+remaining*(1-Math.exp(-dt/28));
- request(cursor);
+ cursor=now>=deadline||Math.abs(remaining)*travel<.65?destination:
+  cursor+remaining*(1-Math.exp(-dt/24));
+ request(position(cursor));
  if(cursor!==destination)raf=requestAnimationFrame(tick);
 }
 function seek(t){
  if(blocked())return;
- const next=position(t);
+ const next=t;
  if(next===destination)return;
- const delta=next-cursor;
+ const delta=Math.abs(next-cursor)*travel;
  const reverse=cursor!==null&&(next-destination)*(destination-cursor)<0;
- if(cursor===null||reverse||Math.abs(delta)<1.25||Math.abs(delta)>65||t>=.978||t<=0){
-  cancel();cursor=destination=next;request(next);return
+ if(cursor===null||reverse||delta<=6||delta>height*.55||t>=.978||t<=0){
+  cancel();cursor=destination=next;request(position(next));return
  }
  destination=next;
  const now=performance.now();deadline=now+85;
- if(!raf){previous=now;raf=requestAnimationFrame(tick)}
+ if(!raf){
+  // Submit the first sample during this scroll update. Deferring the
+  // first decode until another rendering cycle costs a frame on touch.
+  previous=now-1000/60;
+  tick(now);
+ }
 }
 function resume(){
  const stop=blocked();

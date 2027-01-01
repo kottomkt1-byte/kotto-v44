@@ -1,12 +1,18 @@
 'use strict';
-// Each group has at most three samples in presentation order. Only its
-// requested exposure crosses to the main thread, even during a fling.
+// Only the requested exposure crosses to the main thread. Keep two
+// already decoded dependencies during a slow reverse scrub.
+const revision=self.location.search,previous=new Map();
+function clearPrevious(){
+ for(const frame of previous.values())frame.close();
+ previous.clear();
+}
 let index,source,bytes,received=0,decoder,job,drain,serial=0;
 let target=-1,shown=-1,decoded=-1,waiting=false,failed=false;
 let urgent,timer,rangeStart=0,rangeEnd=0;
 
 function closeDecoder(){
  clearTimeout(drain);
+ clearPrevious();
  if(decoder&&decoder.state!=='closed')decoder.close();
  decoder=null;job=null;decoded=-1;
 }
@@ -26,7 +32,7 @@ function fail(){
 async function fetchTarget(){
  timer=0;
  if(failed||urgent||!index||target<0||received===bytes.length)return;
- const first=keyAt(Math.max(0,target-32)),last=Math.min(index.frames.length-1,target+80);
+ const first=keyAt(Math.max(0,target-56)),last=Math.min(index.frames.length-1,target+144);
  const start=index.frames[first][1],end=index.frames[last][1]+index.frames[last][2];
  if(start-received<512*1024)return;
  const controller=urgent=new AbortController();
@@ -48,7 +54,14 @@ function useful(n){
 }
 async function deliver(frame){
  const owner=job;
- if(!owner||frame.timestamp!==owner.stamp){frame.close();return}
+ if(!owner){frame.close();return}
+ if(frame.timestamp!==owner.stamp){
+  const distance=Math.round((owner.stamp-frame.timestamp)*24/1e6);
+  if(owner.reverse&&distance>0&&distance<=2){
+   previous.set(owner.n-distance,frame);
+  }else frame.close();
+  return
+ }
  clearTimeout(drain);
  try{
   if(!useful(owner.n))return;
@@ -65,13 +78,20 @@ async function deliver(frame){
 
 function pump(){
  if(!index||failed||waiting||job||target<0||target===shown)return;
+ if(previous.has(target)){
+  const frame=previous.get(target);
+  previous.delete(target);
+  job={n:target,stamp:frame.timestamp};
+  deliver(frame);return
+ }
+ clearPrevious();
  const [,pos,length]=index.frames[target],key=keyAt(target);
  if(received<pos+length&&(index.frames[key][1]<rangeStart||pos+length>rangeEnd)){
   if(!timer&&!urgent)timer=setTimeout(fetchTarget,250);
   return
  }
  clearTimeout(timer);timer=0;
- const request=job={n:target};
+ const request=job={n:target,reverse:shown>target&&shown-target<=4};
  try{
   if(!decoder){
    decoder=new VideoDecoder({output:deliver,error:fail});
@@ -99,8 +119,8 @@ function pump(){
 }
 
 async function load(name,count,light=false){
- source=name+'.mp4';
- const [meta,film]=await Promise.all([fetch(name+'.json'),fetch(source)]);
+ source=name+'.mp4'+revision;
+ const [meta,film]=await Promise.all([fetch(name+'.json'+revision),fetch(source)]);
  if(!meta.ok||!film.ok)throw Error('Visit unavailable');
  const info=await meta.json();
  if(count&&count!==info.frames.length)throw Error('Visit timing mismatch');

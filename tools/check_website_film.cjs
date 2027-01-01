@@ -35,17 +35,25 @@ async function check(browser,mobile,native){
   const visit=t=>go(x+t*travel),film=t=>go(writing+t*scale);
   await visit(.04);
   await visitFrame(8);
-  // The old player held a single optician image for ~53 CSS pixels.
-  // Check actual subframes in both directions, including a group boundary.
-  for(const i of [0,1,2,3,4,3,2,1,0]){
-   await visit(.04+.091*i/80);
-   await visitSample(80+i);
+  // Check the optician's original frame 8 at increments of about 2.8 CSS
+  // pixels on a phone, including reverse seeks across group boundaries.
+  for(const i of [0,1,2,3,4,5,6,7,6,5,4,3,2,1,0]){
+   await visit(.04+.091*i/152);
+   await visitSample(152+i);
    assert.equal(+await page.locator('.cinema208').getAttribute('data-frame'),8);
   }
   await visit(.258);
   await visitFrame(47);
   await visit(.3875);
   await visitFrame(75);
+  // Step over both matched joins; the old and new captions must never
+  // appear together, and reversing must recover exactly the same exposure.
+  for(const i of [-2,-1,0,1,2,1,0,-1]){
+   await visit(.522+i*(i<0?.13/240:.028/56));
+   await visitSample(1045+i);
+   assert.equal(await page.locator('#marketing').getAttribute('data-visit'),i<0?'04':'05');
+   assert.equal(await page.locator('.passage208.chosen211').count(),1);
+  }
   assert.equal(await page.locator('.cinema208').getAttribute('data-decoder'),native?'native':'codec');
 
   // A fast fling should only advance the film. The old automatic
@@ -92,9 +100,13 @@ async function check(browser,mobile,native){
    await visit(.717+(n-205)*.079/73);
    await visitFrame(n);
   }
+  for(const i of [-2,-1,0,1,2,1,0,-1]){
+   await visit(.796+(34+i/3)*.083/56);
+   await visitSample(1653+i);
+  }
   await visit(.978);
   await visitFrame(383);
-  await visitSample(1059);
+  await visitSample(1915);
   // Reversing through the last and first shots used to restart autoplay.
   // Each shot must stay on the selected frame until the user scrolls.
   for(const [t,n] of [[.929,359],[.83,301],[.717,205],[.55,103],[.392,76],[.262,48],[.131,16],[.04,8]]){

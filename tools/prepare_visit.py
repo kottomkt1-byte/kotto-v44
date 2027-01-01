@@ -54,6 +54,44 @@ def read_source():
         video.release()
 
 
+def align_edits(source, flow, pixels):
+    """Match the two nearly still joins before doing any frame interpolation.
+
+    The customer and counter shots both switch takes mid-expression. Track
+    motion *within* the incoming take, never between two different faces.
+    Use the last clean outgoing exposure as the reference through the hold.
+    Return to the new take during the smile/pan and the downward glance.
+    """
+    # First incoming frame, last hold, end of transition, camera step in px.
+    joins = {96: (99, 108, .7, 0), 312: (316, 325, 0, -.8)}
+    anchor = None
+    previous = None
+    for n, (pic, gray, matte) in enumerate(source):
+        if n in joins:
+            hold, finish, dx, dy = joins[n]
+            transform = np.float32([[1, 0, dx], [0, 1, dy]])
+            anchor = cv.warpAffine(previous, transform, SIZE, borderMode=cv.BORDER_REPLICATE)
+            reference = gray
+        if anchor is not None and n < finish:
+            if n in joins:
+                aligned = anchor
+            else:
+                motion = flow.calc(gray, reference, None)
+                aligned = cv.remap(anchor, pixels + 2*cv.resize(motion, SIZE), None,
+                                   cv.INTER_LINEAR, borderMode=cv.BORDER_REPLICATE)
+            t = max(0., (n - hold)/(finish - hold))
+            t = t*t*(3 - 2*t)
+            # Preserve the moving silhouette, which is stored in the alpha plane.
+            alpha = pic[:, :, 3].copy()
+            pic = cv.addWeighted(aligned, 1-t, pic, t, 0)
+            pic[:, :, 3] = alpha
+            gray = cv.resize(cv.cvtColor(pic, cv.COLOR_RGBA2GRAY), SMALL, interpolation=cv.INTER_AREA)
+        else:
+            anchor = None
+        previous = pic
+        yield pic, gray, matte
+
+
 def motion_pair(left, right, steps, flow, grid, pixels):
     if steps == 1:
         return
@@ -82,7 +120,7 @@ def main(dest):
     grid, pixels = [np.indices((h, w), dtype=np.float32)[::-1].transpose(1, 2, 0).copy()
                     for w, h in [SMALL, SIZE]]
     flow = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
-    source = read_source()
+    source = align_edits(read_source(), flow, pixels)
     left = next(source)
     positions, masks = [], []
     with (dest / 'master.rgba').open('wb') as stream:
