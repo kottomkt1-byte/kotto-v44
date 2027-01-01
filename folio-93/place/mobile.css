@@ -152,7 +152,8 @@ h1{font-size:min(10.3cqw,4.92dvh);margin-top:min(4.3cqw,2.06dvh)}
 #theatre:before{content:"";position:absolute;inset:218px 68px 58px 68px;box-shadow:0 5px 62px 17px #020310ac;border-radius:22px}
 #shell,#tenement,#blueWash,#rooms{position:absolute;inset:0}
 #tenement{width:100%;height:100%}
-#shell{clip-path:path("M63 208 L845 207 L848 211 L848 264 L844 268 L847 1172 L852 1177 L852 1213 L846 1217 L847 1570 L888 1644 L889 1692 Q889 1704 880 1704 L29 1704 Q20 1704 21 1692 L23 1647 L60 1576 L64 1576 L65 1213 L57 1208 L58 1176 L66 1171 L66 266 L62 259Z")}
+/* Keep the clipped facade on a stable layer while the lights animate. */
+#shell{will-change:transform;clip-path:path("M63 208 L845 207 L848 211 L848 264 L844 268 L847 1172 L852 1177 L852 1213 L846 1217 L847 1570 L888 1644 L889 1692 Q889 1704 880 1704 L29 1704 Q20 1704 21 1692 L23 1647 L60 1576 L64 1576 L65 1213 L57 1208 L58 1176 L66 1171 L66 266 L62 259Z")}
 #blueWash{background:linear-gradient(90deg,#03112636,transparent 15%,transparent 82%,#04163725),linear-gradient(0deg,#0207215e,transparent 25%,#190a0405 60%,transparent)}
 #doorGlass{position:absolute;left:528px;top:1267px;width:177px;height:272px;background:linear-gradient(126deg,#1e2f48ad,#010c26bb 26%,#1e386088 26%,#112747a8 32%,#081331bd 32%,#000821cc 78%,#111425e1);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 80%,3% 80%,3% 50%,0 50%)}
 #shopLamp{position:absolute;left:438px;top:1211px;width:92px;height:120px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#fffadae0 23%,#ffd28b99 43%,transparent 65%);box-shadow:0 0 56px 10px #ffa44c3d}

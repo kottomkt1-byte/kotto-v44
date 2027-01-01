@@ -82,6 +82,8 @@ function makeDistrict({photos,stops,go,reduce,ring}){
  const look={a:0,b:0,c:0,d:0};
  const keys=Object.keys(look);
  function spotlight(i){
+  // Zooming moves windows under a stationary pointer.
+  if(i!==-1&&period>.04)return;
   if(hover===i)return;hover=i;
   const opt={duration:reduce.matches?0:.38,ease:'power2.out',overwrite:true,onUpdate:light};
   keys.forEach((k,j)=>opt[k]=j===i?1:0);gsap.to(look,opt);
@@ -103,7 +105,9 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    floors.forEach((f,i)=>{
      const hot=1-ramp(Math.abs(period-i-1),.05,.92);
      const on=ramp(now,2.353+i*.048,2.47+i*.048);
-     const cold=(1-on)*.95+on*mix((hovered-look[keys[i]])*.48,(1-hot)*(i===3?.68:.87),focus);
+     // Keep the destination lit from the overview through the first zoom.
+     const dim=i===0&&period<=1?0:1-hot;
+     const cold=(1-on)*.95+on*mix((hovered-look[keys[i]])*.48,dim*(i===3?.68:.87),focus);
      f.shade.style.opacity=clamp(cold);
      f.spec.style.opacity=i===3?0:(.19+look[keys[i]]*.82+hot*.43)*(1-cold);
      if(i<3)$('lamp'+i).style.opacity=1-cold;
@@ -172,6 +176,7 @@ function makeDistrict({photos,stops,go,reduce,ring}){
     show($('hills'),ramp(now,2.319,2.555));
     const unit=names.reduce((a,id,i)=>a+clamp((now-stops[chapters[i]])/(stops[id]-stops[chapters[i]])),0);
     period=unit;
+    house.classList.toggle("overview",unit<=.04);
     if(unit>.04&&hover!==-1)spotlight(-1);
     const focus=ramp(unit,0,1),zoom=ramp(unit,0,4);
     ending=clamp((now-stops.shop)/(stops.end-stops.shop));

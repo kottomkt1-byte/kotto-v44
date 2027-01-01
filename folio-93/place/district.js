@@ -251,7 +251,10 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
       const d=direct?(i+1===flight.low?u:i+1===flight.high?u-1:2):level-(1+i);
       const dist=Math.abs(d);
       const on=ramp(pos,2.635+i*.056,2.832+i*.056);
-      const cold=(1-on)*.95+focus*ramp(dist,.1,.82)*(i===3?.67:.91);
+      // A direct trip from the overview can target any floor.
+      const entering=direct?flight.low===0&&flight.high===i+1:i===0&&level<=1;
+      const dim=entering?0:ramp(dist,.1,.82);
+      const cold=(1-on)*.95+focus*dim*(i===3?.67:.91);
       shades[i].style.opacity=clamp(cold);
       shades[i].nextElementSibling.inert=(level>.14&&(i===3||active!==i+1))||last>.035;
       if(i<3)bulbs[i].style.opacity=clamp(1-cold);
