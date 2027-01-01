@@ -31,47 +31,18 @@
   return `<${type} id="search-${id}" ${attr}>${stops.map(([p,c,o])=>`<stop offset="${p}%" stop-color="#${c}" stop-opacity="${o}"/>`).join('')}</${type}>`;
  };
  const mask=(id,d,transform)=>`<clipPath id="search-${id}"><path d="${d}" transform="${transform}"/></clipPath>`;
- // Generate a single opaque-area backdrop for the three focal positions.
- // Match CSS pixel geometry, including bleed, at full display density.
- const workerURL=new URL('../step22-8/room-worker.js',document.currentScript.src);
- let task=null,queued=0,near=false,job,key='';
- function warm(){
-  clearTimeout(queued);
-  if(!job||!near||navigator.deviceMemory<4||!window.Worker||!window.OffscreenCanvas||navigator.connection?.saveData)return;
-  const options=job;
-  queued=setTimeout(()=>{
-   if(!live||job!==options||document.hidden)return;
-   try{
-    const worker=task=new Worker(workerURL);
-    const done=()=>{worker.terminate();if(task===worker)task=null};
-    worker.onerror=done;
-    worker.onmessage=({data:{bitmap}})=>{
-     done();
-     if(!bitmap)return;
-     try{
-      if(options!==job||!live)return;
-      const canvas=document.createElement('canvas');
-      canvas.width=bitmap.width;canvas.height=bitmap.height;
-      const surface=canvas.getContext('bitmaprenderer');
-      if(!surface)return;
-      surface.transferFromImageBitmap(bitmap);
-      canvas.addEventListener('contextlost',()=>{
-       if(canvas.parentElement===negative){negative.classList.remove('negative-ready');canvas.remove()}
-      },{once:true});
-      negative.replaceChildren(canvas);
-      negative.classList.add('negative-ready');
-     }finally{bitmap.close()}
-    };
-    worker.postMessage(options);
-   }catch{task?.terminate();task=null}
-  },130);
- }
- if(window.IntersectionObserver){
-  const approach=new IntersectionObserver(([e])=>{
-   if(e.isIntersecting){near=true;warm();approach.disconnect()}
-  },{rootMargin:'3700px 0px'});
-  approach.observe(section);
- }
+ // Keep the original photo in the document throughout SEO, AEO and GEO.
+ // A transferred GPU surface can return blank after a memory or tab switch.
+ // Only the parent moves. The static photo and the dark backing never trade
+ // places, and the backing is present before decode and on image failure.
+ const backdrop=document.createElement('div');
+ Object.assign(backdrop.style,{
+  position:'absolute',inset:'0',backgroundColor:'#102d3a',
+  backgroundRepeat:'no-repeat',filter:'blur(3px) saturate(.89)',
+  // Original grade: (1 - 0x3d / 255) * .59, with the tint folded into
+  // the opaque #020709 base. Even a white photo stays under the lettering.
+  opacity:String((1-0x3d/255)*.59)
+ });
  function composeGlass(w,h,phone){
   const type=phone?'m':'w',f=plates[type];
   const src=new URL(type+'7.webp',directory).href;
@@ -99,21 +70,14 @@
   const dx=cx-f.gx*s,dy=Math.max(h+shift+18-f.h*s,Math.min(-shift-18,y-f.gy*s));
   const over=Math.ceil(shift+16);
   Object.assign(negative.style,{
-   inset:`-${over}px -16px`,
-   backgroundImage:`linear-gradient(#071c263d,#071c263d),url("${src}")`,
-   backgroundPosition:`0 0,${dx+16}px ${dy+over}px`,
-   backgroundSize:`100% 100%,${f.w*s}px ${f.h*s}px`
+   inset:`-${over}px -16px`,filter:'none',background:'#020709'
   });
-  const k=Math.max(1,devicePixelRatio||1,1/s);
-  const id=[src,w,h,k].join('|');
-  if(key!==id){
-   key=id;clearTimeout(queued);task?.terminate();task=null;
-   negative.classList.remove('negative-ready');
-   negative.replaceChildren();
-   job=(w+32)*(h+2*over)*k*k<=6000000?
-    {negative:true,src,width:w+32,height:h+2*over,k,x:dx+16,y:dy+over,sw:f.w*s,sh:f.h*s}:null;
-   warm();
-  }
+  Object.assign(backdrop.style,{
+   backgroundImage:`url("${src}")`,
+   backgroundPosition:`${dx+16}px ${dy+over}px`,
+   backgroundSize:`${f.w*s}px ${f.h*s}px`
+  });
+  if(backdrop.parentNode!==negative)negative.replaceChildren(backdrop);
   glass.style.transformOrigin=`${cx}px ${cy}px`;
   glass.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}">
    <defs>
@@ -333,8 +297,7 @@
  }
  function stop(){
   live=false;observer.disconnect();
-  clearTimeout(queued);task?.terminate();task=null;key='';job=null;
-  negative.replaceChildren();negative.classList.remove('negative-ready');
+  negative.replaceChildren();
   trigger.kill();timeline.revert();
   ownHeader(false);
   body.classList.remove('search-unpin');
