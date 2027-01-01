@@ -10,13 +10,9 @@ async function check(browser,fallback){
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(fallback=>{
   const gl=WebGL2RenderingContext.prototype;
-  const {getExtension,uniform3f,scissor,useProgram,checkFramebufferStatus}=gl;
+  const {enable,uniform3f,scissor,useProgram,checkFramebufferStatus}=gl;
   let program,initial;
-  window.poses=[];window.patches=0;
-  if(fallback)gl.getExtension=function(name){
-   if(this.canvas.id==='wall'&&name.includes('color_buffer'))return null;
-   return getExtension.call(this,name);
-  };
+  window.poses=[];window.regions=[];
   if(fallback)gl.checkFramebufferStatus=function(target){
    return this.canvas.id==='wall'?this.FRAMEBUFFER_UNSUPPORTED:checkFramebufferStatus.call(this,target);
   };
@@ -31,8 +27,12 @@ async function check(browser,fallback){
    }
    return uniform3f.apply(this,arguments);
   };
-  gl.scissor=function(){
-   if(this.canvas.id==='wall')window.patches++;
+  gl.enable=function(cap){
+   if(this.canvas.id==='wall'&&cap===this.SCISSOR_TEST)regions.length=0;
+   return enable.call(this,cap);
+  };
+  gl.scissor=function(x,y,w,h){
+   if(this.canvas.id==='wall')regions.push({x,y,w,h});
    return scissor.apply(this,arguments);
   };
   addEventListener('touchstart',()=>{poses.length=0},{passive:true});
@@ -57,7 +57,21 @@ async function check(browser,fallback){
  await at(98);
  assert.deepEqual(await size(),initial);
  assert.equal(await page.evaluate(()=>scrollY),0);
- assert.equal(await page.evaluate(()=>patches>0),!fallback);
+ // The moving lens and surrounding strips must cover every pixel once.
+ const parts=await page.evaluate(()=>regions);
+ if(fallback)assert.equal(parts.length,0);
+ else{
+  const [width,height]=initial;
+  assert.ok(parts.length>1);
+  assert.equal(parts.reduce((total,p)=>total+p.w*p.h,0),width*height);
+  for(const [i,a] of parts.entries()){
+   assert.ok(a.x>=0&&a.y>=0&&a.x+a.w<=width&&a.y+a.h<=height);
+   for(const b of parts.slice(i+1)){
+    assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,
+     'Lens and surround overlap');
+   }
+  }
+ }
  await send('touchEnd');
  // Reuse the identifier while the previous pressure imprint still exists.
  await send('touchStart',321);
@@ -99,9 +113,17 @@ async function check(browser,fallback){
  for(const y of [480,438,400,370,325])await send('touchMove',170,y);
  await page.waitForFunction(()=>poses.some(p=>p.scrollY>60&&p.y<435&&p.strength>0));
  assert.equal(await page.evaluate(()=>poses.find(p=>p.scrollY>60).pan),!fallback);
+ await page.waitForTimeout(180);
  await send('touchEnd');
  await page.waitForFunction(()=>scrollY>50&&poses.at(-1)?.strength===0);
  assert.equal(await page.evaluate(()=>Math.round(poses.at(-1).y)),325);
+ // Reverse the native pan on a diagonal, including the edge at the top.
+ await send('touchStart',110,191);
+ for(let i=1;i<=12;i++)await send('touchMove',110+i*8,191+i*22);
+ await send('touchEnd');
+ await page.waitForFunction(()=>scrollY===0&&poses.at(-1)?.strength===0);
+ const end=await page.evaluate(()=>poses.at(-1));
+ assert.deepEqual([Math.round(end.x),Math.round(end.y)],[206,455]);
  assert.deepEqual(await size(),initial);
  assert.equal(await page.locator('#wall').evaluate(c=>c.getContext('webgl2').getError()),0);
  assert.deepEqual(errors,[]);

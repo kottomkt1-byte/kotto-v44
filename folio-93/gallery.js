@@ -1,5 +1,5 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
-import {startWall} from '../pair-93/wall.js?v=44.29';
+import {startWall} from '../pair-93/wall.js?v=44.30';
 import {exhibit} from './horizon.js?v=44.27.1';
 import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
@@ -64,6 +64,12 @@ function tick(now){
   }
   const intro=entered<0?1:limit((now-entered)/1420,0,1);
   state.intro=1-Math.pow(1-intro,3);
+  // While the finger is on the opening wall, the rest of the gallery has
+  // the same pose up to the first coast cue. Always run the first update
+  // after measuring, opening the page or crossing back into this region.
+  const coast=state.metrics.studio-h*.48;
+  const lensOnly=active&&lens&&state.lastFocus===lens&&intro===1&&!point&&
+    lastY>=0&&lastY<coast&&y<coast;
   if(y!==lastY){
     const progress=limit(y/state.metrics.span,.001,1);
     marker.style.transform='scaleX('+progress.toFixed(5)+')';
@@ -82,13 +88,15 @@ function tick(now){
     lastY=y;
   }
   state.swiping=!!film?.moving;
-  const covered=show.draw(state,now);
-  const hideEnd=active&&Number(endCard.style.opacity||1)<.35;
-  const hideIdentity=active&&y>h*.93;
-  if(endCard.inert!==hideEnd)endCard.inert=hideEnd;
-  if(identity.inert!==hideIdentity)identity.inert=hideIdentity;
+  if(!lensOnly){
+    const covered=show.draw(state,now);
+    const hideEnd=active&&Number(endCard.style.opacity||1)<.35;
+    const hideIdentity=active&&y>h*.93;
+    if(endCard.inert!==hideEnd)endCard.inert=hideEnd;
+    if(identity.inert!==hideIdentity)identity.inert=hideIdentity;
+    if(covered)return;
+  }
   if(menu.open)return;
-  if(covered)return;
   // Only the relief sees the opening finger. Keep the coast and later
   // scenes independent of finger travel during a native scroll.
   if(lens&&(y>=h*1.25||(!lens.held&&now-lens.t>1400)))lens=null;

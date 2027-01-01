@@ -68,13 +68,19 @@ void main(){
   glasses=vec4(height.b,texelFetch(frame,pixel,0).g,0.,1.);
 }`;
 
-const fragment=pan=>`#version 300 es
-${pan?'#define PAN':''}
+const fragment=pass=>`#version 300 es
+${pass?'#define PAN':''}
+${pass==='color'?'#define COLOR':''}
 precision highp float;
 ${highlights}
 ${plaster}
 uniform sampler2D bird,flowers,frame,elevation;
 #ifdef PAN
+#ifdef COLOR
+uniform sampler2D exposure;
+#else
+uniform bool lightingOnly;
+#endif
 const bool prepare=false;
 const float finale=0.,attention=0.;
 #else
@@ -151,6 +157,13 @@ void main(){
   float noise=texture(flowers,paperuv*.73+.12).g-.887;
 #endif
   float wall=.90+chalk*.31+.02*(1.-uv.y-uv.x*.7);
+#ifdef COLOR
+  // Only the slowly varying pressure and illumination live in this map.
+  // Refract each original plate at the actual output pixel below.
+  vec4 field=textureLod(exposure,vec2(uv.x,1.-uv.y),0.);
+  vec3 weight=field.rgb*1.16;
+  float trace=field.a;
+#else
   float force=pressureAt(noise);
   // The optical and floral panels trade places behind the opening swallow.
   float left=1.-smoothstep(.33,.449,p.x);
@@ -159,9 +172,16 @@ void main(){
   vec3 weight=vec3(first*(1.-left),1.-first*(1.-left)-lens,lens);
   float trace=prepare?0.:opening*edge*clamp(.91*pupil+.54*force+.37*sin(3.14159*opening),0.,1.);
   weight=mix(weight,vec3(0.,0.,1.),trace);
+#endif
 #ifdef PAN
+#ifdef COLOR
+  vec4 swallow=weight.x>0.?textureLod(bird,p,0.):vec4(0.);
+  vec4 gardenMap=weight.y>0.?textureLod(flowers,q,0.):vec4(0.);
+  vec2 glasses=weight.z>0.?textureLod(frame,f,0.).rg:vec2(0.);
+#else
   vec4 swallow=texture(bird,p),gardenMap=texture(flowers,q);
   vec2 glasses=texture(frame,f).rg;
+#endif
   vec3 ink=vec3(swallow.g,gardenMap.g,glasses.g)-vec3(.863,.887,.89);
   vec3 data=vec3(swallow.r,gardenMap.r,glasses.r)-.498;
   float quiet=swallow.b;
@@ -174,6 +194,11 @@ void main(){
 #endif
   float high=dot(data,weight);
   float shade=dot(ink,weight);
+  float grain=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.012;
+  wall+=grain-.018*length(uv-.47);
+#ifdef COLOR
+  float lift=1.;
+#else
   // Each unvisited area stays calm. Broad, broken highlights give the first clue.
   quiet*=1.-.77*bell(uv-vec2(.51,.504),vec2(.42,.08))*(1.-vertical);
   float untouched=first*mix(quiet,petals.y,left);
@@ -186,19 +211,26 @@ void main(){
   // Leave enough negative space to read the type when the pointer is over it.
   float line=bell(uv-vec2(.258,.492),vec2(.323,.149))*(1.-vertical)*mixArt.x;
   float reveal=mix(.43,1.,max(first,lens))*(1.-.71*line);
-  float grain=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.012;
-  wall+=grain-.018*length(uv-.47);
   if(prepare){
     // Store the undistorted opening at the exact screen texel. The trace
     // changes the garden contribution as well as the blended height.
-    outColor=vec4(high,shade,data.z,ink.z);
+    // Encode the signed heights and narrow plaster range explicitly so
+    // three RGBA8 targets retain the full-size surface with half the traffic.
+    outColor=vec4(high+.498,(shade+.56)*1.4,data.z+.498,(ink.z+.56)*1.4);
     levels=vec4(untouched,garden,edge,reveal);
-    backing=vec4(wall,noise,band,title);
+    backing=vec4((wall-.72)*3.5,noise+.887,band,title);
     return;
   }
   untouched+=garden;
   float lift=relief(untouched,band,force,reveal,pupil,title,trace,line,mixArt.w);
   lift+=gesture*(.23*wing+.135*curl);
+#ifdef PAN
+  if(lightingOnly){
+    outColor=vec4(weight*(lift/1.16),trace);
+    return;
+  }
+#endif
+#endif
   float raking;
   float value=surface(high,shade,lift,wall,noise,raking);
   value+=rim*(.036-.052*clamp(dot(ray,vec2(.58,.78)),-1.,1.));
@@ -211,7 +243,9 @@ void main(){
     float feather=smoothstep(.011,.14,abs(high)+abs(raking)*.67);
     value+=finale*wing*feather*exp(-glide*glide)*(.087+.12*max(0.,raking));
   }
-  value+=.055*rim*trace*pow(max(0.,dot(ray,vec2(-.76,-.65))),6.);
+  float shine=max(0.,dot(ray,vec2(-.76,-.65)));
+  shine*=shine*shine;
+  value+=.055*rim*trace*shine*shine;
   outColor=vec4(vec3(value)+vec3(.014,.005,-.017),1.);
 }`;
 // Outside the moving pupil only pressure and light change. Read the
@@ -226,9 +260,10 @@ void main(){
   vec4 art=texelFetch(reliefMap,pixel,0);
   vec4 tones=texelFetch(levelsMap,pixel,0);
   vec4 paper=texelFetch(paperMap,pixel,0);
+  paper.xy=vec2(paper.x/3.5+.72,paper.y-.887);
   float force=pressureAt(paper.y);
   float trace=tones.z*.54*force;
-  vec2 field=mix(art.xy,art.zw,trace);
+  vec2 field=mix(art.xy,art.zw,trace)*vec2(1.,1./1.4)-vec2(.498,.56);
   float untouched=tones.x+tones.y*(1.-trace);
   float lift=relief(untouched,paper.z,force,tones.w,0.,paper.w,trace,0.,fade);
   float raking;
@@ -259,11 +294,12 @@ function bindMaps(gl,program){
   gl.useProgram(program);
   sources.forEach((name,i)=>gl.uniform1i(gl.getUniformLocation(program,name),i));
 }
-function wallProgram(gl,pan=false){
-  const program=link(gl,fragment(pan));
+function wallProgram(gl,pass){
+  const program=link(gl,fragment(pass));
   bindMaps(gl,program);
   const u=name=>gl.getUniformLocation(program,name);
-  return {program,size:u('viewport'),aim:u('light'),mix:u('mixArt'),yOffset:u('drift'),
+  if(pass==='color')gl.uniform1i(u('exposure'),8);
+  return {program,lighting:u('lightingOnly'),size:u('viewport'),aim:u('light'),mix:u('mixArt'),yOffset:u('drift'),
     focus:u('focus'),finale:u('finale'),attention:u('attention')};
 }
 function imageTexture(gl,index){
@@ -283,7 +319,7 @@ function panProgram(gl,maps,textures){
   let maker,pan;
   try{
     maker=link(gl,materials);
-    pan=wallProgram(gl,true);
+    pan=wallProgram(gl,'pan');
   }catch{
     if(maker)gl.deleteProgram(maker);
     return;
@@ -325,11 +361,46 @@ function panProgram(gl,maps,textures){
   });
   return pan;
 }
+// The pressure brush is already sampled on a coarse grid. Evaluate its
+// three smooth lighting weights together, then sample the artwork, normals,
+// grain and lens rim at the original canvas resolution on every frame.
+function panLight(gl){
+  let color;
+  try{color=wallProgram(gl,'color')}catch{return}
+  const target=gl.createFramebuffer();
+  const tex=imageTexture(gl,8);
+  if(!target||!tex){
+    gl.deleteFramebuffer(target);gl.deleteTexture(tex);gl.deleteProgram(color.program);
+    return;
+  }
+  let width,height,ready=false;
+  function resize(w,h){
+    width=Math.ceil(w/4);height=Math.ceil(h/4);
+    gl.activeTexture(gl.TEXTURE8);
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+    ready=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  }
+  function apply(pan){
+    if(!ready)return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.viewport(0,0,width,height);
+    gl.uniform1i(pan.lighting,1);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.uniform1i(pan.lighting,0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,gl.canvas.width,gl.canvas.height);
+    return color;
+  }
+  return {resize,apply};
+}
 function openingCache(gl,program){
   const prepare=gl.getUniformLocation(program,'prepare');
   const {canvas}=gl;
-  const supported=navigator.maxTouchPoints>0&&
-    (gl.getExtension('EXT_color_buffer_half_float')||gl.getExtension('EXT_color_buffer_float'));
+  const supported=navigator.maxTouchPoints>0;
   let cache=null,fast=null,failed=false;
   function discard(){
     if(!cache)return;
@@ -354,7 +425,7 @@ function openingCache(gl,program){
       const t=gl.createTexture();
       gl.activeTexture(gl.TEXTURE5+i);
       gl.bindTexture(gl.TEXTURE_2D,t);
-      gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,canvas.width,canvas.height);
+      gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,canvas.width,canvas.height);
       for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
       gl.framebufferTexture2D(gl.FRAMEBUFFER,slot,gl.TEXTURE_2D,t,0);
       return t;
@@ -369,10 +440,13 @@ function openingCache(gl,program){
     gl.deleteFramebuffer(target);
   }
 
-  function paint(fx,fy,strength,hx,hy,fade){
+  function region(x,y,w,h){
+    gl.scissor(x,y,w,h);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function paint(fx,fy,strength,hx,hy,fade,inside){
     const W=canvas.width,H=canvas.height;
-    // Three half-float textures, at most 21 MiB. Use the original full
-    // draw on larger screens or when renderable half floats are missing.
+    // Bound the fixed artwork cache to 10.3 MiB on small touch screens.
     if(!supported||failed||W*H>900000)return false;
     if(!cache)build();
     if(!cache)return false;
@@ -380,18 +454,24 @@ function openingCache(gl,program){
     gl.uniform2f(fast.size,W,H);
     gl.uniform2f(fast.aim,hx,hy);
     gl.uniform1f(fast.fade,fade);
-    gl.drawArrays(gl.TRIANGLES,0,3);
-    if(strength>0){
-      // The pupil ends at rr=1.04. Include a guard for derivative quads
-      // and sample the original artwork, never a resized lens image.
-      const radius=Math.min(H*.229,W*.316)*Math.sqrt(1.04)+2;
-      const side=Math.ceil(2*radius)+1;
-      gl.useProgram(program);
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(Math.floor(fx*W-radius),Math.floor((1-fy)*H-radius),side,side);
+    if(strength<=0){
       gl.drawArrays(gl.TRIANGLES,0,3);
-      gl.disable(gl.SCISSOR_TEST);
+      return true;
     }
+    // Draw the four visible strips instead of shading the pupil twice.
+    // Keep the bounds even so derivative quads stay intact along the cut.
+    const radius=Math.min(H*.229,W*.316)*Math.sqrt(1.04)+2;
+    const x=fx*W,y=(1-fy)*H;
+    const l=Math.max(0,2*Math.floor((x-radius)/2)),r=Math.min(W,2*Math.ceil((x+radius)/2));
+    const b=Math.max(0,2*Math.floor((y-radius)/2)),t=Math.min(H,2*Math.ceil((y+radius)/2));
+    gl.enable(gl.SCISSOR_TEST);
+    if(b>0)region(0,0,W,b);
+    if(t<H)region(0,t,W,H-t);
+    if(l>0)region(0,b,l,t-b);
+    if(r<W)region(r,b,W-r,t-b);
+    inside();
+    region(l,b,r-l,t-b);
+    gl.disable(gl.SCISSOR_TEST);
     return true;
   }
   return {paint,discard};
@@ -419,16 +499,15 @@ export async function startWall(canvas, state, schedule){
     return tex;
   });
   const pan=panProgram(gl,maps,textures);
+  const light=pan&&panLight(gl);
   let width=0,height=0,moving=false,x=-1,y=-1,last=0,stamp=0,alive=false,hx=0,hy=0;
-  let contact=null;
+  let contact=null,panReady=false;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.classList.remove('ready');document.documentElement.classList.remove('live-art')},{once:true});
   canvas.addEventListener('webglcontextrestored',state.restore,{once:true});
   function draw(now,point=state.point){
     if(gl.isContextLost())return false;
     const {w,h,scroll,metrics,active}=state;
-    const painting=pan&&active&&scroll>0&&scroll<h*1.25&&w<=h*.82?pan:normal;
-    const {program,size,aim,mix,yOffset,focus,finale,attention}=painting;
-    gl.useProgram(program);
+    const portrait=pan&&active&&scroll<h*1.25&&w<=h*.82;
     gl.viewport(0,0,canvas.width,canvas.height);
     const held=point?.held, finger=held!==undefined;
     // The same touch identifier can be recycled while the old imprint fades.
@@ -456,8 +535,9 @@ export async function startWall(canvas, state, schedule){
       }
       draw.fullW=Math.ceil(w*full);draw.fullH=Math.ceil(h*full);
     }
-    gl.uniform2f(size,draw.fullW,draw.fullH);
+
     if(resize){
+      light?.resize(w,h);
       pad.width=Math.ceil(w/6);pad.height=Math.ceil(h/6);
       dirty=true;ctx.fillStyle="#000";ctx.fillRect(0,0,pad.width,pad.height);x=-1;
     }
@@ -503,26 +583,49 @@ export async function startWall(canvas, state, schedule){
       fx+=(point.x-fx)*lag;fy+=(point.y-fy)*lag;
       strength+=((held?1:1-ramp(90,980,now-point.t))-strength)*speed;
     }else strength=0;
-    gl.uniform3f(focus,fx,fy,strength);
     const first=1-ramp(.12,1.25,scroll/h);
     const ending=ramp(metrics.end-h*.96,metrics.end-h*.08,scroll);
     const optics=ramp(metrics.studio-h*.15,metrics.studio+h*1.38,scroll)*(1-ramp(metrics.bio-h*2.19,metrics.bio-h*1.59,scroll));
     const intro=active?state.intro:1;
-    gl.uniform2f(aim,hx,hy);
     const target=active&&ending&&state.attention?1:0;
     response+=(target-response)*(1-Math.exp(-dt/174));
     if(ending&&Math.abs(response-target)>.003)repeat=true;
     else response=target;
-    gl.uniform1f(attention,response);
-    gl.uniform1f(finale,ending);
     const fade=.42+.58*intro;
-    gl.uniform4f(mix,Math.max(first,ending),optics*(1-first),.34,fade);
-    gl.uniform1f(yOffset,active ? .105*Math.sin(scroll/h*1.5)*(1-ending) : 0);
-    // The portrait opening has zero drift, line and finale. As soon
-    // as the page scrolls the full artwork must move with it.
+    const drift=active?.105*Math.sin(scroll/h*1.5)*(1-ending):0;
+    function bind(pass){
+      gl.useProgram(pass.program);
+      gl.uniform2f(pass.size,draw.fullW,draw.fullH);
+      gl.uniform2f(pass.aim,hx,hy);
+      gl.uniform3f(pass.focus,fx,fy,strength);
+      gl.uniform1f(pass.attention,response);
+      gl.uniform1f(pass.finale,ending);
+      gl.uniform4f(pass.mix,Math.max(first,ending),optics*(1-first),.34,fade);
+      gl.uniform1f(pass.yOffset,drift);
+    }
     if(resize||!active||scroll>=h)opening.discard();
-    if(!active||scroll!==0||w>h||!opening.paint(fx,fy,strength,hx,hy,fade)){
+    // Some mobile drivers compile the framebuffer and screen variants on
+    // first draw. Prime them once as the intro settles, before the first
+    // swipe. The normal opening pass covers the tiny test area immediately.
+    const prime=portrait&&!panReady&&scroll===0&&!point&&!state.moving&&intro===1;
+    if(portrait&&(scroll>0||prime)){
+      panReady=true;
+      bind(pan);
+      const color=light?.apply(pan);
+      if(prime){
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(0,0,2,2);
+        if(color)gl.drawArrays(gl.TRIANGLES,0,3);
+      }
+      if(color)bind(color);
       gl.drawArrays(gl.TRIANGLES,0,3);
+      if(prime)gl.disable(gl.SCISSOR_TEST);
+    }
+    if(!portrait||scroll===0){
+      bind(normal);
+      if(!active||scroll!==0||w>h||!opening.paint(fx,fy,strength,hx,hy,fade,()=>bind(portrait?pan:normal))){
+        gl.drawArrays(gl.TRIANGLES,0,3);
+      }
     }
     if(!canvas.classList.contains('ready'))canvas.classList.add('ready');
     // A still finger keeps the last frame until it moves or lifts.
