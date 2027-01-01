@@ -27,5 +27,14 @@ html.stable-phone,.stable-phone body{overflow-anchor:none}
  .stable-phone.visit-live #marketing .scanning211 .list211{
   padding-bottom:calc(11cqh + var(--v44-cover,0px))
  }
- .stable-phone #channels .salon .showcase .feature{margin-bottom:calc(.63 * var(--v44-cover,0px))}
+ .stable-phone #channels .salon .showcase :is(.channels,.feature){margin-bottom:var(--v44-cover,0px)}
+}
+/* The archive catalogue is pinned. All four touch targets must fit above
+   the browser controls. Crop the photo within its existing window only. */
+@media screen and (max-aspect-ratio:9/10){
+ .stable-phone.archive-live #archive .library{
+  height:calc(100 * var(--v44-svh));min-height:0
+ }
+ .stable-phone.archive-live #archive #library-photo{min-height:0;flex-shrink:1}
+ .stable-phone.archive-live #archive .catalogue{flex:none}
 }
