@@ -1,5 +1,5 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
-import {startWall} from '../pair-93/wall.js?v=44.28';
+import {startWall} from '../pair-93/wall.js?v=44.29';
 import {exhibit} from './horizon.js?v=44.27.1';
 import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
@@ -92,6 +92,7 @@ function tick(now){
   // Only the relief sees the opening finger. Keep the coast and later
   // scenes independent of finger travel during a native scroll.
   if(lens&&(y>=h*1.25||(!lens.held&&now-lens.t>1400)))lens=null;
+  if(lens?.held&&lens.pointerId===null)trackPan(lens,y,now);
   const focus=lens||point;
   // A decoder callback or a settling lens does not change the plaster.
   if(active&&!wallMoving&&!lens&&focus===state.lastFocus&&intro===1&&y<state.metrics.services&&
@@ -255,9 +256,37 @@ addEventListener('pointerup',e=>{
  if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7)pointer(e.clientX,e.clientY,true);
  tap=null
 },{passive:true});
+// A native pan can deliver scroll and touchmove on different frames.
+// Anchor at the last scroll position, so an early touch sample cannot
+// also be applied as a scroll delta. A real sample always wins.
+function trackPan(finger,y,now){
+  const {w,h}=state;
+  const dy=y-finger.scroll;
+  if(dy){
+    if(!finger.fresh&&finger.anchor!=null&&now-finger.t<180&&Math.abs(dy)<h*.16){
+      const gap=finger.y*h+y-finger.anchor;
+      if(gap*dy>0&&Math.abs(gap)<=Math.abs(dy)*2.5){
+        const step=Math.abs(gap)<Math.abs(dy)?gap:dy;
+        finger.y=limit(finger.y-step/h,0,1);
+        // Bridge a short diagonal gap only along the last measured path.
+        const travel=finger.y*h-finger.clientY;
+        if(travel*finger.dy>0&&Math.abs(finger.dx)<=Math.abs(finger.dy)){
+          finger.x=limit((finger.clientX+limit(travel*finger.dx/finger.dy,-14,14))/w,0,1);
+        }
+      }
+    }
+    finger.anchor=finger.y*h+y;
+    finger.scroll=y;
+  }
+  finger.fresh=false;
+}
 function follow(t){
+  lens.dx=t.clientX-(lens.clientX??t.clientX);
+  lens.dy=t.clientY-(lens.clientY??t.clientY);
+  lens.clientX=t.clientX;lens.clientY=t.clientY;
   lens.x=limit(t.clientX/state.w,0,1);
   lens.y=limit(t.clientY/state.h,0,1);
+  lens.fresh=true;
   lens.t=performance.now();
   queue();
 }
@@ -269,7 +298,7 @@ addEventListener('touchstart',e=>{
   if(!state.active||scrollY>=state.h||document.querySelector('dialog[open]')||
      e.target.closest('a,button,dialog,nav'))return;
   const t=e.touches[0];
-  lens={id:t.identifier,held:true,pointerId:tap?.id};
+  lens={id:t.identifier,held:true,pointerId:tap?.id,scroll:Math.max(0,scrollY)};
   tap=null;
   follow(t);
 },{passive:true});
@@ -283,6 +312,8 @@ addEventListener('touchmove',e=>{
 addEventListener('touchend',e=>{
   if(!lens?.held)return;
   if(e.touches.length){cancelLens();return}
+  const t=e.changedTouches?.[0];
+  if(t&&t.identifier===lens.id)follow(t);
   lens.held=false;
   lens.t=performance.now();
   queue();

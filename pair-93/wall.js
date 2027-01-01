@@ -32,24 +32,69 @@ float surface(float high,float shade,float lift,float wall,float noise,out float
   value+=max(0.,depth)*.046;
   return value;
 }`;
-const fragment=`#version 300 es
-precision highp float;
-${plaster}
-uniform sampler2D bird,flowers,frame,elevation;
-uniform bool prepare;
-layout(location=1) out vec4 levels;
-layout(location=2) out vec4 backing;
-uniform vec4 mixArt;
-uniform float drift,finale,attention;
-uniform vec3 focus;
-
+const highlights=`
 float bell(vec2 d,vec2 radius){
   vec2 p=d/radius;
   return exp(-dot(p,p)*1.65);
 }
+float birdLight(vec2 p){
+  float lead=bell(p-vec2(.605,.287),vec2(.237,.243));
+  float petal=bell(p-vec2(.8,.78),vec2(.241,.265));
+  return mix(.028,.72,lead)+.66*petal;
+}
+vec2 gardenLight(vec2 q){
+  float corner=.018+.62*bell(q-vec2(.071,.97),vec2(.19,.27));
+  float soft=.025+.24*bell(q-vec2(.2,.37),vec2(.23,.29))+.14*bell(q-vec2(.8,.84),vec2(.24,.24));
+  return vec2(soft,corner);
+}`;
+
+// The three images drift at different rates. Cache material properties
+// in artwork coordinates, so a native pan never reuses a frozen screen.
+// Keep the original green channel for the full shader and stationary lens.
+const materials=`#version 300 es
+precision highp float;
+${highlights}
+uniform highp sampler2D bird,flowers,frame,elevation;
+layout(location=0) out vec4 swallow;
+layout(location=1) out vec4 garden;
+layout(location=2) out vec4 glasses;
+void main(){
+  vec2 p=gl_FragCoord.xy/vec2(textureSize(bird,0));
+  ivec2 pixel=ivec2(gl_FragCoord.xy);
+  vec3 height=texture(elevation,p).rgb;
+  float noise=texture(flowers,p*.73+.12).g;
+  swallow=vec4(height.r,texelFetch(bird,pixel,0).g,birdLight(p),noise);
+  garden=vec4(height.g,texelFetch(flowers,pixel,0).g,gardenLight(p));
+  glasses=vec4(height.b,texelFetch(frame,pixel,0).g,0.,1.);
+}`;
+
+const fragment=pan=>`#version 300 es
+${pan?'#define PAN':''}
+precision highp float;
+${highlights}
+${plaster}
+uniform sampler2D bird,flowers,frame,elevation;
+#ifdef PAN
+const bool prepare=false;
+const float finale=0.,attention=0.;
+#else
+uniform bool prepare;
+uniform float finale,attention;
+#endif
+layout(location=1) out vec4 levels;
+layout(location=2) out vec4 backing;
+uniform vec4 mixArt;
+uniform float drift;
+uniform vec3 focus;
+
 void main(){
   float aspect=viewport.x/viewport.y;
+#ifdef PAN
+  const float mobile=1.,vertical=1.;
+#else
   float mobile=1.-smoothstep(.82,1.16,aspect);
+  float vertical=step(aspect,1.08);
+#endif
   // Trace a shallow biconvex patch in screen space. Only the relief is
   // sampled through it. The type and the grain of the plaster stay still.
   vec2 metric=vec2(aspect,1.);
@@ -63,7 +108,6 @@ void main(){
   float a=aspect/(1672./941.);
   vec2 cover=vec2(min(a,1.),min(1./a,1.));
   vec2 p=(view-.5)*cover+vec2(.5+.114*mobile,.50+mobile*.086+drift);
-  float vertical=step(aspect,1.08);
   float cut=1.;
   if(vertical>.5){
     // Give a narrow screen two undistorted views of the wall, joined in negative space.
@@ -99,8 +143,13 @@ void main(){
   f=mix(f,optical,opening);
   float edge=smoothstep(.0,.13,f.y)*(1.-smoothstep(.86,1.,f.y));
   vec2 paperuv=vec2(.046,.057)+vec2(.335,.62)*abs(fract((uv*viewport+vec2(0.,drift*440.))/vec2(1120.,1160.))*2.-1.);
+#ifdef PAN
+  vec4 paper=texture(bird,paperuv);
+  float chalk=paper.g-.873,noise=paper.a-.887;
+#else
   float chalk=texture(bird,paperuv).g-.873;
   float noise=texture(flowers,paperuv*.73+.12).g-.887;
+#endif
   float wall=.90+chalk*.31+.02*(1.-uv.y-uv.x*.7);
   float force=pressureAt(noise);
   // The optical and floral panels trade places behind the opening swallow.
@@ -110,18 +159,25 @@ void main(){
   vec3 weight=vec3(first*(1.-left),1.-first*(1.-left)-lens,lens);
   float trace=prepare?0.:opening*edge*clamp(.91*pupil+.54*force+.37*sin(3.14159*opening),0.,1.);
   weight=mix(weight,vec3(0.,0.,1.),trace);
+#ifdef PAN
+  vec4 swallow=texture(bird,p),gardenMap=texture(flowers,q);
+  vec2 glasses=texture(frame,f).rg;
+  vec3 ink=vec3(swallow.g,gardenMap.g,glasses.g)-vec3(.863,.887,.89);
+  vec3 data=vec3(swallow.r,gardenMap.r,glasses.r)-.498;
+  float quiet=swallow.b;
+  vec2 petals=gardenMap.ba;
+#else
   vec3 ink=vec3(texture(bird,p).g-.863,texture(flowers,q).g-.887,texture(frame,f).g-.89);
   vec3 data=vec3(texture(elevation,p).r,texture(elevation,q).g,texture(elevation,f).b)-.498;
+  float quiet=birdLight(p);
+  vec2 petals=gardenLight(q);
+#endif
   float high=dot(data,weight);
   float shade=dot(ink,weight);
   // Each unvisited area stays calm. Broad, broken highlights give the first clue.
-  float lead=bell(p-vec2(.605,.287),vec2(.237,.243));
-  float petal=bell(p-vec2(.8,.78),vec2(.241,.265));
-  float corner=bell(q-vec2(.071,.97),vec2(.19,.27));
-  float quiet=mix(.028,.72,lead)+.66*petal;
   quiet*=1.-.77*bell(uv-vec2(.51,.504),vec2(.42,.08))*(1.-vertical);
-  float untouched=first*mix(quiet,.018+.62*corner,left);
-  float garden=weight.y*(1.-first)*(.025+.24*bell(q-vec2(.2,.37),vec2(.23,.29))+.14*bell(q-vec2(.8,.84),vec2(.24,.24)));
+  float untouched=first*mix(quiet,petals.y,left);
+  float garden=weight.y*(1.-first)*petals.x;
   untouched+=lens*mixArt.z*(.22+.54*bell(f-vec2(.59,.5),vec2(.48,.4)));
   // Mobile text and controls sit in the still band of the relief.
   float band=1.-.72*mobile*bell(uv-vec2(.35,.498),vec2(.65,.15));
@@ -198,6 +254,77 @@ function link(gl,fragment){
   }
   return program;
 }
+const sources=['bird','flowers','frame','elevation','pressure'];
+function bindMaps(gl,program){
+  gl.useProgram(program);
+  sources.forEach((name,i)=>gl.uniform1i(gl.getUniformLocation(program,name),i));
+}
+function wallProgram(gl,pan=false){
+  const program=link(gl,fragment(pan));
+  bindMaps(gl,program);
+  const u=name=>gl.getUniformLocation(program,name);
+  return {program,size:u('viewport'),aim:u('light'),mix:u('mixArt'),yOffset:u('drift'),
+    focus:u('focus'),finale:u('finale'),attention:u('attention')};
+}
+function imageTexture(gl,index){
+  const tex=gl.createTexture();
+  if(!tex)return null;
+  gl.activeTexture(gl.TEXTURE0+index);
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.MIRRORED_REPEAT);
+  for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  return tex;
+}
+function panProgram(gl,maps,textures){
+  const {width,height}=maps[0];
+  if(!navigator.maxTouchPoints||maps.slice(1,3).some(m=>m.width!==width||m.height!==height))return;
+  // One GPU pass at the source resolution. These replace the RGB images
+  // so the temporary textures can be released immediately.
+  let maker,pan;
+  try{
+    maker=link(gl,materials);
+    pan=wallProgram(gl,true);
+  }catch{
+    if(maker)gl.deleteProgram(maker);
+    return;
+  }
+  const target=gl.createFramebuffer();
+  const slots=[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2];
+  const plates=[];
+  let ready=false;
+  if(target){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    for(const [i,slot] of slots.entries()){
+      const tex=imageTexture(gl,5+i);
+      if(!tex)break;
+      plates.push(tex);
+      gl.texStorage2D(gl.TEXTURE_2D,1,i===2?gl.RG8:gl.RGBA8,width,height);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,slot,gl.TEXTURE_2D,tex,0);
+    }
+    if(plates.length===3&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){
+      gl.drawBuffers(slots);
+      bindMaps(gl,maker);
+      gl.viewport(0,0,width,height);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      ready=true;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.deleteFramebuffer(target);
+  }
+  gl.deleteProgram(maker);
+  if(!ready){
+    for(const tex of plates)gl.deleteTexture(tex);
+    gl.deleteProgram(pan.program);
+    return;
+  }
+  plates.forEach((tex,i)=>{
+    gl.activeTexture(gl.TEXTURE0+i);
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.deleteTexture(textures[i]);
+    textures[i]=tex;
+  });
+  return pan;
+}
 function openingCache(gl,program){
   const prepare=gl.getUniformLocation(program,'prepare');
   const {canvas}=gl;
@@ -272,12 +399,8 @@ function openingCache(gl,program){
 export async function startWall(canvas, state, schedule){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl)return;
-  const program=link(gl,fragment);
-  gl.useProgram(program);
-  const u=name=>gl.getUniformLocation(program,name);
-  const size=u('viewport'),aim=u('light'),mix=u('mixArt'),yOffset=u('drift');
-  const focus=u('focus'),finale=u('finale'),attention=u('attention');
-  const opening=openingCache(gl,program);
+  const normal=wallProgram(gl);
+  const opening=openingCache(gl,normal.program);
   let response=0;
   let fx=.5,fy=.5,strength=0,dirty=true;
   const pad=document.createElement('canvas');
@@ -290,25 +413,23 @@ export async function startWall(canvas, state, schedule){
   const maps=await Promise.all(['swallow','garden','optics','height'].map(async n=>{
     const img=new Image();img.src='../iris/'+n+'.webp';await img.decode();return img;
   }));
-  const textures=['bird','flowers','frame','elevation','pressure'].map((name,i)=>{
-    const tex=gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0+i);
-    gl.bindTexture(gl.TEXTURE_2D,tex);
-    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.MIRRORED_REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  const textures=sources.map((name,i)=>{
+    const tex=imageTexture(gl,i);
     if(i<4)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maps[i]);
-    gl.uniform1i(u(name),i);
     return tex;
   });
+  const pan=panProgram(gl,maps,textures);
   let width=0,height=0,moving=false,x=-1,y=-1,last=0,stamp=0,alive=false,hx=0,hy=0;
   let contact=null;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.classList.remove('ready');document.documentElement.classList.remove('live-art')},{once:true});
   canvas.addEventListener('webglcontextrestored',state.restore,{once:true});
   function draw(now,point=state.point){
     if(gl.isContextLost())return false;
-    gl.useProgram(program);gl.viewport(0,0,canvas.width,canvas.height);
     const {w,h,scroll,metrics,active}=state;
+    const painting=pan&&active&&scroll>0&&scroll<h*1.25&&w<=h*.82?pan:normal;
+    const {program,size,aim,mix,yOffset,focus,finale,attention}=painting;
+    gl.useProgram(program);
+    gl.viewport(0,0,canvas.width,canvas.height);
     const held=point?.held, finger=held!==undefined;
     // The same touch identifier can be recycled while the old imprint fades.
     if(finger&&contact!==point){
@@ -333,8 +454,9 @@ export async function startWall(canvas, state, schedule){
         canvas.width=W;canvas.height=H;
         gl.viewport(0,0,W,H);
       }
-      gl.uniform2f(size,Math.ceil(w*full),Math.ceil(h*full));
+      draw.fullW=Math.ceil(w*full);draw.fullH=Math.ceil(h*full);
     }
+    gl.uniform2f(size,draw.fullW,draw.fullH);
     if(resize){
       pad.width=Math.ceil(w/6);pad.height=Math.ceil(h/6);
       dirty=true;ctx.fillStyle="#000";ctx.fillRect(0,0,pad.width,pad.height);x=-1;
@@ -351,7 +473,8 @@ export async function startWall(canvas, state, schedule){
       ctx.globalAlpha=1;
       repeat=true;
     }
-    const canStamp=!state.quick||(held&&scroll===0);
+    // A fast pan can suppress a hover imprint, but never a held finger.
+    const canStamp=!state.quick||held;
     if(active&&canStamp&&point&&(held||now-point.t<110)){
       const tx=point.x*pad.width,ty=point.y*pad.height;
       if(x<0||now-stamp>225){x=tx;y=ty}
