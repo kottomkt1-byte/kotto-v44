@@ -10,7 +10,10 @@ void main(){
   pos=vec2(p.x,1.-p.y);
   gl_Position=vec4(p*2.-1.,0.,1.);
 }`;
-const fragment=`#version 300 es
+// Compile the lens, full-screen wave and tower passes separately. Keeping
+// the same sampling equations lets us switch without rescaling either image.
+const fragment=pass=>`#version 300 es
+#define ${pass}
 precision highp float;
 in vec2 pos;
 out vec4 color;
@@ -42,17 +45,21 @@ vec3 daylight(vec3 c){
   return (mix(vec3(value(c)),c,.81)-.5)*1.025+.5;
 }
 ${shared}
+#ifdef LENS
 ${exposure}
+#elif defined(WAVE)
+vec4 unbroken(vec2 p){
+  vec2 raw=filmUV(p);
+  float rim=.729-.496*pow(clamp(raw.x,0.,1.),1.6);
+  float light=bell((raw.y-rim)*92.)*bell((pos.x-.55-.34*control.x)*6.);
+  return vec4(seaTone(waves(raw))+light*S(.58,.88,beat.x)*vec3(.065,.061,.05),1.);
+}
+#else
 // Project both the last exposure and the film onto the same camera plane.
 // Extra headroom in portrait is sampled from the open sky beside the sails.
 vec4 clearing(vec2 p){
   float a=road.x, leave=road.y;
   vec2 raw=filmUV(p);
-  if(a<.001){
-    float rim=.729-.496*pow(clamp(raw.x,0.,1.),1.6);
-    float light=bell((raw.y-rim)*92.)*bell((pos.x-.55-.34*control.x)*6.);
-    return vec4(seaTone(waves(raw))+light*S(.58,.88,beat.x)*vec3(.065,.061,.05),1.);
-  }
   // Never expose the source's upper crop until BOTH tips clear it (frame 309).
   float ride=S(1.067,1.174,road.w)*S(.853,.896,a);
   // Normalized 16:9 image coordinates, including for the central mobile crop.
@@ -72,8 +79,9 @@ vec4 clearing(vec2 p){
   uv.x+=.0028*control.x*grass*sin(uv.y*37.+uv.x*12.+control.y);
   vec2 st=vec2(.5+(uv.x-.5)/ratio,uv.y);
   vec3 c;
-  if(beat.y>=1.) c=texture(scene,uv).rgb;
-  else {
+  #ifdef STILL
+  c=texture(scene,uv).rgb;
+  #else
     if(rewindCell.x>=0.) c=rewindColor(st);
     else if(driftTile.x<0.) c=waves(st);
     else {
@@ -86,7 +94,7 @@ vec4 clearing(vec2 p){
             textureLod(nextStill,st+(1.-dissolve)*shift,0.).rgb,dissolve);
     }
     if(beat.y>0.) c=mix(c,texture(scene,uv).rgb,beat.y);
-  }
+  #endif
   if(uv.y<.151 && ride>.001 && road.z>0.){
     // Continue the silver sky above the photographic edge without duplicating a tip.
     float xDist=abs(uv.x-.5);
@@ -126,9 +134,16 @@ vec4 clearing(vec2 p){
   alpha*=1.-S(.379,.555,leave)*(.97-.66*S(.14,.37,abs(pos.x-.5)));
   return vec4(rgb*alpha,alpha);
 }
+#endif
 void main(){
   vec2 p=pos*viewport;
-  color=road.w<.469?negative(p):clearing(p);
+  #ifdef LENS
+  color=negative(p);
+  #elif defined(WAVE)
+  color=unbroken(p);
+  #else
+  color=clearing(p);
+  #endif
   float head=1.-S(.0,max(.14,105./viewport.y),pos.y);
   float dark=S(.202,.22,road.w)*(1.-S(.625,.733,road.x));
   float foot=S(.842,1.,pos.y)*S(.089,.127,road.w);
@@ -138,7 +153,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
   let portalMap,portalSrc,filmRatio=16/9,driftReady=false;
   const driftImage=new Image();
   driftImage.decoding='async';
-  let gl,program,map,sea,plateB,lastB,params,src,lastImage,lastFrame=-1,previous='',spray,dots;
+  let gl,passes,map,sea,plateB,lastB,src,lastImage,lastFrame=-1,previous='',spray,dots;
   function link(vs,fs){
     const obj=gl.createProgram();
     for(const [k,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -150,7 +165,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
     gl.linkProgram(obj);
     return obj;
   }
-  // Submit both programs together. Querying individual shaders here blocked
+  // Submit the programs together. Querying individual shaders here blocked
   // the first lens frame on the driver's shader compiler.
   let parallel;
   function compile(){
@@ -158,37 +173,42 @@ export function glassView(canvas,img,notify,windowImage,handheld){
     gl=canvas.getContext('webgl2',{alpha:true,depth:false,stencil:false,antialias:false,powerPreference:'low-power'});
     if(!gl)return false;
     parallel=gl.getExtension('KHR_parallel_shader_compile');
-    program=link(vertex,fragment);
+    passes=['LENS','WAVE','TOWERS','STILL'].map(name=>({program:link(vertex,fragment(name))}));
     dots=linkSpray(link);
     gl.flush();
     return true;
   }
   function init(early=false){
     if(!compile())return false;
-    if(params)return true;
-    if(early&&parallel&&[program,dots].some(obj=>!gl.getProgramParameter(obj,parallel.COMPLETION_STATUS_KHR)))return false;
-    for(const obj of [program,dots]){
+    if(passes[0].params)return true;
+    const programs=[...passes.map(p=>p.program),dots];
+    if(early&&parallel&&programs.some(obj=>!gl.getProgramParameter(obj,parallel.COMPLETION_STATUS_KHR)))return false;
+    for(const obj of programs){
       if(!gl.getProgramParameter(obj,gl.LINK_STATUS))throw Error(gl.getAttachedShaders(obj).map(s=>gl.getShaderInfoLog(s)).join(' ')+' '+gl.getProgramInfoLog(obj));
     }
     spray=makeSpray(gl,dots);
-    gl.useProgram(program);
-    params=['viewport','lens','plate','control','road','film','beat','dissolve','accent','driftTile','rewindCell'].map(key=>gl.getUniformLocation(program,key));
-    function surface(slot,name){
+    const units=['scene','swell','nextStill','windowPlate','drift','rewindPage'];
+    const names=['viewport','lens','plate','control','road','film','beat','dissolve','accent','driftTile','rewindCell'];
+    for(const pass of passes){
+      gl.useProgram(pass.program);
+      units.forEach((name,slot)=>gl.uniform1i(gl.getUniformLocation(pass.program,name),slot));
+      pass.params=names.map(key=>gl.getUniformLocation(pass.program,key));
+    }
+    function surface(slot){
       const texture=gl.createTexture();
       gl.activeTexture(gl.TEXTURE0+slot);
       gl.bindTexture(gl.TEXTURE_2D,texture);
-      gl.uniform1i(gl.getUniformLocation(program,name),slot);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
       for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       return texture;
     }
-    map=surface(0,'scene');
-    sea=surface(1,'swell');
-    plateB=surface(2,'nextStill');
-    portalMap=surface(3,'windowPlate');
-    const drift=surface(4,'drift');
-    surface(5,'rewindPage');
+    map=surface(0);
+    sea=surface(1);
+    plateB=surface(2);
+    portalMap=surface(3);
+    const drift=surface(4);
+    surface(5);
     render.rewind?.attach(gl);
     driftReady=false;
     if(!navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType||'')){
@@ -211,7 +231,7 @@ export function glassView(canvas,img,notify,windowImage,handheld){
     return true;
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();render.rewind?.attach(null);notify()});
-  canvas.addEventListener('webglcontextrestored',()=>{gl=params=src=portalSrc=lastImage=lastB=undefined;lastFrame=-1;previous='';failed=false;notify()});
+  canvas.addEventListener('webglcontextrestored',()=>{gl=passes=src=portalSrc=lastImage=lastB=undefined;lastFrame=-1;previous='';failed=false;notify()});
   img.addEventListener('load',notify);
   windowImage.addEventListener('load',notify);
   let failed=false;
@@ -314,14 +334,15 @@ export function glassView(canvas,img,notify,windowImage,handheld){
         canvas.width=width;canvas.height=height;
         gl.viewport(0,0,width,height);
       }
+      // Keep the camera in step with the frame actually delivered by the decoder.
+      const stage = onlyFilm && frameId>=0 ? Math.min(1,Math.max(0,(delivered-184)/143)) : road[0];
+      const {program,params}=passes[road[3]<.469?0:stage<.001?1:cross<1?2:3];
       gl.useProgram(program);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(params[0],w,h);
       gl.uniform3fv(params[1],circle);
       gl.uniform4fv(params[2],box);
       gl.uniform3fv(params[3],angle);
-      // Keep the camera in step with the frame actually delivered by the decoder.
-      const stage = onlyFilm && frameId>=0 ? Math.min(1,Math.max(0,(delivered-184)/143)) : road[0];
       gl.uniform4f(params[4],stage,road[1],road[2],road[3]);
       gl.uniform4fv(params[5],film);
       gl.uniform2f(params[6],frameTime,cross);

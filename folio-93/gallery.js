@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
 import {startWall} from '../pair-93/wall.js?v=44.27';
-import {exhibit} from './horizon.js?v=44.27';
+import {exhibit} from './horizon.js?v=44.27.1';
 import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
 const film=touchFilm(root,queue);

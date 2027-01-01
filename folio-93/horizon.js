@@ -1,5 +1,5 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js?v=44.27';
-import {glassView} from './sea-glass.js?v=44.27';
+import {glassView} from './sea-glass.js?v=44.27.1';
 import {graphite} from './graphite.js?v=44.26';
 import {station,camera,captions,ripples} from './reflection.js?v=44.10';
 import {seaFrames} from './swell.js?v=44.27';
