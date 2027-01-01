@@ -1,0 +1,41 @@
+/* Keep the exact same aperture, crop, film resolution and optical overlay. */
+.p-lens .p-motion {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:var(--framing,50%) center;visibility:hidden;pointer-events:none
+}
+.p-buffered .p-motion{visibility:visible}
+.p-buffered #paris{opacity:0}
+.visit-live #marketing .cinema208{contain:paint}
+.visit-live #marketing .cinema208 .rush211,
+.visit-live #marketing .cinema208 .plate212 {backface-visibility:hidden}
+
+.w-join.p-hold-end .p-end{visibility:visible}
+
+/* The two sticky sections overlap by one viewport. The compositor can
+   scroll past their shared edge before the next ScrollTrigger update.
+   Hold the outgoing surface behind the room during that frame. Neither
+   section height nor the coordinates of the two timelines change. */
+@media screen {
+ .mirrors-live.writing-live #writing .w-reader{margin-bottom:calc(-100dvh - 2px)}
+}
+
+/* The open aperture has equal and opposite translations on phones.
+   Keep the moving polygon until the reveal has actually ended. */
+@media screen and (max-aspect-ratio:9/10) {
+ .writing-live #writing .p-screen :is(.p-rim,.p-window){transform:translate3d(0,0,0)!important}
+ .writing-live #writing .p-live .p-lens{contain:paint}
+}
+@media screen {
+ .writing-live #writing .w-reader:is([data-spread="1"],[data-spread="2"],[data-spread="3"]) .w-join:not(:fullscreen){opacity:0!important}
+ .writing-live #writing .w-reader:is([data-spread="2"],[data-spread="3"]) .f-layout,
+ .writing-live #writing .w-reader[data-spread="3"] .f-campaign {visibility:hidden}
+ .writing-live #writing .folio16[data-frame="1"] :is(.f-plate,.f-vector),
+ .writing-live #writing .folio16:is([data-frame="0"],[data-frame="1"]) :is(.f-contact img,.f-still img),
+ .writing-live .w-join.p-fold :is(.p-projection,.p-binding){will-change:transform}
+ .writing-live #writing .p-buffered .p-lens{contain:paint}
+}
+
+@media screen and (max-aspect-ratio:9/10) {
+ #channels .salon .showcase .set>picture {will-change:transform;isolation:isolate}
+ #channels .salon .showcase .set>picture canvas {will-change:transform;backface-visibility:hidden}
+}
