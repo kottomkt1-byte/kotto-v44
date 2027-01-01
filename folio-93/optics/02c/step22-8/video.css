@@ -140,8 +140,6 @@
 /* Keep the photography in its own composited layer during the zoom.
    The deck, labels and scroll positions remain in layout coordinates. */
 @media screen {
- .has-print #optical .lens-deck .end-pose,
- .search-live .on-search .search-negative,
- .search-live .on-search .search-glass{will-change:transform,opacity}
+ .has-print #optical .lens-deck .end-pose{will-change:transform,opacity}
  .mirrors-live .salon .projection.decoded.live .salon-frame{will-change:transform}
 }
