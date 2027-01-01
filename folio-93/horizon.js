@@ -23,7 +23,7 @@ function shift(el,p,dy){
   opacity(el,p);
   put(el,'transform','translate3d(0,calc(-50% + '+dy.toFixed(1)+'px),0)');
 }
-export function exhibit(queue,handheld=false){
+export function exhibit(queue,handheld=false,lensHeld=()=>false){
   const tracks=['studio','archive','optics'].map(id=>{
     const section=document.getElementById(id);
     return {section,pin:section.querySelector('.pin'),frame:section.querySelector('.aperture')};
@@ -163,7 +163,7 @@ export function exhibit(queue,handheld=false){
       queued=true;
       const run=()=>{
         queued=false;
-        if((work===primeCut&&swiping)||document.hidden||root.classList.contains('paused')||document.querySelector('dialog[open]')||
+        if((work===primeCut&&(swiping||lensHeld()))||document.hidden||root.classList.contains('paused')||document.querySelector('dialog[open]')||
            scrollY<start||scrollY>=stop)return;
         done=true;work();
       };
@@ -525,12 +525,14 @@ export function exhibit(queue,handheld=false){
       else{tilt=dx;lift=dy}
     }
     const light=tilt;
-    // Prepare the small match shader once, after the wall has painted.
-    if(handheld&&!swiping&&state.intro>.45&&state.intro<1){
+    // Even the tiny warmup uploads both full photos. A finger can already
+    // be dragging the lens before the first native scroll event.
+    const idleForPhoto=!swiping&&!lensHeld();
+    if(handheld&&idleForPhoto&&state.intro>.45&&state.intro<1){
       firstPhoto(0,studio.top+studio.run*.26,scroll);
     }
     if(atCoast){
-      if(!swiping)firstPhoto(studio.top-.24*h,studio.top+studio.run*.26,scroll);
+      if(idleForPhoto)firstPhoto(studio.top-.24*h,studio.top+studio.run*.26,scroll);
       reflection(studio.top+studio.run*.117,studio.top+studio.run*.359,scroll);
       inkLink(studio.top+.567*studio.run,studio.top+.845*studio.run,scroll);
       inkMap(studio.top+.733*studio.run,studio.top+.855*studio.run,scroll);

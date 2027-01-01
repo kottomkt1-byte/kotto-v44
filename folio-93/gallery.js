@@ -1,6 +1,6 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
-import {startWall} from '../pair-93/wall.js?v=44.30';
-import {exhibit} from './horizon.js?v=44.27.1';
+import {startWall} from '../pair-93/wall.js?v=44.31';
+import {exhibit} from './horizon.js?v=44.31';
 import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
@@ -13,7 +13,8 @@ if(['#writing','#archive','#renewal','#optics','#sea','#reflection','#mirrors','
 }
 const el=s=>document.querySelector(s);
 const menu=el('#navigation'),channels=el('#channels'),motion=el('#motion');
-const show=exhibit(queue,!!film);
+let lens=null;
+const show=exhibit(queue,!!film,()=>!!lens?.held);
 const marker=el('.journey i'),contact=el('#contact button');
 const endCard=el('#contact .end'),identity=el('.identity');
 let settle=0,settleFrame=0,recentTime=0,cooling=0,lastReflection=-Infinity;
@@ -21,7 +22,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const state={active:!reduce.matches,moving:false,w:0,h:0,scroll:0,point:null,metrics:{},intro:1,restore:loadWall};
 let render=null,raf=0,entered=-1,lastY=-1,drawn=0;
 let wallMoving=true;
-let lens=null;
 const limit=(x,l,h)=>Math.min(h,Math.max(l,x));
 function queue(){
   if(!raf&&!document.hidden)raf=requestAnimationFrame(tick);
@@ -68,7 +68,7 @@ function tick(now){
   // the same pose up to the first coast cue. Always run the first update
   // after measuring, opening the page or crossing back into this region.
   const coast=state.metrics.studio-h*.48;
-  const lensOnly=active&&lens&&state.lastFocus===lens&&intro===1&&!point&&
+  const lensOnly=active&&lens&&state.lastFocus===lens&&(lens.held||intro===1)&&!point&&
     lastY>=0&&lastY<coast&&y<coast;
   if(y!==lastY){
     const progress=limit(y/state.metrics.span,.001,1);
@@ -271,19 +271,28 @@ function trackPan(finger,y,now){
   const {w,h}=state;
   const dy=y-finger.scroll;
   if(dy){
-    if(!finger.fresh&&finger.anchor!=null&&now-finger.t<180&&Math.abs(dy)<h*.16){
+    // A late sample may merely confirm the position bridged on the last
+    // frame. It doesn't account for the new scroll delta as well.
+    const confirmed=finger.bridged&&Math.abs(finger.x*w-finger.anchorX)<.25&&
+      Math.abs(finger.y*h+finger.scroll-finger.anchor)<.25;
+    finger.bridged=false;
+    if((!finger.fresh||confirmed)&&finger.anchor!=null&&now-finger.t<180&&Math.abs(dy)<h*.16){
       const gap=finger.y*h+y-finger.anchor;
       if(gap*dy>0&&Math.abs(gap)<=Math.abs(dy)*2.5){
         const step=Math.abs(gap)<Math.abs(dy)?gap:dy;
         finger.y=limit(finger.y-step/h,0,1);
-        // Bridge a short diagonal gap only along the last measured path.
+        finger.bridged=true;
+        // Include shallow diagonals. Bound the estimate by the last
+        // measured segment as well as the maximum horizontal distance.
         const travel=finger.y*h-finger.clientY;
-        if(travel*finger.dy>0&&Math.abs(finger.dx)<=Math.abs(finger.dy)){
-          finger.x=limit((finger.clientX+limit(travel*finger.dx/finger.dy,-14,14))/w,0,1);
+        if(travel*finger.dy>0){
+          const advance=finger.dx*Math.min(1,travel/finger.dy);
+          finger.x=limit((finger.clientX+limit(advance,-14,14))/w,0,1);
         }
       }
     }
     finger.anchor=finger.y*h+y;
+    finger.anchorX=finger.x*w;
     finger.scroll=y;
   }
   finger.fresh=false;

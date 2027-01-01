@@ -476,6 +476,34 @@ function openingCache(gl,program){
   }
   return {paint,discard};
 }
+// During a native pan, one position can last two 60 Hz frames (or four
+// at 120 Hz). Average by elapsed time across one 30 Hz input period so the
+// lens and its pressure imprint don't alternate between long and short steps.
+function touchPath(){
+  const span=1000/30;
+  const frames=Array.from({length:8},()=>({x:0,y:0,dt:0}));
+  let index=0,count=0;
+  const path={x:0,y:0,lag:0};
+  return function sample(point,dt,reset){
+    if(reset||dt>=span)count=0;
+    const frame=frames[index];
+    frame.x=point.x;frame.y=point.y;frame.dt=dt;
+    index=(index+1)%frames.length;
+    count=Math.min(frames.length,count+1);
+    let x=0,y=0,used=0;
+    for(let i=1;i<=count&&used<span;i++){
+      const f=frames[(index+frames.length-i)%frames.length];
+      const time=Math.min(f.dt,span-used);
+      x+=f.x*time;y+=f.y*time;used+=time;
+    }
+    path.x=x/used;path.y=y/used;
+    // Deduct the window's mean delay from the existing 22 ms easing.
+    // Steady strokes keep the same following distance at each refresh rate.
+    const delay=dt/Math.expm1(dt/22)-Math.max(0,used-dt)*.5;
+    path.lag=dt/(dt+Math.max(0,delay));
+    return path;
+  };
+}
 export async function startWall(canvas, state, schedule){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl)return;
@@ -501,7 +529,8 @@ export async function startWall(canvas, state, schedule){
   const pan=panProgram(gl,maps,textures);
   const light=pan&&panLight(gl);
   let width=0,height=0,moving=false,x=-1,y=-1,last=0,stamp=0,alive=false,hx=0,hy=0;
-  let contact=null,panReady=false;
+  const sampleTouch=touchPath();
+  let contact=null,panReady=false,restStep=0;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.classList.remove('ready');document.documentElement.classList.remove('live-art')},{once:true});
   canvas.addEventListener('webglcontextrestored',state.restore,{once:true});
   function draw(now,point=state.point){
@@ -511,11 +540,15 @@ export async function startWall(canvas, state, schedule){
     gl.viewport(0,0,canvas.width,canvas.height);
     const held=point?.held, finger=held!==undefined;
     // The same touch identifier can be recycled while the old imprint fades.
-    if(finger&&contact!==point){
+    const firstTouch=finger&&contact!==point;
+    if(firstTouch){
       contact=point;
       x=-1;fx=point.x;fy=point.y;
     }else if(!finger)contact=null;
-    const dt=Math.max(1,Math.min(75,now-last));last=now;
+    // The idle loop can sleep under a stationary finger. Resume at its
+    // last cadence instead of treating the whole pause as one large step.
+    const resume=held&&!firstTouch&&restStep;
+    const dt=Math.max(1,Math.min(resume||75,now-last));last=now;
     const resize=width!==w||height!==h;
     // The engraved surface is the artwork on the opening screen. Keep its
     // settled resolution until the studio photograph covers the entire wall.
@@ -541,6 +574,7 @@ export async function startWall(canvas, state, schedule){
       pad.width=Math.ceil(w/6);pad.height=Math.ceil(h/6);
       dirty=true;ctx.fillStyle="#000";ctx.fillRect(0,0,pad.width,pad.height);x=-1;
     }
+    const targetPoint=held?sampleTouch(point,dt,firstTouch||resize):point;
     let repeat=false;
     if(alive)dirty=true;
     if(!active||!point||(now-stamp>1300&&!held&&now-point.t>=110)){
@@ -556,7 +590,7 @@ export async function startWall(canvas, state, schedule){
     // A fast pan can suppress a hover imprint, but never a held finger.
     const canStamp=!state.quick||held;
     if(active&&canStamp&&point&&(held||now-point.t<110)){
-      const tx=point.x*pad.width,ty=point.y*pad.height;
+      const tx=targetPoint.x*pad.width,ty=targetPoint.y*pad.height;
       if(x<0||now-stamp>225){x=tx;y=ty}
       const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);
       const r=Math.min(pad.width*.57,pad.height*.32)*(1+.24*sat(d/16));
@@ -568,7 +602,7 @@ export async function startWall(canvas, state, schedule){
       x=tx;y=ty;stamp=now;alive=true;repeat=dirty=true;
     }
     const speed=1-Math.exp(-dt/125);
-    hx+=((alive?point.x*2-1:0)-hx)*speed;hy+=((alive?point.y*2-1:0)-hy)*speed;
+    hx+=((alive?targetPoint.x*2-1:0)-hx)*speed;hy+=((alive?targetPoint.y*2-1:0)-hy)*speed;
     if(dirty){
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D,textures[4]);
@@ -579,8 +613,8 @@ export async function startWall(canvas, state, schedule){
     if(alive){
       // Short, time-based damping follows a finger across refresh rates.
       // Lighting, pressure decay and the original mouse easing stay separate.
-      const lag=1-Math.exp(-dt/(finger?22:65));
-      fx+=(point.x-fx)*lag;fy+=(point.y-fy)*lag;
+      const lag=held?targetPoint.lag:1-Math.exp(-dt/(finger?22:65));
+      fx+=(targetPoint.x-fx)*lag;fy+=(targetPoint.y-fy)*lag;
       strength+=((held?1:1-ramp(90,980,now-point.t))-strength)*speed;
     }else strength=0;
     const first=1-ramp(.12,1.25,scroll/h);
@@ -605,9 +639,9 @@ export async function startWall(canvas, state, schedule){
     }
     if(resize||!active||scroll>=h)opening.discard();
     // Some mobile drivers compile the framebuffer and screen variants on
-    // first draw. Prime them once as the intro settles, before the first
-    // swipe. The normal opening pass covers the tiny test area immediately.
-    const prime=portrait&&!panReady&&scroll===0&&!point&&!state.moving&&intro===1;
+    // first draw. Prime them as soon as the first frame is on screen,
+    // before the rest of the intro, provided no gesture is in progress.
+    const prime=portrait&&!panReady&&scroll===0&&!point&&!state.moving&&canvas.classList.contains('ready');
     if(portrait&&(scroll>0||prime)){
       panReady=true;
       bind(pan);
@@ -629,7 +663,8 @@ export async function startWall(canvas, state, schedule){
     }
     if(!canvas.classList.contains('ready'))canvas.classList.add('ready');
     // A still finger keeps the last frame until it moves or lifts.
-    return repeat&&!(held&&now-point.t>1350&&strength>.999);
+    restStep=held&&now-point.t>1350&&strength>.999?dt:0;
+    return repeat&&!restStep;
   }
   return draw;
 }
