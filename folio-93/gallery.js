@@ -1,5 +1,5 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
-import {startWall} from '../pair-93/wall.js?v=44.27';
+import {startWall} from '../pair-93/wall.js?v=44.28';
 import {exhibit} from './horizon.js?v=44.27.1';
 import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
@@ -89,7 +89,6 @@ function tick(now){
   if(identity.inert!==hideIdentity)identity.inert=hideIdentity;
   if(menu.open)return;
   if(covered)return;
-  // Preserve scroll updates but avoid sending identical pointer poses at 144 Hz.
   // Only the relief sees the opening finger. Keep the coast and later
   // scenes independent of finger travel during a native scroll.
   if(lens&&(y>=h*1.25||(!lens.held&&now-lens.t>1400)))lens=null;
@@ -98,7 +97,9 @@ function tick(now){
   if(active&&!wallMoving&&!lens&&focus===state.lastFocus&&intro===1&&y<state.metrics.services&&
      state.lastDrawY===y&&state.lastMoving===state.moving)return;
   const throttle=focus&&now-focus.t<280?15:27;
-  if(active&&state.lastMoving===state.moving&&now-drawn<throttle&&state.lastDrawY===state.scroll){queue();return}
+  // queue() already merges touch samples into one pose per display frame.
+  // Don't skip a frame when a finger moves again after a pause.
+  if(active&&!lens&&state.lastMoving===state.moving&&now-drawn<throttle&&state.lastDrawY===y){queue();return}
   state.lastFocus=focus;state.lastMoving=state.moving;state.lastDrawY=y;drawn=now;
   const more=render?.(now,focus);
   wallMoving=more||intro<1;
@@ -237,6 +238,10 @@ addEventListener('scroll',()=>{
 // cancels pointer events to pan. Later chapters still accept taps only.
 for(const event of ['pointermove','pointerdown'])addEventListener(event,e=>{
   if(e.pointerType!=='touch')pointer(e.clientX,e.clientY);
+  // Some browsers wait for a minimum drag distance before touchmove.
+  // Follow the primary pointer during that gap, then use touch events
+  // alone: a native pan may deliver pointercancel but keep the touch.
+  else if(event==='pointermove'&&lens?.held&&e.pointerId===lens.pointerId)follow(e);
 },{passive:true});
 let tap=null;
 addEventListener('pointerdown',e=>{
@@ -263,15 +268,16 @@ addEventListener('touchstart',e=>{
   if(e.touches.length!==1){tap=null;cancelLens();return}
   if(!state.active||scrollY>=state.h||document.querySelector('dialog[open]')||
      e.target.closest('a,button,dialog,nav'))return;
-  tap=null;
   const t=e.touches[0];
-  lens={id:t.identifier,held:true};
+  lens={id:t.identifier,held:true,pointerId:tap?.id};
+  tap=null;
   follow(t);
 },{passive:true});
 addEventListener('touchmove',e=>{
   if(!lens?.held)return;
   const t=e.touches[0];
   if(e.touches.length!==1||t.identifier!==lens.id){cancelLens();return}
+  lens.pointerId=null;
   follow(t);
 },{passive:true});
 addEventListener('touchend',e=>{

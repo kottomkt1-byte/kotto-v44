@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="directory.css?v=44.11">
   <link rel="stylesheet" href="touch.css?v=44.18">
   <link rel="modulepreload" href="mobile-frame.js?v=44.18">
-  <script type="module" src="gallery.js?v=44.27.1"></script>
+  <script type="module" src="gallery.js?v=44.28"></script>
 <noscript><style>.surface,header,.perimeter,main{display:none}.static{padding:12vw;font:400 20px/2 KMyeong,serif}</style></noscript><style>
 @view-transition{navigation:auto}
 @keyframes kotto-out{to{opacity:0}}
@@ -108,6 +108,10 @@
  :is(#hint,#intro .scroll) .wheel path{animation:wheel-guide 2.1s .7s cubic-bezier(.34,0,.3,1) 2}
  :is(#hint,#intro .scroll) .stroke g{animation:lens-guide 2.1s .7s cubic-bezier(.3,0,.25,1) 2}
 }
+
+/* Keep horizontal lens drags on the artwork. The browser still owns
+   vertical scrolling and pinch zoom. */
+html.touch-film:not(.paused) #intro{touch-action:pan-y pinch-zoom}
 
 /* The home link follows the vertical document. Keep the original hit area. */
 #intro .scroll{
