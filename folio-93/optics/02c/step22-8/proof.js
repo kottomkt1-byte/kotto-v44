@@ -77,7 +77,7 @@ function sync(){
 function queue(e){
  // Snapshot before the GSAP scroll handlers write this frame's film styles.
  if(e?.type==='scroll')y=scrollY;
- else if(e?.type==='resize'||e?.type==='pageshow'){height=innerHeight;y=scrollY}
+ else if(e?.type==='resize'||e?.type==='pageshow'||e?.type==='v44:viewport'){height=innerHeight;y=scrollY}
  if(raf)return;
  if(e?.type==='scroll'&&last){
   const track=window.ScrollTrigger?.getById('02c-writing');
@@ -89,7 +89,10 @@ function queue(e){
  raf=requestAnimationFrame(sync)
 }
 addEventListener('scroll',queue,{capture:true,passive:true});
-addEventListener('resize',queue);
+// Use the same viewport changes as the pinned manuscript. Changing the
+// height mid-stroke would redraw the loop with no change in scroll offset.
+if(window.v44Viewport)document.addEventListener('v44:viewport',queue);
+else addEventListener('resize',queue);
 addEventListener('pageshow',queue);
 window.ScrollTrigger?.addEventListener('refresh',queue);
 new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['class']});

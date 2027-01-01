@@ -13,6 +13,11 @@ html:not(.paused) #contact .end{
 
 /* Keep the scroll surface stable while the mobile toolbar changes size. */
 html.touch-film:not(.paused) main{overflow-anchor:none}
+/* Browsers reporting the same size for svh and lvh can expose more room
+   after load. Keep the last frame reachable without clamping scrollY. */
+html.touch-film:not(.paused)::after{
+ content:'';display:block;height:max(0px,100dvh - var(--frame-height))
+}
 /* Paint the loading colour inside the photograph. An opaque clipped layer
    over the WebGL wall can otherwise cover the introduction during a swipe. */
 html.touch-film .coast-frame{background:transparent}
@@ -38,5 +43,5 @@ html.touch-film:not(.paused) #archive .print{--cap:min(26.9vw,calc(var(--frame-h
  html.touch-film:not(.paused) #archive .print{--cap:min(39.2vw,calc(var(--frame-height)*.328))}
 }
 @media(max-height:500px) and (orientation:landscape){
- html.touch-film:not(.paused) #contact{min-height:max(128svh,var(--frame-height))}
+ html.touch-film:not(.paused) #contact{min-height:max(128 * var(--page-unit),var(--frame-height))}
 }

@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 gsap.registerPlugin(ScrollTrigger);
+if(window.v44Frame)ScrollTrigger.config({ignoreMobileResize:true});
 gsap.ticker.lagSmoothing(1100,145);
 const stage=$('.frame'),can=$('#glass'), images=$$('.plate'), motion=$('.motion'),menu=$('#navigation');
 const state={p:0,enter:0,ambient:0,dx:0,dy:0};
@@ -102,7 +103,9 @@ function compose(){
  const w=stage.clientWidth,h=stage.clientHeight;
  ar=w/h;wide=ar>1;
  const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2950000/(w*h)));
- can.width=Math.round(w*ratio);can.height=Math.round(h*ratio);
+ const width=Math.round(w*ratio),height=Math.round(h*ratio);
+ if(can.width!==width)can.width=width;
+ if(can.height!==height)can.height=height;
  if(ready){
  gl.viewport(0,0,can.width,can.height);
  gl.uniform2f(locations.res,can.width,can.height);
@@ -241,5 +244,5 @@ function start(){
  else if(!$('dialog[open]'))enter.play();
  window.stageReady=true;
 }
-addEventListener('resize',compose);
+
 Promise.all([document.fonts.ready,...images.map(im=>im.decode())]).then(start).catch(err=>{document.documentElement.classList.remove('waiting');console.warn(err);enter.progress(1);compose();window.stageReady=true});

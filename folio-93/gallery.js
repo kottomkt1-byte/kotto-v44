@@ -1,7 +1,7 @@
 import {mountDirectory,bindControls} from './directory.js?v=scroll-1';
 import {startWall} from '../pair-93/wall.js?v=44.16';
 import {exhibit} from './horizon.js?v=44.17';
-import {touchFilm} from './touch-film.js?v=44.15';
+import {touchFilm} from './touch-film.js?v=44.18';
 const root=document.documentElement;
 const film=touchFilm(root,queue);
 // Opening a scene link should not play the whole scroll from the top.
@@ -31,7 +31,9 @@ function measure(){
   const top=s=>el(s).getBoundingClientRect().top+scrollY;
   state.metrics={studio:top('#studio'),bio:el('.biography').offsetTop,archive:top('#archive'),end:top('#contact')};
   state.metrics.services=el('#services').offsetTop;
-  state.metrics.span=Math.max(1,root.scrollHeight-state.h);
+  // The mobile root can include a toolbar spacer outside the scene track.
+  const length=film&&state.active?document.body.offsetHeight:root.scrollHeight;
+  state.metrics.span=Math.max(1,length-state.h);
   show.measure();
   const {studio,bio,archive,services,end,span}=state.metrics;
   // In motion the offers occupy the last viewport of the optics track.
@@ -51,6 +53,7 @@ function tick(now){
   const {h,point,active}=state;
   if(document.hidden)return;
   // Mouse, trackpad and touch share the native scroll position.
+  if(film&&active&&lastY===state.metrics.span&&scrollY<lastY)film.keepEnd(lastY,state.metrics.span);
   const y=limit(scrollY,0,state.metrics.span);
   state.scroll=y;
   // On high refresh displays the small water loop is already composited
@@ -283,7 +286,10 @@ for(const event of ['touchcancel','pagehide','blur','orientationchange'])addEven
 // Browser toolbar height changes alone should never interrupt a native swipe.
 let sceneRange;
 function resize(){
-  if(film&&!film.fit()&&state.active){queue();return}
+  if(film&&!film.fit()&&state.active){
+    film.keepEnd(lastY,state.metrics.span);
+    queue();return;
+  }
   const prev=sceneRange,from=lastY;
   measure();
   // A desktop window can change only its height. All tracks scale with it.

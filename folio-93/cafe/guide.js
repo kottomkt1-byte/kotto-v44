@@ -200,6 +200,7 @@ function settle(){
  },165)
 }
 function track(){
+ if(lastY===last*height&&scrollY<lastY)window.v44Frame?.keepEnd(lastY,last*height,holding||move);
  const y=scrollY;
  if(move||y===lastY||$('dialog[open]'))return;
  const delta=y-lastY;
@@ -215,9 +216,11 @@ function track(){
  }
  settle()
 }
+let geometry;
 function align(){
  const before=height;
  height=stage.offsetHeight;
+ geometry=[stage.offsetWidth,height,devicePixelRatio].join('/');
  lightPath.resize();
  if(before!==height){
   stop();
@@ -264,7 +267,16 @@ const dialogWatch=new MutationObserver(syncDialogs);
 for(const dialog of $$('dialog'))dialogWatch.observe(dialog,{attributes:true,attributeFilter:['open']});
 addEventListener('hashchange',fromHash);
 addEventListener('pagehide',()=>{travel=0});
-addEventListener('resize',align);
+// A URL bar resize does not move the six stops. Rebuilding the lens or
+// aligning to the nearest stop here would interrupt a finger mid-swipe.
+addEventListener('resize',()=>{
+ if(geometry===[stage.offsetWidth,stage.offsetHeight,devicePixelRatio].join('/')){
+  window.v44Frame?.keepEnd(lastY,last*height,holding||move);
+  return;
+ }
+ compose();
+ align();
+});
 addEventListener('wheel',event=>{
  if(event.ctrlKey||!event.deltaY||$('dialog[open]'))return;
  wheel=true;settle()
