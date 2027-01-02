@@ -41,7 +41,32 @@
    let paused=matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('paused');
    try{paused||=sessionStorage.getItem('kotto.V43.pause')==='1'}catch{}
    if(paused||location.protocol==='file:'){vt.skipTransition();return}
-   if(!out){const stop=()=>vt.skipTransition(),release=()=>{removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true)};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);vt.finished.then(release,release)}
+   if(!out){
+     const stop=event=>{
+       vt.skipTransition();
+       // Chromium can target <html> for a press on the fading snapshot.
+       // Keep the native click on the control revealed at the same point.
+       if(event.target!==root||event.pointerType!=='mouse'||event.button!==0||!event.isTrusted)return;
+       const controlAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('a[href],button:enabled');
+       const control=controlAt(event);
+       if(!control)return;
+       const id=event.pointerId;
+       control.setPointerCapture(id);
+       // Dragging off the control must still cancel the click.
+       const leave=e=>{
+         if(e.pointerId===id&&controlAt(e)!==control)control.releasePointerCapture(id);
+       };
+       control.addEventListener('pointermove',leave);
+       control.addEventListener('lostpointercapture',()=>control.removeEventListener('pointermove',leave),{once:true});
+     };
+     const release=()=>{
+       removeEventListener('pointerdown',stop,true);
+       removeEventListener('keydown',stop,true);
+     };
+     addEventListener('pointerdown',stop,true);
+     addEventListener('keydown',stop,true);
+     vt.finished.then(release,release);
+   }
    const step=out?e.activation:window.navigation?.activation;
    if(step?.navigationType==='traverse')return;
    const url=out?step?.entry?.url:step?.from?.url;
