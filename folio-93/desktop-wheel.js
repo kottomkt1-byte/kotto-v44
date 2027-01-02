@@ -6,6 +6,7 @@
   const duration = 200;
   let frame = 0, start = 0, last = 0, direction = 0, fineUntil = 0;
   const steps = [];
+  let lastInput = 0, limit = 0;
 
   function cancel() {
     cancelAnimationFrame(frame);
@@ -41,9 +42,14 @@
       const t = Math.max(0, (now - step.time) / duration);
       y += step.distance * t * (.45 + t * (2.1 - 1.55 * t));
     }
+    // Under load two overlapping pulses may otherwise land in one frame.
+    // Bound that jump, without making the user wait for a queue to drain.
+    const gap = y - last;
+    const pending = Math.abs(gap) > limit && now - lastInput < duration + 80;
+    if (pending) y = last + Math.sign(gap) * limit;
     window.scrollTo({top: y, behavior: 'instant'});
     last = scrollY;
-    if (steps.length) frame = requestAnimationFrame(draw);
+    if (pending || steps.length) frame = requestAnimationFrame(draw);
     else direction = 0;
   }
 
@@ -74,6 +80,8 @@
       direction = sign;
     }
     const distance = mode === 1 ? delta * 32 : delta;
+    lastInput = now;
+    limit = Math.max(48, Math.abs(distance) * .55);
     steps.push({distance, time: now - 8});
     if (!frame) frame = requestAnimationFrame(draw);
   }
