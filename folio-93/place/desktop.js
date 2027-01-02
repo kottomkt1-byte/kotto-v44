@@ -498,7 +498,7 @@ const {timeline,progressFor,restorePosition}=createPlaceScroll(clock,paint,[
  [stops.end,10.12],[stops.map,11]
 ],{...stops,street:0,entrance:.52,selection:stops.desk,listing:stops.day,pencil:4.9,paper:5.08,copy:stops.end});
 ScrollTrigger.config({autoRefreshEvents:'DOMContentLoaded,load',ignoreMobileResize:true});
-controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',animation:timeline,scrub:reduce.matches?true:follow});
+controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:placeScrollEnd,animation:timeline,scrub:reduce.matches?true:follow});
 function entryPoint(){
  const key=location.hash.slice(1)||document.body.dataset.start;
  return ({choose:stops.desk,night:stops.night,...stops,top:0})[key];

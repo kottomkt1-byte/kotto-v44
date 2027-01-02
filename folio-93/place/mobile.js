@@ -609,7 +609,7 @@ const {timeline,progressFor,restorePosition}=createPlaceScroll(clock,onScroll,[
 ],stops);
 ScrollTrigger.config({autoRefreshEvents:'none',ignoreMobileResize:true});
 size();
-controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:'bottom bottom',
+controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:placeScrollEnd,
  animation:timeline,scrub:true,invalidateOnRefresh:false});
 function startPage(){
  const key=location.hash.slice(1)||document.body.dataset.start||'top';
@@ -639,9 +639,9 @@ function resized(){
    resizeFrom=null;
    const rotate=Math.abs(stage.clientWidth-oldW)>2||Math.abs(stage.clientHeight-oldH)>Math.max(145,.27*oldH);
    if(rotate){stopTravel();cancelGesture();district.cancel()}
-   // The scroll runway uses svh and remains stable when browser chrome
-   // retracts. Updating the stage must not interrupt a touch in progress.
-   if(rotate)refresh(page);else{size();paint()}
+   // Browser chrome can change the stage without changing the scroll range.
+   // A small window resize can change both, even at the same width.
+   if(rotate||placeScrollEnd()!==controller.end)refresh(page);else{size();paint()}
  });
 }
 addEventListener('resize',resized);

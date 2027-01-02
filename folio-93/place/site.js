@@ -1,4 +1,10 @@
 'use strict';
+// The reel starts at the top of the document. A single trigger refresh can
+// still use ScrollTrigger's previous viewport height for "bottom bottom".
+function placeScrollEnd(){
+ return document.getElementById('reel').offsetHeight-document.documentElement.clientHeight;
+}
+
 // Each pair is [scene time, distance in viewport heights]. Reading and seeking
 // use opposite directions of the same curve, including after a resize.
 function createPlaceScroll(clock,onUpdate,points,labels){

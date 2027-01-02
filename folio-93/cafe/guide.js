@@ -142,24 +142,24 @@ function visit(n,quick=false,settling=false){
  const to=clamp(n,0,last);
  if(!settling||to!==origin)travel=0;
  if(menu.open)menu.close();
- const end=to*height;
+ const arrive=()=>shift(to*height);
  const distance=Math.abs(position-to);
- if(quick||low||distance<.002){shift(end);return}
+ if(quick||low||distance<.002){arrive();return}
  if(!settling)sounds.pulse(to===last?'door':to>2?'paper':'glass');
  function finish(){
   stage.style.opacity='';
-  shift(end);
+  arrive();
   move=null
  }
  // Menu jumps do not play the chapters in between.
  if(!settling&&distance>1.02){
   move=gsap.timeline({onComplete:finish})
    .to(stage,{opacity:0,duration:.17,ease:'power1.in'})
-   .call(()=>shift(end))
+   .call(arrive)
    .to(stage,{opacity:1,duration:.29,ease:'sine.out'});
   return
  }
- const start=position,startY=scrollY;
+ const start=position,startIndex=scrollY/height;
  const seconds=typography.lengths[Math.ceil(Math.max(start,to))];
  const duration=settling
    ? .21+Math.min(1,distance)*(touchScroll()?.64:1.46)
@@ -171,8 +171,8 @@ function visit(n,quick=false,settling=false){
    onUpdate:()=>{
     const value=clock.value,i=Math.floor(value),pause=i===0?.055:.12;
     const fraction=pause+(value-i)*(1-pause*2);
-    const y=settling?mix(startY,end,(value-start)/(to-start)):Math.min(last,i+fraction)*height;
-    scrollTo(0,y);
+    const index=settling?mix(startIndex,to,(value-start)/(to-start)):Math.min(last,i+fraction);
+    scrollTo(0,index*height);
     lastY=scrollY;
     paint(value)
    },onComplete:finish
@@ -222,7 +222,13 @@ function align(){
  height=stage.offsetHeight;
  geometry=[stage.offsetWidth,height,devicePixelRatio].join('/');
  lightPath.resize();
- if(before!==height){
+ if(before!==height&&(move||followFrame)){
+  // The painted scene can trail the native scroll target. Keep the current
+  // tween or follow loop running and rebase only its scroll coordinates.
+  scrollTo(0,lastY/before*height);
+  lastY=scrollY;
+  paint(position)
+ }else if(before!==height){
   stop();
   travel=0;
   shift(Math.max(0,part)*height)
