@@ -1,7 +1,6 @@
 /* V44 · 사진 선택에서 같은 동네의 네 층까지 */
-function mountPlaceMobile(lifetime,resume){
+(()=>{
 'use strict';
-const events={signal:lifetime};
 gsap.registerPlugin(ScrollTrigger);
 const id=s=>document.getElementById(s), all=s=>[...document.querySelectorAll(s)];
 const stage=id('stage'),picker=id('picker'),prints=all('.print'),shots=all('.shot'),mounts=all('.mount'),caps=all('.caption');
@@ -177,7 +176,7 @@ for(let i=0;i<12;i++){
 }
 fibers.setAttribute('stroke-dasharray','1 1');
 
-const district=createTown({photos,stops,go,reduce,stopTravel,jump,ring,lifetime});
+const district=createTown({photos,stops,go,reduce,stopTravel,jump,ring});
 const thumbs=all('#album button'),tabs=all('#tabs button');
 thumbs.forEach((el,i)=>{
  el.querySelector('img').src=photos[i].img.src;
@@ -291,8 +290,7 @@ function paint(){
  }
  if(p<=1.075&&choice<0&&mode!=='intro'&&mode!=='choose')state('choose');
  if(choice<0){
-   // As soon as the instruction is visible, all three prints can be tapped.
-   const ready=s(t,.668,.803)>.001;
+   const ready=t>=.796;
    if(!ready&&mode==='choose'){
      cancelGesture();turnTween?.kill();clock.turn=Math.round(clock.turn);
    }
@@ -356,11 +354,8 @@ function paint(){
  block(id('listing'),finish,0,mode==='result');
  const resultText=id('listing').querySelector('.copy');
  resultText.style.transform='translateY('+(H*.024*(1-finish))+'px)';
- // A short vertical swipe can leave the default transfer paused on
- // the three cards. A deliberate tap can still replace that default.
- const selectable=ready||(mode==='transfer'&&title>.001);
- visible(picker,true);picker.inert=!selectable;
- picker.setAttribute('aria-hidden',String(!selectable));
+ visible(picker,true);picker.inert=!ready;
+ picker.setAttribute('aria-hidden',String(!ready));
  const front=rotIndex(Math.round(phase));
  stage.dataset.front=photos[front].key;
  let selected;
@@ -442,7 +437,7 @@ function rewind(top=false){
  actor=gsap.to(clock,{q:lift,duration:.69,ease:'none',onUpdate:paint,onComplete:done});
 }
 function pick(i){
- if(picker.inert||inAction()||drag)return;
+ if(mode!=='choose'||drag)return;
  stopTravel();
  gsap.killTweensOf(clock,'press');
  const from=clock.turn,aim=i+3*Math.round((from-i)/3);
@@ -522,9 +517,9 @@ addEventListener('pointerup',e=>{
    const commit=Math.abs(dx)>Math.min(52,pw*.24)||(Math.abs(dx)>19&&Math.abs(dx)/(e.timeStamp-g.time)>.43);
    settle(Math.round(g.origin)+(commit?Math.sign(dx):0),.295);
  }
-},events);
+});
 cards.addEventListener('pointercancel',cancelGesture);
-addEventListener('blur',cancelGesture,events);
+addEventListener('blur',cancelGesture);
 prints.forEach((el,i)=>{
  el.addEventListener('click',e=>{
    if(e.detail&&performance.now()<ignoreClick)return;
@@ -580,7 +575,7 @@ all('[data-go]').forEach(el=>el.addEventListener('click',()=>{
  const key=el.dataset.go;
  if(mode==='result'&&key==='desk')rewind();
  else go(key);
-},events));
+}));
 addEventListener('keydown',e=>{
  if(document.getElementById('placeNav').open)return;
  if(e.altKey||e.ctrlKey||e.metaKey)return;
@@ -596,22 +591,22 @@ addEventListener('keydown',e=>{
    e.preventDefault();browseBy(e.key==='ArrowLeft'?-1:1,true);
  }
  if(['Home','End','PageUp','PageDown','ArrowUp','ArrowDown',' '].includes(e.key))stopTravel();
-},events);
-addEventListener('pointerdown',()=>{stopTravel();navKeys=false;ignoreClick=0},{passive:true,capture:true,signal:lifetime});
-addEventListener('wheel',stopTravel,{passive:true,signal:lifetime});
+});
+addEventListener('pointerdown',()=>{stopTravel();navKeys=false;ignoreClick=0},{passive:true,capture:true});
+addEventListener('wheel',stopTravel,{passive:true});
 // Let the browser finish each vertical pan. Only explicit controls call go().
-addEventListener('touchstart',stopTravel,{passive:true,signal:lifetime});
+addEventListener('touchstart',stopTravel,{passive:true});
 let resizeFrame,resizeFrom=null;
 function onScroll(){
  if(refreshing||!booted||travel||district.busy()||resizeFrom!==null)return;
  if(inAction()&&Math.abs(clock.page-stops.day)>.045)finishMotion();
  paint();
 }
-const {timeline,progressFor,restorePosition,capture}=createPlaceScroll(clock,onScroll,[
+const {timeline,progressFor,restorePosition}=createPlaceScroll(clock,onScroll,[
  [stops.top,0],[stops.desk,1.20],[stops.day,1.56],[stops.night,2.28],
  [stops.news,2.96],[stops.town,3.70],[stops.naver,4.45],[stops.kakao,5.12],
  [stops.google,5.79],[stops.shop,6.46],[stops.end,7.86],[stops.map,8.75]
-],{...stops,leave:1.075},lifetime);
+],stops);
 ScrollTrigger.config({autoRefreshEvents:'none',ignoreMobileResize:true});
 size();
 controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:placeScrollEnd,
@@ -626,12 +621,12 @@ function refresh(page){
 }
 async function boot(){
  await document.fonts.ready;
- if(booted||lifetime.aborted)return;
- const restored=resume?resume.choice:returnPhoto(photos);
+ if(booted)return;
+ const restored=returnPhoto(photos);
  if(restored>=0)adopt(restored);
- const prior=restorePosition(controller,resume?.position);
+ const prior=restorePosition(controller);
  booted=true;refresh(prior??startPage());stage.classList.add('ready');
- if(prior===undefined)startMapPreview({go,jump,stops,reduce,signal:lifetime});
+ if(prior===undefined)startMapPreview({go,jump,stops,reduce});
 }
 function resized(){
  if(!booted)return;
@@ -649,20 +644,14 @@ function resized(){
    if(rotate||placeScrollEnd()!==controller.end)refresh(page);else{size();paint()}
  });
 }
-addEventListener('resize',resized,events);
-addEventListener('orientationchange',resized,events);
-addEventListener('pageshow',e=>{if(e.persisted)resized()},events);
+addEventListener('resize',resized);
+addEventListener('orientationchange',resized);
+addEventListener('pageshow',e=>{if(e.persisted)resized()});
 reduce.addEventListener('change',()=>{
  stopTravel();cancelGesture();district.cancel();
  if(inAction())finishMotion();
  refresh(stops[nearest(clock.page)]);
-},events);
-addEventListener('hashchange',()=>{stopTravel();cancelGesture();if(inAction())finishMotion();district.cancel();jump(startPage())},events);
-if(document.readyState==='complete')boot();else addEventListener('load',boot,{once:true,signal:lifetime});
-lifetime.addEventListener('abort',()=>{
- cancelAnimationFrame(resizeFrame);
- stopTravel();actor?.kill();turnTween?.kill();gsap.killTweensOf(clock);
- district.destroy();controller.kill();timeline.kill();
 });
-return ()=>({position:capture(),choice:automatic?-1:choice});
-}
+addEventListener('hashchange',()=>{stopTravel();cancelGesture();if(inAction())finishMotion();district.cancel();jump(startPage())});
+if(document.readyState==='complete')boot();else addEventListener('load',boot,{once:true});
+})();

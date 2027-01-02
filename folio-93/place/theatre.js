@@ -335,8 +335,5 @@ function makeDistrict({photos,stops,go,reduce,ring}){
    if(!to)return false;
    e.preventDefault();go(to);return true;
  }
- function destroy(){
-   gsap.killTweensOf(look);gsap.killTweensOf(reader);
- }
- return {update,bridge,key,target,measure:optics.measure,destroy};
+ return {update,bridge,key,target,measure:optics.measure};
 }

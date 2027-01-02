@@ -1,6 +1,6 @@
 'use strict';
 // Measurements are in the 911 x 1726 miniature, not the viewport.
-function createTown({photos,stops,go,reduce,stopTravel,jump,ring,lifetime}){
+function createTown({photos,stops,go,reduce,stopTravel,jump,ring}){
  const $=id=>document.getElementById(id), many=sel=>[...document.querySelectorAll(sel)];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
  const ramp=(v,a,b)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
@@ -407,7 +407,7 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring,lifetime}){
  sheet.addEventListener('pointerup',e=>releaseSheet(e));
  sheet.addEventListener('pointercancel',e=>releaseSheet(e,true));
  // Keep the same underlying floor when a device keyboard or wheel scrolls.
- addEventListener('scroll',()=>{if(open&&Math.abs(scrollY-restY)>1)scrollTo(0,restY)},{passive:true,signal:lifetime});
+ addEventListener('scroll',()=>{if(open&&Math.abs(scrollY-restY)>1)scrollTo(0,restY)},{passive:true});
  function key(e){
     if(open){
        if(e.key==='Escape')closeSheet();
@@ -434,9 +434,5 @@ function createTown({photos,stops,go,reduce,stopTravel,jump,ring,lifetime}){
    if(key==='end'||key==='lens')return $('ending');
    const line=lines[names.indexOf(key)];return line?.read||line?.a;
  }
- function destroy(){
-   cancel();turn?.kill();
-   gsap.killTweensOf(state);gsap.killTweensOf(draggable);
- }
- return {resize,paint,transfer,exit,cancel,destroy,key,plan,control,free:()=>{flight=null},busy:()=>open||!!slide?.active};
+ return {resize,paint,transfer,exit,cancel,key,plan,control,free:()=>{flight=null},busy:()=>open||!!slide?.active};
 }
