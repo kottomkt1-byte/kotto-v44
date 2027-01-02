@@ -60,7 +60,6 @@ html:not(.paused) #channels[open]:before{animation:short-release .8s cubic-bezie
   .reading .enquiry svg{width:17px}
   .reading #motion{width:44px;justify-content:center}
   .reading .switch{width:21px;height:21px}
-  html.inside.reading header{top:calc(4px + env(safe-area-inset-top))}
   .reading .home{visibility:hidden!important;opacity:0}
   html.reading:not(.paper-head) .perimeter{color:var(--ink);text-shadow:0 1px 5px #fff9}
   html.reading.paper-head .perimeter{color:#fffcf4;text-shadow:0 1px 5px #121416cc}
@@ -108,7 +107,7 @@ html:not(.paused) #channels[open]:before{animation:short-release .8s cubic-bezie
 @media(max-width:760px),(max-aspect-ratio:1/1),(max-height:510px){
   .in-gallery.reading header:before{
     content:"";position:absolute;z-index:-1;pointer-events:none;
-    inset:calc(-5px - env(safe-area-inset-top)) calc(-1 * var(--edge)) -14px;
+    inset:calc(-1 * var(--frame) - env(safe-area-inset-top) - 1px) calc(-1 * var(--edge)) -14px;
     background:linear-gradient(to bottom,#eeeae3 0%,#eeeae3ed 47%,#eeeae300)
   }
   .in-gallery .journey{opacity:0}

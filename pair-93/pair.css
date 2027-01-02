@@ -63,7 +63,6 @@ html.paper-head #menu{text-shadow:inherit}
 .cinema.reading #menu{text-shadow:none}
 @media(max-aspect-ratio:1/1){
   .reading .perimeter,.reading .home,.inside.reading .home{opacity:0;visibility:hidden}
-  .reading header{top:calc(7px + env(safe-area-inset-top))}
 }
 .perimeter,header{transition:color .2s}
 @media(max-aspect-ratio:1/1){

@@ -118,13 +118,12 @@ dialog nav a{display:grid;place-items:center;min-height:44px;font:400 clamp(1.7r
   .units{font-size:1rem}
 }
 @media(max-width:760px),(max-aspect-ratio:4/5){
-  :root{--edge:7.5vw;--frame:clamp(17px,3svh,36px)}
+  :root{--edge:7.5vw;--frame:clamp(17px,3 * var(--page-unit,1svh),36px)}
   #intro{min-height:100svh}
   .still .surface:before{opacity:.34;mask-image:linear-gradient(#000 25%,#0002 48%,#000 81%)}
   .perimeter{transition:opacity .3s,visibility .3s}
   .reading .perimeter,.reading .home,.inside.reading .home{opacity:0;visibility:hidden}
   .reading #menu{background:radial-gradient(ellipse,#eeeae3 20%,#eeeae3a3 50%,transparent 72%);margin-right:-18px;padding-inline:18px}
-  .inside.reading header{top:calc(4px + env(safe-area-inset-top))}
   .end h2{line-height:1.62}
   .identity{width:85%;display:flex;align-items:start;flex-direction:column;gap:1.96rem}
   .name{gap:.7rem}

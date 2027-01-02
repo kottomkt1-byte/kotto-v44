@@ -40,8 +40,20 @@ async function check(browser){
  }
  await open('');
  await page.waitForSelector('html.touch-film');
+ // Enter and leave both scroll states without moving the navigation row.
+ const header=()=>page.locator('.home-header').evaluate(el=>{
+  const center=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2};
+  return [el.getBoundingClientRect().top,center(el.querySelector('.work-toggle')),center(el.querySelector('#menu'))];
+ });
+ const initialRow=await header();
+ for(const fraction of [.1,.25,.75,1.65,.5,.1,0]){
+  await jump(height*fraction);
+  const actual=await header();
+  assert.ok(actual.every((v,i)=>Math.abs(v-initialRow[i])<.5),
+   'Home header moved at '+fraction+' screens: '+JSON.stringify({initialRow,actual}));
+ }
  await jump(await page.locator('#studio').evaluate(el=>el.offsetTop+30));
- await toolbar('Studio',['.mission h2','.mission .routes']);
+ await toolbar('Studio',['.home-header','.mission h2','.mission .routes']);
  await jump(await page.evaluate(()=>document.querySelector('#services').offsetTop-
    document.querySelector('#optics .pin').clientHeight));
  await toolbar('Offers',['.ad-pair .work-link','.ad-pair .offer h3']);
