@@ -507,6 +507,7 @@ function touchPath(){
 export async function startWall(canvas, state, schedule){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl)return;
+  const fine=matchMedia('(pointer:fine) and (hover:hover)');
   const normal=wallProgram(gl);
   const opening=openingCache(gl,normal.program);
   let response=0;
@@ -553,7 +554,11 @@ export async function startWall(canvas, state, schedule){
     // The engraved surface is the artwork on the opening screen. Keep its
     // settled resolution until the studio photograph covers the entire wall.
     const background=scroll>=metrics.studio+h;
-    const pixels=motionBudget(gl,state.moving&&background,1880000,w<h?375000:630000,144000);
+    const desktopTravel=state.moving&&!background&&w>h&&!state.swiping&&
+      !finger&&fine.matches;
+    const pixels=desktopTravel
+      ?motionBudget(gl,true,1880000,1520000,740000)
+      :motionBudget(gl,state.moving&&background,1880000,w<h?375000:630000,144000);
     if(resize||moving!==state.moving||pixels!==draw.pixels){
       draw.pixels=pixels;
       width=w;height=h;moving=state.moving;

@@ -189,7 +189,10 @@ function settle(){
   const threshold=touchScroll()?Math.min(.14,110/height):Math.min(.28,(wheel?96:260)/height);
   const repeated=travel*delta>0&&Math.abs(travel)>=threshold*height;
   const advance=(distance>=threshold||repeated)&&distance<.5&&furthest-distance<.065;
-  const target=advance?origin+Math.sign(delta):Math.round(raw);
+  let target=advance?origin+Math.sign(delta):Math.round(raw);
+  // A full reverse notch must not complete a tween in the old direction.
+  if(wheel&&!coarse.matches&&!low&&Math.abs(travel)>=threshold*height&&
+     (target-raw)*travel<0)target=travel>0?Math.ceil(raw):Math.floor(raw);
   // Without animation keep even small native offsets. Never rewind a
   // reduced-motion user's scroll just because they lifted their finger.
   if(target===origin&&(low||(touchScroll()&&distance<threshold))){furthest=distance;return}
@@ -284,7 +287,7 @@ addEventListener('resize',()=>{
  align();
 });
 addEventListener('wheel',event=>{
- if(event.ctrlKey||!event.deltaY||$('dialog[open]'))return;
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!event.deltaY||$('dialog[open]'))return;
  wheel=true;settle()
 },{passive:true});
 addEventListener('scroll',track,{passive:true});

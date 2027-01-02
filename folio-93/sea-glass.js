@@ -353,7 +353,19 @@ export function glassView(canvas,img,notify,windowImage,handheld){
       const tile=frameId-184;
       const moving=driftReady && source?.blend && tile>=0 && tile<128;
       gl.uniform2f(params[9],moving?tile%16:-1,moving?Math.floor(tile/16):0);
+      // Before the wave opens, everything outside the rim and its feathered
+      // shadow is transparent. Keep the full-resolution eye, but skip the
+      // unused fragment work around it while handing off from the 97% scene.
+      const crop=!handheld&&road[3]<=0;
+      if(crop){
+        const [cx,cy,radius]=circle;
+        const pad=radius*1.5+2;
+        const x=Math.floor((cx-pad)*width/w),y=Math.floor((h-cy-pad)*height/h);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(x,y,Math.ceil(2*pad*width/w)+2,Math.ceil(2*pad*height/h)+2);
+      }
       gl.drawArrays(gl.TRIANGLES,0,3);
+      if(crop)gl.disable(gl.SCISSOR_TEST);
       if(density)spray(w,h,circle,angle,film,road,scale,source?.blend||0,beat,id,density);
       return true;
     }catch(error){

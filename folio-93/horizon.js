@@ -1,5 +1,5 @@
 import {finishLens,matchCut} from '../pair-93/atelier.js?v=44.27';
-import {glassView} from './sea-glass.js?v=44.27.1';
+import {glassView} from './sea-glass.js?v=44.37';
 import {graphite} from './graphite.js?v=44.26';
 import {station,camera,captions,ripples} from './reflection.js?v=44.10';
 import {seaFrames} from './swell.js?v=44.27';
@@ -290,8 +290,6 @@ export function exhibit(queue,handheld=false,lensHeld=()=>false){
     const ahead=archive.top-scroll;
     const t=sat(1-ahead/h);
     const sun=ease(.055,.72,t),enter=ease(.368,.815,t);
-    if(!handheld&&scroll<=archive.top+archive.len)put(archive.pin,'transform',ahead>0&&ahead<h?'translate3d(0,'+(-Math.min(h,ahead)).toFixed(2)+'px,0)':'none');
-    if(!handheld)put(writing,'transform',t>0?'translate3d(0,'+(h*t).toFixed(2)+'px,0)':'none');
     opacity(phrase,1-ease(.156,.483,t));
     put(phrase,'transform','translate3d(0,'+(-18*sun).toFixed(2)+'px,0)');
     opacity(glow,sun*(1-ease(.58,.96,t)));
@@ -318,8 +316,6 @@ export function exhibit(queue,handheld=false,lensHeld=()=>false){
     const offset=scroll-archive.top;
     const lead=.074*ease(-.112,.18,offset/archive.len)*(1-ease(.116,cloudStart,t));
     const k=.409*ease(.116,.365,t)+lead;
-    const after=offset-archive.len;
-    if(!handheld&&after>0)put(archive.pin,'transform','translate3d(0,'+Math.min(h,after).toFixed(2)+'px,0)');
     const origin=pose(passage,entire);
     const readable=reveal*(1-ease(.111,.205,t));
     opacity(facts,readable);
@@ -343,7 +339,7 @@ export function exhibit(queue,handheld=false,lensHeld=()=>false){
     opacity(art,ease(.59,.92,g)*(1-ease(.096,.507,exit)));
     const title=ease(.581,.706,t);
     shift(copy,title*(1-ease(.028,.271,exit)),(1-title)*14-13*ease(.024,.365,exit));
-    return scroll>=archive.top-.5&&exit<=.304;
+    return (scroll>=archive.top-.5||(!handheld&&offset>=-h*.09))&&exit<=.304;
   }
   // The bottom counter of the percent sign becomes the next live lens. Move
   // the real optical plate around its optical centre before opening its frame.
@@ -485,10 +481,8 @@ export function exhibit(queue,handheld=false,lensHeld=()=>false){
     function visible(s){return scroll+h>s.top-2&&scroll<s.top+s.len+h+2}
     const atCoast=visible(studio),atDesk=visible(archive),atLens=visible(optics)||(scroll>optics.top-h*1.545&&scroll<optics.top);
     optics.section.classList.toggle('in-frame',atLens&&!reduced);
-    if(handheld){
-      archive.section.classList.toggle('in-frame',atDesk&&!reduced);
-      writing.classList.toggle('at-desk',!reduced&&atDesk&&offset>=-h&&offset<0);
-    }
+    archive.section.classList.toggle('in-frame',atDesk&&!reduced);
+    writing.classList.toggle('at-desk',!reduced&&atDesk&&offset>=-h&&offset<0);
     swiping=state.swiping;
     moving=state.moving||swiping;
     // The still and video share the first crop. Avoid starting a decoder

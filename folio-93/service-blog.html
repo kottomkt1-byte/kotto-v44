@@ -6843,8 +6843,15 @@ function he(X,te){
  p=te||be>.002
  v=X
  if(!M||!_)return
- // The scroll clock and camera stay in CSS coordinates. Only the offscreen
- // targets change size, once at the start of travel and once after settling.
+ // The desktop camera already interpolates wheel input. Keep both the final
+ // drawing buffer and the close-up film at their settled resolution. Only
+ // vertical touch playback switches tiers. Clear a mobile timer on resize.
+ if(!verticalFilm){
+  if(E)clearTimeout(E)
+  E=0;A=false;g=0
+  if(m){m=0;fe(_,w)}
+  return
+ }
  if(!p||X){
   g=0
   if(A){
@@ -6876,12 +6883,12 @@ function he(X,te){
   return
  }
  const budget=verticalFilm?(navigator.deviceMemory<=4?500000:660000):f?2073600:I?3538944:8294400
- const travel=f?185000:verticalFilm?(m===1?465000:295000):(m===1?1240000:570000)
- const q=Math.min(x,Math.sqrt((m?Math.min(travel,budget):budget)/(he*be)),b/he,b/be)
+ const travel=f?185000:m===1?465000:295000
+ const q=Math.min(x,Math.sqrt((verticalFilm&&m?Math.min(travel,budget):budget)/(he*be)),b/he,b/be)
  const ne=Math.max(2,Math.round(he*q)),ae=Math.max(2,Math.round(be*q))
  n.setSize(ne,ae,!1)
  // Sand and sky are sampled behind the full-size optics and typography.
- if(verticalFilm||m)F.setSize(Math.ceil(ne*.7),Math.ceil(ae*.7))
+ if(verticalFilm)F.setSize(Math.ceil(ne*.7),Math.ceil(ae*.7))
  else F.setSize(ne,ae)
  O.size(ne,ae)
  V.size(ne,ae,he,be)

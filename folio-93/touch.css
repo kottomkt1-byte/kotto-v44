@@ -27,15 +27,17 @@ html.touch-film:not(.paused) #studio{height:calc(var(--page-height)*4.10)}
 html.touch-film:not(.paused) #archive{height:calc(var(--page-height)*5.33)}
 html.touch-film:not(.paused) :is(#writing,#contact){min-height:var(--frame-height)}
 html.touch-film:not(.paused) :is(.pin,.graphite,#wall){height:var(--frame-height)}
-html.touch-film:not(.paused) #archive .pin{
+/* Keep the archive on the viewport throughout the crossfade. A sticky
+   panel plus a compensating translation can present two different offsets. */
+html:not(.paused) #archive .pin{
  position:fixed;inset:0 0 auto;visibility:hidden;pointer-events:none
 }
-html.touch-film:not(.paused) #archive.in-frame .pin{visibility:visible}
-html.touch-film:not(.paused) #writing.at-desk h2{
- position:fixed;top:calc(var(--frame-height)*.5);left:50%;width:max-content;translate:-50% -50%
+html:not(.paused) #archive.in-frame .pin{visibility:visible}
+html:not(.paused) #writing.at-desk h2{
+ position:fixed;top:calc(var(--frame-height,100dvh)*.5);left:50%;width:max-content;translate:-50% -50%
 }
-html.touch-film:not(.paused) #writing.at-desk .paper-light{
- position:fixed;top:calc(var(--frame-height)*-.1);bottom:auto;height:calc(var(--frame-height)*1.2)
+html:not(.paused) #writing.at-desk .paper-light{
+ position:fixed;top:calc(var(--frame-height,100dvh)*-.1);bottom:auto;height:calc(var(--frame-height,100dvh)*1.2)
 }
 html.touch-film:not(.paused) #writing.setting-type h2{top:calc(var(--frame-height)*.5)}
 html.touch-film:not(.paused) #archive .print{--cap:min(26.9vw,calc(var(--frame-height)*.503))}
