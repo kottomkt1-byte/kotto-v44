@@ -6,10 +6,17 @@ const opener = document.querySelector('#menu, #nav, .navKey, [data-menu-open]');
 const dialog = document.getElementById(opener?.getAttribute('aria-controls'));
 if (dialog) {
   const localLabel = {
-    blog:'장면 보기', place:'장면 보기', cafe:'장면 보기', 'model-images':'화보 메뉴'
+    website:'목차 보기', blog:'장면 보기', place:'장면 보기', cafe:'장면 보기', 'model-images':'화보 메뉴'
   }[key];
   dialog.dataset.directory = '';
   if (localLabel) dialog.classList.add("has-local");
+  if (key === 'website') {
+    // Release the modal scroll lock before the native fragment navigation.
+    dialog.addEventListener('click', event => {
+      if (event.target.closest('a[href^="#"]') && !event.metaKey && !event.ctrlKey &&
+          !event.shiftKey && !event.altKey) dialog.close();
+    });
+  }
   if (key === 'instagram') opener.onclick = () => dialog.showModal();
   mountDirectory(dialog, () => opener.click(), {opener, localLabel});
   opener.setAttribute('aria-label', '전체 메뉴');

@@ -1,3 +1,4 @@
+import {trackReadingPosition} from '../reading-position.js?v=44.35';
 (() => {
 'use strict';
 const $ = (q,el=document)=>el.querySelector(q);
@@ -70,9 +71,11 @@ $('#prev').onclick=()=>move(slide-1);$('#next').onclick=()=>move(slide+1);
 window.addEventListener('scroll',schedule,{passive:true});
 // Cache the panel while the old layout still exists. By the resize event
 // the browser can already have clamped scrollY to the new document end.
-let width=innerWidth,paused=still(),panel=null;
+let width=innerWidth,height=innerHeight,paused=still(),panel=null,restoredY;
 function rememberPanel(){
- if(width!==innerWidth||paused!==still())return;
+ if(width!==innerWidth||height!==innerHeight||paused!==still())return;
+ if(panel?.section===works&&restoredY===scrollY)return;
+ restoredY=undefined;
  const center=innerHeight/2;
  const contains=el=>{
   const r=el.getBoundingClientRect();
@@ -81,15 +84,23 @@ function rememberPanel(){
  if(contains(about)){panel={section:about,index:step};return}
  if(!contains(works)){panel=null;return}
  const index=stacked?slides.findIndex(contains):slide;
- panel={section:works,index:Math.max(0,index)};
+ panel={section:works,index:Math.max(0,index),width,height,paused,y:scrollY,
+   start:scrollY+works.getBoundingClientRect().top};
 }
+// The street photo and the content after the slides flow normally.
+const restorePosition=trackReadingPosition([...$$('.archive article'),$('.street'),$('#all'),$('#hp-contact')]);
 function layout(){
- const changed=width!==innerWidth||paused!==still();
- width=innerWidth;paused=still();stacked=narrow();
- if(changed&&panel){
+ const changed=width!==innerWidth||paused!==still()||
+   (height!==innerHeight&&panel?.section===works&&
+     Math.abs(works.getBoundingClientRect().top+scrollY-panel.start)>1);
+ width=innerWidth;height=innerHeight;paused=still();stacked=narrow();
+ const restored=restorePosition();
+ if(changed&&panel&&!restored){
   const {section,index}=panel;
   let top=scrollY+section.getBoundingClientRect().top;
-  if(section===works&&stacked){
+  if(section===works&&width===panel.width&&height===panel.height&&paused===panel.paused){
+   top=panel.y;
+  }else if(section===works&&stacked){
    const r=slides[index].getBoundingClientRect();
    top=scrollY+r.top+(r.height-innerHeight)/2;
   }else if(section===about&&paused){
@@ -99,6 +110,8 @@ function layout(){
    top+=span(section)*index/(count-1);
   }
   scrollTo({top,behavior:'instant'});
+  restoredY=scrollY;
+  if(section===works)panel.start=scrollY+works.getBoundingClientRect().top;
  }
  schedule();
 }

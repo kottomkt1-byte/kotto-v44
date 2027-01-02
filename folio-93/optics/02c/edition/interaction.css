@@ -209,8 +209,21 @@ body[data-key=website].on-visit:not(.on-search)>.mast{color:#fcf8ef;background:n
 #archive .ledger{position:absolute;top:31%;left:var(--copy-inset);color:var(--umber)}
 #archive .ledger h3{font:440 1.35vw/1.6 Optic,sans-serif}
 #archive .ledger p{font:400 3vw/1.4 KBrand,serif;letter-spacing:-.06em}
-#archive .start-over{position:absolute;right:5vw;bottom:0;padding:12px;font:460 14px Optic;clip-path:inset(50%)}
-#archive .start-over:focus-visible{clip-path:none}
+#archive .start-over{
+ position:absolute;right:max(5vw,env(safe-area-inset-right));bottom:env(safe-area-inset-bottom,0px);
+ display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
+ font:460 14px Optic,sans-serif;touch-action:manipulation
+}
+#archive .start-over[inert]{visibility:hidden}
+@media(max-aspect-ratio:1/1){
+ #archive .last-page .closing{padding-bottom:max(var(--bed),calc(48px + env(safe-area-inset-bottom,0px)))}
+}
+#archive .start-over:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
+#archive .start-over:focus-visible{outline-offset:-3px}
+#navigation.has-local:not([data-directory]){overflow:auto;overscroll-behavior:contain}
+#navigation.has-local:not([data-directory])>div{margin-bottom:clamp(12px,4svh,40px)}
+#navigation.has-local:not([data-directory]) button{min-height:44px}
+#navigation.has-local:not([data-directory]) a{font-size:clamp(16px,2.3svh,21px);padding:clamp(11px,1.6svh,18px) 0}
 #archive .archive .folio .craft .sheet{margin:0;padding:0;background:none}
 #archive .archive .lead span{letter-spacing:inherit}
 #archive .archive #ah em{font-style:normal;color:#936032}

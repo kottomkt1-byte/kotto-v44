@@ -1,4 +1,4 @@
-import { initModelImages } from './model-images.js?v=3.1';
+import { initModelImages } from './model-images.js?v=44.35';
 const {gsap,ScrollTrigger}=window;
 const menu=document.querySelector('#site-menu');
 const opener=document.querySelector('[data-menu-open]');

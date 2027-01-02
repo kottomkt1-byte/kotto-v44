@@ -1,3 +1,4 @@
+import {trackReadingPosition} from '../reading-position.js?v=44.35';
 import {frontMatter,pressArtwork,rimArtwork,wallMarkup,sheetSetup,proofSetup,aperture,letterpress} from './editorial.js?v=3.1';
 import {dragSlides} from './gestures.js?v=3';
 import { arrow, cross, external, image, media, pad, sku, stories } from './model-looks.js?v=3';
@@ -438,7 +439,13 @@ export function initModelImages({gsap,ScrollTrigger,reduced}) {
       if(root.classList.contains('v-direct'))compact(false);
     }
   },{passive:true,signal});
-  window.addEventListener('resize',measure,{signal});
+  const restorePosition=trackReadingPosition(all('.v-spread, #v-detail, .v-footer'),{
+    signal, grid:$('.v-collection')
+  });
+  window.addEventListener('resize',()=>{
+    measure();
+    restorePosition();
+  },{signal});
   measure();
   if(location.hash==='#model-portfolio'&&!scrollY){
     compact(true);
