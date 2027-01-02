@@ -134,7 +134,8 @@ body[data-key=place] #stage .place-routes > * {pointer-events:auto;color:inherit
 body[data-key=place] #stage .place-routes .navKey {position:static;display:inline-flex}
 body[data-key=place] #stage:not(.atStart,.atFinish) .place-routes {
   background:linear-gradient(#faf6eaf7 24%, #faf6eae8 71%, transparent);
-  padding-block:4px 12px;
+  /* Extend the backdrop below the controls without moving their baseline. */
+  padding-bottom:16px;
 }
 @media(max-width:760px),(max-aspect-ratio:11/10),(pointer:coarse) and (max-height:560px){
   body[data-key=place] #stage .place-routes.service-bar {top:calc(11px + env(safe-area-inset-top))}

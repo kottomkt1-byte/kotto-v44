@@ -2,8 +2,9 @@
  * One scroll timeline for the street, prints, evening and article.
  * The pencil has its own clock. Scrolling past uses a neutral cover.
  */
-(()=>{
+function mountPlaceDesktop(lifetime,resume){
 'use strict';
+const events={signal:lifetime};
 gsap.registerPlugin(ScrollTrigger);
 const id=s=>document.getElementById(s), all=s=>[...document.querySelectorAll(s)];
 const stage=id('stage'),picker=id('picker'),prints=all('.print'),shots=all('.shot');
@@ -308,8 +309,10 @@ function paint(){
  evening(p,night,reading);
  const crop=screenLayout(profile,reading,active);
  visible(picker,deskVisible);visible(id('worktop'),deskVisible);
- picker.inert=!ready;
  const labelAlpha=in2*(1-s(q,1.8,2.15));
+ // The scroll-driven transfer starts while the prompt and prints are still
+ // on screen. Keep them selectable until the prompt has faded.
+ picker.inert=!(ready||(mode==='result'&&labelAlpha>0));
  id('editor').style.opacity=labelAlpha;
  id('editor').style.transform='translateY(calc(-50% + '+(H*.052*(1-in2)+H*.20*drop)+'px))';
  const slide=pose(W*.5-.117*W*drop,H*.5+1.35*H*drop,1,6*drop,[W*.5,H*.5]);
@@ -388,7 +391,7 @@ function jump(page){
  paint();
 }
 function select(i){
- if(mode!=='choose'||choice!==-1)return;
+ if(picker.inert||locked())return;
  stopTravel();
  returning=false;mode='drawing';clock.action=0;
  adopt(i);
@@ -478,7 +481,7 @@ prints.forEach((btn,i)=>{
     e.preventDefault();prints[(i+(e.key==='ArrowLeft'?2:1))%3].focus({preventScroll:true});
  });
 });
-all('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go)));
+all('[data-go]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.go),events));
 addEventListener('keydown',e=>{
  if(id('placeNav').open)return;
  usingKeys=true;
@@ -487,16 +490,16 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&mode==='night'){go('desk');return}
  if(e.key==='Escape'&&mode==='result'){rewind();return}
  if(['PageUp','PageDown','ArrowDown','ArrowUp','Home','End',' '].includes(e.key))stopTravel();
-});
-addEventListener('pointerdown',()=>{usingKeys=false;stopTravel()},{passive:true});
-for(const evt of ['wheel','touchstart'])addEventListener(evt,stopTravel,{passive:true});
+},events);
+addEventListener('pointerdown',()=>{usingKeys=false;stopTravel()},{passive:true,signal:lifetime});
+for(const evt of ['wheel','touchstart'])addEventListener(evt,stopTravel,{passive:true,signal:lifetime});
 size();
-const {timeline,progressFor,restorePosition}=createPlaceScroll(clock,paint,[
+const {timeline,progressFor,restorePosition,capture}=createPlaceScroll(clock,paint,[
  [stops.top,0],[.52,1.10],[.84,1.78],[stops.desk,2],[stops.leave,2.025],
  [stops.day,2.69],[stops.night,3.54],[stops.news,4.34],[stops.town,5.20],
  [stops.naver,6.10],[stops.kakao,6.91],[stops.google,7.72],[stops.shop,8.55],
  [stops.end,10.12],[stops.map,11]
-],{...stops,street:0,entrance:.52,selection:stops.desk,listing:stops.day,pencil:4.9,paper:5.08,copy:stops.end});
+],{...stops,street:0,entrance:.52,selection:stops.desk,listing:stops.day,pencil:4.9,paper:5.08,copy:stops.end},lifetime);
 ScrollTrigger.config({autoRefreshEvents:'DOMContentLoaded,load',ignoreMobileResize:true});
 controller=ScrollTrigger.create({trigger:'#reel',start:'top top',end:placeScrollEnd,animation:timeline,scrub:reduce.matches?true:follow});
 function entryPoint(){
@@ -512,12 +515,12 @@ function init(){
  resizing=true;
  controller.refresh();size();
  resizing=false;
- const prior=restorePosition(controller);
+ const prior=restorePosition(controller,resume?.position);
  const startAt=prior??entryPoint();
- const restored=returnPhoto(photos);
+ const restored=resume?resume.choice:returnPhoto(photos);
  if(restored>=0)adopt(restored);
  if(Number.isFinite(startAt))jump(startAt);else paint();
- if(prior===undefined)startMapPreview({go,jump,stops,reduce});
+ if(prior===undefined)startMapPreview({go,jump,stops,reduce,signal:lifetime});
 }
 addEventListener('hashchange',()=>{
  const page=entryPoint();
@@ -525,9 +528,9 @@ addEventListener('hashchange',()=>{
  stopTravel();
  if(locked())goToResult();
  jump(page);
-});
-if(document.readyState==='complete')init();else addEventListener('load',init,{once:true});
-document.fonts.ready.then(()=>{size();paint()});
+},events);
+if(document.readyState==='complete')init();else addEventListener('load',init,{once:true,signal:lifetime});
+document.fonts.ready.then(()=>{if(!lifetime.aborted){size();paint()}});
 reduce.addEventListener('change',()=>{
  // A media change may arrive after the user's next key press. Finish a
  // running transition only when motion has been switched off.
@@ -537,7 +540,7 @@ reduce.addEventListener('change',()=>{
  }
  controller.scrubDuration(reduce.matches?0:follow);
  paint();
-});
+},events);
 function goToResult(){action?.kill();clock.action=finish;mode='result';returning=false}
 let resizeFrame;
 function resize(){
@@ -549,7 +552,14 @@ function resize(){
    size();controller.refresh();jump(page);
  });
 }
-addEventListener('resize',resize);
-addEventListener('pageshow',e=>{if(e.persisted)resize()});
+addEventListener('resize',resize,events);
+addEventListener('pageshow',e=>{if(e.persisted)resize()},events);
 paint();
-})();
+lifetime.addEventListener('abort',()=>{
+ cancelAnimationFrame(resizeFrame);
+ stopTravel();action?.kill();resetTouches();
+ gsap.killTweensOf(spread);district.destroy();
+ controller.kill();timeline.kill();
+});
+return ()=>({position:capture(),choice});
+}
